@@ -1,0 +1,205 @@
+Chaotic Spiking Oscillators (CSOs) are continuous-time autonomous circuits including an integrate-and-fire (IAF) switch and  have the following properties. 
+
+*1. The IAF switch is the key element to generate chaos. The IAF is suitable for hardware implementation and chaotic dynamics can be confirmed experimentally.  
+*2. In a class of piecewise linear CSOs, return map is described using exact piecewise solution and chaos generation is guaranteed mathematically. 
+*3. The CSO can be a building block of pulse-coupled neural networks (PCNNs) that has rich synchronous phenomena. The PCNN has some potential applications including image processing. 
+
+[[Image:fgi.jpg|thumb|350px|right|F1|Circuits with integrate-and-fire switching]]
+
+==Integrate-and-Fire Switching in Circuits==
+
+Chaotic circuits do not imply just a realization method of existing mathematical models but important real physical systems to investigate interesting nonlinear phenomena (Matsumoto, Chua and Komuro 1985; Maggio G. M., Feo O. D., Kennedy M. P. 1999; Ekwakil A. S., Kennedy M. P. 2001 ). 
+A variety of nonlinear elements are used in existing chaotic circuits and the IAF switch is used in the CSO. 
+In Fig. 1, <math>N</math> is a linear sub-circuit and <math>S</math> is the IAF switch. 
+If the capacitor voltage <math>v_1</math> reaches a threshold voltage <math>V_T\ ,</math> <math>v_1</math> is reset to the base voltage <math>E\ ,</math> instantaneously. 
+If the sub-circuit <math>N</math> consists of resistors and dependent sources, it can be replaced with the Thevenin equivalent sub-circuit and the circuit can exhibit periodic waveforms as shown in Fig. 1 (b). 
+This periodic behavior is basic for an integrate-and-fire neuron model which can be a building block of PCNN (Mirollo and Strogatz 1990; Hopfield and Herz 1995). 
+Applications of PCNNs include image processing (Campbell, Wang and Jayaprakash 1999), associative memory (Izhikevich 1999) and Spike-based communication (M. Maggio, Rulkov and Reggiani 2001). 
+
+If the sub-circuit <math>N</math> includes one memory element (inductor or capacitor) as shown in Fig.1 (c), the circuit can become a CSO. 
+In this case the IAF switch causes vibrate-and-fire dynamics that relates deeply to resonant-and-fire neuron models (Izhikevich 2001). 
+
+
+[[Image:fg2.jpg|thumb|350px|right|F1|Simple example of chaotic spiking oscillator]]
+
+== A Simple Circuit ==
+
+If <math>N</math> includes 1 or more memory elements, <math>v_1</math> can vibrate below the threshold and the IAF switch can cause chaotic behavior. 
+Fig. 2 shows a simple example of the CSO. 
+In the figure <math>-R</math> is a linear negative resistor. 
+If the capacitor voltage <math>v</math> is below the threshold <math>V_T\ ,</math> the switch <math>S</math> is opened and the circuit dynamics is described by
+
+<math>
+C\frac{dv_1}{dt} = i, \ \ 
+L\frac{di}{dt} = - v_1 + R i, \ \ \mbox{ for } v_1 < V_T. \ \ \ (1)
+</math>
+
+<math>v_1</math> is assumed to vibrate divergently. 
+As <math>v_1</math> reaches <math>V_T\ ,</math> the comparator COMP triggers the monostable multivibrator MM to output an impulse <math>v_o\ .</math> 
+The impulse <math>v_o</math> closes the IAF switch <math>S</math> and <math>v_1</math> is reset to the base <math>E</math> instantaneously holding the continuity property of <math>i\ :</math> 
+
+<math>
+ ( v_1(t^+), i(t^+) ) = ( E, i(t) ), \quad \mbox{ if } v_1(t) = V_T. \ \ \  (2) 
+</math>
+
+Repeating IAF switching the circuit generate chaos. 
+Using discrete elements such as op-amps, this circuit can be fabricated easily and chaotic behavior can be confirmed experimentally as shown in Fig. 3. 
+
+[[Image:fg3.jpg|thumb|250px|right|F3|Chaotic attractor for C=22nF, L=300mH, <math>V_T</math>=1v, -R=-1.2k<math>\Omega</math> and E=-0.2V. i is in mA. ]]
+
+Note that there exist various CSOs with two memory elements: 
+applying the IAF switch to some oscillator (e.g., Wien bridge oscillator ), we obtain a CSO. 
+
+== Chaotic dynamics ==
+
+We assume that Equation (1) has unstable complex characteristic root <math>\delta \omega \pm j \omega\ :</math> 
+
+<math>
+\omega^2=\frac{1}{LC}-\left(\frac{R}{2L}\right)^2>0, \;\; 
+\delta = \frac{R}{2 \omega L}>0. \ \ \ (3)
+</math>
+
+In this case <math>v_1</math> can vibrate divergently below the threshold <math>V_T\ .</math> 
+The divergent vibration and the IAF switching correspond to stretching and folding mechanisms, respectively, which are fundamental for chaos generation. 
+Using the following dimensionless variables and parameters: 
+
+<math>
+\tau=\omega t,\ q=\frac{E}{V_T}, \ 
+x=\frac{v_1}{V_T} \ 
+y=-\frac{\delta}{V_T}v+\frac{1}{\omega C V_T}i, \ \ \ (4)
+</math>
+
+Equations (1) and (2) are transformed into the following. 
+
+<math>
+\begin{array}{c}
+\left( \begin{array}{c}
+\dot{x}\\
+\dot{y}
+\end{array} \right) = 
+\left( \begin{array}{cc}
+\delta &  1\\
+-1 & \delta 
+\end{array} \right) 
+\left( \begin{array}{c}
+x\\
+y
+\end{array} \right)
+\mbox{ for } x < 1  \ \ \ (5)\\  \\  
+\mbox{SW: } (x(\tau^+), y(\tau^+))=(q, y(\tau)-\delta(1-q)) 
+\mbox{ if } x_1(\tau)=1
+\end{array}
+</math>
+
+where <math>\dot{x} \equiv dx/d\tau</math> and <math>p=\delta\ .</math> 
+This dimensionless equation is characterized by two parameters <math>\delta</math> and <math>q</math> which can be controlled by <math>-R</math> and <math>E\ ,</math> respectively. 
+This equation can reproduce chaotic attractor as shown in Fig. 4.
+
+[[Image:fg4.jpg|thumb|250px|right|F4|Chaotic attractor of dimensionless equation for <math>\delta=0.05</math> and <math>q=-0.2\ .</math>]] 
+
+Note that the case <math>p \ne \delta</math> governs wider class of CSOs (Mitsubori and Saito 2000).  
+
+===1D return map===
+
+The circuit dynamics can be analyzed using 1-D return map. 
+Some objects of the map are shown in Fig. 5: 
+the domain of the map <math>L_d=\{(x,y)\;|\;x=0,\; y\ge0\}\ ,</math>  
+the threshold line <math>L_T=\{(x,y)|\;x=1 \}\ ,</math> and 
+the base line <math>L_q=\{(x,y)|\;x=q \}\ .</math> 
+Let a point on these objects be represented by their <math>y</math>-coordinate. 
+Also let <math>D</math> be a point on <math>L_d</math> such that a trajectory started from <math>D</math> touches <math>L_T</math> within half period. 
+
+For the case <math>q>0</math> let a trajectory start from a point <math>y_0</math> on <math>L_d</math> at <math>\tau=0\ .</math> 
+If <math>0<y_0<D\ ,</math> the trajectory return to <math>L_d</math> at <math>\tau=2\pi</math> without reaching <math>L_T\ .</math> 
+If <math>D \le y_0\ ,</math> the trajectory hits the threshold <math>L_T</math> and is reset to the base <math>L_q\ .</math> 
+Then the trajectory re-starts from <math>L_q</math> and returns to <math>L_d\ .</math> 
+Since any trajectory started from <math>y_0</math> on <math>L</math> must return to <math>L_d\ ,</math> a 1-D return map can be defined: 
+
+<math>
+y_1 = f(y_0), \ f: L_d \rightarrow L_d \ \ \ (6)
+</math>
+
+where <math>y_1</math> is the return point on <math>L_d\ .</math> 
+That is, the circuit dynamics can be integrated into the iteration 
+<math>y_{n+1} = f(y_n)</math> as shown in Fig. 5. 
+
+[[Image:fg5.jpg|thumb|500px|right|F5|Return Map. The orbit enters eventially into the interval <math>[a, b]</math> and behaves chaotically.]]
+
+Using exact piecewise solution of Equation (3), the return map can be described and chaos generation can be guaranteed theoretically (Nakano and Saito 2002) in the sense of ergodic and positive Lyapunov exponent (Lasota and Mackey).  
+The theoretical results can be extended for the case <math>q<0</math> and other CSO examples (Mitsubori and Saito 2000).
+
+
+===Further development===
+
+The CSO can be developed into a variety of interesting systems: 
+
+*1.  If periodic spike-train input is applied, the CSO exhibits rich synchronous/asynchronous phenomena (Miyach, Nakano and Saito 2003)
+
+*2. If the sub-circuit has two or more memory elements, the IAF switch can cause hyperchaos and rich bifurcation phenomena (Takahashi, Nakano and Saito 2005)
+
+*3. The PCNN of CSO can exhibits rich periodic/chaotic synchronous phenomena. 
+Prospective engineering applications include flexible image processing and spike-based communications (Nakano and Saito 2004).
+
+==References==
+
+* {{Cite journal|first1=S. R.|last1=Campbell|first2=D. L.|last2=Wang|first3=C.|last3=Jayaprakash|year=1999|title=Synchrony and Desynchrony in Integrate-and-Fire Oscillators|journal=Neural Computation|volume=11|issue=7|page=1595-1619|doi=10.1162/089976699300016160}}
+
+* {{Cite journal|first1=A.|last1=Elwakil|first2=M.|last2=Kennedy|year=2001|title=Construction of classes of circuit-independent chaotic oscillators using passive-only nonlinear devices|journal=IEEE Transactions on Circuits and Systems I: Fundamental Theory and Applications|volume=48|issue=3|page=289-307|doi=10.1109/81.915386}}
+
+* {{Cite journal|first1=J. J.|last1=Hopfield|first2=A. V.|last2=Herz|year=1995|title=Rapid local synchronization of action potentials: toward computation with coupled integrate-and-fire neurons.|journal=Proceedings of the National Academy of Sciences|volume=92|issue=15|page=6655-6662|doi=10.1073/pnas.92.15.6655}}
+
+* {{Cite journal|first1=E. M.|last1=Izhikevich|year=1999|title=Weakly pulse-coupled oscillators, FM interactions, synchronization, and oscillatory associative memory|journal=IEEE Transactions on Neural Networks|volume=10|issue=3|page=508-526|doi=10.1109/72.761708}}
+
+* {{Cite journal|first1=E. M.|last1=Izhikevich|year=2001|title=Resonate-and-fire neurons|journal=Neural Networks|volume=14|issue=6-7|page=883-894|doi=10.1016/S0893-6080(01)00078-8}}
+
+* Lasota A., Mackey M. C. (1994) Chaos, Fractals, and Noise - Second Edition,  Springer-Verlag. 
+
+* {{Cite journal|first1=T.|last1=Matsumoto|first2=L.|last2=Chua|first3=M.|last3=Komuro|year=1985|title=The double scroll|journal=IEEE Transactions on Circuits and Systems|volume=32|issue=8|page=797-818|doi=10.1109/TCS.1985.1085791}}
+
+* {{Cite journal|first1=G.|last1=Maggio|first2=O.|last2=De Feo|first3=M.|last3=Kennedy|year=1999|title=Nonlinear analysis of the Colpitts oscillator and applications to design|journal=IEEE Transactions on Circuits and Systems I: Fundamental Theory and Applications|volume=46|issue=9|page=1118-1130|doi=10.1109/81.788813}}
+
+* {{Cite journal|first1=G.|last1=Maggio|first2=N.|last2=Rulkov|first3=L.|last3=Reggiani|year=2001|title=Pseudo-chaotic time hopping for UWB impulse radio|journal=IEEE Transactions on Circuits and Systems I: Fundamental Theory and Applications|volume=48|issue=12|page=1424-1435|doi=10.1109/TCSI.2001.972849}}
+
+* {{Cite journal|first1=R. E.|last1=Mirollo|first2=S. H.|last2=Strogatz|year=1990|title=Synchronization of Pulse-Coupled Biological Oscillators|journal=SIAM Journal on Applied Mathematics|volume=50|issue=6|page=1645-1662|doi=10.1137/0150098}}
+
+* {{Cite journal|first1=T.|last1=Saito|first2=K.|last2=Mitsubori|year=2000|title=Mutually pulse-coupled chaotic circuits by using dependent switched capacitors|journal=IEEE Transactions on Circuits and Systems I: Fundamental Theory and Applications|volume=47|issue=10|page=1469-1478|doi=10.1109/81.886977}}
+
+* {{Cite journal|first1=K.|last1=Miyachi|first2=H.|last2=Nakano|first3=T.|last3=Saito|year=2003|title=Response of a simple dependent switched capacitor circuit to a pulse-train input|journal=IEEE Transactions on Circuits and Systems I: Fundamental Theory and Applications|volume=50|issue=9|page=1180-1187|doi=10.1109/TCSI.2003.816335}}
+
+* {{Cite journal|first1=H.|last1=Nakano|first2=T.|last2=Saito|year=2002|title=Basic dynamics from a pulse-coupled network of autonomous integrate-and-fire chaotic circuits|journal=IEEE Transactions on Neural Networks|volume=13|issue=1|page=92-100|doi=10.1109/72.977276}}
+
+* {{Cite journal|first1=H.|last1=Nakano|first2=T.|last2=Saito|year=2004|title=Grouping Synchronization in a Pulse-Coupled Network of Chaotic Spiking Oscillators|journal=IEEE Transactions on Neural Networks|volume=15|issue=5|page=1018-1026|doi=10.1109/TNN.2004.832807}}
+
+* {{Cite journal|first1=Y.|last1=Takahashi|first2=H.|last2=Nakano|first3=T.|last3=Saito|year=2005|title=Hyperchaotic spiking oscillators with periodic pulse-train input|journal=IEEE Transactions on Circuits and Systems II: Express Briefs|volume=52|issue=6|page=344-348|doi=10.1109/TCSII.2005.849002}}
+
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* {{Cite journal|first1=J.|last1=Milnor|year=2006|title=Attractor|journal=Scholarpedia|volume=1|issue=11|page=1815|doi=10.4249/scholarpedia.1815}}
+* {{Cite journal|first1=J.|last1=Guckenheimer|year=2007|title=Bifurcation|journal=Scholarpedia|volume=2|issue=6|page=1517|doi=10.4249/scholarpedia.1517}}
+* {{Cite journal|first1=J.|last1=Meiss|year=2007|title=Dynamical systems|journal=Scholarpedia|volume=2|issue=2|page=1629|doi=10.4249/scholarpedia.1629}}
+* {{Cite journal|first1=C.|last1=Letellier|first2=O.|last2=Rossler|year=2007|title=Hyperchaos|journal=Scholarpedia|volume=2|issue=8|page=1936|doi=10.4249/scholarpedia.1936}}
+* {{Cite journal|first1=D.|last1=Wang|year=2006|title=LEGION: locally excitatory globally inhibitory oscillator networks|journal=Scholarpedia|volume=1|issue=9|page=1620|doi=10.4249/scholarpedia.1620}}
+* {{Cite journal|first1=J.|last1=Moehlis|first2=K.|last2=Josic|first3=E.|last3=Shea-Brown|year=2006|title=Periodic orbit|journal=Scholarpedia|volume=1|issue=7|page=1358|doi=10.4249/scholarpedia.1358}}
+* {{Cite journal|first1=C.|last1=Letellier|first2=O.|last2=Rossler|year=2006|title=Rossler attractor|journal=Scholarpedia|volume=1|issue=10|page=1721|doi=10.4249/scholarpedia.1721}}
+* {{Cite journal|first1=A.|last1=Destexhe|year=2007|title=Spike-and-wave oscillations|journal=Scholarpedia|volume=2|issue=2|page=1402|doi=10.4249/scholarpedia.1402}}
+* {{Cite journal|first1=P.|last1=Holmes|first2=E.|last2=Shea-Brown|year=2006|title=Stability|journal=Scholarpedia|volume=1|issue=10|page=1838|doi=10.4249/scholarpedia.1838}}
+* {{Cite journal|first1=A.|last1=Pikovsky|first2=M.|last2=Rosenblum|year=2007|title=Synchronization|journal=Scholarpedia|volume=2|issue=12|page=1459|doi=10.4249/scholarpedia.1459}}
+* {{Cite journal|first1=F.|last1=Hoppensteadt|year=2006|title=Voltage-controlled oscillations in neurons|journal=Scholarpedia|volume=1|issue=11|page=1599|doi=10.4249/scholarpedia.1599}}
+
+== External Links ==
+
+* [http://133.25.194.74/saito/saito.html Toshi Saito]
+
+==See Also==
+[[Voltage-Controlled Oscillations in Neurons]], 
+[[LEGION: Locally Excitatory Globally Inhibitory Oscillator Networks]], 
+[[Bifurcation]], 
+[[Rossler Attractor]], 
+[[Spike-and-Wave Oscillations]]
+
+
+[[Category:Chaos]]
+[[Category:Oscillators]]
+[[Category:Models of Neurons]]

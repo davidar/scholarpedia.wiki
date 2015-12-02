@@ -1,0 +1,294 @@
+
+A <strong><nowiki>population measure of spike train synchrony</nowiki></strong> estimates the similarity of a pair of population responses. It is just like a measure of spike train synchrony which estimates the similarity of a pair of spike trains except that it measures similarity between collections of spike trains. Measures of this type are becoming important because of the growing availability of multi-neuronal data sets. Moreover, multi-neuronal data sets are increasingly recorded from neurons that are near each other and correspondingly more likely to participate in the same coding functions. Population measures are proposed as a tool that can be applied to these data and used to assess how neurons cooperate in neuronal coding.
+
+A single-neuron measure of spike train synchrony is a measure in which
+all spikes from a neuron are treated as identical, so that the [[Spike train and point processes|spike train]] is
+treated as nothing more than a sequence of spike times. Of course, this is not true of
+real spike trains, in which spike profiles vary from neuron to neuron and from
+spike to spike; however, typically this variability does not appear to
+substantially effect the downstream consequences of spike arrival. In a population synchrony measure, spikes do not just have a time, they are also labeled by the neuron that fired them.
+
+==Measures of spike train synchrony==
+
+There are a number of different approaches to spike train synchrony,
+which give rise to a corresponding variety of approaches to population measures
+of synchrony. 
+
+To briefly summarize, if <math>\textbf{u}</math> and <math>\textbf{v}</math> are two spike
+trains with spike times <math>\{u_1,u_2,\ldots,u_n\}</math>
+and <math>\{v_1,v_2,\ldots,v_m\}</math> , a [[measures of spike train synchrony|measure of spike train synchrony]] maps the pair to a
+positive real number. In some measures this number expresses the
+similarity or synchrony of the pair and, using the notation
+<math>s(\textbf{u},\textbf{v})</math>, a high value corresponds to two
+closely related spike trains. It is more common however, to define a
+measure of distance, or dissimilarity, and using the notation
+<math>d(\textbf{u},\textbf{v})</math>, very similar spike trains
+correspond to a low value. Either way, it is common for measures of
+similarity or dissimilarity to be symmetric, such that
+<math>s(\textbf{u},\textbf{v})=s(\textbf{v},\textbf{u})</math> or
+<math>d(\textbf{u},\textbf{v})=d(\textbf{v},\textbf{u})</math>. In the
+case of dissimilarity measures, it is also common to choose measures
+that satisfy all the conditions required for the measure to be a
+metric: a measure of dissimilarity is a metric if it is positive, symmetric, non-degenerate, so that <math>d(\textbf{u},\textbf{v})=0</math> implies <math>\textbf{u}=\textbf{v}</math> and if it satisfies the triangular inequality, so that <math>d(\textbf{u},\textbf{w})\le d(\textbf{u},\textbf{w})+d(\textbf{w},\textbf{v})</math>.
+
+Broadly speaking, population measures come in two varieties, those
+that measure the over-all synchrony of a set of responses and are
+calculated by averaging single-neuron measures of synchrony, and those
+which measure the similarity or dissimilarity between two sets of
+responses. Since they form the base on which the population
+measures in this article are built, three different single-neuron distance measures
+are described here.
+
+===The Victor-Purpura metric===
+
+The Victor-Purpura metric is an "edit distance", which means that it is a measure of the amount of editing required to transform one spike train into the other (Victor and Purpura, 1996, 1997). In this metric there are three different
+edit types for changing a spike train, and each has a cost.
+Spikes can be added or deleted at a cost of one for each operation, and spikes can be
+moved at a cost of <math>q|\delta t|</math> for a temporal distance
+<math>\delta t</math>. The distance is then the least expensive sequence of
+edits that changes one spike train into the other. The parameter
+<math>q</math> determines how costly it is to move a spike. It is never worthwhile to move a spike more than <math>2/q</math> since doing so would have a higher cost than deleting the spike at one location and adding it at the other. For a small value of <math>q</math> spikes can be moved with little cost and the distance is substantially determined by the difference in the number of spikes. Conversely, as <math>q</math> becomes larger, the metric becomes increasingly sensitive to spike times.
+
+===The van Rossum metric===
+
+The van Rossum metric is an embedding-based metric (van Rossum, 2001). The spike trains
+are first mapped to continuous functions of time by convolving with a kernel:
+:<math>
+\mathbf{u}\rightarrow f(t;\mathbf{u})=\sum_{i=1}^{n}h(t-u_{i})
+</math>
+where <math>h(t)</math> is the kernel, usually a causal exponential
+<math>
+h(t)=\sqrt{\frac{2}{\tau}}\Theta(t)e^{-t/\tau}
+</math> where
+<math>\Theta(t)</math> is the Heaviside step function with
+<math>\Theta(t)=0</math> for <math>t<0</math> and <math>\Theta(t)=1</math> otherwise.
+The distance between two spike trains <math>\textbf{u}</math> and
+<math>\textbf{v}</math> is then defined as the <math>L^2</math>
+distance between the corresponding functions:
+:<math>
+d(\textbf{u},\textbf{v})=\sqrt{\int_{0}^{T}dt(f(t;\mathbf{u})-f(t;\mathbf{v}))^{2}}
+</math>
+The timescale <math>\tau</math>, like <math>2/q</math> in the
+Victor-Purpura metric, determines the sensitivity of the metric to
+spike times, with small values giving a metric that is sensitive to
+spike times and larger values a metric which compares firing rates.
+
+===The ISI- and the SPIKE-distance===
+
+The ISI- and the [[SPIKE-distance]] differ from the two distance measures
+mentioned above in that they emphasize temporal locality (Quian Quiroga et al., 2002, Kreuz et al., 2007, 2011, 2012). They each define a
+local measure of the dissimilarity $d(t;\textbf{u},\textbf{v})$ which can be integrated to
+give an overall distance between the spike trains
+:<math>
+d(\textbf{u},\textbf{v})=\int_0^T dt |d(t;\textbf{u},\textbf{v})|
+</math>
+The idea is that the time local profile
+<math>d(t;\textbf{u},\textbf{v})</math> can be used to track changes
+of synchrony during the time course of an experiment. The ISI- and the SPIKE-distance differ in how <math>d(t;\textbf{u},\textbf{v})</math> is
+defined, the ISI-distance is calculated using local estimates of firing rates, the SPIKE-distance depends on local differences in spike
+timing between the two spike trains.
+
+==Measures of overall synchrony==
+
+Averaging single-neuron similarities or dissimilarities is the most
+straightforward way to measure the overall synchrony of a population
+of responses (Kreuz et al., 2009). So, if the spike trains in a population are
+<math>\{\textbf{u}_1,\textbf{u}_2,\ldots,\textbf{u}_N\}</math> and
+<math>d(\textbf{u}_i,\textbf{u}_j)</math> is a measure of the distance
+between <math>\textbf{u}_i</math> and <math>\textbf{u}_j</math>, then
+:<math>D=\frac{2}{N(N-1)}\sum_{i=1}^{N-1}\sum_{j=i+1}^Nd(\textbf{u}_i,\textbf{u}_j)
+</math> is the average distance. Here,
+<math>d(\textbf{u}_i,\textbf{u}_j)</math> could be any of the measures
+of dissimilarity described in [[measures of spike train synchrony]]. If
+the measure is given by integrating a local dissimilarity
+profile, as is the case for the ISI- and the SPIKE-distance, then this also
+gives rise to a local measure of overall population dissimilarity:
+:<math>
+D=\int_0^T dt D(t)
+</math>
+where
+:<math>
+D(t)=\frac{2}{N(N-1)}\sum_{i=1}^{N-1}\sum_{j=i+1}^N|d(t;\textbf{u}_i,\textbf{u}_j)|.
+</math>
+
+A measure of overall synchrony gives a single quantity describing how ''spread out'' a set of responses are. These might be multiple responses from a single neuron, for example multiple trials with the same stimulus, in which case overall synchrony quantifies the reliability of the response, or they might be responses to a corpus of stimuli, in which case the overall synchrony measures how strongly modulated the neuron is by the stimulus. Alternatively, the responses might be spike trains from multiple neurons with a single stimulus. In this case, if the role of the population is to reduce noise, the individual neurons will respond in the same way to a single aspect of the stimulus and will be highly synchronized with a small distance $D$ and, conversely, if different neurons respond preferentially to different aspects of the stimulus the neurons will not be synchronized the $D$ will be large. In contrast, the measures of the synchrony of two population responses, which will be examined next, measure a distance between two equally-sized sets of spike trains, most typically, two different population responses or responses from two different sets of neurons where each neuron from one set has an equivalent neuron in the other set, or perhaps, reponses from real neurons and a model of the same network.
+
+==Measures of the synchrony of two population responses==
+
+Both the Victor-Purpura and van Rossum metrics have extensions to the
+population case, allowing two sets of populations to be
+compared. Thus, they map two equal size sets of spike trains
+<math>\mathcal{U}=\{\mathbf{u}_1,\mathbf{u}_2,\ldots,\mathbf{u}_N\}</math>
+and
+<math>\mathcal{V}=\{\mathbf{v}_1,\mathbf{v}_2,\ldots,\mathbf{v}_N\}</math>
+to a real positive number <math>d(\mathcal{U},\mathcal{V})</math>. 
+
+In both cases, the extension to a population metric follows the same
+framework as the single-neuron metric it is based on, so the extension to
+the Victor-Purpura metric involves an extra edit corresponding to
+changing the neuron label of the spike, and the extension to the van Rossum
+metric involves expanding the space the spike trains are embedded
+in, to give directions corresponding to the neuron labels. In each
+case there are extra parameters introduced which specify the
+significance of the identity of the neuron which fires a spike. This
+allows the metrics to interpolate between two cases. One extreme is
+what is called the ''summed population code'' where the identity of the neuron
+is irrelevant to coding so all that is important is that the spike is
+fired as part of the population response, not which neuron fired
+it. The other extreme is called the ''labeled-line code'' in which there
+is no population effect and the most appropriate distance between the
+two population responses is the sum of the distances between the pairs
+of responses for each neuron.
+
+===The population Victor-Purpura metric===
+
+The simplest way to describe the Victor-Purpura metric is to think of
+the population response not as a set of spike trains, but as a single
+spike train in which the spikes have a label marking which neuron
+fired them. Just as the time of a spike can be changed at a cost
+<math>q|\delta t|</math>, the neuron label can also be changed, at a
+cost $k$, where $k$ is a parameter specifying the significance of a
+neuron label (Aronov et al., 2003).
+
+If $k=0$, there is no cost for relabeling a spike and the distance is
+unaffected by which neuron fired each spike. Thus, this represents a
+summed population code. Conversely, if $k\ge2$ it is at least as
+expensive to relabel a spike as it is to delete a spike from one spike
+train and add it to another. In this case, the distance between
+<math>\mathcal{U}</math> and <math>\mathcal{V}</math> is the sum of the distances between
+each of the individual spike trains and <math>k=2</math> represents a labeled
+line code. Here, a single cost, $k$ has been used for the change of spike label. In principle, there could be a different cost for every possible change of label, giving $N(N-1)/2$ $k$-like parameters in all, in practice the metric is simplified, as here, by assuming all label changes have the same cost.
+
+As with the single-neuron Victor-Purpura metric there is a
+straightforward algorithm for calculating values of the population
+metric. This algorithm has complexity <math>O(Nn^{N+1})</math> for <math>N</math> spike trains
+with average length <math>n</math>.
+
+===The population van Rossum metric===
+
+The single-neuron van Rossum metric is defined by a map embedding the
+spike trains into the space of continuous functions, and then by using the
+<math>L^{2}</math> metric on the space of functions to give a
+distance. To extend this idea to populations the embedding space is
+enlarged to a space of <math>N</math>-dimensional functions (Houghton and Sen, 2008). Each of
+the <math>N</math> neurons in the set is then associated with a specific direction in
+this <math>N</math>-dimensional space, and spike-trains for that neuron
+are mapped to functions embedded along that direction. 
+
+Specifically, for the <math>i</math>th spike train
+:<math> {\bf u}_{i}\mapsto
+f(t;\mathbf{u}_{i})\mathbf{e}_{i} </math> 
+where <math>\mathbf{e}_{i}</math> is a $N$-dimensional unit vector
+associated with the <math>i</math>th neuron. That is, the unit vectors
+<math>\mathbf{e}_{i}</math> determine the direction in which the <math>i</math>th spike
+train is mapped.  Adding these vectors, one from each single-unit
+spike train, gives an $N$-dimensional vector of functions of time:
+:<math>
+\mathcal{U}\mapsto\mathbf{f}(t;\mathcal{U})=\sum_{i=1}^{N}f(t;\mathbf{u}_{i})\mathbf{e}_{i}.\label{eq:multiUnitFilter}
+</math>
+The population metric is then defined by the norm in this extended space: 
+if 
+:<math>
+\mathbf{g}(t)=\left(\begin{array}{c} g_{1}(t)\\ g_{2}(t)\\ \vdots\\
+g_{N}(t)\end{array}\right)\label{eq:vectorG}</math>
+is a vector
+of functions of <math>t\in[0,T]</math>, then the norm is 
+:<math>
+\|\mathbf{g}(t)\|=\sqrt{\int_{0}^{T}dt(g_{1}^{2}+g_{2}^{2}+\ldots+g_{N}^{2})}.
+</math>
+The corresponding metric induced on the space of population
+responses is given by 
+:<math>
+d(\mathcal{U},\mathcal{V})=\|\mathbf{f}(t;\mathcal{U})-\mathbf{f}(t;\mathcal{V})\|.
+</math>
+
+The directions of the individual unit vectors
+<math>\mathbf{e}_{i}</math> serves to parameterize this metric. If the
+<math>\mathbf{e}_{i}</math> are all parallel then the metric
+corresponds to summing the individual response vectors
+<math>f(\mathbf{u}_{i})\mathbf{e}_{i}</math>. This is equivalent to
+superimposing the spike trains before mapping them into function
+space, and thus precisely corresponds to a summed population
+code. Conversely, if all the vectors are orthogonal, for example if
+<math>\mathbf{e}_{i}</math> has one for its <math>i</math> component
+and is otherwise zero, then the multineuronal metric is a Pythagorean
+sum of the individual van Rossum distances between the individual
+spike trains: this is a labeled line code.
+
+While this description, using an extension of the embedding space to
+extend the metric, is useful in explaining the population metric in
+terms similar to the description of the original single-neuron metric,
+it is possible to reduce the definition to a simpler form. For
+example, if there are just two neurons, <math>N=2</math>, then
+:<math>
+d(\mathcal{U},\mathcal{V})=
+\sqrt{\int_0^\infty dt \left(\sum_i|\delta_i |^2 dt + 2\cos{\theta}\delta_1\delta_2\right)}
+</math>
+where <math>\delta_i=f(t;\mathbf{u}_i)-f(t;\mathbf{v}_i)</math>. Here
+<math>\theta</math> corresponds to the angle between
+<math>\mathbf{e}_1</math> and <math>\mathbf{e}_2</math>; these direction vectors are no longer mentioned directly. More generally
+:<math>
+d(\mathcal{U},\mathcal{V})=
+\sqrt{\int_0^\infty dt \left(\sum_{i=1}^N|\delta_i |^2 dt + \sum_{i=1}^{N-1}\sum_{j= i+1}^N\cos{\theta_{ij}}\delta_{i}\delta_{j}\right)}
+</math>
+where
+:<math>
+\mathbf{e}_1\cdot\mathbf{e}_2=\cos{\theta_{ij}}
+</math>
+It is possible to reduce the number of parameters by making all the $\theta_{ij}$ as having the same value. This is analogous to the population Victor-Purpura metric where the cost of changing a spike label is always $k$ irrespective of which labels are involved. 
+
+In practise the van Rossum metric is calculated using formulas in
+which the functions are integrated analytically (Schrauwen and Campenhout, 2007, Paiva et al., 2009). The calculation is
+<math>O(n^2N^2)</math> which can be reduced to <math>O(nN^2)</math> using the computational approach discussed in (Houghton and Kreuz, 2012).
+
+== Example Applications ==
+
+In the paper in which it was first introduced (Aronov et al. 2003), the population
+Victor-Purpura metric was used to analyze neural coding of spatial
+phase in spike trains recorded simultaneously from multiple neurons in [[area V1]]
+of Macaque monkeys. A non-zero value of <math>k</math> was found to be
+optimal for discriminating responses with different phases, supporting
+a role for neuron identity in coding. Similarly, in Clemens ''et al.'' (2011) the
+population van Rossum metric was used to provide evidence for a
+progression from summed population coding to labeled-line coding as
+signals move along the auditory pathway in crickets.
+
+==References==
+
+* Aronov D, Reich DS, Mechler F, Victor JD  (2003).  Neural coding of spatial phase in V1 of the macaque monkey. J Neurophysiol 89:3304-3327. [http://dx.doi.org/10.1152/jn.00826.2002 doi:10.1152/jn.00826.2002].
+* Clemens J, Kutzki O, Ronacher B, Schreiber S, Wohlgemuth S (2011). Efficient transformation of an auditory population code in a small sensory system. Proceeding of the National Academy of Science 108:13812-13817; [http://dx.doi.org/10.1073/pnas.1104506108 doi:10.1073/pnas.1104506108].
+* Houghton C, Sen K  (2008).  A new multineuron spike train metric. Neural Comput 20:1495-1511. [http://dx.doi.org/10.1162/neco.2007.10-06-350 doi:10.1162/neco.2007.10-06-350].
+* Houghton C, Kreuz T  (2012).  On the efficient calculation of van Rossum distances. Network 23:48-58.
+* Kreuz T, Haas JS, Morelli A, Abarbanel HDI, Politi A  (2007).  Measuring spike train synchrony. J Neurosci Methods 165:151-161. [http://dx.doi.org/10.1016/j.jneumeth.2007.05.031 doi:10.1016/j.jneumeth.2007.05.031].
+* Kreuz T, Chicharro D, Andrzejak RG, Haas JS, Abarbanel HDI  (2009).  Measuring multiple spike train synchrony. J Neurosci Methods 183:287-299. [http://dx.doi.org/10.1016/j.jneumeth.2009.06.039 doi:10.1016/j.jneumeth.2009.06.039].
+* Kreuz T, Chicharro D, Greschner M, Andrzejak RG  (2011).  Time-resolved and time-scale adaptive measures of spike train synchrony. J Neurosci Methods 195:92-106. [http://dx.doi.org/10.1016/j.jneumeth.2010.11.020 doi:10.1016/j.jneumeth.2010.11.020].
+* Kreuz T, Chicharro D, Houghton C, Andrzejak RG, Mormann F  (2013).  Monitoring spike train synchrony. JNeurophysiol. 109:1457-72. [http://dx.doi.org/10.1152/jn.00873.2012 doi:10.1152/jn.00873.2012].
+* Paiva ARC, Park I, Principe JC  (2009).  A reproducing kernel Hilbert space framework for spike train signal processing. Neural Computation 21:424-449. [http://dx.doi.org/10.1162/neco.2008.09-07-614 doi:10.1162/neco.2008.09-07-614].
+* Quian Quiroga  R, Kreuz T, Grassberger P  (2002).  Event synchronization: a simple and fast method to measure synchronicity and time delay patterns. Phys Rev E 66:041904. [http://dx.doi.org/10.1103/PhysRevE.66.041904 doi:10.1103/PhysRevE.66.041904].
+* Schrauwen B, Campenhout JV  (2007).  Linking non-binned spike train kernels to several existing spike train metrics. Neurocomputing 70:1247-1253. [http://dx.doi.org/10.1016/j.neucom.2006.11.017 doi:10.1016/j.neucom.2006.11.017].
+* van Rossum MCW  (2001).  A novel spike distance. Neural Comput 13:751-763. [http://dx.doi.org/10.1162/089976601300014321 doi:10.1162/089976601300014321].
+* Victor JD, Purpura KP  (1996).  Nature and precision of temporal coding in visual cortex: a metric-space analysis. J Neurophysiol 76:1310-1326.
+* Victor JD, Purpura KP  (1997).  Metric-space analysis of spike trains: theory, algorithms and application. Network 8:127-164. [http://dx.doi.org/10.1088/0954-898X/8/2/003 doi:10.1088/0954-898X/8/2/003].
+* Victor JD  (2005).  Spike train metrics. Current Opinion in Neurobiology 15:585-592. [http://dx.doi.org/10.1016/j.conb.2005.08.002 doi:10.1016/j.conb.2005.08.002].
+
+==Further reading==
+* Houghton C, Victor J. Measuring representational distancesthe spike-train metrics approach, in Visual population codes: Toward a common multivariate framework for cell recording and functional imaging, editors Kriegeskorte N, Kreima G, MIT Press, Boston MA, 2012.
+
+==Internal references==
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629. [http://dx.doi.org/10.4249/scholarpedia.1629 doi:10.4249/scholarpedia.1629].
+* Arkady Pikovsky and Michael Rosenblum (2007) [[Synchronization]]. Scholarpedia, 2(12):1459. [http://dx.doi.org/10.4249/scholarpedia.1459 doi:10.4249/scholarpedia.1459].
+* David Golomb (2007) [[Neuronal synchrony measures]]. Scholarpedia, 2(1):1347. [http://dx.doi.org/10.4249/scholarpedia.1347 doi:10.4249/scholarpedia.1347].
+* Thomas Kreuz (2011) [[Measures of spike train synchrony]]. Scholarpedia, 6(10):11934. [http://dx.doi.org/10.4249/scholarpedia.11934 doi:10.4249/scholarpedia.11934].
+* Thomas Kreuz (2011) [[Measures of neuronal signal synchrony]]. Scholarpedia, 6(12):11922. [http://dx.doi.org/10.4249/scholarpedia.11922 doi:10.4249/scholarpedia.11922].
+* Thomas Kreuz (2012) [[SPIKE-distance]]. Scholarpedia, 7(12):30652. [http://dx.doi.org/10.4249/scholarpedia.30652 doi:10.4249/scholarpedia.30652].
+* Nebojsa Bozanic, Mario Mulansky, Thomas Kreuz (2014) [[SPIKY]]. Scholarpedia, 9(12):32344. 
+
+[[Category:Computational neuroscience]]
+[[Category:Dynamical Systems]]
+[[Category:Synchronization]]
+[[Category:Network Dynamics]]
+[[Category:Signal_Analysis]]
+[[Category:Spiking Networks]]
+
+__AUTOLINKER{0}

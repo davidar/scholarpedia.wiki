@@ -1,0 +1,338 @@
+The Galerkin finite element method of lines is one of the most popular and powerful numerical techniques for solving transient partial differential equations of parabolic type. 
+The Galerkin finite element method
+of lines can be viewed as a separation-of-variables technique combined with a weak finite
+element formulation to discretize the problem in space. This leads to a stiff system of
+ordinary differential equations that can be integrated by available off-the-shelf implicit ordinary differential equations (ode)
+solvers based on implicit time-stepping schemes such as backward differentiation formulas (BDF) or implicit Runge-Kutta (IRK) methods.
+
+=A one-dimensional parabolic problem =
+The basic idea of the Galerkin finite element method of lines will be demonstrated on the following
+one-dimensional linear parabolic partial differential problem
+
+:<math>\label{1dproblem}
+\begin{cases}
+u_t(x,t) - (a(x) u_x(x,t) )_x + b(x) u(x,t) = f(x,t), \ x\in (0,1), \ 0 \le t \le T, \\
+u(x,0)=g(x), \ x\in (0,1), \\
+u(0,t)=u(1,t)=0, \ 0 \le t \le T,
+\end{cases}
+</math>
+
+
+where <math>a(x) >0</math> and <math>b(x) \ge 0 </math> on <math>[0,1]\ .</math>
+
+==Weak Galerkin formulation==
+
+A spatial weak formulation of the model problem is obtained by multiplying the parabolic
+equation \eqref{1dproblem} by a test function <math>v</math> in the Sobolev space <math>H_0^1\ ,</math> 
+integrating over (0,1) and
+integrating by parts to show that <math>u \in H_0^1 </math> satisfies
+
+:<math>\label{weakform}
+\begin{cases}
+(v,u_t(.,t)) + A(v,u(.,t)) = (v,f(.,t)), \ \forall \ v \in H_0^1, \ 0 \le t \le T,\\
+u(x,0)=g(x), \ x \in (0,1),
+\end{cases}
+</math>
+
+
+where
+
+:<math>
+(v,u(.,t)) = \int_0^1 v(x) u(x,t) dx, \ A(v,u(.,t)) = \int_0^1 [a(x) \frac{ {\rm d }v(x)}{{\rm
+d } x} u_x(x,t) + b(x) v(x)u(x,t)] dx .
+</math>
+
+==Semi-discretization==
+
+The semi-discrete Galerkin finite formulation consists of subdividing the domain (0,1) into
+<math>n</math> elements <math>\mathbf{I}_i = (x_i,x_{i+1}), \ i=0,1,\cdots,n </math> and constructing a
+finite-dimensional subspace <math>S_p^N\subset H_0^1\ .</math> Here <math>S_p^N </math> consists of piecewise
+p-degree polynomial functions spanned by a set of basis functions 
+<math>\phi_i, \ i=1,2,\cdots,N \ .</math> For instance, <math> N=n-1, </math> for piecewise linear finite elements.
+
+The semi-discrete Galerkin method consists of finding
+:<math>
+u_N(x,t) = \sum\limits_{i=1}^N c_i(t) \phi_i(x),
+</math>
+with time-dependent coefficients <math>c_i(t) \in \mathbb{R}</math> such that
+
+:<math>
+\begin{cases}
+(v_N,(u_{N})_t(.,t)) + A(v_N,u_N(.,t)) = (v_N,f(.,t)), \ \forall \ v_N \in S_p^N, \ 0 \le t \le T,\\
+(v_N, u_N(.,0)=(v_N,g), \ \forall v_N \in S_p^N.
+\end{cases}
+</math>
+
+Testing against <math>v_N = \phi_j, \ j=1,2,\cdots,N\ ,</math> leads to the following system of linear
+ordinary differential equations for <math>c_i, \ i=1, \cdots,N\ ,</math>
+
+:<math>\label{odesystem}
+\begin{cases}
+\sum\limits_{i=1}^N \dot{c}_i(\phi_j,\phi_i) + \sum\limits_{i=1}^N c_i A(\phi_j ,\phi_i) = (\phi_j,f(.,t)), \ j=1,2,\cdots,N, \ t \ge 0,\\
+\sum\limits_{i=1}^N c_i(0) (\phi_j, \phi_i)=(\phi_j,g), \ j=1,2,\cdots,N.
+\end{cases}
+</math>
+
+
+Other optimal approximations of the initial condition include the elliptic projection of
+<math>g(x)</math> onto <math>S_p^N</math> defined by the equation
+
+:<math>
+A(u_N(.,0),v_N) = A(g,v_N), \ \forall v_N \in S_p^N,
+</math>
+
+and the piecewise polynomial Lagrange interpolant of <math>g</math> defined by
+
+:<math>
+u_N(x,0) = \sum\limits_{i=1}^N g(x_i) \phi_i(x),
+</math>
+
+where <math>\phi_i</math> are finite element basis functions of Lagrange type, i.e.,
+<math>\phi_i(x_j)=\delta_{ij}\ .</math> Here <math>\delta_{ij}=1</math> if <math>i=j</math> and 0 otherwise.
+
+Let <math> \mathbf{c}(t) = [ c_1(t), c_2(t),\cdots,c_N(t)]^t\ ;</math> thus, the linear ordinary differential system \eqref{odesystem} may be
+written in matrix form as
+
+:<math>\label{odesys}
+\begin{cases}
+\mathbf{M} \dot{\mathbf{c}} + \mathbf{K} \mathbf{c}(t) = \mathbf{f}(t), \ 0 \le t \le T,\\
+\mathbf{M} \mathbf{c}(0) = \mathbf{g} ,
+\end{cases}
+</math>
+
+
+where the <math>N\times N</math> mass matrix <math>\mathbf M</math> and stiffness matrix <math>\mathbf K</math> defined by <math>M_{ij}=M_{ji} =
+(\phi_j, \phi_i)</math> and <math>K_{ij}=K_{ji} = A(\phi_j,\phi_i)</math> are symmetric positive definite. The
+vectors <math> {\mathbf f},\ {\mathbf g} \in \mathbb{R}^N </math> are defined by <math>f_j(t)= (\phi_j, f(.,t)) </math> and 
+<math>g_j=(\phi_j,g)\ .</math> 
+
+The initial-value problem \eqref{odesys} has a unique solution.
+
+The mass matrix <math>\mathbf{M} </math> may be replaced by a diagonal matrix using a low-order quadrature to
+approximate the <math>L^2</math> inner product, which is easier to invert. This new method is called lumped masses finite element method.
+
+==Time stepping==
+
+The ordinary differential systems obtained by discretizing parabolic partial differential equations are
+stiff with a wide disparity in time scales ranging between <math>\mathcal{O}(h^{-2})</math> and
+<math>\mathcal{O}(1)\ .</math> Such systems require the use of implicit and stable time-stepping methods
+such as backward differentiation formula, implicit Runge Kutta methods (Hairer et al. 1987, Hairer and Wanner 2010) or the popular second-order Crank-Nicolson
+method to avoid extremely small time steps.
+
+Temporal discretization is obtained by subdividing <math>[0,T]</math> into <math>m</math> steps of size <math>\Delta t =T/m </math> and setting <math>t_k = k \Delta t, \ k=0,1,\cdots,m \ .</math> Then, let <math>\mathbf{c}^k</math> denote an approximation of <math>\mathbf{c}(t_k)</math> and write the fully discrete solution at time level <math>t_k</math> as
+
+:<math>
+u_N^k (x) = \sum\limits_{i=1}^N c_i^k \phi_i(x).
+</math>
+
+The simplest backward differentiation formulas is the backward Euler method  which yields 
+
+:<math>\label{backwardeuler}
+\begin{cases}
+\mathbf{c}^0 = \mathbf{M}^{-1} \mathbf{g}, \\
+\mathbf{M} \frac{\mathbf{c}^{k+1} - \mathbf{c}^{k}} {\Delta t } + {\mathbf K}  {\mathbf c}^{k+1} = 
+\mathbf{f}(t_{k+1}), \ \ k \ = \ 0,1,\cdots,m-1, \\
+\end{cases}
+</math>
+
+
+while the Crank-Nicolson method leads to
+
+:<math>\label{cranknicolson}
+\begin{cases}
+\mathbf{c}^0 = \mathbf{M}^{-1} \mathbf{g}, \\
+\left ( \frac{\mathbf{M}}{\Delta t} +  \frac{\mathbf{K}}{2} \right )\mathbf{c}^{k+1} = \left ( \frac{\mathbf{M}}{\Delta t} -
+\frac{\mathbf{K}}{2} \right ) \mathbf{c}^k  + \mathbf{f}(\frac{t_{k+1}+t_{k}}{2}), \ \ k \ = \ 0,1,\cdots,m-1.
+\end{cases}
+</math>
+
+
+Both methods require the solution of a linear algebraic system at each step to compute <math>\mathbf{c}^{k+1}\ .</math>
+
+The discontinuous Galerkin method in time is stable and equivalent to implicit Radau
+Runge-Kutta methods (Karakashian 1998). Thus, it may be applied as a time-stepping method to
+solve the ode system \eqref{odesys}.
+
+==An example== 
+
+Here we use a uniform mesh with <math>h=1/n\ ,</math> <math>x_i =i h, \ i=0,1,\cdots,n</math> and construct a piecewise linear basis <math>\phi_i, \ i=1,\cdots,n-1,</math> for <math>S_1^{n-1}\ .</math> A basis function <math>\phi_i</math> is defined below with its graph
+shown in  <figref>Basis.jpg</figref>.
+
+[[Image:basis.jpg|thumb|150px|right|basis|A piecewise linear basis function <math>\phi_i\ .</math>]]
+
+:<math>
+\phi_i(x) = \begin{cases} \frac{ x-x_{i-1}}{h}, &   x_{i-1} \le x \le x_i, \\
+\frac{ x_{i+1}-x}{h}, &   x_{i} \le x \le x_{i+1}, \\
+0, & elsewhere.
+\end{cases}
+</math>
+
+If <math> a=1, b=0</math> and <math>f =0\ ,</math>
+
+:<math> 
+\mathbf{M} = \frac{h}{6}\begin{bmatrix}
+4 & 1 & 0 & \cdots & 0  \\
+1 & 4 & 1 & \ddots & 0  \\
+0 & 1 & 4 & \ddots & 0  \\
+\vdots & \ddots & \ddots  & \ddots & 1  \\
+ 0     &  \cdots& 0 & 1 &  4
+\end{bmatrix}, \quad
+\mathbf{K} = \frac{1}{h}
+\begin{bmatrix}
+ 2 & -1 &  0 & \cdots & 0 \\
+-1 &  2 & -1 & \ddots & 0 \\
+ 0 & -1 &  2 & \ddots & 0  \\
+\vdots & \ddots & \ddots  & \ddots & -1 \\
+ 0     & \cdots & 0 & -1&  2
+\end{bmatrix}, \quad
+\mathbf{F} = \mathbf{0}, \ \mathbf{c}^0 = \begin{bmatrix} g(x_1) \\ g(x_2) \\ g(x_3) \\ \vdots \\ g(x_{n-1})
+\end{bmatrix}.
+</math>
+
+Instead of <math>\mathbf M\ ,</math> one may use the diagonal lumped mass matrix, <math>\mathbf M=h\mathbf I\ ,</math> obtained using the
+2-point Gauss-Lobatto quadrature with <math>\xi=[-1,1]</math> and weights <math>w=[1,1]\ .</math>
+
+=Multidimensional problems=
+
+A Galerkin finite element method for multi-dimensional parabolic problems is derived in a
+similar manner, as illustrated on the following model problem:
+
+:<math>\label{multidimension}
+\begin{cases}
+u_t(\mathbf{x},t)=\Delta u (\mathbf{x},t)+f({\mathbf{x}},t), \quad ({\mathbf x},t) \in \Omega\times[0,T],\\
+u(\mathbf{x},t) = 0, \quad (\mathbf{x},t) \in \partial \Omega \times [0,T],\\
+u(\mathbf{x},0) = g(\mathbf{x}) , \qquad \mathbf{x} \in \Omega,
+\end{cases}
+</math>
+
+
+where <math>\Omega \subset \mathbb{R}^d \ .</math>
+
+The domain <math>\Omega </math> is partitioned into a regular mesh consisting of triangular or rectangular
+elements (in two dimensions) and tetrahedral or hexahedral elements in three dimensions. We
+apply the standard procedure to construct a finite-dimensional subspace <math>S_p^N</math> of <math>H_0^1</math> spanned by a piecewise p-degree polynomial finite element basis <math>\phi_i(\mathbf{x}), \ i=1,2,\cdots,N,</math> developed for elliptic problems; see (Axelson and Barker 2006, Baker et al. 1981).
+
+The semi-discrete Galerkin finite element problem  consists of finding
+
+:<math>
+u_N(\mathbf{x},t) = \sum\limits_{i=1}^N c_i(t) \phi_i(\mathbf{x}),
+</math>
+
+such that
+
+:<math>
+\begin{cases}
+(v_N,(u_{N})_t(.,t)) + A(v_N,u_N(.,t)) = (v_N,f(.,t)), \ \forall \ v_N\in S_p^N, \ t \ge 0,\\
+(v_N, u_N(.,0)=(v_N,g), \ \forall \ v_N \in S_p^N,
+\end{cases}
+</math>
+
+where
+
+:<math>
+(v,u(.,t))= \int_{\Omega} v(\mathbf{x}) u(\mathbf{x},t) d \mathbf{x}, \ A(v,u(.,t)) = \int_{\Omega} [ \nabla v(\mathbf{x})]^t
+\nabla u (\mathbf{x},t) d\mathbf{x}.
+</math>
+
+Testing against <math>v_N = \phi_j, \ j=1,2,\cdots,N</math> yields a system of differential equations of
+the form \eqref{odesys}.
+
+Again, an implicit time-stepping method should be used to integrate the ordinary differential
+system in time.
+
+=A priori error estimates=
+
+If the exact solution has enough smoothness so that the terms appearing in the
+right-hand side of the error bounds given below are finite and if <math>h_k</math> denotes the diameter of
+element <math>\Delta_k</math> and <math>h= \max\limits_k h_k \ ,</math> then the following 
+''a priori'' error
+estimates on a family of regular meshes hold.
+
+==Semi-discrete errors==
+There are well known optimal ''a priori'' error estimates for the semi-discrete
+solution in the <math>L^2</math> norm as in (Thomee 2006).
+
+The error between the true and the semi-discrete solutions in the <math>L^2</math> norm is bounded as:
+
+:<math>
+|| u(.,t)-u_N(.,t)|| \leq || g -u_N(.,0)||+ C h^{p+1} ( || g ||_{p+1} + \int_0^t
+||u_t(.,\tau)||_{p+1} d\tau ), \ 0 \le t \le T,
+</math>
+
+where <math> || \cdot || </math> and <math>|| \cdot ||_{s}\ ,</math> respectively, 
+denote <math>L^2</math> and <math>H^s</math> Sobolev norms. Here
+and in all the estimates below, <math>C </math> is a generic positive constant independent of <math>h\ .</math>
+
+The error between the gradients of the true and the semi-discrete solutions in the <math>L^2</math> norm
+is bounded as:
+
+:<math>
+||\nabla u(.,t)-\nabla u_N(.,t)|| \leq C || \nabla u_N(.,0)-\nabla g || 
+</math>
+:<math>
++ C h^{p} \left ( || g ||_{p+1} + ||u(.,t)||_{p+1} + [\int_0^t ||u_t(.,\tau)||_p^2 d \tau ]^{1/2} \right ), \ 0 \leq t \leq T.
+</math>
+
+For smooth solutions and optimal approximations of initial conditions the semi-discrete
+error is bounded by
+:<math>
+|| (u -u_h) (.,t)|| + h || (\nabla u - \nabla u_h)(.,t)|| \le C(u) h^{p+1}.
+</math>
+
+If in addition the mesh is quasi-uniform, the error between the true and the semi-discrete solutions in the <math>L^\infty</math> norm for linear
+elements, <math>p=1\ ,</math> is almost optimal and is given by
+
+:<math>
+\max\limits_{t \in [0, T]} || u(.,t - u_N(.,t) ||_{L_\infty} \leq C (1 + log(\frac{1}{h})) h^2
+\max\limits_{t \in [0,T]} || u(.,t)||_{W^2_\infty}.
+</math>
+
+==Fully discrete errors==
+Using the backward Euler time-stepping scheme, the error between the true solution and the
+fully discrete solution in the <math>L^2</math> norm can be bounded as
+
+:<math>
+|| u(.,t_k) - u_N^k || \le C(u) (h^{p+1} + \Delta t), \ C(u) >0.
+</math>
+
+The <math>L^2</math> error between the true solution and the fully discrete solution with linear finite
+elements, <math>p=1\ ,</math> and the Crank-Nicolson method is given as
+
+:<math>
+|| u(.,t_k) - u_N^k || \le C(u) (h^{p+1} + \Delta t ^2), \ C(u) >0.
+</math>
+
+== References ==
+
+* O. Axelsson and V.B. Barker., Finite Element Solution of Boundary Value Problems, SIAM, Philadelphia, (2001).
+* E.B. Baker, G.F. Carey and J.T. Oden, Finite Elements, An Introduction, Volume I, Prentice Hall, Engelwood Cliffs, New Jersey, (1981).
+* E. Hairer, S. P. Norsett and G. Wanner, Solving Ordinary Differential Equations I, Nonstiff Problems, Springer Verlag, Berlin, (1987).
+* E. Hairer and G. Wanner, Solving Ordinary Differential Equations I, Stiff and Differential-Algebraic Problems, Springer Verlag, Berlin, (2010).
+* O. Karashian and C. Makridakis, A space-time finite element method for the nonlinear Schrodinger equation: The discontinuous Galerkin method, Mathematics of Computation, 67, pp. 479-499. (1998).
+* V. Thomee, Galerkin Finite Element Methods for Parabolic Problems, Springer Verlag, Berlin, (2006).
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Bill Gear (2007) [[Backward differentiation formulas]]. Scholarpedia, 2(8):3162.
+
+* J. Tinsley Oden (2010) [[Finite element method]]. Scholarpedia, 5(5):9836.
+
+* Andrei D. Polyanin, William E. Schiesser, Alexei I. Zhurov (2008) [[Partial differential equation]]. Scholarpedia, 3(10):4605.
+
+* John Butcher (2007) [[Runge-Kutta methods]]. Scholarpedia, 2(9):3147.
+
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+* Lawrence F. Shampine and Skip Thompson (2007) [[Stiff systems]]. Scholarpedia, 2(3):2855.
+
+
+== See also ==
+''(pending)''
+
+Prof. Slimane Adjerid accepted the invitation on 21 September 2009 (self-imposed deadline: 21 March 2010). 
+
+
+
+[[Category:Numerical Analysis]]
+[[Category:Multiple Curators]]

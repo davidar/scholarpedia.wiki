@@ -1,0 +1,722 @@
+<br>
+
+<center><font size="4">Method of Lines, Part I: Basic Concepts</font> </center>
+
+The '''method of lines''' (MOL) is a general procedure for the solution of time dependent partial differential equations (PDEs). First we discuss the basic concepts, then in [[Method_of_Lines/Example_Implementation|Part II]], we follow on with an example implementation.
+<br><br>
+
+== Some PDE Basics  ==
+
+Our physical world is most generally described in scientific and engineering terms with respect to three-dimensional space and time which we abbreviate as spacetime. PDEs provide a mathematical description
+of physical spacetime, and they are therefore among the most widely used forms of mathematics. As a
+consequence, methods for the solution of PDEs, such as the MOL ([[#Schiesser1991|Schiesser, 1991]]; [[#SchiesserGriffiths2009|Schiesser and Griffiths, 2009]]; [[#GriffithsSchiesser2011|Griffiths and Schiesser, 2011]]), are of broad interest in science and engineering.
+
+As a basic illustrative example of a PDE, we consider
+
+:<math>\label{eq1}
+\frac{\partial u}{\partial t}=D\frac{\partial ^2 u}{\partial x^2}   
+</math>
+
+
+where
+
+* <math>u</math> dependent variable (dependent on <math>x</math> and <math>t</math>)
+* <math>t</math> independent variable representing time
+* <math>x</math> independent variable representing one dimension of three-dimensional space
+* <math>D</math> real positive constant, explained below
+
+Note that eq. \eqref{eq1} has two independent variables, <math>x</math> and <math>t</math> which is the reason it is classified as a PDE (any differential equation with ''more than one independent variable is a PDE''). A differential equation with only one independent variable is generally termed an ''ordinary differential equation (ODE)''; we will consider ODEs later as part of the MOL.
+
+Eq. \eqref{eq1} is termed the ''diffusion equation'' or ''heat equation''. When applied to heat transfer, it is ''Fourier's second law''; the dependent variable <math>u</math> is temperature and <math>D</math> is the ''thermal diffusivity''. When eq. \eqref{eq1} is applied to mass diffusion, it is ''Fick's second law''; <math>u</math> is mass concentration and <math>D</math> is the ''coefficient of diffusion or the diffusivity''.
+
+<math> \frac{\partial u}{\partial t}</math> is the partial derivative of <math>u</math> with respect to <math>t</math> (<math>x</math> is held constant when taking this partial derivative,
+which is why partial is used to describe this derivative). Eq. \eqref{eq1} is ''first order in'' <math>t</math> since the highest order
+partial derivative in <math>t</math> is first order; it is ''second order in'' <math>x</math> since the highest order partial derivative in <math>x</math> is second
+order. Eq. \eqref{eq1} is ''linear or first degree'' since all of the terms are to the first power (note that order and
+degree can be easily confused).
+
+== Initial and Boundary Conditions ==
+Before we consider a solution to eq. \eqref{eq1}, we must specify some auxiliary conditions to complete the statement of the PDE problem. The number of required auxiliary conditions is determined by the ''highest order derivative in each independent variable''. Since eq. \eqref{eq1} is
+first order in <math>t</math> and second order in <math>x\ ,</math> it requires one auxiliary condition in <math>t</math> and two auxiliary conditions
+in <math>x\ .</math> To have a complete [[well-posedness | well-posed]] problem, some additional conditions may have to be included; for example, that specify valid ranges for coefficients ([[#Kreiss2004|Kreiss and Lorenz, 2004]]). However, this is a more advanced topic and will not be developed further here. <br> <br>
+<math>t</math> is termed an ''initial value variable'' and therefore requires ''one initial condition (IC)''. It is an initial value variable since it starts at an initial value, <math>t_0\ ,</math> and moves forward over a ''finite interval'' <math> t_0 \leq t \leq t_f </math> or a ''semi-infinite interval'' <math> t_0 \leq t \leq  \infty </math> without any additional conditions being imposed. Typically in a PDE
+application, the initial value variable is time, as in the case of eq. (1).
+
+
+<math>x</math> is termed a ''boundary value variable'' and therefore requires 
+''two boundary conditions (BCs)''.  It is a boundary value variable since it varies over a ''finite interval'' <math> x_0 \leq x \leq x_f \ ,</math> a ''semi-infinite interval'' 
+<math> x_0 \leq x \leq \infty </math> or a ''fully infinite interval''  <math> -\infty \leq x \leq \infty \ ,</math> and at ''two different values of'' <math> x \ ,</math> conditions are imposed on <math> u </math> in eq. (1).  Typically, the two values of
+<math> x </math> correspond to boundaries of a physical system, and hence the name ''boundary conditions''.
+
+
+As examples of auxiliary conditions for eq. (1) (there are other possibilities),
+
+* An IC could be
+:<math>\label{eq2}
+u(x,t=0) = u_0 
+</math>
+
+where <math> u_0</math> is a given function of <math> x </math> .
+
+* Two BCs could be
+:<math>\label{eq3a}
+u(x=x_0,t) = u_b   
+</math>
+
+
+:<math>\label{eq3b}
+\frac{\partial u(x=x_f,t)}{\partial x} = 0  
+</math>
+
+where <math>u_b</math> is a given boundary (constant) value of <math>u</math> for all <math> t </math>. Another common possibility is where the initial condition is given as above and the boundary conditions are <math>u_0\left( x=x_0,t\right) = f_0 \left(t \right)</math> and <math>u\left( x=x_f,t \right) = f_b \left( t \right) </math>. Discontinuities at the boundaries, produced for example, by differences in initial and boundary conditions at the boundaries, can cause computational difficulties, particularly for hyperbolic problems.
+
+
+BCs can be of three types:
+
+# If the dependent variable is specified, as in BC \eqref{eq3a}, the BC is termed ''Dirichlet''.
+# If the derivative of the dependent variable is specified, as in BC \eqref{eq3b}, the BC is termed ''Neumann''.
+# If both the dependent variable and its derivative appear in the BC, it is termed a ''BC of the third type'' or a ''Robin BC''.
+
+== Types of PDE Solutions ==
+
+Eqs. \eqref{eq1}, \eqref{eq2}, \eqref{eq3a} and \eqref{eq3b} constitute a complete PDE problem and we can now consider what we mean
+by a solution to this problem.  Briefly, the solution of a PDE problem is a ''function that defines the dependent variable as a function of the independent variables'', in this case <math>u(x,t)\ .</math>  In other words, we seek a function
+that when substituted in the PDE and all of its auxiliary conditions,  satisfies simultaneously all of these equations.
+
+The solution can be of two types:
+
+# If the solution is an actual mathematical function, it is termed an ''analytical solution''. While analytical solutions are the ''gold standard'' for PDE solutions in the sense that they are exact, they are also generally difficult to derive mathematically for all but the simplest PDE problems (in much the same way that solutions to nonlinear algebraic equations generally cannot be derived mathematically except for certain classes of nonlinear equations).
+# If the solution is in numerical form, e.g., <math>u(x,t)</math> tabulated numerically as a function of <math>x</math> and <math>t\ ,</math> it is termed a ''numerical solution''. Ideally, the numerical solution is simply a numerical evaluation of the analytical solution.  But since an analytical solution is generally unavailable for realistic PDE problems in science and engineering, the ''numerical solution is an approximation to the analytical solution'', and our expectation is that it represents the analytical solution with good accuracy. However, numerical solutions can be computed with modern-day computers for very complex problems, and they will generally have good accuracy (even though this cannot be established directly by comparison with the analytical solution since the latter is usually unknown).
+
+The focus of the MOL is ''the calculation of accurate numerical solutions''.
+
+== PDE Subscript Notation ==
+
+Before we go on to the general classes of PDEs that the MOL can handle, we briefly discuss an alternative notation for PDEs.  Instead of writing the partial derivatives 
+as in eq. \eqref{eq1}, we adopt a ''subscript notation''
+that is easier to state and bears a closer resemblance to the associated computer coding.  For example, we can write eq. \eqref{eq1} as
+:<math>\label{eq4}
+u_t=Du_{xx}
+</math>
+
+where, for example, <math>u_t </math> is subscript notation for <math> \frac{\partial u}{\partial t}\ .</math>  
+In other words, a partial derivative is represented as the dependent variable with a subscript that defines the independent variable.  For a derivative that is of order <math>n\ ,</math> 
+the independent variable is repeated <math>n</math> times, e.g., for eq. \eqref{eq1},
+<math>u_{xx} </math> represents <math> \frac{\partial ^2 u}{\partial x^2}\ .</math>
+
+== A General PDE System ==
+
+Using the subscript notation, we can now consider some general PDEs.  For example, a general PDE first order in <math>t</math> can be considered 
+:<math>\label{eq5}
+\overline{u}_t=\overline{f}(\overline{x},t,\overline{u},\overline{u}_{\overline{x}},
+\overline{u}_{\overline{xx}},\ldots) 
+</math>
+
+where an overbar (overline) denotes a vector.  For example, <math>\overline{u}</math> denotes a vector of <math>n</math> dependent variables
+:<math> 
+\overline{u}=(u_1,u_2,\ldots ,u_n)^T
+</math>
+i.e., a system of <math>n</math> simultaneous PDEs.  
+Similarly, <math>\overline{f}</math> denotes an <math>n</math> vector of derivative functions
+:<math> 
+\overline{f}=(f_1,f_2,\ldots ,f_n)^T
+</math>
+where <math>T</math> denotes a ''transpose'' (here a row vector is transposed to a column vector).
+Note also that <math>\overline{x}</math> is a vector of spatial coordinates, so that, for example, in ''Cartesian coordinates'' <math>\overline{x}=(x,y,z)^T</math> while 
+in ''cylindrical coordinates'' <math>\overline{x}=(r,\theta,z)^T\ .</math>  Thus, eq. \eqref{eq5} can represent PDEs in one, two and three spatial dimensions.
+
+Since eq. \eqref{eq5} is first order in <math>t\ ,</math> it requires one initial condition
+:<math>\label{eq6}
+\overline{u}(\overline{x},t=0)=\overline{u}_0(\overline{x},\overline{u},\overline{u}_{\overline{x}},
+\overline{u}_{\overline{xx}},\ldots)  
+</math>
+
+where <math>\overline{u}_0</math> is an <math>n</math>-vector of initial condition functions
+:<math>\label{}
+\overline{u}_0=(u_{10},u_{20},\ldots ,u_{n0})^T
+</math>
+
+The derivative vector <math>\overline{f}</math> of eq. \eqref{eq5} includes functions of various spatial derivatives, <math>(\overline{u},\overline{u}_{\overline{x}},\overline{u}_{\overline{xx}},\ldots)\ ,</math> 
+and therefore we cannot state a priori the required number of BCs.  For example, if the highest order derivative in <math>\overline{x}</math> in all of the derivative functions is second order, then we require <math>2\times n </math> BCs for each of the spatial independent variables, e.g., <math>2\times 2\times n</math> for a 2D PDE system, <math>2\times 3\times n </math> BCs for a 3D PDE system.
+
+We state the general BC requirement of eq. \eqref{eq5} as
+:<math>\label{eq7}
+\overline{f}_b(\overline{x}_b,\overline{u},
+\overline{u}_{\overline{x}},\overline{u}_{\overline{xx}},\ldots,t)=0 
+</math>
+
+where the subscript <math>b</math> denotes ''boundary''.  The vector of boundary condition functions, <math>\overline{f}_b</math>
+has a length (number of functions) determined by the highest order 
+derivative in <math>\overline{x}</math> in each PDE (in eq. \eqref{eq5} ) as discussed previously.
+
+== PDE Geometric Classification ==
+Eqs. \eqref{eq5}, \eqref{eq6} and \eqref{eq7} constitute a general PDE system to which the MOL can be applied.  Before proceeding to
+the details of how this might be done, we need to discuss the three basic forms of the PDEs as classified geometrically. This ''geometric classification'' can be done rigorously if certain mathematical forms of the functions in
+eqs. \eqref{eq5}, \eqref{eq6} and \eqref{eq7} are assumed.  However, we will adopt a somewhat more descriptive (less rigorous but more
+general) form of these functions for the specification of the three geometric classes.
+
+If the derivative functions in eq. \eqref{eq5} contain ''only first 
+order derivatives in'' <math>\overline{x}\ ,</math> the PDEs are classified
+as ''first order hyperbolic''. As an example, the equation
+:<math>\label{eq8}
+u_t+vu_x=0 
+</math>
+
+is generally called the ''linear advection equation''; in physical applications, <math>v</math> is a linear or flow velocity.  Although eq. \eqref{eq8} is possibly the simplest PDE, this simplicity is deceptive in the sense that it can be very difficult to integrate numerically since it ''propagates discontinuities, a distinctive feature of first order hyperbolic PDEs''.
+
+Eq. \eqref{eq8} is termed a ''conservation law'' since it expresses conservation of ''mass, energy or momentum'' under the conditions for which it is derived, i.e., 
+the ''assumptions on which the equation is based''. Conservation laws are a bedrock of PDE mathematical models in science and engineering, and an extensive literature pertaining to their solution, both analytical and numerical, has evolved over many years.
+
+An example of a ''first order hyperbolic system'' (using the notation
+<math>u_1 \Rightarrow u, u_2 \Rightarrow v</math>) is
+:<math>\label{eq9a}
+u_t=v_x  
+</math>
+
+:<math>\label{eq9b}
+v_t=u_x 
+</math>
+
+Eqs. \eqref{eq9a} and \eqref{eq9b} constitute a system of ''two linear, constant coefficient, first order hyperbolic PDEs''.
+
+Differentiation and algebraic substitution can occasionally be used to eliminate some dependent variables in systems of PDEs.  For example, if eq. \eqref{eq9a} is differentiated with respect to <math>t</math> and eq. \eqref{eq9b} is differentiated
+with respect to <math>x</math>
+:<math>
+u_{tt}=v_{xt}
+</math> 
+:<math>
+v_{tx}=u_{xx}
+</math>
+we can then eliminate the mixed partial derivative between these two equations 
+(assuming <math>v_{xt}</math> in the first equation equals <math>v_{tx}</math> in the second equation) to obtain
+:<math>\label{eq10}
+u_{tt}=u_{xx}  
+</math>
+
+Eq. \eqref{eq10} is the ''second order hyperbolic wave equation''.
+
+If the derivative functions in eq. \eqref{eq5} contain ''only 
+second order derivatives in'' <math>\overline{x}\ ,</math> the PDEs
+are classified as ''parabolic''. Eq. \eqref{eq1} is an example of a parabolic PDE. 
+
+Finally, if a PDE ''contains no derivatives in'' <math>t</math> 
+(e.g., the LHS of eq. \eqref{eq5} is zero) it is classified as ''elliptic''. As an example,
+:<math>\label{eq11}
+u_{xx}+u_{yy}=0  
+</math>
+
+is ''Laplace's equation'' where <math>x</math> and <math>y</math> are spatial independent 
+variables in Cartesian coordinates.  Note that
+with no derivatives in <math>t\ ,</math> ''elliptic PDEs require no ICs'', i.e., they are entirely boundary value PDEs.
+
+PDEs with ''mixed geometric characteristics'' are possible, and in fact, are quite common in applications.  For example, the PDE
+:<math>\label{eq12}
+u_t=-u_{x}+u_{xx}  
+</math>
+
+is ''hyperbolic-parabolic''.  Since it frequently models convection (hyperbolic) through 
+the term <math>u_{x}</math> and diffusion (parabolic) through the term <math>u_{xx}\ ,</math> 
+it is generally termed a ''convection-diffusion equation''.
+If additionally, it includes a function of the dependent variable <math>u</math> such as
+:<math>\label{eq13}
+u_t=-u_{x}+u_{xx}+f(u)  
+</math>
+
+then it might be termed a ''convection-diffusion-reaction equation'' 
+since <math>f(u)</math> typically models the rate of a chemical reaction.  
+If the function depends only the independent variables, i.e.,
+:<math>\label{eq14}
+u_t=-u_{x}+u_{xx}+g(x,t)  
+</math>
+
+the equation could be labeled an ''inhomogeneous PDE''.
+
+This discussion clearly indicates that PDE problems come in an infinite variety, depending, for example, on linearity, types of coefficients (constant, variable), coordinate system, geometric classification (hyperbolic, elliptic, parabolic), number
+of dependent variables (number of simultaneous PDEs), number of independent variables (number of dimensions), type of BCs, smoothness of the IC, etc., so it might seem impossible to formulate numerical procedures with any generality that can address a relatively broad spectrum of PDEs.  But in fact, the MOL provides a surprising degree of generality,
+although the success in applying it to a new PDE problem depends to some extent on the experience and inventiveness of
+the analyst, i.e., MOL is not a single, straightforward, clearly defined approach to PDE problems, but rather, is a general
+concept (or philosophy) that requires specification of details for each new PDE problem.  We now proceed to illustrate the
+formulation of a MOL numerical algorithm with the caveat that this will not be a general discussion of MOL as it might be applied
+to any conceivable PDE problem.
+
+== Elements of the MOL ==
+The basic idea of the MOL is to ''replace the spatial (boundary value) derivatives in the PDE with algebraic approximations''.  Once this is done, the spatial derivatives are no longer stated  explicitly in terms of the spatial independent variables.  Thus, in effect ''only the initial value variable, typically time in a physical problem, remains''.  In other words, with only one remaining independent variable, we have a ''system of ODEs
+that approximate the original PDE.  ''The challenge, then, is to formulate the approximating system of ODEs''.  Once this is done, we can apply any integration algorithm for initial value ODEs to compute an approximate numerical solution to the PDE.  Thus, one of the salient 
+features of the MOL is the use of ''existing, and generally well established, numerical methods for ODEs''.
+
+
+To illustrate this procedure, we consider the MOL solution of eq. \eqref{eq8}.  
+First we need to replace the spatial derivative <math>u_{x}</math> with an algebraic approximation.  In this case we will use a ''finite difference (FD)'' such as
+:<math>\label{eq15}
+u_x \approx \frac{u_{i}-u_{i-1}}{\Delta x} 
+</math>
+
+where <math>i</math> is an ''index designating a position along a grid in'' <math>x</math>
+''and'' <math>\Delta x</math> ''is the spacing in'' <math>x</math> ''along the grid'', assumed constant for the time being.
+Thus, for the left end value of <math>x\ ,</math> <math>i=1\ ,</math> and for the right end value of <math>x\ ,</math> <math>i=M\ ,</math> i.e., the grid in <math>x</math> has <math>M</math>
+points.  Then the MOL approximation of eq. \eqref{eq8} is
+:<math>\label{eq16}
+\frac{du_i}{dt} = -v\frac{u_{i}-u_{i-1}}{\Delta x}, \qquad 1 \leq i \leq M  
+</math>
+
+Note that eq. \eqref{eq16} is written as an ODE since there is now ''only one independent variable'', <math>t\ .</math>  Note also that eq. \eqref{eq16} represents a system of <math>M</math> ODEs.
+
+This transformation of a PDE, eq. \eqref{eq8}, to a system of ODEs, eqs.
+\eqref{eq16}, illustrates the essence of the MOL, namely, the
+replacement of the spatial derivatives, in this case
+<math>u_x\ ,</math> so that the solution of a system of ODEs approximates the solution of the 
+original PDE. Then, to compute the solution of the PDE, we
+compute a solution to the approximating system of ODEs.  But
+before considering this integration in <math>t\ ,</math> we have to
+complete the specification of the PDE problem.  Since eq. \eqref{eq8} is
+first order in <math>t</math> and first order in <math>x\ ,</math>
+it requires one IC and one BC. These will be taken as
+
+:<math>\label{eq17a}
+u(x,t=0) =f(x) 
+</math>
+
+:<math>\label{eq17b}
+u(x=0,t) = g(t)
+</math>
+
+
+Since eqs. \eqref{eq16} constitute <math>M</math> initial value ODEs,
+<math>M</math> initial conditions are required and from eq. \eqref{eq17a},
+these are 
+:<math>\label{eq18a}
+u(x_i,t=0) = f(x_i),\quad 1 \leq i \leq M
+</math>
+
+Also, application of BC \eqref{eq17b} gives for grid point <math> i=1</math> 
+:<math>\label{eq18b}
+u(x_1,t) = g(t), \quad t \ge 0 
+</math>
+
+Eqs. \eqref{eq16}, \eqref{eq18a} and \eqref{eq18b} now constitute the complete MOL approximation of eq. \eqref{eq8} subject to eqs. \eqref{eq17a} and \eqref{eq17b}.  
+The solution of this ODE system gives the <math>M</math> functions 
+:<math>\label{eq19}
+u_{1}(t),u_{2}(t), \ldots u_{M-1}(t),u_{M}(t)   
+</math>
+
+that is, an approximation to <math>u(x,t)</math> at the grid points
+<math> i=1,2, \ldots M\ .</math>
+
+Before we go on to consider the numerical integration of the
+approximating ODEs, in this case eqs. \eqref{eq16}, we briefly consider
+further the FD approximation of eq. \eqref{eq15}, which can be written as
+:<math>\label{eq20}
+u_x \approx \frac{u_{i}-u_{i-1}}{\Delta x}+O(\Delta x)
+</math>
+
+where <math>O(\Delta x)</math> denotes ''of order''
+<math>\Delta x\ ,</math> that is, ''the truncation error'' (from a truncated Taylor series) of the approximation of eq. \eqref{eq16} is '' proportional to'' <math>\Delta x</math> (varies linearly with <math>\Delta x</math>); thus eq. \eqref{eq20} is also termed a '' first order'' FD (since <math>\Delta x</math> is to the first power in the order or truncation error term).
+
+Note that the numerator of eq. \eqref{eq15}, <math>u_{i}-u_{i-1}\ ,</math> is
+a difference in two values of <math>u\ .</math> Also, the denominator
+<math>\Delta x</math> remains finite (nonzero).  Hence the name ''
+finite difference (and it is an approximation because of the
+truncated Taylor series, so a more complete description is '' first order'' finite difference approximation). In fact, in the limit
+<math>\Delta x \rightarrow 0</math> the approximation of eq. \eqref{eq15}
+becomes '' exactly the derivative''. However, in a practical
+computed-based calculation, <math>\Delta x</math> remains finite,
+so eq. \eqref{eq15} remains an approximation.
+
+
+Also, eq. \eqref{eq8} typically describes the flow of a physical quantity
+such as concentration of a chemical species or temperature,
+represented by <math>u\ ,</math> from left to right with respect to
+<math>x</math> with velocity <math>v\ .</math>  Then, using the FD
+approximation of eq. \eqref{eq20} at <math>i</math> involves
+<math>u_i</math> and <math>u_{i-1}\ .</math> In a flowing system,
+<math>u_{i-1}</math> is to the left (in <math>x</math>) of
+<math>u_i</math> or is '' upstream'' or '' upwind'' of
+<math>u_i</math> (to use a nautical analogy). Thus, eq. \eqref{eq20} is
+termed a '' first order upwind FD approximation''. Generally, for
+strongly convective systems such as modeled by eq. \eqref{eq8}, '' some form
+of upwinding is required in the numerical solution of the
+descriptive PDEs; we will look at this requirement further in the
+subsequent discussion.
+
+== ODE Integration within the MOL ==
+We now consider briefly the numerical integration of the <math>M</math> ODEs of eqs. \eqref{eq16}.  
+If the derivative <math>\frac{du_i}{dt}</math> is approximated by a first order FD
+:<math>\label{eq21}
+\frac{du_i}{dt} \approx \frac{u_{i}^{n+1}-u_{i}^{n}}{\Delta t}+O(\Delta t)  
+</math>
+
+where <math>n</math> is an index for the variable <math> t </math> (<math> t </math> moves forward in steps denoted or indexed by <math>n</math>), then a FD remains an approximation to the derivative of eq. \eqref{eq16} is
+:<math> 
+\frac{u_i^{n+1}-u_i^n}{\Delta t} = -v\frac{u_{i}^n-u_{i-1}^n}{\Delta x}
+</math>
+or solving for <math>u_i^{n+1}\ ,</math>
+:<math>\label{eq22}
+u_i^{n+1}=u_i^n-(v\Delta t/\Delta x)(u_{i}^n-u_{i-1}^n), i = 1, 2, \ldots M   
+</math>
+
+Eq. \eqref{eq22} has the important characteristic that it gives <math>u_i^{n+1}</math> 
+'' explicitly'', that is, we can solve for the solution
+at the advanced point in <math>t\ ,</math> <math>n+1\ ,</math> from the solution at the base point <math>n\ .</math>  
+In other words, explicit numerical integration of eqs. \eqref{eq16} is by the ''forward FD'' 
+of eq. \eqref{eq21}, and this procedure is generally termed the ''forward Euler method'' which is 
+the most basic form of ODE integration.
+
+While the explicit form of eq. \eqref{eq22} is computationally convenient, it has a possible limitation.  
+If the time step <math>\Delta t</math> is ''above a critical value, the calculation becomes unstable'', which is 
+manifest by successive changes in the dependent variable, <math>\Delta u = u_i^{n+1}-u_i^{n}\ ,</math> becoming larger and eventually unbounded as the calculation moves forward in <math>t</math> (for increasing <math>n</math>).  
+In fact, for the solution of eq. \eqref{eq8} by the method of eq. \eqref{eq22} to remain stable, the dimensionless group <math>(v\Delta t/\Delta x)\ ,</math> which is called 
+the ''Courant-Friedricks-Lewy or CFL number'', must remain below a critical
+value, in this case, unity.  Note that this ''stability limit'' places an upper limit on <math>\Delta t</math> for a given <math>v</math> and <math>\Delta x\ ;</math> if one attempts to increase the accuracy of eq. \eqref{eq22}  by using a smaller <math>\Delta x</math> (larger number of grid points in <math>x</math> by increasing <math>M</math>), 
+a smaller value of <math>\Delta t</math> is required to keep the CFL number below its critical value.  Thus, there is a ''conflicting requirement of improving accuracy while maintaining stability''.
+
+The way to circumvent the stability limit of the explicit Euler method as implemented via the forward FD of eq. \eqref{eq21} is to 
+use a ''backward FD'' for the derivative in <math>t</math>
+
+:<math>\label{eq23}
+\frac{du_i}{dt} \approx \frac{u_{i}^{n}-u_{i}^{n-1}}{\Delta t}+O(\Delta t)  
+</math>
+
+so that the FD approximation of eqs. \eqref{eq16} becomes
+:<math>  
+\frac{u_i^n-u_i^{n-1}}{\Delta t} = -v\frac{u_{i}^n-u_{i-1}^n}{\Delta x}
+</math>
+or after rearrangement (with <math>(v\Delta t/\Delta x)=\alpha</math>)
+:<math>\label{eq24}
+(1+\alpha)u_i^n+\alpha u_{i-1}^n = u_i^{n-1}, i = 1, 2, \ldots M  
+</math>
+
+
+Note that we cannot now solve eq. \eqref{eq24} explicitly for the solution at the advanced 
+point, <math>u_i^n\ ,</math> in terms of the solution at the base point <math>u_i^{n-1}\ .</math>  
+Rather, eq. \eqref{eq24} is ''implicit'' in <math>u_i^n</math> because <math>u_{i-1}^n</math> is also
+unknown; that is, we must solve eq. \eqref{eq24} written for
+each grid point <math>i = 1, 2, \dots M</math> as a simultaneous system of ''bidiagonal equations'' (bidiagonal because each of eqs. \eqref{eq24} has two unknowns so that ''simultaneous solution of the full set'' 
+of approximating algebraic equations is required to obtain the complete numerical 
+solution <math>u_1^n,u_2^n, \dots u_M^n</math>).  Thus, the solution of eqs. \eqref{eq24}
+is termed the ''implicit Euler method''.
+
+We could then naturally ask why use eqs. \eqref{eq24} when eq. \eqref{eq22} is so much easier to use (explicit calculation of the solution at the next step in <math>t</math> of eq. \eqref{eq22} vs. the implicit calculation of eqs. \eqref{eq24}).  The answer is that the implicit calculation of eqs. \eqref{eq24} 
+is often worthwhile because the ''implicit Euler method has no stability limit''
+(is ''unconditionally stable'' in comparison with the explicit method with the stability limit stated in terms of
+the CFL condition).  However, there is a price to pay for the improved stability of the implicit Euler method,
+that is, we must solve a ''system of simultaneous algebraic equations''; eqs. \eqref{eq24} is an 
+example.  Furthermore, if the original ODE system approximating the PDE is nonlinear, we have to solve a ''system of nonlinear algebraic equations'' (eqs. \eqref{eq24} are linear, so the solution is much easier).  
+The system of nonlinear equations is typically solved by a ''variant of Newton's method'' which can become very 
+demanding computationally if the number of ODEs is large (due to the use of a large number of spatial grid points in the MOL approximation of the PDE, especially when we attempt the solution of two dimensional (2D) and three dimensional (3D) PDEs).  If you have had some experience with Newton's method, you may appreciate that the ''Jacobian matrix'' of the nonlinear algebraic system can ''become very large and sparse as the number of spatial grid points increases''.
+
+Additionally, although there is no limit for <math>\Delta t</math> with regard to stability for the implicit method,
+there is a ''limit with regard to accuracy''.  In fact, the first order upwind approximation of <math>u_x</math> 
+in eq. \eqref{eq8}, eq. \eqref{eq20}, and the first order approximation of <math>u_t</math> 
+in eq. \eqref{eq8}, eq. \eqref{eq21} or \eqref{eq23}, taken together limit the accuracy
+of the resulting FD approximation of eq \eqref{eq8}.  One way around this accuracy limitation is 
+to use ''higher order FD approximations'' for the derivatives in eq. \eqref{eq8}.
+
+For example, if we consider the second order approximation for <math>u_x</math> at <math>i</math>
+:<math>\label{eq25}
+u_x \approx \frac{u_{i+1}-u_{i-1}}{2\Delta x}+O(\Delta x^2)  
+</math>
+
+substitution in eq. \eqref{eq8} gives the MOL approximation of eq. \eqref{eq8}
+:<math>\label{eq26}
+\frac{du_i}{dt} = -v\frac{u_{i+1}-u_{i-1}}{2\Delta x},\; 1 \leq i \leq M  
+</math>
+
+We could then reason that if the integration in <math>t</math> is performed by the explicit Euler method, i.e., we use
+the approximation of eq. \eqref{eq21} for <math>u_t = \frac{du_i}{dt}\ ,</math> the resulting numerical solution should be more accurate than the solution from eq. \eqref{eq22}.  In fact, the MOL approximation based on 
+this idea
+:<math>\label{eq27}
+u_i^{n+1}=u_i^n-\frac{v\Delta t}{2\Delta x}(u_{i+1}^n-u_{i-1}^n), i = 1, 2, \ldots M   
+</math>
+
+is ''unconditionally unstable''; this conclusion can be demonstrated by a ''von Neumann stability analysis'' that we
+will not cover here.  This surprising result demonstrates that ''replacing the derivatives in PDEs with higher order approximations does not necessarily guarantee more accurate solutions, or even stable solutions''.
+
+== Numerical Diffusion and Oscillation ==
+
+Even if the implicit Euler method is used for the integration in <math>t</math> of eqs. \eqref{eq26} 
+to achieve stability (or a more sophisticated explicit integrator in <math>t</math> is used that 
+automatically adjusts <math>\Delta t</math> to achieve a prescribed
+accuracy), we would find the solution ''oscillates'' unrealistically.  This numerical distortion is one of
+two generally observed forms of numerical error.  The other numerical distortion is ''diffusion'' which would
+be manifest in the solution from eq. \eqref{eq22}.  Briefly, the solution would exhibit excessive 
+smoothing or rounding at points in <math>x</math> where the solution changes rapidly.  
+
+It should be noted that numerical diffusion produced by  a ''first order approximation'' (e.g., of <math>u_x</math> in eq. (9) )is to be expected due to severe truncation of the Taylor series (beyond the first or linear term),
+and that the production of numerical oscillations by higher order approximations is predicted by the ''Godunov order barrier theorem'' ([[#Wesseling2001|Wesseling, 2001]]). To briefly explain, the order barrier is first order and any linear approximation, including FDs, above first order will not be monotonicity preserving (i.e. will introduce oscillations). 
+
+Eq. \eqref{eq8} is an example of a difficult Riemann problem ([[#Wesseling2001|Wesseling, 2001]]) if IC eq. \eqref{eq17a} is 
+discontinuous; for example, <math>u(x,t=0) = h(x)</math> where <math>h(x)</math> is the ''Heaviside unit step function''.  The (exact) analytical solution is the initial condition function <math>f(x)</math> of eq. \eqref{eq17a} moving left to right with velocity <math>v</math> (from eq. \eqref{eq8} and without distortion, i.e., <math>u(x,t) = f(x-vt)\ ;</math> however, the numerical solution will oscillate if <math>u_{x}</math> in eq. \eqref{eq8} is replaced with a linear approximation of second or higher order.
+
+We should also mention one point of terminology for FD approximations.  The RHS of eq. \eqref{eq25}
+is an example of a ''centered approximation'' since the two points at <math>i+1</math> 
+and <math>i-1</math> are centered around the point <math>i\ .</math>  Eq. \eqref{eq20} is an example of a ''noncentered, one-sided or upwind approximation'' since the points <math>i</math> and <math>i-1</math> are not centered with respect to <math>i\ .</math> Another possibility would be to use the points <math>i</math> and <math>i+1</math> in which case the approximation of <math>u_x</math> would be ''downwind'' (for <math>v > 0  </math>).  Although this might seem like a logical alternative to eq. (17) for approximating eq. (9) at point <math>i\ ,</math> the resulting MOL system of ODEs is actually unstable.  Physically, for a convective system modeled by eq. (9), we would be using information 
+that is downwind of the point of interest (point <math>i</math>) and thus unavailable in a system flowing with positive velocity <math>v\ .</math>  If <math>v</math> is negative, then using points <math>i</math> and <math>i+1</math> would be upwinding (and thus stable).  This illustrates the concept that the ''direction of flow can be a key consideration in forming the FD approximation of a (convective or hyperbolic) PDE''.
+
+Finally, to conclude the discussion of first order hyperbolic PDEs such as eq. \eqref{eq8}, since the Godunov theorem indicates that FD approximations above first order will produce numerical oscillations in the solution, the question remains if there are approximations above first order that are nonoscillatory.  To answer this question we note first that the ''Godunov theorem applies to linear approximations''; for example, eq. \eqref{eq25} is a linear approximation since <math>u</math> on the RHS is to the first power.  If, however, we consider nonlinear approximations for <math>u_x\ ,</math> we
+can in fact develop approximations that are nonoscillatory.  The details of such nonlinear approximations are
+beyond the scope of this discussion, so we will merely mention that they are termed ''high resolution'' methods
+which seek a ''total variation diminishing (TVD) solution''.  Such methods, which include flux limiter ([[#Wesseling2001|Wesseling, 2001]]) and weighted essentially nonoscillatory (WENO) ([[#Shu1998|Shu, 1998]]) methods, seek to avoid non-real oscillations when shocks or discontinuities occur in the solution.
+
+So far we have considered only the MOL solution of first order PDEs, e.g., eq. \eqref{eq8}.  
+We conclude this discussion of the MOL by considering a second order PDE, the parabolic eq. \eqref{eq1}.  To begin, we need an approximation for the second derivative <math>u_{xx}\ .</math>  
+A commonly used ''second order, central approximation'' is (again, derived from
+the Taylor series, so the term <math>O(\Delta x^2)</math> represents the truncation error)
+:<math>\label{eq28}
+u_{xx} \approx \frac{u_{i+1}-2u_{i}+u_{i-1}}{\Delta x^2}+O(\Delta x^2)  
+</math>
+
+Substituting eq. \eqref{eq28} into eq. \eqref{eq1} gives a system of approximating ODEs
+:<math>\label{eq29}
+\frac{du_i}{dt} = D\frac{u_{i+1}-2u_{i}+u_{i-1}}{\Delta x^2}, i=1,2, \ldots M  
+</math>
+
+Eqs. \eqref{eq29} are then integrated subject to IC \eqref{eq2} and BCs \eqref{eq3a} and \eqref{eq3b}.  This integration in <math>t</math> can be by the explicit
+Euler method, the implicit Euler method, or any other higher order integrator for initial value ODEs. 
+Generally stability is not as much of a concern as with the previous hyperbolic PDEs (a characteristic of parabolic PDEs which tend to smooth solutions rather than hyperbolic PDEs which tend to propagate nonsmooth conditions). However, stability constraints do exist for explicit methods.  For example, for the explicit Euler method with a step <math>\Delta t</math> in <math>t\ ,</math> the stability constraint 
+is <math>D \Delta t/\Delta x^2 < constant</math> (so that as <math>\Delta x</math>
+is reduced to achieve better spatial accuracy in <math>x\ ,</math> <math>\Delta t</math> must also be reduced to maintain stability).
+
+Before proceeding with the integration of eqs. \eqref{eq29}, we must include BCs \eqref{eq3a} and \eqref{eq3b}.  
+The Dirichlet BC at <math>x=x_0\ ,</math>
+eq. \eqref{eq3a}, is merely
+:<math>\label{eq30}
+u_{1}=u_b  
+</math>
+
+and therefore the ODE of eqs. \eqref{eq29} for <math>i=1</math> is not required and the ODE 
+for <math>i=2</math> becomes
+:<math>\label{eq31}
+\frac{du_2}{dt} = D\frac{u_{3}-2u_{2}+u_{b}}{\Delta x^2}  
+</math>
+
+
+== Differential Algebraic Equations ==
+
+Eq. \eqref{eq30} is ''algebraic'', and therefore in combination with the 
+ODEs of eqs. \eqref{eq29}, we have a ''differential algebraic (DAE) system''.
+
+At <math>i=M\ ,</math> we have eqs. \eqref{eq29}
+:<math>\label{eq32}
+\frac{du_M}{dt} = D\frac{u_{M+1}-2u_{M}+u_{M-1}}{\Delta x^2}  
+</math>
+
+Note that <math>u_{M+1}</math> is outside the grid in <math>x\ ,</math> i.e., <math>M+1</math> 
+is a ''fictitious point''.  
+But we must assign a value to <math>u_{M+1}</math> if eq. \eqref{eq32} is to be integrated.  
+Since this requirement occurs at the boundary point
+<math>i=M\ ,</math> we obtain this value by approximating BC \eqref{eq3b} using the centered FD 
+approximation of eq. \eqref{eq25}
+:<math>\label{}
+u_x \approx \frac{u_{M+1}-u_{M-1}}{2\Delta x}=0
+</math>
+
+or
+:<math>\label{eq33}
+u_{M+1}=u_{M-1}  
+</math>
+
+We can add eq. \eqref{eq33} as an ''algebraic equation to our system of equations'', i.e., continue to use the DAE format, or we can substitute <math>u_{M+1}</math> from eq. \eqref{eq33} into the eq. \eqref{eq32}
+:<math>\label{eq34}
+\frac{du_M}{dt} = D\frac{u_{M-1}-2u_{M}+u_{M-1}}{\Delta x^2}  
+</math>
+
+and arrive at an ODE system (eqs. \eqref{eq29} 
+for <math>i=3,\ldots M-1\ ,</math> eq. \eqref{eq31} for <math>i=2</math> 
+and eq. \eqref{eq34} for <math>i=M</math>). 
+Both approaches, either an ODE system or a DAE system, have been used in MOL studies.
+Either way, we now have a complete formulation of the MOL ODE or DAE system, including the BCs at <math>i=1,M</math> in eqs. \eqref{eq29}.  The integration of these equations then gives the numerical solution <math>u_1(t),u_2(t), \ldots
+u_M(t)\ .</math>  The preceding discussion is based on a relatively basic DAE system, but it indicates that integrators designed for DAE systems can play an important role in MOL analysis.
+
+If the implicit Euler method is applied to eqs. \eqref{eq29}, we have
+:<math> 
+\frac{u_i^{n+1}-u_i^{n}}{\Delta t} = D\frac{u_{i+1}^{n+1}-2u_{i}^{n+1}+u_{i-1}^{n+1}}{\Delta x^2}, \quad i=1,2, \ldots M
+</math> 
+or (with <math> \alpha = D\Delta t/\Delta x^2</math>)
+:<math> 
+u_{i+1}^{n+1}-(1/\alpha+2)u_i^{n+1}+u_{i-1}^{n+1} = - (1/\alpha) u_i^{n},\quad i=1,2, \ldots M
+</math>
+which is a ''tridiagonal'' system of algebraic equations (three unknowns in each equation).  
+Since such ''banded'' systems (the nonzero elements are banded around the main diagonal) are common in the numerical solution of PDE systems,
+special algorithms have been developed to take advantage of the banded structure, typically by not storing and using the zero elements outside the band.  These special algorithms that take advantage of the ''structure of the problem equations'' can result in major savings in computation time.  
+In the case of tridiagonal equations, the special
+algorithm is generally called ''Thomas' method''.  If the coefficient matrix of the 
+algebraic system does not have a well defined structure, such as bidiagonal or tridiagonal, but consists of mostly zeros with a relatively small number of nonzero elements, which is often the case in the numerical solution of PDEs, the coefficient matrix is said to be ''sparse''; special algorithms 
+and associated software for sparse systems have been developed
+that can result in very substantial savings in the storage and numerical manipulation of sparse matrices.
+
+Generally, when applying the MOL, integration of the approximating 
+ODE/DAEs (e.g., eqs. \eqref{eq21} and \eqref{eq29}) is accomplished
+by using ''library routines'' for initial value ODE/DAEs.  In other words, the explicit 
+programming of the ODE/DAE integration (such as the explicit or implicit Euler method) is avoided; rather, an established integrator is used. This
+has the advantage that: (1) the detailed programming of the integration can be avoided, particularly the linear
+algebra (solution of simultaneous equations) required by an implicit integrator, so that the MOL analysis
+is substantially simplified, and (2) library routines (usually written by experts) include features that make these
+routines especially effective (robust) and efficient such as ''automatic integration step size adjustment'' and the use of ''higher order integration methods'' (beyond the first order accuracy of the Euler methods); also, generally they have been thoroughly tested. Thus, the use of quality ODE/DAE library routines is usually an essential part of MOL analysis.
+We therefore list at the end of this article some public domain sources of such library routines.
+
+Since the MOL essentially replaces the problem PDEs with systems of approximating ODEs, the addition of other ODEs is easily accomplished; this might occur, for example, if the BCs of a PDE are stated as ODEs. Thus, a mixed model consisting of systems of PDEs and ODEs is readily accommodated.  Further, this idea can easily be extended to systems of ODE/DAE/PDEs.  In other words, the MOL is a very flexible procedure for various combinations of  algebraic and differential equations (and this flexibility generally is not available with other library software for PDEs).
+
+== Higher Dimensions and Different Coordinate Systems ==
+
+To conclude this discussion of the MOL solution of PDEs, we cover two additional points.  
+First, we have considered PDEs in only Cartesian coordinates, and in fact, just one Cartesian coordinate, <math>x\ .</math>  But MOL analysis can in principle
+be carried out in any coordinate system.  Thus, eq. \eqref{eq1} can be generalized to
+:<math>\label{eq35}
+\frac{\partial u}{\partial t}=D\nabla ^2 u  
+</math>
+
+where <math> \nabla ^2</math>  is the ''coordinate independent Laplacian operator'' 
+which can then be expressed in terms
+of a particular coordinate system.  For example, in cylindrical 
+coordinates eq. \eqref{eq35} is
+:<math>\label{eq36}
+\frac{\partial u}{\partial t}=D\left( \frac{\partial ^{2}u}{\partial r^{2}}
++\frac{1}{r}\frac{\partial u}{\partial r}+\frac{1}{r^{2}}\frac{\partial
+^{2}u}{\partial \theta ^{2}}+\frac{\partial ^{2}u}{\partial z^{2}}\right) 
+</math>
+
+and in spherical coordinates eq. \eqref{eq35} is
+:<math>\label{eq37}
+\frac{\partial u}{\partial t}=D\left[ \frac{\partial ^{2}u}{\partial
+r^{2}}+\frac{2}{r}\frac{\partial u}{\partial r} +\frac{1}{r^{2}}\left( \frac{\partial ^{2}u}{\partial \theta ^{2}}+\frac{
+\cos \theta }{\sin \theta }\frac{\partial u}{\partial \theta }\right) +
+\frac{1}{r^{2}\sin ^{2}\theta }\frac{\partial ^{2}u}{\partial\phi ^{2}}\right]  
+</math>
+
+The challenge then in applying the MOL to PDEs such as eqs. \eqref{eq36} 
+and \eqref{eq37} is the algebraic approximation of the
+RHS (<math>\nabla ^2 u</math>) using for example, FDs, ''finite elements'' 
+or ''finite volumes''; all of these approximations
+have been used in MOL analysis, as well as ''Galerkin'', ''least squares'', ''spectral'' and other methods.
+A particularly demanding step is ''regularization of singularities'' such as at <math> r=0</math>  (note the number of divisions by <math> r</math>  in the RHS of eqs. \eqref{eq36} 
+and \eqref{eq37} and at <math>\theta = 0, \pi/2</math> (note the divisions 
+by <math>sin(\theta)</math> in eq. \eqref{eq37}).
+Thus the application of the MOL typically requires analysis based on the experience and creativity of the analyst (i.e., it is generally not a mechanical procedure from beginning to end).
+
+The complexity of the numerical solution of higher dimensional PDEs in various coordinate 
+systems prompts the question of why a particular coordinate system would be selected over others.  
+The mathematical answer is that the judicious choice of a coordinate system ''facilitates the implementation of the BCs in the numerical solution''.
+
+The answer based on physical considerations is that the ''coordinate system is selected to reflect the geometry of the problem system''.  For example, if the physical system has the shape of a cylinder, cylindrical coordinates would be used.  This choice then facilitates the implementation of the BC at the exterior surface of the physical system (exterior surface of the cylinder).  However, this can also lead to complications such as the
+<math>r=0</math> 
+singularities in eq. \eqref{eq36} (due to the variable 
+<math>1/r</math> and 
+<math>1/r^2</math> coefficients).  
+The resolution of these
+complications is generally worth the effort rather than the use of a coordinate system that does not
+naturally conform to the geometry of the physical system.  If the physical system is not shaped in accordance with a particular coordinate system, i.e., has an ''irregular geometry'', then an approximation to 
+the physical geometry is used, generally termed ''body fitted coordinates''.
+
+As a concluding point, we might consider the origin of the name ''method of lines''.  
+If we consider eqs. \eqref{eq29}, integration of this ODE system produces the solution <math> u_2(t), u_3(t), \ldots u_M(t)</math> (note <math>u_1(t)=u_b\ ,</math> a constant,
+from BC \eqref{eq3a}).  We could then plot these functions in an <math>x-u(x,t)</math> plane as 
+a vertical line at each <math>x</math> 
+(<math>i=2,3, \dots M</math>) with the height of each line 
+equal to <math>u(x_i,t)\ .</math>  In other words, the plot of the solution would be
+a set of vertical parallel lines suggesting the name ''method of lines'' ([[#Schiesser1991|Schiesser, 1991]], [[#SchiesserGriffiths20091|Schiesser and Griffiths, 2009]]).
+
+== Sources of ODE/DAE Integrators and MOL Software==
+
+One of the very useful aspects of MOL is that it enables tried and tested ODE/DAE numerical routines 
+to be used, many of which are in the public domain.  The following sources are a good starting point for these routines. The LSODE and VODE series of ODE/DAE integrators [2s], DASSL [2s] Radau5 and MEBDFDAE [6s] for DAEs and the SUNDIALS library [5s] are widely used in MOL analysis.  Some challenging test problems for ODE/DAE routines as well as some efficient codes and an abundance of illustrative test results can be found on [6s]. Software for MOL analysis is available from [7s] and [8s]. Additionally, routines that can be called from MOL codes are available to perform a variety of complementary computations (e.g., functional approximation by interpolation, evaluation of integrals, maximization and minimization in optimization associated with the solution of PDEs) [1s,3s,4s,8s]
+
+<ul><li>
+'''[1s] NETLIB:''' http://www.netlib.org/
+</ul></li>
+
+<ul><li>
+'''[2s] NETLIB-ODE/DAE:''' http://www.netlib.org/ode/index.html (emphasis on ODE/DAE software that can be
+used in MOL analysis)
+</ul></li>
+
+<ul><li>
+'''[3s] GAMS:''' http://gams.nist.gov/ 
+</ul></li>
+
+<ul><li>
+'''[4s] TOMS:'''http://www.netlib.org/
+</ul></li>
+
+<ul><li>
+'''[5s] CASC:''' http://www.llnl.gov/CASC/software.html
+</ul></li>
+
+<ul><li>
+'''[6s] TESTSET:''' http://www.dm.uniba.it/~testset/
+</ul></li>
+
+<ul><li>
+'''[7s] MOL Library and Example Applications:''' http://www.pdecomp.net/ ; see also [[Method_of_Lines/Example_Implementation|Part II]] of this article
+</ul></li>
+
+<ul><li>
+'''[8s] NIST:''' http://dlmf.nist.gov/. (NIST Digital Library of Mathematical Functions).
+</ul></li>
+
+==Example Implementation ==
+
+[[Method_of_Lines/Example_Implementation|Part II]] of this article deals with an example implementation.
+
+== Acknowledgements ==
+
+The authors would like to thank the anonymous reviewers for their positive and constructive comments.
+
+==References==
+<ul><li>   
+<span id="Kreiss2004"></span>
+
+Kreiss, H-O. and J. Lorenz (2004), ''Initial-Boundary Value Problems and the Navier-Stokes Equations'', SIAM, Philadelphia.
+</ul></li>
+
+<ul><li>   
+<span id="GriffithsSchiesser2011"></span>
+
+Griffiths, G. W. and W. E. Schiesser (2011), '' [[Linear_and_nonlinear_waves | Traveling Wave]] Solutions of Partial Differential
+Equations: Numerical and Analytical Methods with Matlab and Maple'', Academic Press; see also
+http://www.pdecomp.net/ 
+</ul></li>
+
+<ul><li>   
+<span id="Schiesser1991"></span>
+
+Schiesser, W. E. (1991), ''The Numerical Method of Lines: Integration of Partial Differential Equations'', Academic Press, San Diego; see also
+http://eqworld.ipmnet.ru, 
+http://www.lehigh.edu/~wes1/apci/28apr00.pdf
+</ul></li>
+
+<ul><li>   
+<span id="SchiesserGriffiths2009"></span>
+
+Schiesser, W. E. and G. W. Griffiths (2009), ''A Compendium of Partial Differential Equation Models: Method of Lines Analysis with Matlab'', Cambridge University Press; see also
+http://www.pdecomp.net/ 
+</ul></li>
+
+<ul><li>  
+<span id="Shu1998"></span>
+Shu, C-W (1998), ''Essentially Non-oscillatory and Weighted Essential Non-oscillatory Schemes for Hyperbolic Conservation Laws''. In: Cockburn, B., C. Johnson, C-W. Shu and E. Tadmor (Eds.), ''Advanced Numerical Approximation of Nonlinear Hyperbolic Equations'', Lecture Notes in Mathematics, vol 1697. Springer, pp325-432.
+</ul></li>
+
+<ul><li>  
+<span id="Wesseling2001"></span>
+Wesseling, P. (2001), ''Principles of Computational Fluid Dynamics'', Springer, Berlin
+</ul></li>
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Olaf Sporns (2007) [[Complexity]]. Scholarpedia, 2(10):1623.
+* Eugene M. Izhikevich (2007) [[Equilibrium]]. Scholarpedia, 2(10):2014.
+* Kendall E. Atkinson (2007) [[Numerical analysis]]. Scholarpedia, 2(8):3163.
+* Polyanin, A. D., W. E. Schiesser, A. I. Zhurov (2008) [[Partial differential equation]]. Scholarpedia.
+* Jeff Moehlis, Kresimir Josic, Eric T. Shea-Brown (2006) [[Periodic orbit]]. Scholarpedia, 1(7):1358.
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+== See also==
+[[Differential-Algebraic Equations]],
+[[Numerical Analysis]],
+[[Partial Differential Equations]],
+[[Wave Equation]]
+
+[[Category:Numerical Analysis]]
+[[Category:Dynamical Systems]]
+[[Category:Multiple Curators]]

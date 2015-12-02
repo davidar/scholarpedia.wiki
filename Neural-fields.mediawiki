@@ -1,0 +1,212 @@
+<strong><nowiki>Neural field</nowiki></strong> equations are tissue level models that describe the spatiotemporal evolution of coarse grained variables such as synaptic or firing rate activity in populations of neurons.
+
+==Introduction==
+The number of neurons and synapses in even a small piece of [[Neocortex|cortex]] is immense. Because of this a popular modelling approach has been to take a continuum limit and study [[neural networks]] in which space is continuous and macroscopic state variables are mean [[Firing Rate Model|firing rates]].  Perhaps the first attempt at developing a continuum approximation of neural activity can be attributed to Beurle (1956) in the 1950s and later by Griffith (1963, 1965) in the 1960s.  By focusing on the proportion of neurons becoming activated per unit time in a given volume of model brain tissue, Beurle was able to analyse the triggering and propagation of large scale brain activity.  However, this work only dealt with networks of excitatory neurons with no refractory or recovery variable. It was [[Wilson-Cowan_Model|Wilson and Cowan]] (1972,1973) in the 1970s who extended Beurle’s work to include both inhibitory and excitatory neurons as well as refractoriness.  Further work, particularly on [[Pattern_formation|pattern formation]], in continuum models of neural activity was pursued by Amari (1975, 1977) under natural assumptions on the connectivity and firing rate function.  
+Amari considered local excitation and distal inhibition which is an effective model for a mixed population of interacting inhibitory and excitatory neurons with typical cortical connections (commonly referred to as Mexican hat connectivity).  
+
+Since these seminal contributions to dynamic neural field theory similar models have been used to investigate [[Electroencephalogram | EEG]] rhythms, visual [[hallucination]]s, mechanisms for [[short term memory]] and motion perception.
+
+==Physiological motivation==
+Neural fields consider populations of neurons embedded in a coarse-grained spatial area (Wilson & Cowan 1973). The grains in such an area reflect micro- or macro-columns as observed in primary sensory areas, such as the [[barrel cortex]] in rodents (Petersen 2007)  or in the mammalian [[visual cortex]] (Hubel & Wiesel 1962, Saez et al. 1998). Moreover neural fields consider instantaneous population firing rates (population coding), i.e. the number of firing neurons in a certain short time interval of few milliseconds. The time variable in neural field models is a multiple of this time interval. Consequently neural fields are coarse-grained in time and space and represent a mean-field model. It is important to mention the similarity to neural mass models, which neglect spatial extensions but involve the same underlying assumptions on population coding and time-graining. 
+
+Beurle (1956) and Wilson & Cowan (1972, 1973) were among the first who have derived mathematically the neural field model equations. Recently Faugeras et al. (2009) and Bressloff (2009) have given different derivations considering statistical properties and stochastic dynamics of single neurons. Interestingly, they present an extended model taking into account the dynamics of both the mean activity and its variance, whereas previous models considered the mean activity only. The following paragraphs give a more heuristic derivation of neural field models taking into account three major elements of neural action: dendritic currents evoked at chemical synapses by incoming pulses, the firing of neurons subject to dendritic currents and the transmission of action potentials along axonal branches. 
+The evoked dendritic current I(t) obeys
+
+<math>
+I(t)  =  \int_{-\infty}^t  {\rm d}\tau^\prime h(t-t^\prime) P(t^\prime)\label{eqn_1}
+</math>
+
+with the synaptic response function h(t) of a chemical receptor to a single incoming pulse and the incoming instantaneous pulse train P(t). Experimental investigations of single synapses suggest certain functions h(t) which approximate well the synaptic response behavior. In neural fields, one considers an effective average synaptic response function, that describes the mean response of many synapses to many incoming pulse trains in the neural population network. Of course the mean time response of a population of synapses may be different than the response function of a single synaptic receptor, however the shape may be the same. Hence Eq.\ref{eqn_1} is assumed to be also valid for the population dendritic current I(t) involving effective parameters and the population firing rate P(t) related by the synaptic population response function h(t). 
+
+Mathematically, the conversion from P(t) to I(t) is a Volterra integral equation with kernel h(t). It is often more convenient to consider differential equations than integral equations and thus one may try to calculate the inverse of the integral operator. This is possible for certain integral kernel functions h(t). A simple and widely-applied model is <math>h(t)=\exp(-t/\tau)/\tau</math> with the decay time constant <math>\tau</math>. Then
+
+<math>
+\begin{array}{lcl}
+\frac{dI(t)}{dt}&=&-\frac{1}{\tau}\int_{-\infty}^t {\rm d}t^\prime \exp\left(-(t-t^\prime)/\tau\right)/\tau P(t^\prime) + \int_{-\infty}^t \left({\rm d}t^\prime/dt\right)|_{\infty}^t \exp\left(-(t-t^\prime)/\tau\right)/\tau P(t^\prime)\\
+&=&-\frac{1}{\tau}I(t) + \frac{1}{\tau} P(t)
+\end{array}
+</math>
+
+applying the chain rule and Eq. (\ref{eqn_1}) can be written as a differential equation
+
+<math>
+\hat{L} I(t)=P(t)\quad,\quad \hat{L}=\tau\frac{d}{dt}+1 .
+</math> 
+
+A more detailed response function and its corresponding differental operator is 
+
+<math>
+h(t)=\frac{1}{\tau_1-\tau_2}\left(e^{-t/\tau_1}-e^{t/\tau_2}\right)
+\quad , \quad \hat{L}=\tau_1\tau_2\frac{d^2}{dt^2}+\left(\tau_1+\tau_2\right)\frac{d}{dt}+1
+</math>
+
+with the short rise time <math>\tau_2</math> and the long decay time <math>\tau_1</math>. 
+For <math>\tau_1=\tau_2=\tau</math>, the response function is the so-called alpha-function 
+
+<math>
+h(t)=te^{-t/\tau}/\tau\quad , \quad \hat{L}=\tau^2\frac{d^2}{dt^2}+2\tau\frac{d}{dt}+1~.
+</math>
+
+==Mathematical Framework==
+In many continuum models for the propagation of electrical activity in neural tissue it is assumed that the [[Synapse|synaptic input]] current is a function of the pre-synaptic firing rate function (Wilson & Cowan 1973).  These
+infinite dimensional dynamical systems are typically variations on the form 
+
+<math>
+\frac{1}{\alpha} \frac{\partial u(x,t)}{\partial t}  =  -u + \int_{-\infty}^\infty {\rm d} y w(y) f(u(x-y,t - |y|/v)) .
+</math>
+
+[[Image:neuralfield.jpg|thumb|left|380px|A caricature of a neural field.  Such models can include not only the effects of axonal delays, but the filtering of firing rate signals by both synapses and dendrites.]]
+
+Here,  u(x,t) is interpreted as a neural field representing the local activity of a population of neurons at position x and time t.  
+The second term on the right represents the synaptic input, with f interpreted as the firing rate function of a single neuron.  The strength of connections between neurons separated by a distance y is denoted w(y), and the function w is often referred to as the synaptic footprint. This formulation assumes that the system is spatially homogeneous and isotropic. Typically w reflects global excitation (w>0), global inhibition (w<0),  local excitation - lateral inhibition (Mexican hat) describing, e.g. [[orientation tuning]] in the visual cortex (Somers et al. 1995, Ben-Yishai et al. 1995), or local inhibition - lateral excitation (inverse Mexican hat) reflecting short-range interactions of inhibitory [[interneurons]] and long-range interactions of excitatory [[pyramidal cells]].  Periodic w have also attracted some attention (Ben-Yishai et al. 1995, Laing and Troy 2003).  
+The parameter <math>\alpha</math> is the temporal decay rate of the synapse.
+The delayed argument to u under the spatial integral represents the [[axonal conduction delay]] arising from the finite speed of signals travelling over a distance  y (Wilson & Cowan 1972; Nunez 1974; Jirsa & Haken 1997); namely |y|/v where v is the velocity of an [[action potential]] along axonal fibres. Recent extensions involve distributions of axonal transmission speeds v (Atay and Hutt 2006).  
+
+<br style="clear:both;"/>
+
+There are several natural choices for the firing rate function, the simplest being a Heaviside step function.  In this case a neuron fires maximally (at a rate set by its absolute refractory period) or not at all, depending on whether or not synaptic activity is above or below some threshold.  In a [[Statistical_Mechanics_of_Neocortex|statistical mechanics]] approach to formulating mean-field neural equations this all or nothing response is replaced by a smooth sigmoidal form (Wilson & Cowan 1972; Amari 1972).
+
+The simple mathematical model above can be naturally extended to describe multiple populations, cortical sheets, [[spike frequency adaptation]], [[neuromodulation]], slow ionic currents and more sophisticated forms of [[Synaptic Transmission|synaptic]] and [[dendritic processing]] as described in the review articles [[#Recent review articles|below]].
+
+==Dynamic behaviour==
+The sorts of dynamic behaviour that are typically observed in neural field models include spatially and temporally periodic patterns beyond a Turing instability (Ermentrout 1979; Tass 1995), localised regions of activity such as bumps (Kishimoto 1979) and [[Traveling_Wave|travelling wave]]s (Ermentrout 1993; Pinto & Ermentrout 2001).  In the latter case corresponding phenomena may be observed experimentally using [[Multielectrode Array|multi-electrode]] recordings and [[Neuroimaging|imaging methods]].  In particular it is possible to electrically stimulate slices of pharmacologically treated tissue taken from  the [[Neocortex|cortex]] (Chervin <i>et al</i>. 1988; Golomb & Amitai 1997,Wu <i>et al</i> 1999}, [[Hippocampus|hippocampus]] (Miles <i>et al</i>. 1995) and [[Thalamus|thalamus]] (Kim <i>et al</i>. 1995).  In brain slices these waves can take the form of synchronous discharge seen during an [[Epilepsy|epileptic]] seizure (Connors & Amitai 1993) and spreading excitation associated with sensory processing (Ermentrout & Kleinfeld 2001).  Interestingly, spatially localised bumps of activity have been linked to working memory (the temporary storage of information within the brain) in prefrontal cortex (Colby <i>et al</i>. 1995, Goldman-Rakic 1995), representations in the head-direction system (Zhang 1996), and feature selectivity in the visual cortex, where bump formation is related to the <i>tuning</i> of a particular neuron's response (Ben-Yishai <i>et al</i>. 1995).  
+
+===Pattern formation===
+[[Image:hexagon.jpg|thumb|right|200px|An activity profile of a hexagonal pattern emerging beyond a Turing instability in a two-dimensional neural field model with short-range excitation and long-range inhibition.]]
+
+Neural field models are nonlinear spatially extended systems and thus have all the necessary ingredients to support [[Pattern_formation|pattern formation]].
+The analysis of such behaviour is typically performed with a mixture of linear [[Morphogenesis|Turing]] instability theory, weakly nonlinear perturbative analysis and numerical simulations.  In one dimension single population models with Mexican-hat connectivity  can support global periodic stationary patterns.  With more than one population non-stationary (travelling) patterns are also possible.
+In two dimensions many other interesting
+patterns can occur such as spiral waves (Laing 2005), target waves and doubly periodic patterns.  These latter patterns take the form of stripes and checkerboard like patterns, and have been linked by Ermentrout & Cowan (1979) and Bressloff et al (2001) to  drug-induced visual [[hallucination]]s.
+
+
+
+[[Image:threebump.jpg|thumb|left|200px|A spatially localised 3-bump solution in a two-dimensional neural field model.]]
+
+Neural field models with short-range excitation and long-range inhibition are also able to support spatially localised solutions, commonly referred to as <i>bumps</i> or <i>multi-bumps</i>.  For the case that the firing rate function is a Heaviside step function with threshold h Amari (1977) was able to construct an explicit one-bump solution of the form
+
+<math>
+u(x) = \int_0^\Delta w(x-y) {\rm d y}, \qquad u(0)=h=u(\Delta) ,
+</math>
+
+such that below some critical threshold there co-exists both a wide and a narrow solution.  Of the two, it is the wider solution that is stable.  For smooth sigmoidal firing rates no closed-form spatially localised solutions are known, though much insight into the form of multi-bump solutions has been obtained using techniques first developed for the study of fourth order pattern forming systems (Laing & Troy 2003). A stationary activity bump can exhibit a variety of dynamical instabilities including a Hopf bifurcation to a spatially localized oscillatory solution or <i>breather</i> (Folias and Bressloff 2004, Coombes and Owen 2005).
+
+One possible computational role for an activity bump is to encode a set of stimulus features in terms of the peak location of the bump within a spatially-structured network. In the case of a homogeneous network, the set of allowed features will form a continuous manifold (attractor) that reflects the underlying topology of the network. Thus, a periodic stimulus feature can be encoded by an activity bump in a homogeneous ring network (Ben-Yishai et al 1995, Zhang 1995). However, one of the consequences of a homogeneous network is that the bump will be marginally stable with respect to spatial translations tangential to the continuous manifold. This means that the activity bump will slowly drift over time in the presence of arbitrarily small levels of noise (Laing and Chow 2001). One way to construct neural field models that are robust to noise is to introduce some form of cellular bistability (Camperi and Wang 1998, Fall et al 2004).
+
+===Travelling Waves===
+[[Image:front_pulse_contract.jpg|thumb|right|200px|A travelling pulse in a one dimensional neural field model with [[spike frequency adaptation]].]]
+
+For one-dimensional models with sigmoidal firing rate functions and excitatory coupling it is possible to find wave fronts joining an excited state to a resting state (Ermentrout & McLeod 1993).  Moreover, in systems with mixed (excitatory and inhibitory) coupling or excitatory systems with adaptive currents, solitary travelling pulses are also possible.  
+For a Heaviside firing rate function with threshold h many exact results about travelling waves have been obtained.  For example the speed of a stable travelling front in a purely excitatory network with w(x)=exp(-|x|)/2 takes the explicit form
+
+<math>
+c = \frac{v(2h-1)}{2h-1 - 2 h v/\alpha}
+</math>
+
+<br style="clear:both;"/>
+
+[[Image:Pinto.jpg|thumb|left|300px|A propagating wave of electrical activity in a slice experiment from the [http://www.bme.rochester.edu/bmeweb/faculty/pinto.html Pinto Lab] (with permission).  Left:  local field potential recordings from a linear array of 16 electrodes. Right: a smooth colour coded version of the field.
+]]
+
+The strong dependence of the wave speed on the threshold h has now been indirectly established in real neural tissue (rat cortical slices bathed in the [[GABA_A]] blocker [[picrotoxin]]) by Richardson <i>et al</i>. 2005.  These experiments exploit the fact that cortical neurons have long apical [[dendrites]] and are easily polarisable by an electric field and that [[epileptiform]] bursts can be initiated by a stimulation electrode.  An applied positive (negative) electric field across the slice increased (decreased) the speed of wave propagation, consistent with the theoretical predictions of neural field theory assuming that a positive (negative) electric field reduces (increases) the threshold h.
+
+
+The bifurcation structure of travelling waves can be analysed using a so-called [[Evans function]].  This was originally formulated 
+by Evans (1975) in the context of a stability theorem about 
+excitable nerve axon equations of [[Hodgkin-Huxley_Model|Hodgkin–Huxley]] type.  The zeros of this complex analytic function determine the normal spectrum of the operator obtained by linearising a system about its travelling wave solution.
+The extension to neural field models is more recent and, for the special case of a Heaviside firing rate function, several models have now been studied (Coombes & Owen 2004, 2005).
+
+One of the common assumptions in most neural field models is that the network is homogeneous and isotropic, that is, the weight distribution depends on the distance between interacting populations within the network. The real cortex, however, is more realistically modeled as an anisotropic and inhomogeneous two-dimensional medium due to the patchy nature of long-range horizontal connections found in superficial layers of cortex (Bosking et al 1997). Anisotropies in the weight distribution could lead to variations in wave speed in different directions, whereas inhomogeneities could lead to time-varying wave profiles and possibly wave propagation failure (Bressloff 2001).
+
+<br style="clear:both;"/>
+
+== References ==
+* S Amari. Dynamics of pattern formation in lateral inhibition type neural fields. Biological Cybernetics, 27:77–87, 1977.
+* S Amari. Homogeneous nets of neuron-like elements.  Biological Cybernetics, 17:211–220, 1975.
+* F.M. Atay and A.Hutt, Neural fields with distributed transmission speeds and long-range feedback delays. SIAM Journal Applied Dynamical Systems 5(4), 670-698, 2006 
+* R Ben-Yishai, L Bar-Or, and H Sompolinsky. Theory of orientation tuning in visual cortex. Proceedings of the National Academy of Sciences USA, 92:3844–3848, 1995.
+* R L Beurle. Properties of a mass of cells capable of regenerating pulses.  Philosophical Transactions of the Royal Society London B, 240:55–94, 1956.
+* W H Bosking, Y Zhang, B Schofield and D Fitzpatrick. Orientation selectivity and the arrangement of horizontal connections in tree shrew striate cortex. J. Neurosci., 17:2112-2127, 1997.
+* P C Bressloff. Traveling fronts and wave propagation failure in an inhomogeneous neural network. Physica D, 155:83-100, 2001.
+* P C Bressloff, J D Cowan, M Golubitsky, P J Thomas and M Wiener. Geometric visual hallucinations, Euclidean symmetry and the functional architecture of striate cortex. Phil. Trans. Roy. Soc. B, 356: 299-330.
+* P C Bressloff. Stochastic neural field theory and the system-size expansion. SIAM J. Applied Mathematics, 70:1488-1521, 2009
+* M Camperi and X-J Wang. A model of visuospatial short-term memory in prefrontal cortex: recurrent network and cellular bistability. J. Comp. Neurosci., 5:383-405, 1998.
+* R D Chervin, P A Pierce, and BWConnors. Periodicity and directionality in the propagation of epileptiform discharges across neortex. Journal of Neurophysiology, 60:1695–1713, 1988.
+* B W Connors and Y Amitai. Generation of epileptiform discharges by local circuits in neocortex. In P A Schwartzkroin, editor, Epilepsy: Models, Mechanisms and Concepts, pages 388–424. Cambridge University Press, 1993.
+* C L Colby, J R Duhamel, and M E Goldberg. Oculocentric spatial representation in parietal cortex. Cerebral Cortex, 5:470–481, 1995.
+* S Coombes and M R Owen. Evans functions for integral neural field equations with Heaviside firing rate function. SIAM Journal on Applied Dynamical Systems, 34:574–600, 2004.
+* S Coombes and M R Owen. Bumps, breathers, and waves in a neural network with spike frequency adaptation, Physical Review Letters, 94, 148102,  2005.
+* G B Ermentrout and J D Cowan. A mathematical theory of visual hallucination patterns. Biological Cybernetics, 34:137–150, 1979.
+* G B Ermentrout and J B McLeod. Existence and uniqueness of travelling waves for a neural network. Proceedings of the Royal Society of Edinburgh, 123A:461–478, 1993.
+* G B Ermentrout and D Kleinfeld. Traveling electrical waves in cortex: Insights from phase dynamics and speculation on a computational role. Neuron, 29:33–44, 2001.
+* J Evans. Nerve axon equations: IV The stable and unstable impulse. Indiana University Mathematics Journal, 24:1169–1190, 1975.
+* C P Fall, T J Lewis and J Rinzel. Background-activity-dependent properties of a network model for working memory that incorporates cellular bistability. Biological Cybernetics, 93:109-18, 2004.
+* O Faugeras, J Touboul and B Cessac. A constructive mean field analysis of multi population neural networks with random synaptic weights and stochastic inputs. Frontiers of Computational Neuroscience, 3:1, 2009
+* S E Folias and P C Bressloff. Breathing pulses in an excitatory neural network. SIAM J. Appl. Dyn. Syst., 3:378-407, 2004.
+* J S Griffith. A field theory of neural nets: I: Derivation of field equations.  Bulletin of Mathematical Biophysics, 25:111–120, 1963.
+* J S Griffith. A field theory of neural nets: II: Properties of field equations. Bulletin of Mathematical Biophysics, 27:187–195, 1965.
+* P S Goldman-Rakic. Cellular basis of working memory. Neuron, 14:477–485, 1995.
+* D Golomb and Y Amitai. Propagating neuronal discharges in neocortical slices: Computational and experimental study. Journal of Neurophysiology, 78:1199–1211, 1997.
+* D H Hubel and T N Wiesel. Receptive Fields, Binocular Interaction And Functional Architecture In The Cat's Visual Cortex. Journal of Physiology 160:106–154, 1962
+* V K Jirsa and H Haken. A derivation of a macroscopic field theory of the brain from the quasi-microscopic neural dynamics. Physica D, 99:503–526, 1997. 
+* U Kim, T Bal, and D A McCormick. Spindle waves are propagating synchronized oscillations in the ferret LGNd in vitro. Journal of Neurophysiology, 74:1301–1323, 1995.
+* K Kishimoto and S Amari. Existence and stability of local excitations in homogeneous neural fields. Journal of Mathematical Biology, 7:303–318, 1979.
+* C R Laing. Spiral waves in nonlocal equations. SIAM Journal on Applied Dynamical Systems, 4:588-606, 2005.
+* C R laing and C C Chow. Stationary bumps in networks of spiking neurons. Neural Comput., 13:1473–1494, 2001.
+* C R Laing and W C Troy. PDE methods for nonlocal models. SIAM Journal on Applied Dynamical Systems, 2:487–516, 2003.
+* P Tass. Cortical pattern formation during visual hallucinations.  Journal of Biological Physics, 21:177–210, 1995.
+* R Miles, R D Traub, and R K S Wong. Spread of synchronous firing in longitudinal slices from the CA3 region of Hippocampus. Journal of Neurophysiology, 60:1481–1496, 1995.
+* P L Nunez. The brain wave equation: a model for the EEG. Mathematical Biosciences, 21:279–297, 1974. 
+* C C Petersen. The functional organization of the barrel cortex. Neuron 56(2):339-55, 2007.
+* D J Pinto and G B Ermentrout. Spatially structured activity in synaptically coupled neuronal networks: I. Travelling fronts and pulses. SIAM Journal on Applied Mathematics, 62:206–225, 2001.
+* K A Richardson, S J Schiff, and B J Gluckman. Control of traveling waves in the mammalian cortex. Physical Review Letters, 94:028103, 2005. 
+* J A Saez, J Paniagua, I Dominguez & J M  Ferrer. Image processing in the primary visual cortex. Review Neurology 26(151):439-44, 1998.
+* D C Somers, S B Nelson and M Sur. An emergent model of orientation selectivity in cat visual cortical simple cells. Journal of Neuroscience 15(8), 5448-5465, 1995
+* H R Wilson and J D Cowan. Excitatory and inhibitory interactions in localized populations of model neurons.  Biophysical Journal, 12:1–24, 1972.
+* H R Wilson and J D Cowan. A mathematical theory of the functional dynamics of cortical and thalamic nervous tissue. Kybernetik, 13:55–80, 1973.
+* J Y Wu, L Guan, and Y Tsau. Propagating activation during oscillations and evoked responses in neocortical slices. Journal of Neuroscience, 19:5005–5015, 1999.
+* K Zhang. Representation of spatial orientation by the intrinsic dynamics of the head-direction cell ensemble: a theory. Journal of Neuroscience, 16:2112–2126, 1996.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Yuri A. Kuznetsov (2006) [[Andronov-Hopf bifurcation]]. Scholarpedia, 1(10):1858.
+* John W. Milnor (2006) [[Attractor]]. Scholarpedia, 1(11):1815.
+* Eugene M. Izhikevich (2006) [[Bursting]]. Scholarpedia, 1(3):1300.
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+* S. Murray Sherman (2006) [[Thalamus]]. Scholarpedia, 1(9):1583.
+
+== External links ==
+
+* [http://www.maths.nott.ac.uk/personal/sc/ Stephen Coombes' website]
+
+===Recent review articles===
+* [http://www.worldscinet.com/ijmpb/11/1120/S0217979297001209.html P C Bressloff and S Coombes. Physics of the extended neuron. Int. J. Mod. Phys. B, 11:2343-2392, 1997.]
+[http://www.maths.nott.ac.uk/personal/sc/Papers/Papers97/extended.pdf Preprint available].
+
+* [http://www.ingentaconnect.com/content/iop/ropp/1998/00000061/00000004/art00002 B Ermentrout. Neural networks as spatiotemporal pattern-forming systems.  Reports on Progress in Physics, 61:353-430, 1998.] 
+[http://www.math.pitt.edu/~bard/pubs/nnetrev.pdf Preprint available].
+
+* [http://humanapress.com/index.php?option=com_journalshome&task=articledetails&category=journals&article_code=NI:2:2:183 V K Jirsa. Connectivity and Dynamics of Neural Information Processing. Neuroinformatics, 2:183-204, 2004.]
+[http://www.ccs.fau.edu/~jirsa/JirsaNeuroinformatics2004draft.pdf Preprint available].
+
+* [http://dx.doi.org/10.1146/annurev.neuro.28.061604.135637 T P Vogels TP, K Rajan, and L F Abbott LF.  Neural network dynamics. Annual Reviews Neuroscience, 28:357-76, 2005.]
+[http://neurotheory.columbia.edu/~tim/publs/VogelsAnnuRev05.pdf Preprint available].
+
+* [http://dx.doi.org/10.1007/s00422-005-0574-y S Coombes.  Waves and bumps in neural field theories. Biological Cybernetics, 93:91-108,  2005.]
+[http://eprints.nottingham.ac.uk/archive/00000153/01/Preprint.pdf Preprint available].
+
+==Recommended reading== 
+
+* Electric Fields of the Brain: The Neurophysics of EEG, by Paul L. Nunez and Ramesh Srinivasan, Oxford University Press, 2006.
+
+== See also ==
+[[Propagating Waves]]
+[[Pattern formation]]
+
+[[Category:Synchronization]]
+[[Category:Oscillators]]
+[[Category:Pattern Formation]]
+[[Category: Computational Neuroscience]]
+[[Category: Dynamical Systems]]
+[[Category: Neural Networks]]

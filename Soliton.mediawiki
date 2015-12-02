@@ -1,0 +1,381 @@
+A <strong><nowiki>solitary wave</nowiki></strong> is a localized "wave of translation" that arises from a balance between nonlinear and dispersive effects.  In most types of solitary waves, the pulse width depends on the amplitude.  A <strong><nowiki>soliton</nowiki></strong> is a solitary wave that behaves like a "particle", in that it satisfies the following conditions [[#scott | (Scott, 2005)]]:
+
+# It must maintain its shape when it moves at constant speed.
+# When a soliton interacts with another soliton, it emerges from the "collision" unchanged except possibly for a phase shift.
+
+That is, for a conservative (non-dissipative) system, a soliton is a solitary wave whose amplitude, shape, and velocity are conserved after a collision with another soliton.  In Section [[#MATLAB code|5]], we provide code that is set up to show the collision between two soliton solutions of the Korteweg&ndash;de Vries (KdV) equation.  We show the result of running this code in <figref>Fig1_soliton.gif</figref> and <figref>Fig2_phaseshift.gif</figref>.
+
+In the physics literature, the terms "soliton" and "solitary wave" are often used interchangeably.  Solitary waves (and solitons) arise in both continuous systems such as the KdV equation and discrete systems such as the Toda lattice [[#toda67| (Toda, 1967)]][[#toda| (Toda, 1989)]] and in both one and multiple spatial dimensions.  Key issues in studying solitary waves also include linear versus nonlinear (of course), integrable versus nonintegrable, persistent versus transient, asymptotics (i.e., consideration of time scales), localization in physical space versus Fourier space, and the effects of noise.
+
+Although it seems that solitons are now sometimes taken for granted, they are in fact very special objects [[#scott| (Scott, 2005)]]:
+
+* Without the benefit of hindsight, it is absolutely amazing that solitons exist at all.  One might have expected nonlinearity to destroy such structures, particularly in light of decades of experience with low-dimensional nonlinear dynamical systems.
+* Many physical systems can be modeled quite successfully using equations that admit soliton solutions.  Indeed, solitons and solitary waves have been observed in numerous situations and often dominate long-time behavior.
+* Equations with soliton solutions have a profound mathematical structure. 
+<p></p>
+
+__TOC__
+== Historical development ==
+[[Image:Fig1_soliton.gif|thumb|400px|right|collision|Collision between two soliton solutions of the KdV equation.]]
+[[Image:Fig2_phaseshift.gif|thumb|400px|right|shift|Space-time diagram of the collision in <figref>Fig1_soliton.gif</figref>.  Space is on the horizontal axis and time (increasing ''downward'') is on the vertical axis.  The height of the waves are indicated by color, where bluer colors indicate smaller values and redder colors indicate larger values.  Observe the phase shift that occurs when the two solitons collide.]]
+
+[[Image:Fig3_soliton.jpeg|thumb|400px|right|kdv|Near-recurrence in the Korteweg&ndash;de Vries (KdV) equation with a single-mode (sine wave) initial condition.  This figure depicts a space-time diagram with a periodic spatial domain on the horizontal axis and time (increasing ''downward'') on the vertical axis.  The red&ndash;orange streaks indicate right-propagating, large-amplitude solitons that arise from the initial condition.]]
+
+Let's start with a brief historical overview.  For additional information, see [[#heyerhoff|(Heyerhoff 1997)]][[#scott| (Scott, 2005)]].  
+
+The first recorded solitary wave was observed in the 1834 when a young engineer named John Scott Russell was hired for a summer job to investigate how to improve the efficiency of designs for barges that were designated to ply canals&mdash;particularly the Union Canal near Edinburgh, Scotland.  One August day, the tow rope that was connecting the mules to the barge broke and the barge suddenly stopped&mdash;but the mass of water in front of its blunt prow "... rolled forward with great velocity, assuming the form of a large solitary elevation, a rounded, smooth and well defined heap of water, which continued its course along the channel without change of form or diminution of speed." [[#russell1844 | (Russell, 1844)]]
+
+Russell pursued this serendipitous observation and "... followed it [the launched 'Wave of Translation'] on horseback, and overtook it still rolling on at a rate of some eight or nine miles per hour, preserving its original form some thirty feet long and a foot to a foot and a half in height."  He then conducted controlled laboratory experiments using a wave tank and quantified the phenomenon in an 1844 publication [[#russell1844| (Russell, 1844)]].  He demonstrated four facts:
+
+# The solitary waves that he observed had a hyperbolic secant shape.
+# A sufficiently large initial mass of water can produce two or more independent near-solitary waves that separate in time.
+# Solitary waves can cross each other "without change of any kind".
+# In a shallow water channel of height <math>h\ ,</math> a solitary wave of amplitude <math>A</math> travels at a speed of <math>[g(A+h)]^{1/2}\ ,</math> where <math>g</math> is the gravitational acceleration. That is, larger-amplitude waves move faster than smaller ones&mdash;a nonlinear effect.
+
+In 1895, Dutch physicist Diederick Korteweg and his student Gustav de Vries (KdV) derived a nonlinear partial differential equation (PDE) [[#kdvpaper| (de Vries, 1895)]][[#scott| (Scott, 2005)]], 
+:<math> \label{kdvequ}
+\phi_t + \phi_{xxx} + 6\phi\phi_x = 0,
+</math>
+
+
+that now bears their name.  Korteweg and de Vries argued that the KdV equation \eqref{kdvequ}
+could describe Russell's experiments.  Equation \eqref{kdvequ} shows that the rate of change of the wave's height in time is governed by the sum of two terms: a nonlinear one (the amplitude effect) and a dispersive one (the effect that causes waves of different wavelengths to travel with different velocities). Korteweg and de Vries found a periodic solution in addition to a solitary-wave solution that resembled the wave that Russell had followed. These solutions arose as a result of a balance between nonlinearity and dispersion. Their work and Russell's observations fell into obscurity and were ignored by mathematicians, physicists, and engineers studying water waves until 1965 when Norman Zabusky and Martin Kruskal published their numerical solutions of the KdV equation (and invented the term "soliton") [[#zab|(Zabusky, 1965)]].  Kruskal derived \eqref{kdvequ} as an asymptotic (continuum) description of oscillations of unidirectional waves propagating on the "cubic" Fermi&ndash;Pasta&ndash;Ulam (FPU) nonlinear lattice [[#fermi55|(Fermi, 1955)]][[#fpupop|(Porter, 2009b)]][[#weissert97|(Weissert, 1997)]].  Meanwhile, Morikazu Toda became the first to discover a soliton in a discrete, integrable system (the system is now referred to as the ''Toda lattice'') [[#toda67| (Toda, 1967)]].
+
+In 1965, Gary Deem, Zabusky, and Kruskal [[#deemfilm| (Deem, 1965)]] produced films that showed interacting solitary waves in an FPU lattice, the KdV equation, and a modified KdV equation; see the discussion in the review article [[#norm|(Zabusky, 1984)]]. We depict the dynamics of solitons in the KdV equation in the space-time diagram of <figref>Fig1_soliton.gif</figref>.  Robert Miura recognized the significance of this result and found an exact transformation between this modified KdV equation and equation \eqref{kdvequ} [[#miura76|(Miura, 1976)]].  This awakened the mathematical study of solitons, as Clifford Gardner, John Greene, Martin Kruskal, and Robert Miura in 1967 were able to solve the initial-value problem for the KdV equation by introducing the ''inverse scattering method'' [[#miura|(Miura, 1968)]][[#gardner|(Gardner, 1967)]][[#gardner2|(Gardner, 1974)]], providing an appropriate notion of ''integrability'' for continuum frameworks.  Vladimir Zakharov and Alexei Borisovich Shabat generalized the inverse scattering method in 1972 when they solved the nonlinear Schrödinger (NLS) equation, another model nonlinear PDE, demonstrating both its integrability and the existence of soliton solutions.  In 1973, Mark Ablowitz, David Kaup, Alan Newell, and Harvey Segur demonstrated the existence of soliton solutions (and proved the integrability) of several other nonlinear PDEs, including the sine&ndash;Gordon equation (which was already known to be integrable based on Albert Backlünd's 19th century investigations of surfaces with constant negative Gaussian curvature).  Other researchers have subsequently derived other integrable PDEs (in both one and multiple spatial dimensions) and constructed accompanying soliton solutions.  As the Kadomtsev&ndash;Petviashvili (KP) equation illustrates (see Section [[#The solitary wave menagerie|3]]), one needs to be more nuanced as to what constitutes a "soliton" in multiple spatial dimensions.  When studying solitary waves in nonintegrable equations, analytical techniques typically rely on perturbative methods, asymptotic analysis, and/or variational approximations [[#malreview|(Kivshar, 1989)]][[#scott| (Scott, 2005)]]  An important example of a nonintegrable system with exact solutions for isolated solitary waves are the coupled mode equations for fiber Bragg gratings in optics.
+
+Research on solitary waves and solitons remains one of the most vibrant areas of mathematics and physics [[#scott| (Scott, 2005)]].  It has had a broad and far-reaching impact in myriad fields ranging from the purest mathematics to experimental science.  This has led to crucial results in integrable systems, nonlinear dynamics, optics, biophysics, supersymmetry, and more.  Later in this article, we will discuss some of the types and applications of solitary waves.  First, we construct soliton solutions to \eqref{kdvequ}.
+
+== Explicit construction of the KdV soliton ==
+
+It is illustrative to demonstrate the construction of the soliton solution of the KdV equation \eqref{kdvequ} explicitly.  We start with the ansatz
+:<math> \label{travel}
+\phi = \psi(y)\,, \qquad y = x - Ut,
+</math>
+
+which describes a wave translating with speed <math>U\ .</math>  Inserting this into \eqref{kdvequ} yields
+:<math> \label{one}
+-U\psi' + \psi''' + 6\psi\psi' = 0,
+</math>
+
+where <math>' \equiv \frac{d}{dy}\ .</math>  Integrating \eqref{one} and then multiplying the resulting equation by <math>\psi '</math> and integrating again yields
+:<math> \label{placeholder}
+ -\frac{U}{2}\psi^2 + \frac{1}{2}(\psi')^2 + \psi^3 + G_1\psi + G_2 = 0,
+</math>
+where <math>G_1</math> and <math>G_2</math> are constants of integration.
+
+We want a solution in the form of a localized pulse, so we need <math>\psi\ ,</math> <math>\psi '\ ,</math> and all higher derivatives to vanish as <math>y \rightarrow \pm \infty\ .</math>  This implies that <math>G_1 = G_2 = 0\ .</math>  [If one keeps nonzero constants, one can instead derive extended waves in the form of elliptic functions [[#whitham|(Whitham, 1974)]].]	  This gives
+:<math> \label{de}
+-\frac{U}{2}\psi^2 + \frac{1}{2}(\psi')^2 + \psi^3 = 0.
+</math>
+
+Solving \eqref{de} by separation of variables yields
+:<math> \label{handsol}
+\phi(x,t) = \frac{U}{2}{\rm sech}^2\left\{\frac{\sqrt{U}}{2}(x-Ut-x_0)\right\},
+</math>
+	
+where <math>x_0</math> is a constant.  We depict the solution \eqref{handsol} in <figref>Fig4_soliton.jpeg</figref>.
+
+[[Image:Fig4_soliton.jpeg|thumb|400px|right|sech2|The wave <math>\phi(x,t)</math> in equation \eqref{handsol} with <math>U = 5\ ,</math> <math>x_0 = 0\ ,</math> and <math>t = 0\ .</math>]]
+
+== The solitary wave menagerie ==
+
+Since the discovery of solitary waves and solitons, a menagerie of localized pulses has been investigated in both one dimension and multiple spatial dimensions [[#scott| (Scott, 2005)]], though one must be nuanced when considering what constitutes a solitary wave (or even a localized solution) in multiple spatial dimensions.  Many localized pulses have been given a moniker ending in "on" for conciseness, although they do not in general have similar interaction properties as solitons.  The most prominent examples include the following:
+* ''Envelope Solitons'' [[#scott| (Scott, 2005)]]: Solitary-wave descriptions of the envelopes of waves, such as those that arise from the propagation of modulated plane waves in a dispersive nonlinear medium with an amplitude-dependent dispersion relation.  One typically uses the descriptor ''bright'' to describe solitary waves whose peak intensity is larger than the background (reflecting applications in optics) and the descriptor ''dark'' to describe solitary waves with lower intensity than the background.
+* ''Solitary waves with discontinuous derivatives'': Examples of such solitary waves include ''compactons'' [[#compactAMS|(Rosenau, 2005)]], which have finite (compact) support, and ''peakons'' [[#ch|(Camassa, 1993)]], whose peaks have a discontinuous first derivative.  There have also been studies of ''cuspons'' [[#scott| (Scott, 2005)]], which have a singularity in the first derivative rather than simply a discontinuity.
+* ''Gap solitons''[[#scott| (Scott, 2005)]][[#carreview|(Carretero-González, 2008)]]: Solitary waves that occur in finite gaps in the spectrum of continuous systems.  For example, gap solitons have been studied rather thoroughly in NLS equations with spatially periodic potentials and have been observed experimentally in the context of both nonlinear optics and Bose&ndash;Einstein condensation.
+* ''Intrinsic Localized Modes (ILMs)'' [[#ilm|(Campbell, 2004)]][[#flachreview|(Flach, 2008)]]:  ILMs, or ''discrete breathers'', are extremely spatially-localized, time-periodic excitations in spatially extended, discrete, periodic (or quasiperiodic) systems.  (At present, it is not clear whether analogous time-quasiperiodic solutions can be constructed for general lattice equations.)  ILMs, which are localized in real space, arise in a large variety of nonlinear lattice models and are typically independent of the number of spatial dimensions of the lattice, the size of the lattice (which is, however, assumed to be large), and (for the most part) the precise choice of nonlinear forces acting on the lattice.  The mechanism that permits the existence of ILMs has been understood theoretically for well over a decade, and such waves have now been observed in a large variety of physical systems. In common parlance, it is also typically assumed that intrinsic localized modes arise naturally from a system rather than due to impurities or defects. In this context, an ILM is a special type of discrete breather (which can be centered about an impurity and is otherwise as described above) rather than synonymous to a discrete breather, and many scholars also reserve the term "ILM" for modes that are stable or at least very long lived.
+* ''<math>q</math>-breathers'' [[#mish08|(Mishagin, 2008)]][[#flachreview|(Flach, 2008)]][[#flachprl|(Flach, 2005)]][[#checin02|(Checin, 2002)]][[#checin05|(Checin, 2005)]]: Exact time-periodic solutions of spatially extended nonlinear systems that are continued from the normal modes of a corresponding linear system.  In contrast to ILMs, <math>q</math>-breathers are localized in normal-mode (Fourier) space, so that almost all of the energy is locked into a single Fourier mode for all time.  (The label <math>q</math> refers to the wave number of the normal mode.)  They also provide the best-known explanation for FPU recurrences.  
+* ''Topological Solitons'' [[#scott| (Scott, 2005)]]: Solitons, such as some solutions to the sine&ndash;Gordon equation, that emerge because of topological constraints.  One example is a ''skyrmion'', which is the solitary-wave solution of a nuclear model whose topological charge is the baryon number.  Other examples include ''domain walls'', which refer to interfaces that separate distinct regions of order and which form spontaneously when a discrete symmetry (such as time-reversal symmetry) is broken, ''screw dislocations'' in crystalline lattices, and the ''magnetic monopole''.  One-dimensional topological solitons are necessarily kinks, which we discuss below.
+* ''Kinks'' [[#scott| (Scott, 2005)]]: The only one-dimensional topological solitary wave, it represents a twist in the value of a solution and causes a transition from one value to another.  Kinks can sometimes be represented using heteroclinic orbits, whereas pulse-like solitary waves can sometimes be represented using homoclinic orbits.  Kinks are sometimes used to represent domain walls.
+* ''Vortex Solitons'' [[#panosbook08|(Kevrekidis, 2008)]][[#scott| (Scott, 2005)]]: A term often applied to phenomena such as ''vortex rings'' (a moving, rotating, toroidal object) and ''vortex lines'' (which are always tangent to the local vorticity).  Coherent vortex-like structures also arise in dissipative systems.
+* ''Dissipative Solitons'' [[#cross|(Cross, 1993)]][[#scott| (Scott, 2005)]][[#purwins|(Purwins, 2005)]]: Stable localized structures that arise in spatially extended dissipative systems.  They are often studied in the context of nonlinear reaction&ndash;diffusion systems.
+* ''Oscillons'' [[#umban|(Umbanhowar, 1996)]]: A localized standing wave that arises in granular and other dissipative media that results from, e.g., the vertical vibration of a plate topped by a layer of free particles.
+* ''Higher-Dimensional Solitary Waves'' [[#scott| (Scott, 2005)]]: Solitary waves and other localized (and partially localized) structures have also been studied in higher-dimensional settings.  One example of a genuine two-dimensional soliton is the "lump" solution of the KP equation of the first type (i.e., the KP1 equation).  This type of soliton decays algebraically rather than exponentially and is sometimes described as "weakly localized".  The KP1 equation also has unstable ''line soliton'' solutions (a generalization of the soliton solutions of the KdV equation), which decay exponentially in all but a finite number of directions.  The KP equation of the second type (i.e., the KP2 equation) differs from the KP1 equation in that it has the opposite sign in front of its diffusion term.  The KP2 equation has stable line-soliton solutions, which (unlike line solitons in the KP1 equation) can merge with each other to form a single line soliton (which can, in turn, disintegrate into two separate line solitons).
+
+Numerous generalizations of the above examples have also been investigated, as one can consider chains of solitons, discrete analogs of the above examples (such as discrete vortex solitons), semi-discrete examples (such as spatiotemporal solitary waves in arrays of optical fibers), one type of soliton "embedded" in another type, solitary waves in nonlocal media, quantum solitary waves, and more.
+
+== Applications ==
+[[Image:Fig5_soliton.jpeg|thumb|400px|right|app1|Experimental discrete breather, produced via modulational instability, in a bi-inductance electrical lattice. Figure courtesy of Lars English and adapted from [[#english08|(English, 2008)]].]]
+
+Solitary waves of all flavors arise ubiquitously in fluid mechanics, optics, atomic physics, biophysics, and more [[#scott| (Scott, 2005)]][[#dauxbook|(Dauxois, 2006)]][[#fpupop|(Porter, 2009b)]][[#rem|(Remoissenet, 1999)]].  It is impossible to discuss these manifestations exhaustively, so we show a few exciting figures and restrict ourselves to brief discussions of some of our favorite examples:
+
+*''Nonlinear Optics'' [[#scott| (Scott, 2005)]][[#agrawal|(Agrawal, 1995)]][[#dnls_porter|(Porter, 2009c)]][[#efre03|(Efremidis, 2003)]][[#stege99|(Stegeman, 1999)]][[#segev92|(Segev, 1992)]]: Solitary waves are omnipresent in nonlinear optics.  There have been extensive experimental and theoretical investigations about both spatial solitary waves, in which nonlinearity balances diffraction, and temporal solitary waves, in which nonlinearity balances dispersion.  From a mathematical perspective, continuous nonlinear Schrödinger (NLS) equations are among the hallmark models in nonlinear optics, as they describe dispersive envelope waves (via solitary-wave solutions of the NLS) of the electric field in optical bers, and discrete NLS (DNLS) equations can be used to describe the dynamics of pulses in, e.g., optical waveguide arrays and photorefractive crystals.  Classes of solitary waves known as second-harmonic generation (SHG) solitary waves, which are so-named because they occur in <math>\chi^2</math> (second-order nonlinearity) materials in optics, have been created experimentally in both spatial and temporal domains [[#trapani98|(Di Trapani, 1998)]].  Such materials have also been used to provide perhaps the only experimental generation of ''spatiotemporal solitary waves'', in which there is a simultaneous balance of diffraction by self-focusing modulation and dispersion by phase modulation [[#liu99|(Liu, 1999)]].  There have also been numerous studies of ''light bullets'', which are three-dimensional localized pulses in self-focusing media with anomalous group dispersion.  The properties of optical solitary waves can be manipulated experimentally through both "dispersion management" and "nonlinearity management" [[#borisbook|(Malomed, 2005)]][[#martin06|(Centurion, 2006)]].
+[[Image:Fig6_soliton.jpeg|thumb|400px|right|app2|Simulation of spin-wave localization in an antiferromagnet with a demagnetization field. The areas with higher energy are shaded in bluer colors.  The sample-shape parameter <math>\beta</math> measures the ratio of demagnetization energy to exchange energy.  Initially, one observes the formation of a single broad ILM in the entire 1024-spin lattice.  Energy is then rapidly transferred to a smaller region from the rest of the lattice, so that the ensuing excitation breaks up into several virtually stationary and strongly localized defects. Figure courtesy of Lars English and adapted from [[#english03|(English, 2003)]].]]
+
+*''Bose&ndash;Einstein Condensates (BECs)'' [[#panosbook08|(Kevrekidis, 2008)]][[#carreview|(Carretero-González, 2008)]][[#dnls_porter|(Porter, 2009c)]]: At very low temperatures, particles in a dilute Bose gas can occupy the same quantum (ground) state, forming a BEC, a coherent cloud of atoms which appears as a sharp peak in both position and momentum space. As the gas is cooled, a large fraction of the atoms in the gas condense via a quantum phase transition, which occurs when the wavelengths of individual atoms overlap and behave identically.  The macroscopic dynamics of BECs near zero temperature is modeled by an NLS equation known as the Gross&ndash;Pitaevskii (GP) equation.  BEC solitary waves of numerous types have also been modeled using other models, such as DNLS equations.  Because of the similarity of the model equations, many of the solitary-wave phenomena that were originally studied in the context of nonlinear optics arise here as well, and the extreme tunability of BECs has been a major boon for both theoretical and experimental studies.  For example, bright solitary waves were created in <math>^{7}</math>Li atoms [[#khay02|(Khaykovich, 2002)]][[#strecker02|(Strecker, 2002)]] and gap solitons have been created in <math>^{87}</math>Rb [[#oberthaler04|(Eiermann, 2004)]].  Additionally, there have been several theoretical studies on manipulating the properties of solitary waves in BECs via nonlinearity management (which can be achieved in principle by exploiting the properties of Feshbach resonances) [[#borisbook|(Malomed, 2005)]].  Many novel types of solitary-wave structures have now been created in BEC laboratories, and research on nonlinear waves in BECs continues to develop at a rapid pace.  One of the most important current experimental challenges for work on solitary waves in BECs (and also nonlinear optics) is the creation of stable two-dimensional and three-dimensional solitary waves in the presence of cubic self-focusing nonlinearity, as such structures must be stabilized in order to prevent them from collapsing (in accord with theoretical predictions).
+[[Image:Fig7_soliton.jpeg|thumb|400px|left|app3|1995 recreation of Russell's soliton in the Union Canal. Figure courtesy of Chris Eilbeck and Heriot&ndash;Watt University.]]
+
+*''Water Waves'' [[#scott| (Scott, 2005)]][[#whitham|(Whitham, 1974)]][[#rogue|(Kharif, 2009)]][[#bore|(El, 2002)]]:  Russell's "wave of translation" was a water-wave soliton, and (as discussed above) Korteweg and de Vries derived their nonlinear wave equation to describe the shallow water waves that Russell had observed.  The KdV equation arises in the long-wavelength limit, and shallow-water solitary waves have been the subject of numerous laboratory experiments.  Solitary waves also arise in deep water, as shown by the pioneering work of Vladimir Zakharov who derived an envelope wave description whose limiting case satisfies an NLS equation [[#zak68|(Zakharov, 1968)]].  Additionally, solitary-wave solutions have been constructed in more sophisticated models in fluid dynamics, and there has been a lot of work on myriad types of solitary waves.  For instance, various scientists have attempted to explain the large and seemingly spontaneous ''freak waves'' (or ''rogue waves'') as solitary waves.  Additionally, ''tidal bores'' have been explained in terms of ''[[dispersive shock waves]]'', which consist (in spatial profile) of a leading pattern in the form of a solitary traveling wave and a trailing pattern in the form a wave train with slowly modulated amplitude that eventually asymptotes to a stationary state. Other interesting studies have focused on turbulent velocity fields that can arise from the breaking of solitary waves [[#ting08|(Ting, 2008)]], 3D vortex structures under breaking waves [[#wat05|(Watanabe, 2005)]], and the spilling and plunging of waves [[#jensen05|(Jensen, 2005)]].
+[[Image:Fig8_soliton.jpeg|thumb|400px|right|app4|Three dark solitary waves in an <math>^{87}</math>Rb Bose&ndash;Einstein condensate (BEC). The intensity increases from dark to light, so these solitary waves are lower-density pulses in a higher-density background.  The axial (horizontal) length of the BEC is about 250 microns. Figure courtesy of Peter Engels.]]
+
+*''Biophysics'' [[#scott| (Scott, 2005)]][[#davy_book|(Davydov, 1982)]][[#davydov|(Scott, 1992)]][[#peyrard04|(Peyrard, 2004)]][[#ilm|(Campbell, 2004)]]:  There have been some attempts to use solitary-wave descriptions to describe various biophysical phenomena.  One example is the ''Davydov soliton'', which satisfies an equation that was designed to model energy transfer in hydrogen-bonded spines that stabilize protein <math>\alpha</math>-helices.  The Davydov soliton represents a state composed of an excitation of amide-I and its associated hydrogen-bond distortion.  It has been used to describe a local conformational change of the DNA <math>\alpha</math>-helix, and there now exists experimental evidence of such states.  Another type of DNA solitary wave was introduced by Peyrard and Bishop, who interpreted solitary-wave solutions of a model for DNA denaturization as bubbles that appear in the DNA structure as temperature is increased.  The Peyrard&ndash;Bishop model also admits ILM solutions, and ILMs have also been investigated both theoretically and experimentally in the context of biopolymers.  Using a model similar to Davydov's, local modes in molecular crystals have also been described using solitary waves.  More controversially, solitary waves have recently been used in neuroscience as an alternative to the accepted Hodgkin&ndash;Huxley model to describe the traveling of signals along a cell's membrane [[#neuro05|(Heimburg, 2005)]]. 
+
+*''Microelectromechanical (MEM) and Nanoelectromechanical (NEM) Devices '' [[#ilm|(Campbell, 2004)]][[#sato03|(Sato, 2003)]][[#kenig09|(Kenig, 2009)]]:  Among the primary classes of systems in which ILMs have been studied are MEMs or NEMs consisting of arrays of nonlinear oscillators (such as cantilevers).
+[[Image:Fig9_soliton.jpeg|thumb|200px|left|app7|A vortex lattice in a rapidly rotating BEC. In this image, which is taken after the condensate expands when the trap is turned off, the diameter is about 900 microns. The trap has a diameter of about 125 microns, as the in-trap spacing between vortices is about 7 microns and there are about 18 rows of vortices across the BEC. Figure courtesy of Eric Cornell and Peter Engels.]]
+
+*''Josephson Junctions'' [[#scott| (Scott, 2005)]][[#ilm|(Campbell, 2004)]]: A Josephson junction is a nonlinear oscillator consisting of two weakly coupled superconductors that are connected by a non-conducting barrier.   Such junctions might prove to be important for producing quantum-mechanical circuits such as superconducting quantum interference devices (SQUIDs).  Additionally, some of the most visually striking ILMs have been observed in arrays of Josephson junctions.  The first experimental realization of an array of such junctions revealed excitations that arose from spatially localized voltage drops at particular junctions as a homogeneous DC bias current traversed an annular array.  Solitary waves in "long Josephson junctions", which are much longer than the intrinsic length scale known as the Josephson penetration depth (which is of the order 1&ndash;1000 <math>\mu</math>m), are known as ''fluxons'' because they contain one quantum of magnetic flux.  
+
+*''Granular Crystals'' [[#sen08|(Sen, 2008)]][[#nesterenko|(Nesterenko, 2001)]][[#englishpego|(English, 2005)]][[#ilmcrystal|(Boechler, 2010)]]: Granular crystals consist of a tightly-packed array of solid particles that deform when they contact each other.  They are modeled by an FPU-like set of equations with an asymmetric potential (there is only a force when the particles are squeezing each other) that arises from the Hertzian description for contact between elastic particles.  Granular crystals exhibit a highly nonlinear dynamic response, and the equations of motion give zero when they are linearized (although additional linear forces, such as gravity and precompression, can also be included with appropriate experimental setups). Taking a long-wavelength asymptotic limit of the equations of motion gives a partial differential equation whose only diffusion term is nonlinear.  This equation admits traveling compacton solutions that match well with waves that have observed experimentally. (Such compactons give the best approximation that one can achieve with a continuum approximation, but a more accurate analysis reveals instead that the tails of the associated wave solutions of the original equations of motion exhibit a doubly-exponential decay.) Other types of solitary waves, including ILMs, have been observed in the presence of precompression.
+[[Image:Fig10_soliton.jpeg|thumb|400px|right|app5|Transition from discrete diffraction [sub-panels (a,c)] to nonlinear self-trapping [sub-panels (b,d)] of a probe beam in a ring-shaped photonic lattice. The arrow indicates the center of the lattice and the cross indicates the input position of the probe beam. Figure courtesy of Xiaosheng Wang and taken from [[#wang06|(Wang, 2006)]].]]
+
+*''Surface Waves'' [[#scott| (Scott, 2005)]][[#cross|(Cross, 1993)]][[#umban|(Umbanhowar, 1996)]]: Numerous interesting nonlinear wave phenomena can occur on the surface of a "continuum" (e.g., fluids, solids, and appropriate granular materials&mdash;which can often be modeled using continuum descriptions), and some of them admit solitary-wave descriptions.  Although it can be applied more broadly, the term ''surface wave'' is often used to refer to a relatively specific class of examples.  These include the pattern-forming standing waves called ''Faraday waves'' that form, e.g., on the surface of  continua housed in vertically vibrated receptacles [similar phenomena have now also been seen in other settings, such as BECs [[#becfaraday|(Engels, 2007)]] ]; soliton-like ''oscillons'' that switch between peaks and craters and have been demonstrated in vertically-vibrated plates of granular materials, viscous fluids, and colloids; and ''acoustic surface waves'', which travel along the surfaces of solid materials.
+[[Image:Fig11_soliton.jpeg|thumb|800px|center|app6|(Left) Compacton-like solitary waves in a granular chain consisting of a sequence of steel&ndash;Teflon dimers.  (Each dimer consists of a spherical steel particle followed by a spherical Teflon particle.)  The vertical axis shows the force in Newtons (horizontal lines are 2 N apart), and the horizontal axis shows the time in microseconds.  The 13th and 33rd particles are made of steel, and the 24th particle is made of Teflon.  (Right) Panel (a) shows the experimental configuration for chains composed of dimers consisting of <math>N_1</math> steel particles and <math>N_2</math> Teflon particles.  Panel (b) shows the embedding of a Piezo-sensor to record the force in a particle. Both panels are from [[#dimerlong|(Porter, 2009)]].]]
+
+*''Plasmas'' [[#scott| (Scott, 2005)]][[#kourakis|(Kourakis, 2005)]]: One of the convenient testbeds to study the dynamics of solitary waves has been plasmas, which consist of a large number of charged particles.  For example, the KdV equation has been used to describe the local ion density (reflecting the local departure of the charge from neutrality) in a perturbation of the charge density.  Other equations that admit soliton and solitary-wave solutions, including the Kadomtsev&ndash;Petviashvili (KP) equations and more complicated variants of both the KdV and KP equations, are also prominent in the study of plasmas.  Dusty plasmas, which contain small suspended particles, have been modeled using nonlinear oscillator chains that admit several types of solitary-wave solutions (such as ILMs).
+[[Image:Fig12_soliton.jpeg|thumb|400px|right|app9|An oscillon in a vertically-vibrated layer of bronze beads. Figure courtesy of Paul Umbanhowar.]]
+
+*''Field Theory'' [[#deligne|(Deligne, 1999)]][[#raja|(Rajaraman, 1987)]][[#manton|(Manton, 2001)]][[#wood|(Mason, 1997)]][[#qballs|(Coleman, 1985)]]: Solitons and their relatives, such as instantons, are also important in both classical and quantum field theory.  Topological solitons such as monopoles, kinks, vortices, and skyrmions are key to the modern understanding of field theory.  (Non-topological solitons such as Q-balls have generally played a less central role than their topological counterparts.)  In <math>(1 + 1)</math>-dimensional quantum field theory, topological soliton solutions of the sine&ndash;Gordon equation can be mapped to elementary excitations of the Thirring model (an exactly solvable quantum field theory).  This provides a toy model for more physically relevant examples in which the role of solitons is played by magnetic monopoles that can be mapped to electrically charged elementary particles via an equivalence that is given the name ''strong&ndash;weak duality'' or, more commonly, ''S-duality''.  S-duality is also an essential feature of string theory.  ''Instantons'' give non-perturbative corrections to path integrals, and they play a crucial role in quantum field theory (especially in tunneling phenomena).  Because of their algebraic structure, topological instantons can sometimes be constructed explicitly using methods from subjects such as twistor theory.  Topological solitons also arise in various parts of string theory and supergravity (such as in studies of <math>D</math>-branes and <math>NS</math>-branes), as well as in the study of defects such as domain walls and cosmic strings.[[Image:soliton_Semenova.jpg|thumb|400px|right|app9|A holographic image of a bulk strain soliton in a Poly(methyl methacrylate) [PMMA] bar. Figure courtesy of Galina Dreiden and Irina Semenova.]]
+
+*''Bulk Solitary Waves in Solid Waveguides'' [[#samsonov|(Samsonov, 2001)]][[#porubov|(Porubov, 2005)]][[#khust|(Khusnutdinova, 2008)]]: Elastic rods, plates, and layered structures are ubiquitous in modern constructions and devices. Nonlinearity can arise both from finite values of strain ("geometric nonlinearity") and from material properties ("physical nonlinearity").  Longitudinal bulk ("density") solitary waves can propagate in solid waveguides when nonlinearity is balanced by spatial dispersion due to the non-negligible transverse size of a waveguide. In the simplest cases, the solitary waves can be modelled as solutions of a "doubly dispersive" Boussinesq-type equation that contains two kinds of dispersion terms of the same order of magnitude.  In contrast to linear waves and shock waves, bulk solitary waves in homogeneous solid waveguides do not exhibit significant decay or shape transformation, which suggests that these waves could be used for nondestructive testing of inhomogeneous waveguides. Splitting ("delamination") in a layered waveguide results in generation of a train of solitary waves from a single incident solitary wave. This has been observed in experiments using holographic interferometry [[#dreiden|(Dreiden, 2010)]].
+
+==MATLAB code==
+
+<pre>
+
+% kdv.m - Solve KdV equation by Fourier spectral/ETDRK4 scheme
+%         A.-K. Kassam and L. N. Trefethen 4/03
+%
+% This code solves the Korteweg-de Vries eq. u_t+uu_x+u_xxx=0
+% with periodic BCs on [-pi,pi] and initial condition given by
+% a pair of solitons.  The curve evolves up to t=0.005 and at
+% the end u(x=0) is printed to 6-digit accuracy.  Changing N
+% to 384 and h to 2.5e-7 improves this to 10 digits but takes
+% four times longer.
+
+% Set up grid and two-soliton initial data:
+  N = 256; x = (2*pi/N)*(-N/2:N/2-1)';
+  A = 25; B = 16;
+  u = 3*A^2*sech(.5*(A*(x+2))).^2+3*B^2*sech(.5*(B*(x+1))).^2;
+  p = plot(x,u,'linewidth',3);
+  axis([-pi pi -200 2200]), grid on
+
+% Precompute ETDRK4 scalar quantities (Kassam-Trefethen):
+  h = 1e-6;                               % time step
+  k = [0:N/2-1 0 -N/2+1:-1]';             % wave numbers
+  L = 1i*k.^3;                            % Fourier multipliers
+  E = exp(h*L); E2 = exp(h*L/2);
+  M = 64;                                 % no. pts for complex means
+  r = exp(2i*pi*((1:M)-0.5)/M);           % roots of unity
+  LR = h*L(:,ones(M,1))+r(ones(N,1),:);
+  Q  = h*mean(                  (exp(LR/2)-1)./LR   ,2);
+  f1 = h*mean((-4-LR+exp(LR).*(4-3*LR+LR.^2))./LR.^3,2);
+  f2 = h*mean(    (4+2*LR+exp(LR).*(-4+2*LR))./LR.^3,2);
+  f3 = h*mean((-4-3*LR-LR.^2+exp(LR).*(4-LR))./LR.^3,2);
+  g = -.5i*k;
+
+% Time-stepping by ETDRK4 formula (Cox-Matthews):
+  set(gcf,'doublebuffer','on')
+  disp('press <return> to begin'), pause  % wait for user input
+  t = 0; step = 0; v = fft(u);
+  while t+h/2 < .005
+    step = step+1;
+    t = t+h;
+    Nv = g.*fft(real(ifft(v)).^2);
+    a = E2.*v+Q.*Nv;        Na = g.*fft(real(ifft(a)).^2);
+    b = E2.*v+Q.*Na;        Nb = g.*fft(real(ifft(b)).^2);
+    c = E2.*a+Q.*(2*Nb-Nv); Nc = g.*fft(real(ifft(c)).^2);
+    v = E.*v+(Nv.*f1+(Na+Nb).*f2+Nc.*f3);
+    if mod(step,25)==0
+      u = real(ifft(v)); set(p,'ydata',u)
+      title(sprintf('t = %7.5f',t),'fontsize',18), drawnow
+    end
+  end
+  text(-2.4,900,sprintf('u(0) = %11.7f',u(N/2+1)),...
+               'fontsize',18,'color','r')
+</pre>
+
+== Acknowledgements ==
+
+We thank Margaret Beck, Paul Bressloff, Zhigang Chen, Chris Chong, Chiara Daraio, Lars English, Roger Grimshaw, Atle Jensen, Panos Kevrekidis, Karima Khusnutdinova, Ron Lifshitz, Boris Malomed, Lionel Mason, John Ockendon, Dmitry Pelinovsky, Alexander Samsonov, and Donald Spector for useful comments.  We thank Eric Cornell, Galina Dreiden, Chris Eilbeck, Peter Engels, Lars English, Irina Semenova, Paul Umbanhowar, and Xiaosheng Wang for permission to use figures and Nick Trefethen for permission to use code.  We also thank Bernard Deconinck and Boris Malomed for the comments in their reviews of the initial submitted version of this article.
+
+== References ==
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Mark Hoefer and Mark Ablowitz (2009) [[Dispersive Shock Waves]]. Scholarpedia, 4(11):5562.
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+
+* Thierry Dauxois and Stefano Ruffo (2008) [[Fermi-Pasta-Ulam nonlinear lattice oscillations|Fermi&ndash;Pasta&ndash;Ulam Nonlinear Lattice Oscillations]]. Scholarpedia, 3(8):5538.
+
+* James Meiss (2007) [[Hamiltonian systems]]. Scholarpedia, 2(8):1943.
+
+* Gino Biondini and Dmitry Pelinovsky (2008) [[Kadomtsev-Petviashvili equation|Kadomtsev&ndash;Petviashvili Equation]]. Scholarpedia, 3(10):6539.
+
+* Graham W Griffiths and William E. Schiesser (2009) [[Linear and Nonlinear Waves]]. Scholarpedia, 4(7):4308.
+
+* Rob Schreiber (2007) [[MATLAB]]. Scholarpedia, 2(7):2929.
+
+* Mark Ablowitz and Barbara Prinari (2008) [[Nonlinear Schrödinger Systems: Continuous and Discrete]]. Scholarpedia, 3(8):5561.
+
+* Andrei D. Polyanin, William E. Schiesser, Alexei I. Zhurov (2008) [[Partial Differential Equation]]. Scholarpedia, 3(10):4605.
+
+* Jean Zinn-Justin (2009) [[Path integral]]. Scholarpedia, 4(2):8674.
+
+* Jeff Moehlis, Kresimir Josic, Eric T. Shea-Brown (2006) [[Periodic Orbit]]. Scholarpedia, 1(7):1358.
+
+* Anatoly M. Samoilenko (2007) [[Quasiperiodic Oscillations]]. Scholarpedia, 2(5):1783.
+
+* Gregoire Nicolis and Anne De Wit (2007) [[Reaction-diffusion systems|Reaction&ndash;Diffusion Systems]]. Scholarpedia, 2(9):1475.
+
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+
+=== Articles ===
+*{{Bibitem article 4 |Method for Solving the Sine&ndash;Gordon equation.|Physical Review Letters|30|1973|1262&ndash;1264|Ablowitz|M J|Kaup|D J|Newell|A C|Segur|H|label=segur|doi=10.1103/physrevlett.30.1262}} 
+*{{Bibitem article 2 |The Structure of Strong Collision-Free Hydromagnetic Waves.|Philosophical Magazine|3(229)|1958|448&ndash;455|Adlam|J H|Allen|J E|label=allen|doi=10.1080/14786435808244566}} 
+*{{Bibitem article etal |Discrete Breathers in One-Dimensional Diatomic Granular Crystals.|Physical Review Letters|104(24)|2010|244302|Boechler|N|Theocharis|G|Job|S|Kevrekidis|P G|Porter|M A|Daraio|C|label=ilmcrystal|doi=10.1103/physrevlett.104.244302}} 
+*{{Bibitem article 2 |An Integrable Shallow Water Equation with Peaked Solitons.|Physical Review Letters|71|1993|1661&ndash;1664|Camassa|R|Holm|D D|label=ch|doi=10.1103/physrevlett.71.1661}} 
+*{{Bibitem article 3 |Localizing Energy Through Nonlinearity and Discreteness.|Physics Today|57(1)|2004|43&ndash;49|Campbell|D K|Flach|S|Kivshar|Yu S|label=ilm|doi=10.1063/1.1650069}} 
+*{{Bibitem article 3 |Introduction: The Fermi&ndash;Pasta&ndash;Ulam Problem. The First Fifty Years.|Chaos|15(1)|2005|015101|Campbell|D K|Rosenau|P|Zaslavsky|G|label=focus|doi=10.1063/1.1889345}} 
+*{{Bibitem article 3 |Nonlinear Waves in Bose&ndash;Einstein Condensates: Physical Relevance and Mathematical Techniques.|Nonlinearity|21|2008|R139&ndash;R202|Carretero-González|R|Frantzeskakis|D J|Kevrekidis|P G|label=carreview|doi=10.1088/0951-7715/21/7/r01}} 
+*{{Bibitem article 4 |Nonlinearity Management in Optics: Experiment, Theory, and Simulation.|Physical Review Letters|97(3)|2006|033903|Centurion|M|Porter|M A|Kevrekidis|P G|Psaltis|D|label=martin06|doi=10.1103/physrevlett.97.033903}} 
+*{{Bibitem article 3 |Bushes of Vibrational Modes for Fermi&ndash;Pasta&ndash;Ulam Chains.|Physica D|166|2002|208&ndash;238|Checin|G M|Novikova|N V|Abramenko|A A|label=checin02|doi=10.1016/s0167-2789(02)00430-x}} 
+*{{Bibitem article 3 |Stability of Low-Dimensional Bushes of Vibrational Modes in the Fermi&ndash;Pasta&ndash;Ulam Chains.|Physica D|203|2005|121&ndash;166|Checin|G M|Ryabov|D S|Zhukov|K G|label=checin05|doi=10.1016/j.physd.2005.03.009}} 
+*{{Bibitem article 1|Q-Balls.|Nuclear Physics B|262|1985|263&ndash;283|Coleman|S|label=qballs|doi=10.1016/0550-3213(85)90286-x}} 
+*{{Bibitem article 2 |Pattern Formation Outside of Equilibrium.|Reviews of Modern Physics|65(3)|1993|851&ndash;1112|Cross|M C|Hohenberg|P C|label=cross|doi=10.1103/revmodphys.65.851}} 
+*{{Bibitem article 2 |On the Change of Form of Long Waves Advancing in a Rectangular Canal, and on a New Type of Long Stationary Waves.|Philosophical Magazine|39|1895|422&ndash;443|de Vries|G|Korteweg|D J|label=kdvpaper|doi=10.1080/14786449508620739}} 
+*{{Bibitem article etal |Observation of Tenmporal Solitons in Second-Harmonic Generation with Titled Pulses.|Physical Review Letters|81(3)|1998|570&ndash;573|Di Trapani|P|Caironi|D|Valiulis|G|Dubietis|A|Danielius|R|Piskarskas|A|label=trapani98|doi=10.1103/physrevlett.81.570}} 
+*{{Bibitem article 4 |Splitting Induced Generation of Soliton Trains in Layered Waveguides.|Journal of Applied Physics|107(3)|2010|034909|Dreiden|G V|Khusnutdinova|K R|Samsonov|A M|Semenova|I V|label = dreiden|doi=10.1063/1.3294612}}
+*{{Bibitem article etal |Bright Bose&ndash;Einstein Gap Solitons of Atoms with Repulsive Interaction.|Physical Review Letters|92(23)|2004|230401|Eiermann|B|Anker|Th|Albiez|M|Taglieber|M|Treutlein|P|Marzlin|K-P|Oberthaler|M|label = oberthaler04|doi=10.1103/physrevlett.92.230401}} 
+*{{Bibitem article 5 |Two-dimensional optical lattice solitons.|Physical Review Letters|91|2003|213906|Efremidis|N K|Christodoulides|D N|Fleischer|J W|Cohen|O|Segev|M|label=efre03|doi=10.1103/physrevlett.91.213906}}
+*{{Bibitem article 2 |Generation of Undular Bores in the Shelves of Slowly-Varying Solitary Waves.|Chaos|12|2002|1015&ndash;1026|El|G A|Grimshaw|R H J|label=bore|doi=10.1063/1.1507381}} 
+*{{Bibitem article 3 |Observation of Faraday Waves in a Bose&ndash;Einstein Condensate.|Physical Review Letters|98|2007|095301|Engels|P|Atherton|C|Hoefer|M A|label=becfaraday|doi=10.1103/physrevlett.98.095301}} 
+*{{Bibitem article 2| On the Solitary Wave Pulse in a Chain of Beads.|Proceedings of the American Mathematical Society|133(6)|2005|1763&ndash;1768|English|J M|Pego|R L|label=englishpego|doi=10.1090/S0002-9939-05-07851-2}}
+*{{Bibitem article 3 |Patterns of Travelling Intrinsic Localized Modes in a Driven Electrical Lattice.|Physical Review E|77|2008|066601|English|L Q|Basu Thakur|R|Stearrett|R|label=english08|doi=10.1103/physreve.77.066601}} 
+*{{Bibitem article 3 |Modulational Instability of Nonlinear Spin Waves in Easy-Axis Antiferromagnetic Chains. II. Inuence of Sample Shape on Intrinsic Localized Modes and Dynamic Spin Defects.|Physical Review B|67|2003|024403|English|L Q|Sato|M|Sievers|A J|label=english03|doi=10.1103/physrevb.67.024403}} 
+*{{Bibitem article 3 |Studies of Nonlinear Problems. I.|Report|LA-1940|1955|-|Fermi|E|Pasta|J R|Ulam|S|label=fermi55}} 
+*{{Bibitem article 2 |Discrete Breathers. Advances in Theory and Applications.|Physics Reports|467|2008|1&ndash;116|Flach|S|Gorbach|A V|label=flachreview|doi=10.1016/j.physrep.2008.05.002}} 
+*{{Bibitem article 3 |<math>q</math>-Breathers and the Fermi&ndash;Pasta&ndash;Ulam Problem.|Physical Review Letters|95|2005|064102|Flach|S|Ivanchenko|M V|Kanakov|O I|label=flachprl|doi=10.1103/physrevlett.95.064102}} 
+*{{Bibitem article 4 |Method for Solving the Korteweg&ndash;de Vries Equation.|Physical Review Letters|19|1967|1095&ndash;1097|Gardner|C S|Green|J M|Kruskal|M D|Miura|R M|label=gardner|doi=10.1103/physrevlett.19.1095}} 
+*{{Bibitem article 4 |Korteweg&ndash;de Vries Equation and Generalizations. VI. Methods for Exact Solution.|Communications on Pure and Applied Mathematics|27(1)|1974|97&ndash;133|Gardner|C D|Green|J M|Kruskal|M D|Miura|R M|label=gardner2|doi=10.1002/cpa.3160270108}} 
+*{{Bibitem article 2 |On Soliton Propagation in Biomembranes and Nerves.|Proceedings of the National Academy of Sciences|102(28)|2005|9790&ndash;9795|Heimburg|T|Jackson|A D|label=neuro05|doi=10.1073/pnas.0503823102}} 
+*{{Bibitem article 3 |Experiments and Computation of Onshore Breaking Solitary Waves|Measurement Science and Technology.|16|2005|1913&ndash;1920|Jensen|A|Mayer|S|Pedersen|G K|label=jensen05}} 
+*{{Bibitem article 4 |Intrinsic Localized Modes in Parametrically-Driven Arrays of Nonlinear Resonators.|Physical Review E|80(4)|2009|046202|Kenig|E|Malomed|B A|Cross|M C|Lifshitz|R|label=kenig09|doi=10.1103/physreve.80.046202}} 
+*{{Bibitem article 1 |Solitons, Monopoles, and Duality: From Sine&ndash;Gordon to Seiberg&ndash;Witten.|Fortschritte der Physik/Progress of Physics|45(3-4)|2006|237&ndash;292|Ketov|S V|label=ketov06|doi=10.1002/prop.2190450303}} 
+*{{Bibitem article etal |Formation of a Matter-Wave Bright Soliton.|Science|296(5571)|2002|1290&ndash;1293|Khaykovich|L|Schreck|F|Ferrari|G|Bourdel|T|Cubizolles|J|Carr|L D|Castin|Y|Salomon|C|label = khay02|doi=10.1126/science.1071021}}
+*{{Bibitem article 2 |Fission of a longitudinal strain solitary wave in a delaminated bar.|Physical Review E|77(6)|2008|066603|Khusnutdinova|K R|Samsonov|A M|label = khust|doi=10.1103/physreve.77.066603}}
+*{{Bibitem article 2 |Dynamics of Solitons in Nearly Integrable Systems.|Reviews of Modern Physics|61(4)|1989|763&ndash;915|Kivshar|Yu S|Malomed|B A|label=malreview|doi=10.1103/revmodphys.61.763}}
+*{{Bibitem article 2 |Discrete Breather Modes Associated with Vertical Dust Grain Oscillations in Dusty Plasma Crystals.|Physics of Plasmas|12(1)|2005|014502|Kourakis|I|Shukla|P K|label=kourakis|doi=10.1063/1.1824908}} 
+*{{Bibitem article 2 |Exact Invariants for a Class of Nonlinear Wave Equations.|Journal of Mathematical Physics|7(7)|1966|1256&ndash;1267|Kruskal|M D|Zabusky|N J|label=kz|doi=10.1063/1.1705028}} 
+*{{Bibitem article 1 |Integrals of Nonlinear Equations of Evolution and Solitary Waves.|Communications on Pure and Applied Mathematics|21(5)|1968|467&ndash;490|Lax|P D|label=lax|doi=10.1002/cpa.3160210503}} 
+*{{Bibitem article 3 |Numerical Studies of the Stochastic Korteweg&ndash;de Vries Equation.|Journal of Computational Physics|213(2)|2006|676&ndash;703|Lin|G|Grinberg|L|Em Karniadakis|G|label=lin05|doi=10.1016/j.jcp.2005.08.029}} 
+*{{Bibitem article 3 |Generation of Optical Spatiotemporal Solitons.|Physical Review Letters|82(23)|1999|4631&ndash;4634|Liu|X|Qian|L J|Wise|F W|label=liu99|doi=10.1103/physrevlett.82.4631}} 
+*{{Bibitem article 4 |<math>q</math>-Breathers in Discrete Nonlinear Schrödinger Lattices.|New Journal of Physics|10(7)|2008|073034|Mishagin|K G|Flach|S|Kanakov|O I|Ivanchenko|M V|label=mish08|doi=10.1088/1367-2630/10/7/073034}}
+*{{Bibitem article 1 |Korteweg de Vries Equation and Generalizations I. A Remarkable Explicit Nonlinear Transformation.|Journal of Mathematical Physics|9|1968|1202&ndash;1204|Miura|R M|label=miura|doi=10.1063/1.1664700}}
+*{{Bibitem article 1 |The Korteweg&ndash;de Vries Equation: A Survey of Results|SIAM Review|18|1976|412&ndash;459|Miura|R M|label=miura76|doi=10.1137/1018076}} 
+*{{Bibitem article 1 |Nonlinear Dynamics and Statistical Physics of DNA.|Nonlinearity|17|2004|R1&ndash;R40|Peyrard|M|label=peyrard04|doi=10.1088/0951-7715/17/2/r01}} 
+*{{Bibitem article 4 |Nonlinear Lattice Dynamics of Bose&ndash;Einstein Condensates.|Chaos|15(1)|2005|015115|Porter|M A|Carretero-González|R|Kevrekidis|P G|Malomed|BA|label=fpubec|doi=10.1063/1.1858114}} 
+*{{Bibitem article 5 |Highly Nonlinear Solitary Waves in Heterogeneous Periodic Granular Media.|Physica D|238|2009|666&ndash;676|Porter|M A|Daraio|C|Szelengowicz|I|Herbold|E B|Kevrekidis|P G|label=dimerlong|doi=10.1016/j.physd.2008.12.010}} 
+*{{Bibitem article 4 |Fermi, Pasta, Ulam and the Birth of Experimental Mathematics.|American Scientist|97(6)|2009b|214&ndash;222|Porter|M A|Zabusky|N J|Hu|B|Campbell|D K|label=fpupop|doi=10.1511/2009.78.214}} 
+*{{Bibitem article 2 |Longitudinal Strain Solitary Waves in Presence of  Cubic Nonlinearity.|International Journal of Nonlinear Mechanics|40(7)|2005|1041&ndash;1048|Porubov|A V|Maugin|G A|label = porubov}}
+*{{Bibitem article 1 |What is a Compacton?|Notices of the American Mathematical Society.|52(7)|2005|738&ndash;739|Rosenau|P|label=compactAMS}} 
+*{{Bibitem article 1 |Report on Waves.|in Report of the 14th Meeting of the British Association for the Advancement of Science| |1844|311&ndash;390|Russell|J S|label=russell1844}} 
+*{{Bibitem article etal |Observation of Locked Intrinsic Localized Vibrational Modes in a Micromechanical Oscillator Array.|Physical Review Letters|90|2003|044102|Sato|M|Hubbard|B E|Sievers|A J|Ilis|B|Czaplewski|D A|Craighead|H G|label=sato03|doi=10.1103/physrevlett.90.044102}} 
+*{{Bibitem article 1 |Davydov's Soliton.|Physics Reports|217(1)|1992|1&ndash;67|Scott|A C|label=davydov|doi=10.1016/0370-1573(92)90093-f}} 
+*{{Bibitem article 4 |Spatial Solitons in Photorefractive Media.|Physical Review Letters|68|1992|923&ndash;926|Segev|M|Crosignani|B|Yariv|A|Fischer|B|label=segev92|doi=10.1103/physrevlett.68.923}}
+*{{Bibitem article 5 |Solitary Waves in the Granular Chain.|Physics Reports|462(2)|2008|21&ndash;66|Sen|S|Hong|J|Bang|J|Avalos|E|Doney|R|label=sen08|doi=10.1016/j.physrep.2007.10.007}} 
+*{{Bibitem article 4 |Formation and Propagation of Matter-Wave Soliton Trains.|Nature|417(6885)|2002|150&ndash;153|Stecker|K E|Partridge|G B|Truscott| A G|Hulet|R G|label = strecker02|doi=10.1038/nature747}}
+*{{Bibitem article 2 |Optical Spatial Solitons and Their Interactions: Universality and Diversity.|Science|286|1999|1518&ndash;1523|Stegeman|G|Segev|M|label=stege99|doi=10.1126/science.286.5444.1518}} 
+*{{Bibitem article 1 |Large-Scale Turbulence Under a Solitary Wave: Part 2: Forms and Evolution of Coherent Structures.|Coastal Engineering|55(6)|2008|522&ndash;536|Ting|F C K|label=ting08|doi=10.1016/j.coastaleng.2008.02.018}} 
+*{{Bibitem article 1 |Vibration of a Chain with Nonlinear Interaction.|Journal of the Physical Society of Japan|22(2)|1967|431&ndash;436|Toda|M|label=toda67|doi=10.1143/jpsj.22.431}} 
+*{{Bibitem article 3 |Localized Excitations in a Vertically Vibrated Granular Layer.|Nature|382|1996|793&ndash;796|Umbanhowar|P B|Melo|F|Swinney|H L|label=umban|doi=10.1038/382793a0}} 
+*{{Bibitem article 3 |Observation of Discrete Solitons and Soliton Rotation in Optically Induced Periodic Ring Lattices.|Physical Review Letters|96|2006|083904|Wang|X|Chen|Z|Kevrekidis|P G|label=wang06|doi=10.1103/physrevlett.96.083904}} 
+*{{Bibitem article 3 |Three-Dimensional Vortex Structures Under Breaking Waves.|Journal of Fluid Mechanics|545|2005|291&ndash;328|Watanabe|Y|Saeki|H|Hosking|R J|label=wat05|doi=10.1017/s0022112005006774}} 
+*{{Bibitem article 1 |Computational Synergetics and Mathematical Innovation.|J. Comput. Phys.|43|1981|195&ndash;249|Zabusky|N J|label=zab81b|doi=10.1016/0021-9991(81)90120-0}}
+*{{Bibitem article 1 |Computational Synergetics.|Physics Today|37(7)|1984|36&ndash;46|Zabusky|N J|label=norm|doi=10.1063/1.2916319}} 
+*{{Bibitem article 1 |Fermi&ndash;Pasta&ndash;Ulam, Solitons and the Fabric of Nonlinear and Computational Science: History, Synergetics, and Visiometrics.|Chaos| 15(1)|2005|015102|Zabusky|N J|label=zab05|doi=10.1063/1.1861554}} [This paper is a historical review that emphasizes the period 1960&ndash;1972.]
+*{{Bibitem article 2 |Dynamics of Nonlinear Lattices I. Localized Optical Excitations, Acoustic Radiation, and Strong Nonlinear Behavior.|Journal of Computational Physic|2|1967|126&ndash;153|Zabusky|N J|Deem|G S|label=zabdeem|doi=10.1016/0021-9991(67)90031-9}} 
+*{{Bibitem article 2 |Interaction of `Solitons' in a Collisionless Plasma and the Recurrence of Initial States.|Physical Review Letters|15|1965|240&ndash;243|Zabusky|N J|Kruskal|M D|label=zab|doi=10.1103/physrevlett.15.240}} 
+*{{Bibitem article 3 |Measures of Chaos and Equipartition in Integrable and Nonintegrable Lattices.|Chaos|16(1)|2006|013130|Zabusky|N J|Sun|Z|Peng|G|label=zab06|doi=10.1063/1.2165592}}
+*{{Bibitem article 1 |Stability of Periodic Waves of Finite Amplitude on the Surface of a Deep Fluid.|Zhurnal Prikladnoi Mekhaniki i Tekhniki Fizika|9|1968|190&ndash;194| Zakharov|V E|label=zak68|doi=10.1007/bf00913182}}  [Journal of Applied Mechanics and Technical Physics 9: 190&ndash;194 (1968)].
+*{{Bibitem article 2 |Exact Theory of Two-Dimensional Self-Focusing and One-Dimensional Self-Modulation of Waves in Nonlinear Media.|Soviet Physics JETP|34(1)|1972|62&ndash;69|Zakharov|V E|Shabat|A B|label=shabat}}
+
+=== Books and Book Chapters ===
+*{{Bibitem book 2 |Solitons, Nonlinear Evolution Equations and Inverse Scattering,|Cambridge University Press|Cambridge, UK|2001|Ablowitz|M J|Clarkson|P A|label=ablowitz}} 
+*{{Bibitem book 2 |Solitons and the Inverse Scattering Transform,|Society for Industrial and Applied Mathematics|Philadelphia, PA|1981|Ablowitz|M J|Segur|H|label=ist}} 
+*{{Bibitem book 1 |Nonlinear Fiber Optics,|Academic Press|San Diego, CA|1995|Agrawal|G P|label=agrawal}} 
+*{{Bibitem book 2 |Dissipative Solitons: From Optics to Biology and Medicine,|Springer-Verlag| Berlin, Germany|2010|Akhmediev|N N|Ankiewicz|A|label=akh}} 
+*{{Bibitem book 2 |Physics of Solitons,|Cambridge University Press|Cambridge, UK|2006|Dauxois|T|Peyrard|M|label=dauxbook}}
+*{{Bibitem book 1 |Biology and Quantum Mechanics,|Pergamon Press|Oxford, UK|1982|Davydov|A S|label=davy_book}} 
+*{{Bibitem book etal |Quantum Fields and Strings: A Course for Mathematicians, Volumes 1 and 2,|American Mathematical Society|Providence, RI|1999|Deligne|P| Kazhdan|D|Etingof|P|Morgan|J W|Freed|D S|Morrison|D R|Jeffrey|L C|Witten|E|label=deligne}} 
+*{{Bibitem book etal |Solitons and Nonlinear Wave Equations,|Academic Press|San Diego, CA|1984|Dodd|R K|Eilbeck|J C|Gibbon|J D|Morris|H C|label = doddnew}}
+*{{Bibitem book 2 |Solitons: An Introduction,|Cambridge University Press|Cambridge, UK|1996|Drazin|P G|Johnson|R S|label=drazin}} 
+*{{Bibitem book 3 |Hamiltonian Methods in the Theory of Solitons,|Springer-Verlag| Berlin, Germany|2007|Faddeev|L D|Takhtajan|L A|Reyman|A G|label=faddeev}} 
+*{{Bibitem book 1 |The Versatile Soliton|Springer-Verlag| Berlin, Germany|2000|Filippov|A T|label=versatile}} 
+*{{Bibitem book 1 |The Fermi&ndash;Pasta&ndash;Ulam Problem: A Status Report, Lecture Notes in Physics, Vol. 728,|Springer-Verlag| Berlin, Germany|2008|Gallavotti|G|label=gal08}} 
+*{{Bibitem book 1 |The History of the Early Period of Soliton Theory,|[http://www.solitons.de/abstract.htm available here]|in English and German|1997|Heyerhoff|M|label=heyerhoff}} 
+*{{Bibitem book 3 |Emergent Phenomena in Bose&ndash;Einstein Condensates: Theory and Experiment,|Springer-Verlag| Berlin, Germany|2008|Kevrekidis|P G|Frantzeskakis|D J|Carretero-González|R|label=panosbook08}} 
+*{{Bibitem book 3 |Rogue Waves in the Ocean,|Springer-Verlag| Berlin, Germany|2009|Kharif|C|Pelinovsky|E|Slunyaev|A|label=rogue}}
+*{{Bibitem book 1 |Elements of Soliton Theory,|John Wiley & Sons, Inc.|New York, NY|1990|Lamb|G|label = lambnew}} 
+*{{Bibitem book 1 |Bäcklund Transforms at the Turn of the Century, in Bäcklund Transforms (R. M. Miura, Ed.),|Springer Mathematics Series, No. 515| New York, NY|1976|Lamb|G L|label=lamb}} 
+*{{Bibitem book 1 |Soliton Management in Periodic Systems,|Springer-Verlag| Berlin, Germany|2005|Malomed|B A|label=borisbook}} 
+*{{Bibitem book 2 |Topological Solitons,|Cambridge University Press|Cambridge, UK|2001|Manton|N|Sutcliffe|P|label=manton}} 
+*{{Bibitem book 2 |Integrability, Self-Duality, and Twistor Theory,|London Mathematical Society Monographs, New Series, Oxford University Press|Oxford, UK|1997|Mason|L J|Woodhouse|N M J|label=wood}} 
+*{{Bibitem book 1 |Dynamics of Heterogeneous Materials,|Springer-Verlag| Berlin, Germany|2001|Nesterenko|V F|label=nesterenko}} 
+*{{Bibitem book 1 |Nonlinear Wave Motion,|AMS Lectures in Applied Math. Vol. 15| Providence, RI|1974|Newell|A C|label=newell}} 
+*{{Bibitem book 2 |Bose&ndash;Einstein Condensation in Dilute Gases, 2nd edition,|Cambridge University Press|Cambridge, UK|2008|Pethick|C J|Smith|H|label=pethick}} 
+*{{Bibitem book 1 |Experimental Results Related to DNLS Equations, in Discrete Nonlinear Schrödinger Equation: Mathematical Analysis, Numerical Computations, and Physics Perspectives (P. G. Kevrekidis, Ed.),|Springer Tracts in Modern Physics, Heidelberg|Germany|2009c|Porter|M A|label=dnls_porter}} 
+*{{Bibitem book 3 |Dissipative Solitons in Reaction&ndash;Diffusion Systems, in Dissipative Solitons (N. Akhmediev, A. Ankiewicz, Eds.),|Lecture Notes in Physics, Springer-Verlag| Berlin, Germany|2005|Purwins|H G|Bödeker|H U|Liehr|A W|label=purwins}}
+*{{Bibitem book 1 |Solitons and Instantons: An Introduction to Solitons and Instantons in Quantum Field Theory,|North-Holland Personal Library|Amsterdam, The Netherlands|1987|Rajaraman|R|label=raja}} 
+*{{Bibitem book 1 |Waves Called Solitons: Concepts and Experiments, 3rd edition,|Springer-Verlag| Berlin, Germany|1999|Remoissenet|M|label=rem}} 
+*{{Bibitem book 1 |The Wave of Translation in the Oceans of Water, Air and Ether,|Trübner & Co.|London, UK |1885|Russell|J S|label=russell1885}} 
+*{{Bibitem book 1 |Strain Solitons in Solids and How to Construct Them,|Chapman & Hall/CRC| Boca Raton, FL|2001|Samsonov|A M|label=samsonov}}
+*{{Bibitem book 1 |Encyclopedia of Nonlinear Science,|Routledge, Taylor & Francis Group|New York, NY|2005|Scott|A C|label=scott}} 
+*{{Bibitem book 1 |The Nonlinear Universe,|Springer-Verlag| Berlin, Germany|2007|Scott|A C|label=scott07}} 
+*{{Bibitem book 1 |Nonlinear Waves and Solitons,|Springer-Verlag| Berlin, Germany|1989|Toda|M|label=toda}} 
+*{{Bibitem book 1 |The Genesis of Simulation in Dynamics: Pursuing the Fermi&ndash;Pasta&ndash;Ulam Problem,|Springer-Verlag| Berlin, Germany|1997|Weissert|T P |label=weissert97}} 
+*{{Bibitem book 1 |Linear and Nonlinear Waves,|Wiley-Interscience|New York NY|1974|Whitham|G B|label=whitham}}
+*{{Bibitem book 1 |Nonlinear Waves in Fluids: Recent Advances and Modern Applications,|Springer-Verlag| Berlin, Germany|2005|Grimshaw|R|label=grish}}
+
+=== Films ===
+
+*{{Bibitem book 3 |Formation, Propagation, and Interaction of Solitons: Numerical Solutions of Differential Equations Describing Wave Motion in Nonlinear Dispersive Media|Film Library of the Bell Telephone Laboratories, Inc.| Whippany, NJ|1965|Deem|G S|Zabusky|N J|Kruskal|M D|label = deemfilm}}
+
+== Recommended reading ==
+Some useful books, review articles, and expository articles on solitary waves are the following:
+
+* D. K. Campbell, S. Flach, Yu. S. Kivshar, Localizing Energy Through Nonlinearity and Discreteness, Physics Today 57(1):43&ndash;49 (2004).
+* T. Dauxois, M. Peyrard, Physics of Solitons, Cambridge University Press, Cambridge, UK (2006).
+* P. G. Drazin, R. S. Johnson, Solitons: An Introduction, Cambridge University Press, Cambridge, UK (1996).
+* A. T. Filippov, The Versatile Soliton, Springer-Verlag, Berlin, Germany (2000).
+* M. A. Porter, N. J. Zabusky, B. Hu, D. K. Campbell, Fermi, Pasta, Ulam and the Birth of Experimental Mathematics, American Scientist 97(6):214&ndash;222 (2009).
+* M. Remoissenet, Waves Called Solitons: Concepts and Experiments, 3rd edition, Springer-Verlag, Berlin, Germany (1999).
+* A. C. Scott (Ed.), Encyclopedia of Nonlinear Science, Routledge, Taylor & Francis Group, New York, NY (2005).
+* A. C. Scott, The Nonlinear Universe, Springer-Verlag, Berlin, Germany (2007).
+* G. B. Whitham, Linear and Nonlinear Waves, Wiley-Interscience, New York, NY (1974).
+
+== External links ==
+
+* [http://en.wikipedia.org/wiki/Soliton Wikipedia entry for ''soliton'' (also see the links therein)]
+* [http://en.wikipedia.org/wiki/Category:Solitons Wikipedia entry for ''Category:Solitons'']
+* [http://www.ma.hw.ac.uk/solitons/press.html Recreation of John Scott Russell's soliton at the Union Canal in Edinburgh]
+* [http://www.ma.hw.ac.uk/solitons/ The soliton web page maintained by Heriot&ndash;Watt University]
+* [http://www.mpipks-dresden.mpg.de/~andreym/db_anim/ Discrete breather animation]
+* [http://www.math.h.kyoto-u.ac.jp/~takasaki/soliton-lab/index-e.html Soliton Laboratory]
+* [http://homepages.tversu.ru/~s000154/collision/main.html Solitons and Soliton Collisions]
+* [http://www.opfocus.org/index.php?topic=story&v=5&s=5 Optical Lattice Solitons (didactic article)]
+* [http://www.youtube.com/watch?v=v5MGNcCnuE4&feature=related Video of Two-Soliton Solution of KdV Equation (from this website, you can find other interesting soliton videos.)]
+* [http://demonstrations.wolfram.com/SolitonsFromTheKortewegDeVriesEquation/ Solitons from the Korteweg&ndash;de Vries Equation (see also the related demonstrations that are linked on this site.)]
+* [http://lie.math.brocku.ca/~sanco/solitons/index.html Solitons & Nonlinear Wave Equations]
+* [http://www.mat.univie.ac.at/~gerald/ftp/book-jac/toda.html The Toda Lattice]
+* [http://terrytao.wordpress.com/2009/01/22/an-explicitly-solvable-nonlinear-wave-equation/ An explicitly solvable nonlinear wave equation]
+* [http://tosio.math.toronto.edu/wiki/index.php/Main_Page Dispersive PDE wiki]
+* [http://www.wikiwaves.org/index.php/Main_Page Wikiwaves (the water waves wiki)]
+* [http://www.physics.sfsu.edu/~laser/movies.html Quantum Optics at San Jose State University: Movies and Animations]
+
+== See also ==
+The following scholarpedia articles are germane to the present discussion:
+* [[Nonlinear_Schrodinger_systems:_continuous_and_discrete|Nonlinear Schrödinger Systems: Continuous and Discrete]]
+* [[Kadomtsev-Petviashvili equation|Kadomtsev&ndash;Petviashvili Equation]]
+* [[Fermi-Pasta-Ulam nonlinear lattice oscillations|Fermi&ndash;Pasta&ndash;Ulam Nonlinear Lattice Oscillations]]
+* [[Fermi Pasta Ulam systems (FPU): mathematical aspects|Fermi&ndash;Pasta&ndash;Ulam Systems (FPU): Mathematical Aspects]]
+* [[Linear and Nonlinear Waves]]
+* [[Dispersive Shock Waves]]
+* [[Dynamical Systems]]
+* [[Hamiltonian Systems]]
+* [[Partial Differential Equation]]
+* [[MATLAB]]
+
+[[Category:Fluid Dynamics]]
+[[Category:Multiple_Curators]]

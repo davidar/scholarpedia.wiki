@@ -1,0 +1,123 @@
+A key problem in artificial neural networks is how neurons learn. The central hypothesis is that learning is based on changing the connections, or synaptic weights between neurons by specific learning rules. In unsupervised learning, the changes in the weights only depend on the inputs and the output of the neuron. A popular assumption is the ''Hebbian learning rule'', according  to which the change in a given synaptic weight is proportional to both the pre-synaptic input and the output activity of the post-synaptic neuron. 
+
+The <strong><nowiki>Oja learning rule</nowiki></strong> (Oja, 1982) is a mathematical formalization of this Hebbian learning rule, such that over time the neuron actually learns to compute a principal component of its input stream.   
+
+==The simple neuron model==
+
+Consider a simplified neuron model that has <math>n</math> 
+inputs <math>x_1, ... x_n\ ,</math> each with a weight <math>w_i\ .</math> The neuron first computes the weighted sum of the inputs,  
+:<math>\label{linear}
+y = \sum_{i=1}^n w_i x_i
+</math>
+
+and then passes this sum to the next neurons in the network. The problem of learning is how to change the weights <math>w_i</math> when a stream of input vectors  <math>{\mathbf x} = (x_1, ..., x_n)\ ,</math> one at a  time, are given to this neuron as inputs. 
+
+===From Hebbian learning to the Oja learning rule===
+
+Using the mathematical notation above, the Hebbian learning principle could be stated as 
+:<math>\label{Hebb}
+\Delta w_i = \alpha x_i y, \; i = 1,...,n
+</math>
+
+where <math>\Delta w_i</math> denotes the change in the value of the weight <math>w_i\ ,</math>  <math>x_i</math> is the input coming through the weight  <math>w_i\ ,</math> and  <math>y</math> is the output of the neuron as given in equation (1). The coefficient <math>\alpha</math> is called the learning rate and it is typically small. Due to this, one input vector (whose <math>i-th</math> component is the term <math>x_i</math>) only causes a small instantaneous change in the weights, but when the small changes accumulate over time, the weights will settle to some values. 
+
+Equation \eqref{Hebb} represents the Hebbian principle, because the term is the product of the input and the output.  However, this learning rule has a severe problem: there is nothing there to stop the connections from growing all the time, finally leading to very large values. There should be another term to balance this growth. In many neuron models, another term representing "forgetting" has been used: the value of the weight itself should be subtracted from the right hand side.
+The central idea in the Oja learning rule is to make this forgetting term proportional, not only to the value of the weight, but also to  the ''square'' of the output of the neuron. The Oja rule reads:
+:<math>\label{Ojarule}
+\Delta w_i = \alpha (x_i y - y^2 w_i), \; i= 1,...,n.
+</math>
+
+Now, the forgetting term balances the growth of the weight. The squared output <math>y^2</math> guarantees that the larger the output of the neuron becomes, the stronger is this balancing effect. 
+
+==Oja learning rule and principal component analysis==
+
+A mathematical analysis of the Oja learning rule in \eqref{Ojarule} goes as follows (a much more thorough and rigorous analysis appears in the book (Oja, 1983)). First, change into vector notation, in which  <math>\mathbf x</math> is the column vector with elements <math>x_i</math> and <math>\mathbf w</math> is the column vector with elements  <math>w_i\ .</math> They are called the input vector and the weight vector, respectively. In vector-matrix notation, equation (1) then reads
+:<math>\label{linearVec}
+y = {\mathbf w}^T{\mathbf x} = {\mathbf x}^T{\mathbf w}
+</math>
+
+where ''T'' means the transpose, changing a column vector into a row vector. This is the well-known inner product between two vectors, defined as the sum of products of their elements (see equation (1)). 
+
+Next, write equation \eqref{Ojarule} in vector notation :
+:<math>\label{OjaruleVec}
+\Delta {\mathbf w} = \alpha ({\mathbf x} y - y^2 {\mathbf w}).
+</math>
+
+Then, substitute   <math>y</math>  from equation \eqref{linearVec} into equation \eqref{OjaruleVec}: 
+:<math>
+\Delta {\mathbf w} = \alpha ({\mathbf x} {\mathbf x}^T{\mathbf w} - {\mathbf w}^T{\mathbf x}{\mathbf x}^T
+{\mathbf w}{\mathbf w}).
+</math>
+This is the incremental change for just one input vector <math>{\mathbf x}\ .</math> When the algorithm is run for a long time, changing the input vector at every step, one can look at the average behaviour.  An especially interesting question is what is the value of the weights when the average change in the weight is zero. This is the point of convergence of the algorithm. 
+
+Averaging the right hand side over the <math>{\mathbf x}\ ,</math> conditional on  <math>{\mathbf w}</math> staying constant, and setting this to zero gives the following equation for the weight vector at the point of convergence: 
+:<math>\label{PCAsolution}
+{\mathbf C}{\mathbf w} - {\mathbf w}^T{\mathbf C}{\mathbf w}{\mathbf w} = 0
+</math>
+
+where the matrix <math>{\mathbf C}</math> is the average of <math>{\mathbf x}{\mathbf x}^T\ .</math> Assuming the input vectors have zero means, this is in fact the well-known '''covariance matrix''' of the inputs. 
+
+Considering that the quadratic form <math>{\mathbf w}^T{\mathbf C}{\mathbf w}</math> is a ''scalar'', this equation clearly is the ''eigenvalue-eigenvector'' equation for the covariance matrix <math>{\mathbf C}\ .</math> This analysis shows that if the weights converge in the Oja learning rule, then the weight vector becomes one of the eigenvectors of the input covariance matrix, and  the output of the neuron becomes the corresponding ''principal component''. Principal components are defined as the inner products between the eigenvectors and the input vectors. For this reason, the simple neuron learning by the Oja rule becomes a principal component analyzer (PCA). 
+
+Although not shown here, it has been proven that it is the ''first principal component'' that the neuron will find, and the norm of the weight vector tends to one.  For details, see (Oja, 1983; 1992).  This analysis is based on stochastic approximation theory (see e.g. Kushner and Clark, 1978) and depends on a set of mathematical assumptions. Especially, the learning rate <math>\alpha</math> cannot be a constant but has to decrease over time. A typical decreasing sequence is  
+:<math>
+\alpha(t) = 1/t .
+</math>
+
+==Extensions of the Oja learning rule==
+
+This learning rule has been extended to several directions. 
+Two extensions are briefly reviewed here: Oja rule for several parallel neurons, and nonlinearities in the rule.  
+
+===Oja rule for several neurons===
+
+It is possible to define this learning rule for a layer of parallel neurons, each receiving the same input vector <math>\mathbf x\ .</math> Then, in order to prevent all the neurons from learning the same thing, parallel connections between them are needed. The result is that a subset or all of the principal components are learned. Such neural layers have been considered by (Oja, 1983, 1992; Sanger, 1989; Földiák, 1989).  
+
+===Nonlinear Hebbian learning and independent component analysis===
+
+Independent component analysis (ICA) is a technique that is related to PCA, but is potentially much more powerful: instead of finding uncorrelated components like in PCA, statistically independent components are found, if they exist in the original data.  It turns out that quite small changes in the Oja rule can produce independent, instead of principal, components in such a case.  What is needed is to change the linear output factor <math>y</math> in the Hebbian term to a suitable nonlinearity, such as <math>y^3\ .</math> Also the forgetting term must be changed accordingly. The ensuing learning rule 
+:<math>\label{ICAruleVec}
+\Delta {\mathbf w} = \alpha ({\mathbf x} y^3 - {\mathbf w})
+</math>
+
+can be shown to give one of the independent hidden factors under suitable assumptions (Hyvärinen and Oja, 1998). The main requirement is that prior to entering this algorithm, the input vectors have to be zero mean and ''whitened'' so that  their covariance matrix <math>\mathbf C</math> is equal to the identity matrix.  This can be achieved with a simple linear transformation, or by a variant of the Oja rule (see also Hyvärinen et al, 2001).   
+
+==References==
+
+* Földiák P. (1989) Adaptive network for optimal linear feature extraction. Proceedings of the IEEE/INNS International Joint Conference on Neural Networks, Washington D.C., 1:401-405 (IEEE Press, New York, 1989).
+
+* Hyvärinen A. and Oja E. (1998) Independent component analysis by general nonlinear Hebbian-like learning rules. Signal Processing, 64:301-313
+
+* Hyvärinen A., Karhunen J., and Oja E. (2001) Independent component analysis. Wiley
+
+* Kushner H.J. and Clark D.S. (1978) Stochastic approximation methods for constrained and unconstrained systems. Springer
+
+* Oja E. (1982) A simplified neuron model as a principal component analyzer. Journal of Mathematical Biology, 15:267-2735 
+
+* Oja E. (1983) Subspace methods of pattern recognition. Research Studies Press
+
+* Oja E. (1992) Principal components, minor components, and linear neural networks. Neural Networks, 5:927-935
+
+* Sanger T. D. (1989) Optimal unsupervised learning in a single-layered linear feedforward network. Neural Networks, 2:459-473
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Jan A. Sanders (2006) [[Averaging]]. Scholarpedia, 1(11):1760.
+
+* Valentino Braitenberg (2007) [[Brain]]. Scholarpedia, 2(11):2918.
+
+==Recommended reading==
+
+* Diamantaras K.I. and Kung S.Y. (1996) Principal component neural networks: theory and applications. Wiley.
+
+==External links==
+<!-- make links to your websites, one link per author. -->
+* [http://www.cis.hut.fi/oja/  Erkki Oja's website]
+
+==See also==
+[[Brain]], [[Independent Component Analysis]], [[Neuron]], [[Principal Component Analysis]], [[Synapse]], [[Synaptic Plasticity]], [[Unsupervised Learning]]
+
+
+[[Category:Computational Intelligence]]
+[[Category:Eponymous]]

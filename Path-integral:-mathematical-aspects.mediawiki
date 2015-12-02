@@ -1,0 +1,556 @@
+Integrals over spaces of paths or more generally of fields has been introduced as heuristic tools in several areas of physics and mathematics. Mathematically they should be intended as extensions of finite dimensional integrals suitable to cover the applications  the heuristic  [[Path integral|<strong>path integrals</strong>]]   were originally thought for.
+
+Eponymous naming conventions are: functional integrals, infinite dimensional integrals, field integrals. Feynman path integrals (or functionals), and Wiener path integrals (or integrals with respect to Wiener measures) are special cases. In probability the concept of ''flat integral'' also occurs. A particular realization of Gaussian path integrals is given by "white noise functionals".
+
+In the present article the mathematical theory of <strong>Feynman path integrals</strong> will be presented, while the theory and the applications of path integrals of probabilistic type, as Wiener integrals, will be presented in [[Probabilistic integrals: mathematical aspects|Probabilistic integrals: mathematical aspects]].
+
+Feynman path integrals should not be confused with the "Feynman integrals" occurring in the study  of terms arising in perturbation expansions in quantum field theory, which are associated with [[Multiloop Feynman integrals|Feynman diagrams]]. The latter are finite dimensional complex integrals, and are discussed in particular in relation to renormalization.
+
+==Feynman path integrals: Origins==
+In 1948, following a suggestion by Dirac, R. P. Feynman proposed a new suggestive description  of the time  evolution of the state of a non relativistic  quantum particle moving in the <math>d</math> dimensional space under the action of a force field with potential <math>V\ .</math> According to Feynman, the wave function <math>\psi</math> evaluated at the time <math>t</math> in the point <math>x\in\R^d\ ,</math> i.e. the solution of the Schr&ouml;dinger equation,
+:<math>
+\left\{ \begin{array}{l}
+i\hbar\frac{\partial}{\partial t}\psi(t,x)=-\frac{\hbar^2}{2m}\Delta \psi(t,x) +V(x)\psi(t,x)\\
+\psi (0,x)=\psi _0(x)\\
+\end{array}\right. 
+</math>
+should be given by a "sum over all possible histories of the system",  that is by an heuristic integral over the space of paths <math>\gamma:[0,t]\to\R^d</math> such that <math>\gamma(0)=x\ :</math>
+:<math>
+\psi(t,x)=\int_\Gamma e^{\frac{i}{\hbar}S_t(\gamma)}\psi(0, \gamma(0))D\gamma.
+</math>
+In the formula above <math>D\gamma</math> denotes a Lebesgue-type measure on the space <math>\Gamma</math> of paths, <math>\hbar</math> is the reduced Planck constant, <math>m</math> is the mass of the particle and  <math>S_t(\gamma)</math> is the classical action functional of the system evaluated along the path <math>\gamma</math>
+:<math>
+S_t(\gamma)=\int_0^t\frac{m}{2}\dot\gamma(s)^2ds-\int_0^tV(\gamma(s))ds.
+</math>
+Feynman's approach is particularly suggestive as it  creates a bridge between the classical Lagrangian description of the physical world and the quantum one, reintroducing in quantum mechanics the classical concept of trajectory, which had been banned by the traditional formulation  of the theory. It allows, at least heuristically, to associate a quantum evolution to each classical Lagrangian. Moreover it makes very intuitive the study of the "semiclassical limit" of quantum mechanics, i.e. the study of the behavior of the wave function when the Planck constant <math>\hbar</math> is regarded as a small real-valued parameter which is allowed to converge to 0. In fact,  when <math>\hbar </math> becomes small, the integrand <math>e^{\frac{i}{\hbar}S_t(\gamma)}</math> behaves as a strongly oscillatory function and, according to an heuristic extrapolation  of the stationary phase method to the path integral case, the main contribution to the integral should come from those paths which make stationary the phase functional <math>S _t\ .</math> These, by [[Principle of least action |Hamilton's least action principle]],  are exactly the classical orbits of the system.
+Feynman extended this heuristic formulation to the description of the dynamics of more general quantum systems, including the [[ Quantum field theory: origins|relativistic quantum fields]], and used it to deduce procedures (Feynman rules, Feynman diagrams) that permit to perform computations which yield numbers even when rigorous arguments fail. Since then heuristic Feynman path integrals have become the basis of much of contemporary physics (including quantum fields, in particular [[Gauge theories|gauge fields]]), and has stimulated the development of many areas of mathematics.
+
+==Mathematical problems==
+Despite  the successfully predicting power of the concept of Feynman path integral, it lacks of mathematical rigour. First of all the Lebesgue-type flat measure  <math>D\gamma</math> on a space of paths is not  defined from a mathematical point of view and cannot be used as a ''reference measure'',  i.e. a measure with respect to which "Feynman measure" has density <math>e^{i\frac{S_t}{\hbar}(\gamma)}\ .</math> 
+
+In 1960 Cameron proved that it is not even possible to construct "Feynman's measure" as a Wiener  measure with a complex variance, i.e. as limit of finite dimensional approximations of the expression 
+:<math>
+\frac{e^{\frac{i}{\hbar}\int_0^t \frac{m}{2}\dot\gamma (s)^2ds}D\gamma}{\int e^{\frac{i}{\hbar}\int_0^t \frac{m}{2}\dot\gamma (s)^2ds}D\gamma}
+</math> 
+as the resulting measure would have infinite total variation, even on bounded sets in path space (as opposite to the case of Lebesgue measure on <math>{\mathbb R}^n\ ,</math> which  has infinite total variation, but its total variation on bounded measurable subsets of <math>{\mathbb R}^n</math> is finite).
+
+Since it is not possible to give meaning to the Feynman integral <math>I(f)</math> of a function <math>f</math> on the space <math>\Gamma</math>  of paths <math>\gamma</math>
+:<math>
+I(f)\equiv\int f(\gamma)\frac{e^{\frac{i}{\hbar}\int_0^t \frac{m}{2}\dot\gamma (s)^2ds}D\gamma}{\int e^{\frac{i}{\hbar}\int_0^t \frac{m}{2}\dot\gamma (s)^2ds}D\gamma}
+</math>
+in terms of an integral with respect to a <math>\sigma</math>-additive (complex-valued) measure, one can try to define <math>I(f)</math> as a linear continuous functional on a suitable linear space of  functions <math>f\ .</math>
+
+==Various approaches==
+===Sequential approach===
+This  approach is the closest to Feynman's original derivation of its formula and it is largely implemented in the physical literature, also as a practical tool for performing computations in exactly solvable models, see, e.g., [[#GroSte|Grosche and Steiner (1998)]].
+
+The starting point is the Lie-Kato-Trotter product formula, which allows one to write the solution <math>\psi</math>of [[#schroedinger]] in terms of a strong limit in the <math>L^2({\mathbb R}^d)</math> space:
+:<math>\label{trotter}
+\psi(t) = 
+\lim_{n\to\infty} \left( e^{-\frac{i}{\hbar} \frac{t}{n} V}   e^{-\frac{i}{\hbar} \frac{t}{n} H_0} \right)^n\psi(0),
+</math>
+
+where <math> H_0=-\frac{\hbar^2}{2m}\Delta </math> is the free quantum Hamiltonian operator, and  <math>V </math> is the multiplication operator in <math>L^2({\mathbb R}^d)</math> associated to the potential  <math>V \ .</math> By taking an initial datum  <math> \psi(0) </math>  belonging, e.g.,  to the Schwartz
+space  <math>  S(\R^d)  </math> and inserting in Equation  \eqref{trotter} the formula for the Green function of the quantum free evolution operator  <math>  e^{-\frac{i}{\hbar} \frac{t}{n} H_0}   \ ,</math> 
+:<math>
+e^{-\frac{i}{\hbar} \frac{t}{n} H_0} (x,y)=\left(\frac{2\pi i\hbar t}{mn}\right)^{-d/2}e^{-\frac{i}{\hbar} \frac{m}{2t/n} |x-y|^2},
+</math>
+one gets:
+:<math>\label{trotter2}
+\psi(t,x) 
+=  \lim_{n\to\infty} 
+\left( 2\pi i\frac{\hbar}{m} \frac{t}{n} \right)^{ -\frac{d n}{2}} 
+\int\limits_{\R^{nd}} 
+e^{-\frac{i}{\hbar} \sum_{j=1}^{n} \left[ \frac{m}{2} 
+\frac{\left( x_j-x_{j-1}\right)^2 }{\left( \frac{t}{n} \right)^2} 
+- V\left( x_j \right)\right] \frac{t}{n}} \phi(x_0) 
+dx_0 \ldots dx_{n-1}.
+</math>
+
+
+The latter expression can be interpreted as the finite dimensional approximation of a path integral. Indeed, if <math>\gamma</math> is a continuous trajectory from <math>[0,t]</math> to <math>\R^d\ ,</math> with <math>\gamma(t)=x\ ,</math> let us set <math>x_j:=\gamma(jt/n)\ ,</math> for <math>j=0,\dots n\ .</math> The  exponent in the integrand can be interpreted in terms of  the Riemann sum of the classical action functional evaluated along the path <math>\gamma\ :</math>
+:<math>
+S_t(\gamma)= \int_0^t\Big(\frac{m}{2}\dot\gamma(s)^2-V(\gamma(s))\Big)ds = \lim_{n\to\infty}\sum_{j=1}^{n} \left[ \frac{m}{2}
+\frac{\left( x_j-x_{j-1}\right)^2 }{\left( \frac{t}{n} \right)^2} 
+ - V\left( x_j \right)
+ \right] \frac{t}{n}.
+</math>
+These relations can provide a rigorous definition of Feynman integration in two different ways. 
+
+One possibility is the study of a generalization of Trotter's product formula \eqref{trotter}, which is a special case of the semigroup product formula 
+:<math>\label{Trottergen}
+s - \lim_{n\to\infty} (F(t/n))^n=\exp(tF'(0)),
+</math>
+
+where <math>t\mapsto F(t)</math> is a strongly continuous function from <math>\R</math> (or <math>\R^+</math>) into the space of bounded linear operators on an Hilbert space <math>\mathcal H\ ,</math> while <math>F'(0)</math> has to be interpreted as some operator extension of the strong limit <math>s - \lim_{t\to 0}t^{-1}(F(t)-I)\ .</math> 
+In particular if <math>A,B</math> are self-adjoint operators in <math>\mathcal H</math> and <math>F(t)=e^{itA}e^{itB}\ ,</math> one gets formally the Trotter product formula:
+:<math>
+s - \lim_{n\to\infty} (e^{itA/n}e^{itB/n})^n=e^{it(A+B)}
+</math>
+(where the sum <math>A+B</math> has to be suitably interpreted). 
+[[#Nel|Nelson (1964)]]  applied  the latter equation to the rigorous mathematical definition of Feynman path integrals, under the assumption that the potential <math>V</math> belongs to the class considered by Kato (see the book of [[#JoLa|Johnson and Lapidus]] for a detailed discussion). Some time later  [[#Fri|Friedman (1971/72)]]   studied  \eqref{Trottergen} in connection with the description of continuous quantum observations (see also A.D. Sloan (1981) and the references in the book by [[#AlHKMa|S. Albeverio, R. H&oslash;egh-Krohn and S. Mazzucchi (2008)]].
+
+Another version of the sequential approach is also known as ''time slicing approximation'' and consists in the definition of the Feynman integral as the limit of finite dimensional approximations given in  \eqref{trotter2}, by approximating the paths <math>\gamma</math> with piecewise linear paths or piecewise classical paths (i.e. paths which piecewise solve the classical Newton equation of motion).
+The time slicing approximation, in particular with piecewise polygonal paths, is extensively used in the physical literature not only as a tool for the definition of the Feynman path integral, but also as a practical method of computation for particular solvable models, see, e.g. the book by [[#GroSte|Grosche and Steiner]] and the book by [[#Kle|Kleinert]]. Rigorous versions of the time slicing approximation with piecewise classical paths  have been given by [[#FuKu| D. Fujiwara and coworkers]].
+
+===Analytic continuation===
+One of the first attempts to the  rigorous mathematical realization of Feynman path integrals involved analytic continuation of [[Path integral|Gaussian Wiener integrals]]. In fact, by considering a Wiener measure <math>W_\lambda </math> with covariance <math>\lambda\in\R^+\ ,</math> and a suitable functional <math>f</math> on the space <math>C_t</math> of continuous paths on the interval<math>[0,t]\ ,</math> the following formula holds:
+:<math>
+\int_{C_t}f(\omega)dW_\lambda(\omega)=\int_{C_t}f(\sqrt \lambda\omega)dW(\omega).
+</math>
+If <math>\lambda</math> is complex, the left hand side  is not well defined, but the right hand side can still be meaningful, provided that the functional <math>f</math> has suitable analyticity and measurability properties. In particular, for <math>\lambda=i\ ,</math> it  is the natural candidate for the ''analytically-continued Wiener integral''.
+
+Concerning the application of this functional to the Feynman path integral representation of the solution of the Schr&ouml;dinger equation, one considers the heat equation with potential 
+:<math>
+- \frac{\partial}{\partial t}u(t,x)=-\frac{1}{2} \Delta_x u(t,x) +V(x)u(t,x), \qquad x\in\R^d
+</math>
+and the representation of its solutions in term of a Wiener integral. This is given by  the Feynman-Kac formula:
+:<math>
+u(t,x)=\int_{C_t}e^{-\int _0^tV(\omega(s)+x))ds}u(0,\omega(t)+x)dW(\omega).
+</math>
+This formula is valid. e.g., if <math>V</math> is bounded and continuous, but also when  <math>V</math>  is fairly arbitrary and lower bounded, see, e.g., [[#JoLa|Johnson and Lapidus]].
+
+By introducing in  the heat equation  and in the corresponding Feynman-Kac formula  a real positive parameter <math>\lambda\ ,</math> related to the physical time, or to the mass, or to the Planck constant,   and by allowing it to assume complex values, one gets, at least heuristically, for <math>\lambda=i</math> the  Schr&ouml;dinger equation and the functional integral representation of its solution. This procedure can be rigorously implemented under analyticity and slow-growing conditions on the potential and on the initial datum. In particular it is possible to consider potentials which are  sums of a quadratic part plus a bounded  potential with singularities ([[#Nel|Nelson (1964)]], [[#Doss|Doss (1980)]]), potentials with particular polynomial growth ([[#Doss|Doss (1980)]], Albeverio and Mazzucchi (2009), Albeverio,  Khrennikov and Smolyanov (1999),  Grothaus, Streit and Vogel (2009)) and potentials with exponential growth that are Laplace transforms of measures (Albeverio, Brzeźniak and   Haba (1998), Kuna, Streit and Westerkamp (1998)).
+
+===Daubechies and Klauder's approach===
+
+An alternative way to define Feynman path integrals by means of convergent Wiener integrals has been proposed by I. Daubechies and J. Klauder between 1982 and 1985. Let us consider  [[Coherent state (Quantum mechanics)|coherent states]] <math>\phi_{q,p}\ ,</math> defined by 
+:<math> 
+\phi_{q,p}=e^{i(pQ-qP)}\phi_0,
+</math>
+where <math>Q,P</math> are respectively the quantum position and momentum operators and <math>\phi_0</math> is the ground state of an harmonic oscillator in the <math>d</math>-dimensional Euclidean space.
+The matrix elements of the unitary evolution operator <math>U(t)=e^{-\frac{i}{\hbar}Ht}</math> between two coherent states (written for simplicity   in the case where  <math>\hbar=1</math> and <math>d=1</math>) should be formally 
+be given by the phase space Feynman path integral:
+:<math>\label{ps-6.1}
+\langle \phi_{q'',p''},U(t)\phi_{q',p'}\rangle={\mathcal N}  \int e^{\frac{i}{2}\int_0^t(p(s)\dot q(s)-q(s)\dot p(s))ds-i\int_0^tH(p(s),q(s))ds}dpdq,
+</math>
+
+where <math>(q(s),p(s))_{s\in[0,t]}</math> represents a generic path in the phase space, while  <math>H:{\mathbb R}^2\to{\mathbb R}</math> is defined as the matrix element of the quantum Hamiltonian operator with respect to <math>\phi_{q,p}\ ,</math> i.e.
+:<math> 
+ H(q,p)= \langle \phi_{q,p},H \phi_{q,p}\rangle, \qquad (q,p)\in{\mathbb R}^2,
+</math>
+and <math>{\mathcal N}</math> represents a normalization constant.
+The heuristic expression \eqref{ps-6.1}  is defined in terms of the following Wiener integral 
+:<math>\label{W-ps-6.1}
+\int e^{\frac{i}{2}\int_0^t(p(s)d q(s)-q(s)d p(s))-i\int _0^t h(p(s),q(s))ds}dW_\nu(p,q) ,
+</math>
+
+obtained
+by inserting into \eqref{ps-6.1}   an extra factor
+:<math> 
+ e^{-\frac{1}{2\nu}\int_0^t(\dot p(s)^2+\dot q(s)^2)ds },
+</math>
+representing formally the density of a Wiener measure (on the space of paths  <math>(q(s),p(s))_{s\in[0,t]}</math> in the phase space) with diffusion constant <math>\nu>0\ .</math> The exponent <math>\int_0^t(p(s)\dot q(s)-q(s)\dot p(s))ds</math> is replaced by <math>\int_0^t(p(s)d q(s)-q(s)d p(s))</math> and interpreted as a (Ito or Stratonovich) stochastic integral.  The  function <math>H:{\mathbb R}^2\to {\mathbb R} </math> is replaced with <math>h:{\mathbb R}^2\to {\mathbb R} \ ,</math> given by
+:<math>\label{h-6.1}
+h(p,q)=\exp\big(-\frac{1}{2}(\partial _p^2+\partial_q^2)\big)H(p,q),\qquad (p,q)\in{\mathbb R}^2.  
+</math>
+
+The matrix elements  <math>\langle \phi_{q'',p''},U(t)\phi_{q',p'}\rangle  </math> are given by the following limit 
+:<math> 
+\langle \phi_{q'',p''},U(t)\phi_{q',p'}\rangle =\lim_{\nu\to\infty}2\pi e^{\nu t/2}\int e^{\frac{i}{2}\int_0^t(p(s)d q(s)-q(s)d p(s))-i\int _0^th(p(s),q(s))ds}dW_\nu(p,q),
+</math>
+where <math>W_\nu</math> is the product of two independent Wiener measures (one in <math>p</math> and one in <math>q</math>) with diffusion constant <math>\nu</math> pinned at <math>p',q' </math> for <math>s=0</math> and at <math>p'',q'' </math> for <math>s=t\ .</math> This formula is valid for all self-adjoint Hamiltonian operators <math>H</math> on <math>L^2({\mathbb R})</math> for which the linear span of the harmonic oscillator eigenstates is a core and such that 
+:<math>
+H=\int h(p,q)P_{p,q}\frac{dpdq}{2\pi},
+</math>
+where <math>P_{p,q}:L^2({\mathbb R})\to L^2({\mathbb R})</math> for <math>(p,q)\in{\mathbb R}^2</math> is the projection operator 
+:<math>
+P_{p,q}(\psi)=\phi_{q',p'}\langle \phi_{q',p'},\psi\rangle, \qquad\psi\in L^2({\mathbb R}).
+</math>
+One has also to impose that for all <math>\alpha>0</math> the bound
+:<math>
+\int_{{\mathbb R}^2} |  h(p,q)|^2e^{-\alpha(p^2+q^2)}dpdq <\infty 
+</math> 
+is satisfied. 
+The class of  operators satisfying these condition includes all Hamiltonians that are polynomial in <math> P</math>  and <math> Q\ .</math>
+The same technique  has also been applied to systems with spin.
+
+===White noise===
+The white noise approach realizes the heuristic Feynman integrand, namely <math>e^{\frac{i}{2}\int_0^t\dot\gamma(\tau)^2d\tau}\ ,</math> as an infinite dimensional distribution and the Feynman path integral <math>\int e^{\frac{i}{2}\int_0^t\dot\gamma(\tau)^2d\tau}f(\gamma)d\gamma</math>
+as a distributional pairing with a suitable test function <math>f</math> on path space.
+As the heuristic Lebesgue measure <math>d\gamma</math> is not well defined on an infinite dimensional space of paths, it has to be replaced by a Gaussian measure.
+More precisely the underlying measure space is the d-dimensional white noise space <math>(S'_d,{\mathcal B}, \mu)\ ,</math> where <math> S'_d</math> is the space of vector-valued Schwartz distributions <math>S'_d:=S({\mathbb R})\otimes {\mathbb R}^d\ ,</math> <math>\mu </math> is the Gaussian 
+measure on the <math>\sigma</math>-algebra <math>{\mathcal B}</math> generated by the cylindrical sets in path space,   defined via Minlos' theorem  by its 
+characteristic functional
+:<math>
+\xi\in S_d\mapsto \int_{S'_d}e^{i\langle \xi,\omega\rangle }d\mu(\omega)=e^{-\frac{|\xi|^2}{2}}, \qquad |\xi|^2=\int_{\mathbb R} |\xi (\tau)|^2d\tau,
+</math>
+where <math>\langle \xi,\omega\rangle</math> is  the distributional pairing between an element <math>\xi</math> belonging to the nuclear space <math>S_d:=S({\mathbb R})\otimes {\mathbb R}^d\ ,</math> <math>S({\mathbb R})</math> being the space of Schwartz test functions, and <math>\omega \in S'_d\ .</math>
+Formally, the elements <math>\omega \in S'_d</math> represents the velocities of the Brownian paths, as 
+a version of the  <math>d-</math>dimensional [[path integral|Brownian motion]] is given by 
+: <math>
+B_\tau(\omega):=(\langle 1_{[0,\tau]}\otimes e_1,\omega\rangle,\dots,1_{[0,\tau]}\otimes e_d,\omega\rangle),
+ </math>
+where  <math>\{e_1,...,e_d\} </math> is a basis of  <math>{\mathbb R}^d </math> and  <math> 1_{[0,\tau]}</math> is the characteristic function of the interval <math> [0,\tau]\ ,</math> <math> \tau>0\ .</math>
+
+By considering  the space  <math>L^2(\mu):=L^2(S'_d,{\mathcal B},d\mu) \ ,</math> it is possible to  construct in a completely analogous way as for the finite dimensional case the Gelfand triple 
+:<math>
+(S_d)\subset L^2(\mu)\subset (S_d)'.
+ </math>
+The elements of <math>(S_d)'</math> are called '''white noise (or Hida) distributions''', while the elements in <math>(S_d)</math> are the corresponding test functions (both relative to infinite dimensional real spaces.
+For a detailed treatment of this topic see, e.g., the books by T.  Hida, H.H. Kuo, J. Potthoff, L. Streit (1993), N. Obata (1994) and H.H. Kuo (1996). 
+
+An Hida distribution <math>\Phi\in (S_d)'</math> can be uniquely characterized by its T-transform, an infinite dimensional analogue of the Fourier transform, that is the functional <math>T\Phi:S_d\to{\mathbb C}</math> defined by
+:<math>
+\xi\in S_d\mapsto T\Phi(\xi):=\langle\langle e^{i\langle \xi,\,\cdot\,\rangle},\Phi\rangle\rangle,
+</math>
+where <math>\langle\langle e^{i\langle \xi,\,\cdot\,\rangle},\Phi\rangle\rangle</math> denotes the distributional pairing between <math>e^{i\langle \xi,\,\cdot\,\rangle}\in(S_d)</math> and <math>\Phi\in(S'_d)\ .</math> 
+
+A basic characterization theorem allows one to identify the functionals that are T-transforms of Hida distributions. Indeed it has been proved by J. Potthoff and L. Streit in 1991 that a functional <math>F:S_d\to{\mathbb C}</math> is the T-transform of a unique Hida distribution iff  it has the following properties: 
+* For all <math>\xi,\eta\in S_d</math> the mapping 
+:<math>
+z\in {\mathbb R}\mapsto F(\xi+z\eta)\in{\mathbb C}
+</math> has an analytic continuation to <math>{\mathbb C}</math> as an entire function.
+
+* There exist some positive constants <math>a,b</math> and a continuous norm <math>\|\;\|</math> on <math>S_d</math> such that for all <math>z\in{\mathbb C}\ ,</math> <math>\xi\in S_d\ ,</math>
+:<math>
+|F(z\xi)|\leq ae^{b|z|^2\|\xi\|^2}.
+</math>
+
+Extensions of the characterization theorem have been given by Kondratiev (1992), followed by various authors, see, e.g., Kondratiev,                                                   Leukert, Potthoff, Streit, and  Westerkamp (1996). 
+
+The fundamental ideas for the definition of Feynman path integrals in terms of white noise calculus were presented by Hida and Streit (1983). In particular the ''Feynman integrand'' for the free particle <math>e^{\frac{i}{2}\int_0^t\dot\gamma(\tau)d\tau}</math> can be realized as the Hida distribution, which can  be written as   <math>I_0(x,t;x_0,t_0)(\omega)=Ne^{\frac{i+1}{2}\int_0^t \omega(\tau)^2ds}\delta(\gamma(0)-y) \ ,</math>
+where  the paths <math>\gamma</math> are modeled by 
+<math>\gamma(\tau)=x-\int_\tau^t\omega(\sigma)d\sigma\ ,</math> <math>N </math> stands for normalization and  <math>\delta(\gamma(0)-y) </math> fixes the initial point of the path.
+
+These construction  techniques allow one to handle more general potentials, such as the (time dependent) harmonic oscillator,   the Fourier and   Laplace transforms of bounded measures and some potentials with polynomial growth,  see, e.g., the work by M. de Faria, J. Potthoff, L. Streit (1991),  D.C. Khandekar and L. Streit (1992),  A. Lascheck, P. Leukert, L. Streit, W. Westerkamp (1993), M. Grothaus, D.C.  Khandekar, J.L. da Silva, L. Streit (1997), T. Kuna, L. Streit, W. Westerkamp (1998), 
+M. Grothaus, L. Streit, A. Vogel (2009).
+
+Important applications of the white noise approach include the mathematical [[#Topological quantum field theory| Chern-Simons models]] of topological quantum fields, following Atiyah-Witten basic ideas.
+
+===Parseval duality===
+This approach was introduced by [[#Ito|K. It&ocirc;]] in  1961 and further  systematically and extensively developed by [[#AlHK| Albeverio and  H&oslash;egh-Krohn]] in the 70s.
+The  paths <math>\gamma</math> over which the Feynman integration is performed are represented by the elements of a real separable Hilbert space <math> \mathcal H\ ,</math> with norm <math>|\gamma|^2=\int_0^t\dot\gamma(\tau)^2 d\tau\ ,</math> while the heuristic Feynman path integral
+<math>\int e^{\frac{i}{2}\int_0^t\dot\gamma(\tau)^2 d\tau}f(\gamma)d\gamma</math> is realized as an infinite dimensional Fresnel integral on the Hilbert space  <math> \mathcal H\ ,</math> written as <math>\tilde \int_{\mathcal H}  e^{\frac{i}{2}|\gamma|^2}f(\gamma)d\gamma \ .</math> The latter is defined for the functions 
+<math>f:{\mathcal H}\to{\mathbb C}</math> that are  Fourier transforms of complex bounded variation measures <math>\mu_f</math> on <math>\mathcal H\ ,</math> that is functions of the form:
+:<math>\label{frenel}
+f(\gamma)=\int _{\mathcal H}e^{i\langle \gamma,\eta\rangle }d\mu_f(\eta),
+</math>
+
+and it is defined as the right hand side of the following Parseval equality:
+:<math>\label{parseval}
+\tilde \int_{\mathcal H}  e^{\frac{i}{2}|\gamma|^2}f(\gamma)d\gamma= \int_{\mathcal H}  e^{-\frac{i}{2}|\gamma|^2}d\mu_f(\gamma).
+</math>
+
+It is possible to prove that the functions <math>f</math> as in \eqref{frenel} form a Banach algebra <math>{\mathcal F}({\mathcal H}) \ ,</math> where the norm of a function <math>f</math> is the total variation of the corresponding measure <math>\mu_f\ ,</math> and the Fresnel integral is a linear continuous functional on <math>{\mathcal F}({\mathcal H}) \ .</math>
+
+Main applications of this approach include the development of detailed method of stationary phase in infinite dimensions, with applications to the study of the relations between quantum and classical mechanics on <math>\R^d</math> (with potentials are Fourier transforms  of bounded complex  measures on <math>\R^d\ ,</math> scattering theory and the construction of Abelian Chern-Simons model, see the book by [[#AlHK| Albeverio,  H&oslash;egh-Krohn and Mazzucchi (2008)]].
+
+===Infinite dimensional oscillatory integrals===
+This approach is an extension and  generalization of the Parseval duality approach. It was introduced by  [[#ElTr|Elworthy and  Truman]] in 1984 and further developed by [[#AlBr|Albeverio and Brzezniak]] in the 90s.
+The main idea is the generalization to an infinite dimensional setting of the definition and the properties of the classical oscillatory integrals
+:<math>
+\int_{{\mathbb R}^n}e^{\frac{i}{\hbar}\Phi(x)}f(x)dx,
+</math>
+where <math>\Phi:{\mathbb R}^n\to {\mathbb R} </math> is the phase function, <math> f:{\mathbb R}^n\to {\mathbb C} </math> is a measurable function ("amplitude") and <math>\hbar  </math> a real positive parameter. Well known examples of such integrals are the Fresnel integrals
+:<math>
+\int_{{\mathbb R} }e^{\frac{i}{\hbar}|x|^2}f(x)dx,
+</math>
+and the Airy integrals
+:<math>
+\int_{{\mathbb R} }e^{\frac{i}{\hbar}x^3}f(x)dx,
+</math>
+both appearing. e.g., in the theory of wave diffraction.
+Following [[#Hor|H&ouml;rmander]], oscillatory  integrals  can be defined, even in the case  where the function <math>f</math> is not summable, as  limits of a sequence of regularized integrals. More precisely, by introducing a regularizing function <math> \phi\in S({\mathbb R}^n) </math> such that <math> \phi(0)=1 \ ,</math> the integral  is defined as the limit (when this exists and it does not depend on  <math> \phi</math>):  
+:<math> 
+\int_{{\mathbb R}^n}e^{\frac{i}{\hbar}\Phi(x)}f(x)dx:= \lim_{\epsilon \to 0}\int_{{\mathbb R}^n}e^{\frac{i}{\hbar}\Phi(x)}f(x)\phi (\epsilon x)dx.
+</math>
+General classes of phase and amplitude functions for which the oscillatory integral is well defined are presented in [[#Hor|H&ouml;rmander]] and [[#AlMa2|Albeverio and Mazzucchi (2005)]].
+
+This definition can be generalized to the case where the integration is performed on an infinite dimensional real separable Hilbert space <math> \mathcal H\ .</math> By considering a sequence <math> \{  P_n \}_{n\in{\mathbb N}}</math> of projection operators, such that <math> dim(  P_n {\mathcal H})=n\ ,</math> <math> P_n{\mathcal H}\subset P_{n+1}({\mathcal H})</math> and <math> \lim_{n\to\infty }P_n x\to x</math>  for all  <math> x\in{\mathcal H} \ ,</math> an  infinite dimensional oscillatory integral is defined as the limit of the finite dimensional approximations (when the limit exist and does not depend on the sequence <math> \{  P_n \}_{n\in{\mathbb N}}</math>):
+:<math> 
+\int_{{\mathcal H} }e^{\frac{i}{\hbar}\Phi(x)}f(x)dx:=\lim_{n\to\infty}\frac{\int_{P_n{\mathcal H} }e^{\frac{i}{\hbar}\Phi(P_nx)}f(P_nx)dP_nx}{\int_{P_n{\mathcal H} }e^{\frac{i}{\hbar}\Phi(P_nx)} dP_nx },
+</math>
+where the integrals on the right hand side are meant as finite dimensional oscillatory integrals.
+In the case where the phase function <math> \Phi</math> is a quadratic form, the integral is also called infinite dimensional Fresnel integral. 
+The complete characterization of the largest class of Fresnel integrable functions is still an open problem, even in finite dimensions, but it is possible to find interesting subsets of it, as the Fresnel algebra. Indeed, given any function <math> f:{\mathcal H}\to {\mathbb C}  </math> verifying  \eqref{frenel} for some  <math> \mu_f \ ,</math>  it is possible to prove that it is Fresnel integrable and its infinite dimensional Fresnel integral is given by the Parseval equality, i.e. \eqref{parseval} (that in this setting is a theorem and not a definition as it was in the approach described in the previous section).
+
+The proof of equalities of Parseval's type for infinite dimensional oscillatory integrals has been extended by [[#AlMa|Albeverio and Mazzucchi]] in 2005 to cover the case where the phase function is a  polynomial whose leading term has degree 4 (this case is of particular relevance in physics, a polynomial interaction of 4th order being typical for [[ Lagrangian formalism for fields|Lagrangian quantum field theory]]).
+
+The Feynman path integral representation for the solution of the Schr&ouml;dinger equation in the case where the potential and the initial datum are Fourier transforms of a complex bounded variation measure on  <math>{\mathbb R}^d </math> has been realized as an infinite dimensional oscillatory integral on the Hilbert space <math>{\mathcal H}_t </math> of absolutely continuous paths <math> \gamma:[0,t]\to{\mathbb R}^d</math> with weak derivative <math> \dot\gamma\in L^2({\mathbb R}^d)\ ,</math> and, e.g., fixed final point  <math>\gamma(t)=0 \ ,</math> endowed with the inner product 
+:<math> 
+\langle\gamma_1,\gamma_2\rangle=\int_0^t\dot \gamma_1(\tau)\dot\gamma_2(\tau)d\tau
+\ .</math> 
+(The case of a fixed initial point  <math>\gamma(0)=0 </math> can be treated analogously).
+By assuming that <math>V,\psi_0\in{\mathcal F}({\mathbb R}^d)\ ,</math> it is possible to prove that the following infinite dimensional oscillatory integral on <math> {\mathcal H}_t</math> 
+:<math> 
+\int_{{\mathcal H}_t}e^{\frac{i}{2\hbar}|\gamma|^2}e^{-\frac{i}{\hbar}\int_0^tV(\gamma(\tau)+x)d\tau}\psi_0(\gamma(0)+x)d\gamma
+</math>
+is well defined and is a representation for the solution <math>\psi (t,x)</math> of the Schr&ouml;dinger equation. Analogous results have been obtained by [[#AlMa|Albeverio and Mazzucchi]] in 2005 for potentials of polynomial type with quartic growth, including also the case where the potential can depend explicitly also on time.
+
+===Non standard analysis===
+An alternative approach to the rigorous mathematical definition of Feynman path integrals makes use of nonstandard analysis and is described in the book by [[#AHKFL|Albeverio et al. (1986)]]. As in the sequential approach, the starting point is the finite dimensional approximation of the Feynman path integral by means  of piecewise linear paths, by means of \eqref{trotter2}:
+:<math> 
+  \phi(t,x) 
+    =  \lim_{n\to\infty} 
+    \left(  2\pi i \frac{\hbar}{m} \frac{t}{n} \right)^{ -\frac{d n}{2}} 
+   \int_{{\mathbb R}^nd} 
+    e^{\frac{i}{\hbar}\sum_{j=1}^{n} \left[ \frac{m}{2} 
+\frac{\left( x_j-x_{j-1}\right)^2 }{\left( \frac{t}{n} \right)^2} 
+- V\left( x_j \right)\right] \frac{t}{n}} \phi(x_0) 
+    dx_0 \ldots dx_{n-1}.
+</math> 
+The leading idea is the extension of the expression 
+:<math> 
+\left(  2\pi i \frac{\hbar}{m} \frac{t}{n} \right)^{ -\frac{d n}{2}} 
+   \int_{{\mathbb R}^nd} 
+    e^{\frac{i}{\hbar}\sum_{j=1}^{n} \left[ \frac{m}{2} 
+\frac{\left( x_j-x_{j-1}\right)^2 }{\left( \frac{t}{n} \right)^2} 
+- V\left( x_j \right)\right] \frac{t}{n}} \phi(x_0) 
+    dx_0 \ldots dx_{n-1}
+</math>  
+from <math>n\in {\mathbb N}</math> to a nonstandard hyperfinite infinite <math>n\in \,^*{\mathbb N}\ .</math> The result is  just an ''internal'' quantity. For a suitable class of potentials its standard part can be shown to exist and to solve the Schr&ouml;dinger equation.
+Even if this approach provides a very suggestive realization of the Feynman path integrals, it has not been systematically developed yet, some contributions have been provided by T. Nakamura (1991) and K. Loo (2000). Recently F.S. Herzberg (2010) has initiated an interesting approach to the Feynman path integral following Nelson's radically elementary mathematics.
+
+===Poisson processes===
+This approach  has been originally proposed by V. P. Maslov and A. M. Chebotarev in 1979 and further developed by S. Albeverio, Ph. Blanchard, Ph. Combe, R.  H&oslash;egh-Krohn, R. Rodriguez, M. Sirugue and  M.  Sirugue-Collin in the 80s. Some recent results and new applications have been given by [[#Kol| V.N. Kolokoltsov]].
+
+The main  point is  the definition of the Feynman path integral construction of the solution to the Schr&ouml;dinger equation in momentum representation:
+:<math>
+\left\{ \begin{array}{l}
+\frac{\partial}{\partial t}\tilde\psi(p)=-\frac{i}{2}p^2\tilde \psi(p)-i V(-i\nabla_p)\tilde\psi(p)\\
+\tilde\psi (0,p)=\tilde\phi(p),\\
+\end{array}\right.
+</math>
+<math>t\geq 0, p\in\R^d\ ,</math> in terms of the expectation with respect to the probability measure underlying a Poisson process on <math>\R^d\ .</math> 
+
+The potentials <math>V</math> which can be handled by this method are those which are Fourier transforms of complex bounded measures on <math>{\mathbb R}^d</math> (which we already mentioned under Parseval approach):
+:<math>
+V(x)=\int_{{\mathbb R}^d}e^{i kx}d\mu _v(k),\qquad x\in{\mathbb R}^d.
+</math>
+In fact for any complex bounded variation measure <math>\mu </math> on <math>{\mathbb R}^d\ ,</math> there exist a positive finite measure <math>\nu</math> and a complex-valued measurable function <math>f</math> such that <math>\mu (d k)=f(k)\nu(d k)\ .</math> Without loss of generality one can  assume that 
+<math>\nu(\{ 0\})=0\ ,</math> as otherwise the condition can be fulfilled by a translation of the potential. The measure   <math>\nu</math> is then a finite L&eacute;vy measure and one can consider the Poisson process having L&eacute;vy measure <math>\nu</math> (see e.g. the book by P. Protter (1990) for these concepts). This process has almost surely piecewise constant paths. A typical path <math>P</math> on the time interval <math>[0,t]</math> is defined by a finite number of independent random jumps <math>\delta_1,...,\delta_n\ ,</math> distributed according to the probability measure <math>\nu/\lambda_\nu\ ,</math> with <math>\lambda_\nu=\nu({\mathbb R}^d)>0\ ,</math> occurring at random times <math>\tau_1,...\tau_n\ ,</math> distributed according to a Poisson measure with intensity 
+<math>\lambda_\nu\ .</math>  
+
+Under the assumption that <math>\tilde\phi(p)</math> is a bounded continuous function, it is possible to 
+prove that the solution <math>\tilde\psi</math> of the Schr&ouml;dinger equation  can be represented by the following path integral:
+:<math>
+\tilde\psi(t,p)=e^{t\lambda_\nu}{\mathbb E}_p^{[0,t]}[e^{-\frac{i}{2}\sum_{j=0}^n(P_j,P_j)(\tau_{j+1}-\tau_{j})\prod_{j=1}^n(-if(\delta_j))}\tilde\phi (P(t))],
+</math>
+where the expectation is taken with respect to the measure associated to the Poisson process and the sample path <math>P(\cdot)</math> is given by
+:<math>
+P(\tau)=\left\{ \begin{array}{l}
+ P_0=p,\quad 0\leq\tau<\tau_1\\
+P_1=p+\delta_1,\quad \tau_1\leq\tau<\tau_2\\
+...\\
+P_n=p+\delta_1+\delta_2+...+\delta_n,\quad \tau_n\leq\tau\leq t.\\
+\end{array}\right.
+</math>
+
+This approach has also been successfully applied to other quantum systems, such as Fermi systems, relativistic quantum systems described by the  Klein Gordon equation and Dirac equation, and certain quantum field theoretical models, see, e.g. the papers by  Ph. Combe, R.  H&oslash;egh-Krohn, R. Rodriguez, M. Sirugue and  M.  Sirugue-Collin (1980, 1981, 1982).
+
+===p-adics===
+P-adics quantum theory is an approach to quantum theory where the underlying field of real numbers (resp. complex numbers) get replaced by the non-Archimedean field <math>{\mathbb Q}_p</math> of p-adic numbers (relative to a prime number p) or, respectively, of some complex extensions of it. The non-Archimedean character of <math>{\mathbb Q}_p\ ,</math> which, by the way, is just as <math>\mathbb R</math> is the closure of the rational <math>\mathbb Q</math> with respect to a norm (namely the p-adic norm instead of the usual Euclidean norm), makes that the analysis based on it, namely "p-adic analysis" presents several new features, which makes simpler, e.g., the discussion of convergence of series or, more generally, presents some advantageous features of discreteness which are not present in the reals.  From this point of view an extension of quantum mechanics (and, more generally, physics) from the usual setting to a p-adic one has some good motivation. this was made clear originally  by work of Volovich and Vladimirov in connection with the possible microscopic structure of space-time, and then applied to many areas of physics first, see e.g. the works by Volovich and Vladimirov (1989-1994), and then to other sciences, see, e.g., the works by A.Yu. Khrennikov, e.g. a book, published in 2004, on information dynamics in cognitive, psychological, social and anomalous phenomena.
+
+Feynman path integrals  (and related probabilistic integrals) have been discussed both in relation to quantum mechanics over a p-adic space resp. p-adic space-time, with <math>\mathbb C</math> valued wave function, as well as with <math>\mathbb Q</math>-valued wave functions. For the former let us mention that an analogue of Wiener measure on certain Banach spaces oven non-Archimedean local fields has been constructed by Satoh (1994). Markov processes over non-Archimedean fields  have been studied by S.N. Evans (1989), S. Albeverio and W. Karwowski (1990), H. Kaneko (2004), A.N. Kochubei (2001), T. Yasuda (2000), V.S. Vladimirov, I.V. Volovich, E.I Zelenov (1994), Khrennikov (2004).
+
+A.N. Kochubei and M.R. Sait-Ametov (2004) have extended methods of Euclidean quantum field theory to the p-adic case and constructed non Gaussian measures corresponding to suitable polynomial interactions. An analogue of Feynman-Kac formula has been discussed, e.g., in work by T. Digernes, V.S. Varadarajan and D. E. Weishart (2008). Extensions to adelic spaces (in a way combining the cases with underlying field <math>\mathbb R</math> and the ones with underlying space <math>{\mathbb Q}_p\ ,</math> for any p) have been discussed by A. Blair (1994) and B. Dragovich and coworkers(2009) (also in connection  with problems of heuristic approaches to areas like cosmology, string theory, and quantum gravity). Further extensions concerned analogy of Poisson-Maslov measures and processes, in work by O.G. Smolyanov and N.N. Shanarov (2008).
+Whereas all these approaches are for probabilistic type integrals, work by A. Khrennikov handles the definition of Feynman path integrals for <math>\mathbb C</math>-valued resp. <math>{\mathbb Q}_p</math>-valued quantum mechanics over p-adic spaces resp. superspaces, much in the spirit of the duality approach based on the Parseval formula (generalized functions over a commutative number field).
+It remains to be seen how useful the elaboration of these approaches might be in connection with applications to physics.
+
+==Applications==
+===Quantum mechanics===
+
+The primary goal of any approach to the mathematical definition of Feynman path integrals is the realization of the representation (<figref></figref>) of the solution of the Schr&ouml;dinger equation (<figref></figref>) in term of a well defined functional integral. Analogously, there exists also a Feynman path integral representation for the fundamental solution of the Schr&ouml;dinger equation, obtained formally by replacing in the Cauchy problem (<figref></figref>) the initial datum <math>\psi_0</math> with the <math>\delta </math> distribution.
+
+Interesting results have been obtained by using the methods we mentioned. 
+The first problem which has been solved by means of different methods is the description of the harmonic oscillator, with possibly time dependent frequency. The inclusion of a linear term dependent on time is natural in the framework of [[#White noise|white noise analysis]], but has also been done by means of  the [[#Parseval duality|Parseval duality approach]] and the approach by [[#Infinite dimensional oscillatory integrals|infinite dimensional oscillatory integrals]].
+The case of an anharmonic oscillator potential, with an anharmonic perturbation <math>V(x)\ ,</math> <math>x\in{\mathbb R}^d\ ,</math> belonging to the class the Fourier transforms of complex measures on <math>{\mathbb R}^d</math> can be rather easily handled by means of all approaches. Unfortunately this class of potentials excludes some potentials of   physical interest. The case of unbounded perturbations that are Laplace transforms of measures, including the Morse potential, has been studied by means of [[#White noise|white noise analysis]] and of [[#Analytic continuation|analytically continued Wiener integrals]].
+Remarkably the treatment of these potentials is perturbative in a rigorous sense, as the corresponding Dyson series is convergent.
+The rigorous treatment of "non-perturbative potentials" presents additional difficulties and only some particular cases have been  studied. The existing results include potentials with singularities, as the Coulomb potential ([[#Nel|Nelson (1964)]],[[#Doss| Doss (1980)]]) and polynomial potentials with particular degree ([[#AlMa|Albeverio and Mazzucchi (2005)]], [[#Doss|Doss(2010)]], Grothaus, Streit and Vogel (2009)).
+Remarkably, as pointed out for the first time by Nelson, the Feynman path integral formulation can provide a non ambiguous construction of the quantum dynamics even in cases where it is not uniquely determined by the traditional methods as the quantum Hamiltonian operator is not essentially self-adjoint. This has been exemplified in details for the case of a quartic oscillator with the "wrong" sign by Mazzucchi (2008).
+
+===Stochastic Schr&ouml;dinger equation, measurement theory===
+
+Feynman path integrals are a flexible tool and can provide a functional integral description for the time evolution of a large class of quantum system. Interesting examples can be found in the theory of continuous quantum measurement.
+
+Indeed some heuristic Feynman path integral formulae for the description of the dynamic of a quantum particle submitted to the continuous measurement of its position have been proposed. An interesting example has been provided by [[#Men|Mensky's]] formula, where the wave function of the particle, if the measured trajectory is the path <math>\omega(s)_{s\in [0,t]}\ ,</math> is given by the ''restricted path integral'':
+:<math>
+\psi (t,x,\omega)= \int _{ \{\gamma(t)=x \}
+}e^{\frac{i}{\hbar}S_t(\gamma)}e^{-\lambda\int_0^t(\gamma
+(s)-\omega(s))^2ds}\phi(\gamma (0))D\gamma,
+</math>
+where <math>\lambda\in{\mathbb R}^+</math> is a real positive parameter which is proportional to the accuracy of the measurement. Heuristically Mensky's formula  suggests that,   as an effect of the correction term  <math>e^{-\lambda\int_0^t(\gamma
+(s)-\omega(s))^2ds}</math> due to the measurement, the paths <math>\gamma </math> giving the main
+contribution to the integral (<figref></figref>)  are those closer to the observed
+trajectory <math>\omega\ .</math> 
+
+An alternative description of the same physical phenomenon is given in terms of a class of stochastic Schr&ouml;dinger equations, as the Belavkin equation:
+:<math>
+\left\{ \begin{array}{l}
+d\psi(t,x)=-\frac{i}{\hbar}H\psi(t,x)dt- \frac{\lambda}{2}x^2\psi(t,x) dt+ \sqrt\lambda x \psi(t,x) d B(t)\\ 
+\psi(0,x)=\psi_0(x)  \quad\quad\quad (t,x)\in [0,T] \times {\mathbb R}^d,
+\end{array}
+\right.
+</math>
+where <math>H</math> is the quantum mechanical Hamiltonian operator, <math>B</math> is a <math>d-</math>dimensional
+[[Path integral#Random walk, Brownian motion and path integral|Brownian motion]], <math>dB(t)</math> is the
+Ito differential and  <math>\lambda >0</math> is a coupling constant, which is proportional to the accuracy of the measurement.
+
+Rigorous Feynman path integral representations for the solution of Belavkin equation and consequently rigorous realizations of Mensky's formula, in the case where the potential appearing in the Hamiltonian  <math>H</math> is the Fourier transform of a complex measure on <math>{\mathbb R}^d\ ,</math>  have been obtained in terms of infinite dimensional oscillatory integrals  by Albeverio, Kolokolt'sov and Smolianov (1996/97) and by Albeverio, Guatteri and Mazzucchi (2003). Related results have been described in [[#Kol|Kolokolt'sov's book]] and in [[#Exn|Exner's book]].
+
+===Quantum field theory===
+Heuristic Feynman path integrals are commonly used by physicists as a tool for formulating contemporary theories of [[Lagrangian formalism for fields| quantum fields]], [[Gauge theories|gauge fields]], [[Quantum gravity|quantum gravity]], and various approaches to quantum gravity (loop quantum gravity, string theory).
+The gap which exists between heuristics and rigor concerning [[Osterwalder-Schrader axioms|Euclidean path integrals]] in relation to these areas is not unexpectedly perhaps, present also between heuristics and rigor concerning Feynman path integrals in these areas. There are some areas, like quantum fields on curved manifolds, or [[Quantum gravity|quantum gravity]], where a direct relativistic Feynman path integral approach might be in principle closer to a not existing "real theory" than to a Euclidean approach, since, except for special space-times, there is no natural way to perform analytic continuation from a Euclidean to a relativistic approach.
+Up to now rigorous approaches to Feynman path integrals for relativistic quantum fields are limited to models with space and ultraviolet cut-offs (i.e. with interaction limited to a bounded region of space and with a regularization to avoid divergences due to the singular nature of the fields, as already expected from the free-field case).  See  the book by [[#AlHKMa|Albeverio. H&oslash;egh-Krohn and Mazzucchi (2008)]], where the case of bounded continuous regularized interactions with space-cut-off is treated. the removal of the cut-offs has been achieved for such models in the Euclidean framework, but only in space-time dimension 2, see the work by Albeverio and H&oslash;egh-Krohn (1973) and of Fr&ouml;hlich and Seiler (1976).
+
+===Topological quantum field theory===
+A particularly interesting application of Feynman's integration can be found in   topological quantum field theory, precisely in Chern-Simons theory. 
+The basic functional integral in this case is still of the following form 
+:<math>
+I^\Phi(f)\equiv\int_\Gamma e^{i\Phi(\gamma)}f(\gamma)d\gamma
+</math>
+but in this case the integration is performed on a space <math>\Gamma</math> of geometric objects, i.e. on the space of connection 1-forms on the principal fiber bundle over a 3-dimensional manifold <math>M\ ,</math> with compact structure Lie group <math>G</math> (the "gauge group"). The phase function <math>\Phi</math> is the Chern-Simons action functional:
+:<math>
+\Phi(\gamma)\equiv\frac{k}{4\pi} \int_M \Big(\langle \gamma\wedge d\gamma\rangle -\frac{2}{3}\langle \gamma\wedge [\gamma\wedge \gamma]\rangle \Big), 
+</math>
+where <math>\gamma</math> denotes a <math>g-</math>valued connection 1-form, <math>g</math> being the Lie algebra  of   compact Lie group <math>G\ .</math> <math>\Phi</math> is metric independent.
+The function <math>f</math> to be integrated is given by  
+:<math>\label{CSf}
+f(\gamma):=\prod_{i=1}^n Tr(Hol(\gamma,l_i))\in{\mathbb C},
+</math>
+
+where <math>(l_1,...,l_n)\ ,</math>  <math>n\in{\mathbb N}\ ,</math> are loops in <math>M</math> whose arc are pairwise disjoint and <math>Hol(\gamma,l)</math> denotes the holonomy of <math>\gamma</math> around <math>l\ .</math> According to a conjecture by Witten and Schwartz the integral <math>I^\Phi(f)</math> should represent a topological invariant. In particular, if <math>G=SU(2)</math> and <math>M=S^3\ ,</math> <math>I^\Phi(f)</math> should give the Jones polynomial, if <math>G=SU(n)</math> the Homfly polynomials, while if <math>G=SO(n)</math>  <math>I^\Phi(f)</math> should give the Kauffman polynomials.
+
+The Chern-Simon functional integral has been rigorously mathematically realized as [[#Parseval duality|Fresnel integral]] resp. [[#White noise|white noise integral]] (in the Abelian case) by Albeverio and Sch&auml;fer in (1995) resp. by Leukert and  Sch&auml;fer in (1996), or as a white noise distribution  by Albeverio and Sengupta in (1997).
+The construction of the functions <math>f</math> of the form given in  \eqref{CSf}  and the corresponding derivations  of the topological invariants (at least for <math>M</math> of the form <math>S^1\times \Sigma\ ,</math> <math>\Sigma</math> being a 2-manifold) are particularly technical and we refer  to the original work by A. Hahn (2004,2008).
+First steps in a large <math>k</math> (i.e. "semiclassical") expansion, of great relevance in topology due to the heuristic relation with Vassiliev's invariants of knots, have been initiated by Albeverio and Mitoma (2009).
+
+===Statistical mechanics (classical-quantum). Feynman-Vernon functional.===
+Feynman path integrals for expectation with respect to temperature states of the harmonic oscillator have been first discussed in the book [[#AlHKMa|Albeverio, H&oslash;egh-Krohn and Mazzucchi (2008)]]. The discussion has been pursued in the Euclidean framework for quantum and classical statistical mechanics with interaction in the recent book by Albeverio, Kondratiev, Kozitsky and R&ouml;ckner (2009). A discussion of the semiclassical limit has been initiated by Albeverio and H&oslash;egh-Krohn and continued in Albeverio, Kondratiev, Kozitsky and R&ouml;ckner(2009).
+
+A Feynman path integral description of   quantum open systems, that is of systems interacting with an external environment, has been introduced for the first time by Feynman and Vernon. By modeling the environment in terms of a many body quantum system and by tracing out its degrees of freedom, a heuristic path integral formula for the reduced density matrix of the open system was proposed. In the case of a quantum mechanical particle moving in <math>\R^d</math> and interacting with an environment described by the variable <math>R\in\R^N</math> the formula looks as follows:
+:<math>
+\rho^r(t)(x,y)=\int\rho_t(x,y,R,R)dR = 
+\int\int\rho(\gamma(0),\gamma'(0)) e^{\frac{i}{\hbar}\big(S_t(\gamma)-S_t(\gamma')\big)}F(\gamma,\gamma')d\gamma d\gamma', 
+</math> 
+where the integral is taken over the path <math>\gamma,\gamma':[0,t]\to{\mathbb R}^d</math> such that  <math>\gamma(t) =x\ ,</math> <math>\gamma'(t) =y\ ,</math> <math>x,y</math> being coordinates of the particle,  <math>S_t</math> is the classical action functional, while <math>F</math> is called '''influence functional''' and  describes the influence of the external environment on the open system. It contains basically the information on the interaction of the open system with the environment as well as the state of the latter.  In the case where the environment is an N-dimensional system of harmonic oscillators with frequency <math>\Omega>0</math> at thermal equilibrium at temperature <math>T>0\ ,</math> and the interaction potential with the <math>d</math>-dimensional quantum system is of the form <math>V(x,R)=xCR\ ,</math> <math>x\in{\mathbb R}^d\ ,</math> <math>{\mathbb R}\in{\mathbb R}^N</math> (<math>C</math> being a linear application from <math>{\mathbb R}^N\to{\mathbb R}^d\ ,</math> i.e. an <math>N\times d</math> matrix, the influence functional <math>F</math>  can be explicitly computed and assumes the following form: 
+:<math>
+F(\gamma,\gamma',x,y)= e^{\frac{i}{2\hbar}\int_0^tC^T(\gamma(s)+x-\gamma'(s)-y)\Omega_B^{-1}\int_0^s\sin(\Omega(s-r))C^T(\gamma(r)+x+\gamma'(r)+y)d rd s}
+</math>
+:<math>
+e^{-\frac{1}{2\hbar}\int_0^tC^T(\gamma(s)+x-\gamma'(s)-y)\Omega^{-1}\coth\!\left(\frac{\hbar
+\Omega}{2kT}\right)\int_0^s\cos(\Omega(s-r))C^T(\gamma(r)+x-\gamma'(r)-y)d
+rd s}.
+</math>
+This heuristic  formalism has been widely applied to the description of several physical systems, as in the Caldeira-Leggett model of the quantum Brownian motion.
+
+Formulae (<figref></figref>) and (<figref></figref>) have been rigorously mathematically realized in terms of infinite dimensional oscillatory integrals, see Albeverio, Cattaneo, Di Persio and Mazzucchi (2007).
+
+===Quantum computing===
+The rigorous study of problems of quantum computing is very challenging. Most of the methods developed so far concern the case of systems with finite dimensional state space, see, e.g.,  Fei, albeverio, cabello, Jing, Goswami (2010).
+Feynman path integrals for such systems have been discussed  (without applications to quantum computing) in work by E.C. Thomas (2000)
+One of the problems of the construction of quantum computers concerns a better understanding of the phenomena of decoherence, due to interaction of the interesting system with a surrounding noisy medium. The work by Albeverio, Cattaneo, Di Persio and Mazzucchi (2007) discusses this problem by Feynman path integrals .
+Quantum computation, with its problem of constructing suitable entangled states, has also been brought in contact, somewhat naturally, with topological problems of entanglement, and [[#Topological quantum field theory|Chern-Simons model]] of topological quantum fields has been brought to discuss such problems, in work by L.H. Kauffman and J.J. Lomonaco (2010), E. Dennis, A. Kitaev and J. Preskill (2002), and by C. Nayak, S.H. Simon, A. Stern, M. Freedman, S. Das Sarma (2008).
+
+Since [[#Topological quantum field theory|Chern-Simons model]] has been constructed rigorously by Feynman path integrals, it is natural to try to bring this construction in connection with the mentioned approach to entanglement via topological quantum field theory models.
+
+===Dissipative systems===
+Quantum mechanics with a complex valued potential has been discussed as a model for simple dissipative systems, and a systematic discussion in terms of rigorous Feynman path integrals (and related techniques) has been presented in [[#Exn| P. Exner's book]].
+Further developments in this direction have been discussed in work by S. Tcheremchantsev (1983), A. de Bivar-Weinholtz and M.L. Lapidus (1990), S. Albeverio and Z. Brzeźniak (1995), [[#JoLa| G.W Johnson and M.L. Lapidus (2000)]].
+
+== Asymptotics==
+
+In the analytic study of  finite dimensional oscillatory integrals, i.e.
+:<math>
+I(\epsilon):=\int_{{\mathbb R}^n}e^{\frac{i}{\epsilon}\Phi(x)}f(x)dx,
+</math>
+with <math>\Phi:{\R^n}\to{\mathbb R}</math> and <math>f:{\R^n}\to {\mathbb C}\ ,</math> a particular interest is given to the study of their asymptotic behavior in the limit where <math>\epsilon\to 0\ .</math> This interest is due to the fact that such asymptotics gives, on one hand, the possibility to compute approximately the integral, on the other hand it relates the integral with mathematical and physical problems of interest in themselves.
+The fundamental tool for the study of the asymptotics of the integral (<figref></figref>) is the ''stationary phase method'',  originally introduced  by Stokes  and Kelvin   in the description of wave phenomena.  More recent investigations can be found in the work of [[#Mas|V. P. Maslov]] and coworkers, in connection with the study of the semiclassical limit of quantum mechanics, and in the work by [[#Hor| L. H&ouml;rmander]], in connection with the theory of Fourier integral operators and the study of partial differential equations. 
+According to the stationary phase  method, when <math>\epsilon</math> can be considered very small, the integrand <math>e^{\frac{i}{\epsilon}\Phi(x)}</math> oscillates very fast, in such a way that the contributions to the integral coming from the positive and the negative parts of the oscillations annul each other, and the only regions of <math>{\mathbb R}^n</math> giving a non vanishing contribution to the value of the integral  are the neighbourhoods of the stationary points of the phase function <math>\Phi\ ,</math> i.e. the points <math>x_c</math> satisfying  the equation
+:<math> 
+\Phi'(x)=0,
+</math>
+where <math>\Phi'</math> stands for the gradient of <math>\Phi\ .</math>
+In the case where the Hessian <math>\Phi''(x_c)</math> has a non trivial kernel (i.e. <math>\det\Phi''(x_c)\neq 0</math> ) and the critical points are isolated,  one  easily gets an expansion of <math>I(\epsilon)</math> in powers of  <math>\epsilon</math> as a sum of contributions coming from the single critical points, the leading contribution being given by complex Gaussian integrals (with phase function <math>\frac{1}{2}(x,\Phi''(x_c)x)</math>). In the case where the phase <math>\Phi</math> has some degenerate critical points <math>x_c</math> (i.e. <math>\det\Phi''(x_c)= 0</math> ) the study of the asymptotics of <math>I(\epsilon)</math> becomes more technical and the theory of unfoldings of singularities plays a crucial role (which systematically characterizes normal forms of phase functions around critical points).
+
+Interesting considerations follow from an heuristic application of the same method  to the study of the asymptotics of the Feynman path integral
+:<math> 
+I(\hbar):=\int e^{\frac{i}{\hbar}S_t(\gamma)}\psi_0(\gamma)d\gamma,
+</math>
+in the ''semiclassical limit'', i.e. when the Planck constant <math>\hbar</math> can be considered negligible and plays the role of the small parameter <math>\epsilon\ .</math>
+The role of the phase function <math>\Phi</math> is played by the action functional <math>S_t\ ,</math> and, according to Hamilton's least action principle, its stationary points are exactly the classical orbits of the system.
+
+A rigorous mathematical formulation of these ideas, that is the implementation of an infinite dimensional version of the stationary phase method for the study of the asymptotics of functional integral of Feynman's type is a rather difficult task. Once the Feynman integral (<figref></figref>) is mathematically realized in terms of a well defined functional, it is even hard to verify whether it admits an asymptotic expansion at all. 
+Some rather technical results have been obtained basically in the case of non degenerate phase functions in the framework of Fresnel or infinite dimensional oscillatory integrals by [[#AlHK|Albeverio and H&oslash;egh-Krohn]], by Albeverio, Boutet de Monvel-Berthier and  Brzeźniak (1995) and by Rezende (1985). Analogous, but less detailed,  results have been obtained in the study of analytically continued Wiener integrals by Azencott and Doss (1985) and by Ben Arous and Castell (1996) and in the sequential approach by [[#FuKu|Kumano-Go and Fujiwara]]. 
+
+If the phase <math>S_t</math> presents some degenerate critical paths, the problem is more difficult. Only some special cases of this situation have been studied, see e.g. [[#AlBr|Albeverio and Brzeźniak (1993)]], by reducing the study of the degeneracy on a finite dimensional subspace of the space of paths.
+
+In the study of the solution of the Schr&ouml;dinger equation it is physically meaningful to consider an initial datum <math>\psi_0</math> of the following form
+:<math> 
+\psi_0(x)=e^{\frac{i}{\hbar}S_0(x) }\phi_0(x),\quad x\in{\mathbb R}^d
+</math> 
+where <math>S_0</math> is real and <math>S_0,\phi_0</math> are independent of <math>\hbar\ .</math> This initial data corresponds to an initial particle distribution <math>\rho_0(x)=|\phi_0|^2(x)</math> and to a limiting value of the probability current <math>J_{\hbar=0}=S_0'(x)\rho_0(x)/m\ ,</math> giving an initial particle flux associated to the velocity field <math>S_0'(x)/m\ .</math> By imposing some technical regularity conditions on the potential <math>V</math> as well as on the functions <math>S_0,\phi_0</math> in addition to the natural assumption of smoothness, it is possible to prove that the solution of the Schr&ouml;dinger equation has an asymptotic expansion in powers of <math>\hbar \ ,</math> whose leading term is the sum of the values of the functions 
+:<math>
+\Big| \det\Big(\Big( \frac{\partial \bar\gamma_k^{(j)}}{\partial y_l^{(j)}}(y^{(j)},t)\Big)\Big) \Big|^{-1/2}\Big( e^{-\frac{i}{2}\pi m^{(j)}}e^{-\frac{i}{\hbar}S}e^{-\frac{i}{\hbar}S_0} \phi_0\Big)(\bar\gamma ^{(j)})
+</math> 
+taken at the points <math>y^{(j)}</math> such that a classical particle starting at <math>y^{(j)}</math> at time zero with momentum <math>\nabla S_0(y^{(j)})</math> is in <math>x</math> at time <math>t\ .</math> <math>S(\bar\gamma ^{(j)})</math> is the classical action along this classical path <math>\bar\gamma^{(j)}</math> and <math>m^{(j)}(\bar\gamma ^{(j)})</math> is the  Maslov index of the path <math>\bar\gamma^{(j)}\ ,</math> i.e. <math>m^{(j)}</math> is the number of zeros of <math>\det\Big(\Big( \frac{\partial \bar\gamma_k^{(j)}}{\partial y_l^{(j)}}(y^{(j)},\tau)\Big)\Big)</math> as <math>\tau</math> varies on the interval <math>(0,t)\ .</math>
+
+Another suggestive application of the stationary phase method to the study of the functional integral representation of quantum mechanical quantities is the investigation of the semiclassical behavior as <math>\hbar\downarrow 0</math> of the trace of the Schr&ouml;dinger group <math>Tr[e^{-\frac{i}{\hbar}Ht}] </math> studied by Albeverio,  Blanchard and  H&oslash;egh-Krohn (1980) and  by Albeverio, Boutet de Monvel-Berthier and  Brzeźniak (1996). This provides a rigorous proof of the (fixed-time) Gutzwiller's trace formula,  connecting the semiclassical asymptotics for <math>\hbar \downarrow 0</math> of the  trace of the Schr&ouml;dinger group <math>Tr(e^{-\frac{i}{\hbar}Ht})</math> to the classical periodic orbits of the system. One can look at this as a quantum analogue of Selberg's trace formula, relating the trace of the heat kernel on manifolds of constant negative curvature with  a sum over contributions associated with the periodic geodesics.
+The interest in this kind of relations has been renewed in recent years since, according to the theory of quantum chaos,  the type of distribution of  the energy eigenvalues of a given quantum mechanical system should reflect  the one of the underlying classical system, namely whether it  is integrable, resp. chaotic.
+The trace formula has also interesting relations with certain problems of number theory (in fact, e.g., for the Laplacian on the torus it is expressed by theta functions, which, via a Mellin transform, are related to the zeta function, see, e.g., [[#AlBlHK|Albeverio, Blanchard, and   H&oslash;egh-Krohn (1982)]]).
+
+Recently, in a paper by Albeverio and Mitoma (2009),  asymptotic  methods have been  applied to a regularized version of  the [[#Topological quantum field theory|Chern-Simon topological field theory}} and have given interesting results on  Vassiliev invariants, in the direction of rigorously establishing heuristic results obtained from a "perturbative version" of Chern-Simon models.
+
+== Fermionic, non commutative, supersymmetric path integrals==
+In connection with quantum physics involving Fermi particles a formalism of "non commutative" Feynman path integrals has been developed. It is more algebraic in character than the one of "commutative" Feynman path integrals we have been discussed, partly however it uses the path integrals we have been discussing extending them into a "noncommutative world". This is also the case of path integrals discussed in connection with [[Lagrangian formalism for fields#Supersymmetric field theories|supersymmetric theories]] (putting boson and Fermi particles on "equal footing"). We do not enter in detail about these extensions, which would deserve a separate treatment, and limit ourselves to give a few references, e.g. the work by A. Rogers (1987), O.G. Smolyanov and E.T. Shavgulidze (1989), A. Inomata and G. Junker (1994), R. L&eacute;andre and A. Rogers (2006).
+
+== References==
+*{{bibitem article 3| Feynman path integrals and the trace formula for the Schr&ouml;dinger operators.|Comm. Math. Phys.| 83(1)|1982|49-76|Albeverio| S|Blanchard|Ph|H&oslash;egh-Krohn|R|label=AlBlHK|doi=10.1007/bf01947071}}
+*{{bibitem article 2| Finite-dimensional approximation approach to oscillatory integrals and stationary phase in infinite dimensions.|J. Funct. Anal.| 113(1)|1993|177-244|Albeverio| S|Brzeźniak|Z|label=AlBr|doi=10.1006/jfan.1993.1051}}
+*{{bibitem article 3| Rigorous Feynman path integrals, with applications to quantum theory, gauge fields, and topological invariants.|Stochastic analysis and mathematical physics (SAMP/ANESTOC 2002). World Sci. Publishing|River Edge, NJ|2004|1-60|Albeverio| S|Hahn|A|Sengupta|A N}}
+*{{bibitem article 2| Oscillatory integrals and the method of stationary phase in infinitely many dimensions, with applications to the classical limit of quantum mechanics. |Invent. Math.| 40(1)|1967|59-106|Albeverio| S|H&oslash;egh-Krohn|R|label=AlHK|doi=10.1007/bf01389861}}
+*{{bibitem article 2| Generalized Fresnel integrals.| Bull. Sci. Math. | 129(1)|2005|1--23|Albeverio| S|Mazzucchi|S|label=AlMa2|doi=10.1016/j.bulsci.2004.05.005}}
+*{{bibitem article 2| Feynman path integrals for polynomially growing potentials.|J. Funct. Anal.| 221(1)|2005|83--121|Albeverio| S|Mazzucchi|S|label=AlMa|doi=10.1016/j.jfa.2004.07.014}}
+*{{Bibitem book 3|Mathematical theory of Feynman path integrals. An Introduction. 2nd and enlarged edition.|Springer-Verlag|Berlin|2008|Albeverio|S|H&oslash;egh-Krohn|R|Mazzucchi|S|series= Lecture Notes in Mathematics 523.|label=AlHKMa}}
+*{{bibitem article 1| A family of integrals serving to connect the Wiener and Feynman integrals. |J. Math. and Phys.| 39|1960|126--140|Cameron| R H}}
+*{{bibitem article 1|The Lagrangian in quantum mechanics.|Physik. Z. Sowjetunion|3|1933|64|Dirac|P A M|}} Reprinted in Selected Papers on Quantum Electrodynamics, Schwinger J ed., Dover (New-York 1958) 
+*{{bibitem article 1|Sur une r&eacute;solution stochastique de l'&eacute;quation de Schr&ouml;dinger &agrave; coefficients analytiques. | Comm. Math. Phys.|73 (3)|1980|247--264|Doss|H|label=Doss|doi=10.1007/bf01197701}} 
+*{{bibitem article 2| Feynman maps, Cameron-Martin formulae and anharmonic oscillators. |Ann. Inst. H. Poincar&eacute; Phys. Th&eacute;or.|41(2)|1984|115--142|Elworthy| D|Truman|A|label=ElTr}}
+*{{bibitem article 2| Feynman path integrals and semiclassical approximation. |RIMS Kokyuroku Bessatsu| B5|2008|241--263|Kumano-go| N|Fujiwara|D|label=FuKu}}
+*{{bibitem article 1| Space-Time Approach to Non-Relativistic Quantum Mechanics.|Review of Modern Physics|20(2)|1948|367-387|Feynman| R P|doi=10.1103/revmodphys.20.367}}
+*{{bibitem article 1| Semigroup product formulas, compressions, and continual observations in quantum mechanics. | Indiana Univ. Math. J.|21|1971/72|1001--1011|Friedman|C N|label=Fri}}
+*{{Bibitem book 4|White noise. An infinite-dimensional calculus.|Kluwer Academic Publishers Group|Dordrecht|1993|Hida|T|Kuo|H H|Potthoff|J|Streit|L|series= Mathematics and its Applications, 253.}}
+*{{bibitem article 1|  Wiener integral and Feynman integral.|Proc. Fourth Berkeley Symposium on Mathematical Statistics and Probability. California Univ. Press, Berkeley| 2|1961|227-238|It&ocirc;| K|label=Ito}}
+*{{bibitem article 1| Generalized uniform complex measures in the Hilbertian metric space with their applications to the Feynman path integral.|Proc. Fifth Berkeley Symposium on Mathematical Statistics and Probability. California Univ. Press, Berkeley| 2 (1)|1967|145-161|It&ocirc;| K}}
+*{{Bibitem book 2|The Feynman integral and Feynman's operational calculus. |Oxford University Press|New York|2000|Johnson| G W| Lapidus| M L|label=JoLa}}
+*{{Bibitem book 1|Mathematical Feynman Path Integrals and Applications.|World Scientific Publishing|Singapore|2009|Mazzucchi|S}}
+*{{bibitem article 1|Feynman integrals and the Schr&ouml;dinger equation. |J. Math. and Phys.| 5|1964|332-343|Nelson| E|label=Nel|doi=10.1063/1.1704124}}
+
+== Further reading==
+*{{bibitem article 1|Special Issue on Functional Integration. |J. Math. and Phys.| 36 (5)|1995|2135-2564|DeWitt-Morette C (ed)|et al }}
+*{{bibitem book 4|Nonstandard methods in stochastic analysis and mathematical physics. |Academic Press, Inc.| Orlando, FL|1986|Albeverio| S| H&oslash;egh-Krohn| R| Fenstad| J E| Lindstr&oslash;m|T|label=AHKFL}}
+*{{bibitem book 4|The statistical mechanics of quantum lattice systems. A path integral approach.|European Mathematical Society (EMS)|Z&uuml;rich|2009|Albeverio| S| Kondratiev| Y| Kozitsky| Y| Roeckner| M}}
+*{{bibitem book 1|Geometry of Yang-Mills fields.|Lezioni Fermiane. Scuola normale superiore|Pisa|1979|Atiyah|M F}}
+*{{bibitem book 2|The Schr&ouml;dinger equation.|Kluwer Academic Publishers Group|Dordrecht|1991|Berezin|F A|Shubin|M A}}
+*{{bibitem book 5|Analytic aspects of quantum fields.|World Scientific Publishing Co.| River Edge, NJ|2003|Bytsenko| A A| Cognola| G| Elizalde| E| Moretti| V| Zerbini| S}}
+*{{bibitem book 2|Functional integration: action and symmetries.|Cambridge University Press| Cambridge|2006|Cartier|P|DeWitt-Morette |C}}
+*{{bibitem book 1|Open quantum systems and Feynman integrals. |D. Reidel Publishing Co.|Dordrecht|2000|Exner|P|label=Exn}}
+*{{bibitem book 2|Gauge Fields. Introduction to quantum theory. (2nd edition).|Addison-Wesley Publishing Company|T|1991|Faddeev|L D|Slavnov|A A}}
+*{{bibitem book 2|Quantum Mechanics and Path Integrals.|McGraw-Hill Companies|New York|1965|Feynman|R P|Hibbs|A R}}  
+*{{bibitem book 2|Handbook of Feynman path integrals.|Springer|Berlin, Heidelberg|1998|Grosche|C|Steiner|F|label=GroSte}}
+*{{bibitem book 1|The analysis of linear partial differential operators. I. Distribution theory and Fourier analysis. |Springer-Verlag|Berlin|2003|H&ouml;rmander|L |label=Hor}}
+*{{bibitem book 1|Quantum field theory. From operators to path integrals. |ohn Wiley & Sons, Inc.|New York |1998|Huang| K}}
+*{{bibitem book 1|Beyond conventional quantization. |Cambridge University Press|Cambridge |2000|Klauder| J R}}
+*{{bibitem book 1|Path Integrals in Quantum Mechanics, Statistics and Polymer Physics.|World Scientific|Singapore|1995|Kleinert|H|label=Kle}}
+*{{bibitem book 1|Semiclassical analysis for diffusions and stochastic processes.|Springer-Verlag|Berlin|2000|Kolokoltsov|V N|label=Kol}}
+*{{bibitem book 1|In search of the Riemann zeros.  Strings, fractal membranes and noncommutative spacetimes.|American Mathematical Society|Providence, RI|2008|Lapidus|M L}}
+*{{bibitem article 1|Path Integrals in Noncommutative Geometry. |Encyclopedia of Mathematical Physics.| Elsevier|2006|8-12|Leandre|R }}
+*{{bibitem book 2|Semiclassical approximation in quantum mechanics. |D. Reidel Publishing Co.|Dordrecht-Boston, Mass.|1981|Maslov|V P|Fedoryuk|M V|label=Mas}}
+*{{bibitem book 1|Quantum measurements and decoherence. Models and phenomenology. |Kluwer Academic Publishers|Dordrecht|2000|Mensky|M V}}
+*{{bibitem book 1|Statistical field theory.|Benjamin/Cummings Publishing Co.| Reading, MA|1988|Parisi|G}}
+*{{bibitem book 1|Functional integrals in quantum field theory and statistical physics.|D. Reidel Publishing Co.|Dordrecht-Boston, Mass.|1983|Popov|V N}}
+*{{bibitem book 1|Path integral methods in quantum field theory.|Cambridge University Press| Cambridge |1990|Rivers|R J}}
+*{{bibitem book 1|Path integral approach to quantum physics. An introduction.|Springer-Verlag| Berlin|1994|Roepstorff|G}}
+*{{bibitem book 1|Quantum gravity. |Cambridge University Press| Cambridge|2004|Rovelli|C}}
+*{{bibitem book 1|Techniques and applications of path integration.|Dover Publications|US|2005|Schulman|L S}}
+*{{bibitem book 1|Path integrals from meV to MeV: Proceedings of  International Conferences.|World Scientific Publishing Co.|River Edge, NJ||Various|authors}}
+
+
+=== See also ===
+[[Path integral]], [[Principle of least action]]
+
+[[Category:Quantum Mechanics]]
+[[Category:Quantum and statistical field theory]]
+[[Category:Mathematical Physics]]
+[[Category:Multiple Curators]]

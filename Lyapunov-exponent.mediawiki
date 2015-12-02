@@ -1,0 +1,473 @@
+
+===Historical remarks===
+
+As soon as scientists realized that the evolution of physical systems can be
+described in terms of  mathematical equations, the stability of the
+various dynamical regimes was recognized as a matter of primary importance.
+The interest for this question was not only motivated by general curiosity,
+but also by the need to know, in the XIX century, to what extent the
+behavior of suitable mechanical devices remains unchanged, once their
+configuration has been perturbed.
+As a result, illustrious scientists such as Lagrange, 
+Poisson, Maxwell and others deeply thought about ways of 
+quantifying the stability both in general and specific 
+contexts.
+The first exact definition of stability was given by the 
+Russian mathematician Aleksandr Lyapunov who addressed the 
+problem in his PhD Thesis in 1892, where he introduced two 
+methods, the first of which is based on the linearization 
+of the equations of motion and has originated what has later been 
+termed '''Lyapunov exponents''' (LE).  (Lyapunov 1992)
+
+===Definition===
+
+LEs measure the growth rates of generic perturbations,
+in a regime where their evolution is ruled by linear equations,
+<center><math>
+\label{eq:tang}
+\dot {\bf u} = {\bf J}(t) {\bf u}
+</math></center>
+where <math>\bf u</math> is an <math>N</math> dimensional vector and
+<math>{\bf J}</math> is a (time-dependent) <math> N\times N </math> matrix.
+In some contexts, such as that of linear stochastic differential equations,
+<math>{\bf J}</math> fluctuates because of the presence of disorder or
+multiplicative noise (Arnold, 1986).
+
+More commonly, in the context of deterministic dynamical systems,
+<math>{\bf J}</math> is the Jacobian of a suitable velocity field <math>\bf F</math>,
+computed along a trajectory <math>{\bf x}(t)</math> that satisfies
+the ordinary differential equation,
+<center><math>
+\label{eq:eq1}
+\dot {\bf x} = {\bf F} ({\bf x}) \quad .
+</math></center>
+If <math>{\bf x}(t)={\bf x}_0</math> is a solution 
+(i.e. if <math>{\bf F}({\bf x}_0)=0</math>), 
+then, the stability of this ''fixed point'' is quantified by the eigenvalues
+of the (constant) operator <math>{\bf J}</math>. In this simple case,
+the LEs <math>\lambda_i</math> are the real parts of the eigenvalues. They measure 
+the exponential contraction/expansion rate of infinitesimal
+perturbations. 
+A slightly more complicated example is that of a periodic orbit 
+<math>{\bf x}(t+T) = {\bf x}(t)</math>.
+In this case, it is necessary to integrate Eq. \eqref{eq:tang} over a time
+<math>T</math>, to obtain the discrete time evolution operator <math>\bf M</math>, 
+<center><math>
+{\bf u}(t+T)= {\bf M} {\bf u}(t) \quad .
+</math></center>
+From the eigenvalues <math>m_i</math> of <math>\bf M</math>, one can thereby determine the 
+Floquet exponents <math>\mu_i=(\ln m_i)/T</math>; the LE <math>\lambda_i</math> are their real 
+parts.
+
+Since trajectories are not, in general, periodic, a different approach
+is required. The most general definition involves the computation of 
+the eigenvalues <math>\alpha_i</math> of yet another matrix, namely
+<math>{\bf M}(t){\bf M}^T(t)</math>.
+A typical instance of the behavior of <math>\alpha_i</math> is illustrated in the upper
+part of <figref>LyapunovExponentFig1.png</figref>. From the knowledge of <math>\alpha_i</math>, one naturally
+introduces the finite-time LE as
+<center><math>
+\label{eq:lyap2}
+\lambda_i(t) = \frac{\ln \alpha_i(t)}{2t} .
+</math></center>
+Since <math>\lambda_i(t)</math> is, in general, a fluctuating quantity (see the lower part
+of <figref>LyapunovExponentFig1.png</figref>), it is necessary to consider the infinite time limit,
+to determine the asymptotic (in time) behaviour. This leads to the following
+definition of LE,
+<center><math>
+\label{eq:lyap}
+\lambda_i = \limsup_{t \to\infty} \lambda_i(t)
+</math></center>
+where the <math>\limsup</math> is considered to account for the worst possible
+fluctuations: this is important whenever the stability of a given regime must
+be assessed.
+The Oseledets multiplicative ergodic theorem guarantees that LEs 
+are independent of the initial condition (Oseledets 1968).
+
+[[Image:LyapunovExponentFig1.png|thumb|400px|right|  Time dependence of a generic perturbation amplitude]]
+
+It is interesting to notice that while it makes sense to determine the
+''imaginary part'' of the Lyapunov exponents for fixed points and
+periodic orbits, this question cannot, in general, be addressed for an
+aperiodic motion. In fact the <math>\alpha_i</math>'s are, by definition, real 
+quantities and there is no way to extend the definition to include rotations. 
+One can at most introduce a ''rotation number'', to characterize
+the rotation of a generic perturbation around the 
+reference trajectory (Ruelle 1985).
+
+In practice, Lyapunov exponents can be computed by exploiting the 
+natural tendency of an <math>n</math>-dimensional volume to ''align'' along
+the <math>n</math> most expanding subspace. From the expansion rate of an 
+<math>n</math>-dimensional volume, one obtains the sum of the <math>n</math> largest 
+Lyapunov exponents. Altogether, the procedure requires evolving
+<math>n</math> linearly independent perturbations and one is faced with
+the problem that all vectors tend to align along the same direction. 
+However, as shown in the late '70s, this numerical instability can
+be counterbalanced by orthonormalizing the vectors with the help
+of the Gram-Schmidt procedure (Benettin et al. 1980, Shimada and Nagashima 1979) (or, equivalently 
+with a QR decomposition).
+As a result, the LE <math>\lambda_i</math>, naturally ordered from the largest to
+the most negative one, can be computed: they are altogether referred to 
+as the ''Lyapunov spectrum''.
+
+===Properties===
+
+* The LEs are independent of both the metric used to determine the  distance between perturbations and the choice of variables. This property  implies they are ''dynamical invariants'' and thereby provide an   objective characterization of the corresponding dynamics.     
+* A strictly positive maximal Lyapunov exponent is synonymous of  exponential instability, but one should be warned that in some special cases,  this may not be true (see, e.g., the so-called Perron effect) (Leonov and Kuznetsov 2006)    
+* A strictly positive maximal Lyapunov exponent is often considered as  a definition of ''deterministic chaos''. This makes sense only when   the corresponding unstable manifold ''folds back'' remaining confined  within a bounded domain (an unstable fixed point is NOT chaotic).    
+* ''Typical'' trajectories are characterized by the same LEs, but  there exists a zero-measure subset with different stability properties.  The infinitely many periodic orbits embedded in a chaotic attractor  are one such example.    
+* One-dimensional maps <math>x_{n+1}= G(x_n)</math> are characterized by   just one LE, which is equal to the average value of <math>\ln |dG/dx|</math>.  In other words, the LE can be determined as an ensemble average, rather than  a time average. In principle, it is possible to extend the idea to higher   dimensions, but it would turn out in a rather impractical methods,  because of the difficulty of reconstructing the invariant measure together  with the need to identify the local directions of the various vectors.    
+* The sum <math>\Sigma</math> of all LEs measures the contraction rate of volumes  in the whole phase space. In the so-called dissipative systems, <math>\Sigma<0</math>,   meaning that volumes visited by generic trajectories shrink exponentially to zero.   In Hamiltonian systems,  <math>\Sigma=0</math>, i.e. volumes are preserved (see  Liouville theorem).       
+* In symplectic systems, LEs come in pairs (<math>\lambda_i,\lambda_{2N-i+1}</math>)  such that their sum is equal to zero. This means that the Lyapunov spectrum   is symmetric. It is a way of emphasizing the invariance of Hamiltonian dynamics   under change of the time arrow.       
+* Any (bounded) infinite trajectory that does not converge towards a fixed point   is characterized by at least one zero LE: it corresponds to a perturbation of the  phase point along its own trajectory. Other vanishing exponents may   signal the existence of constants of motion. Zero exponents may also   (non generically) occur in correspondence of bifurcation points, where   some direction is marginally stable. In such cases, it is necessary to   go beyond the linear approach to determine the stability.
+
+===Characterization of deterministic chaos===
+
+The knowledge of the LEs allows determining additional invariants 
+such as the fractal dimension of the underlying attractor and its
+dynamical entropy.
+
+The Kaplan-Yorke formula provides an upper bound for the 
+''information dimension'' of the attractor, (Kaplan and Yorke 1979)
+<center><math>
+\label{eq:eq5}
+        D_{KY}= J + \frac{\Lambda_J}{|\lambda_{J+1}|}
+</math></center>
+where <math>\Lambda_j\equiv \sum_{i=1}^j\lambda_i</math> and <math>J</math> is the largest <math>j</math>-value
+such that <math>\Lambda_j>0</math>. This equation can be understood in the following
+way. A strictly positive <math>\Lambda_j</math> implies that the hyper-volume of a
+generic <math>j</math>-dimensional box diverges while spreading over the attractor.
+This implies that the dimension is larger than <math>j</math>, since it is like
+asking to measure the "length" of a square: the length of a line
+covering the square is obviously infinite!
+For the same reason, <math>\Lambda_j<0</math> signals that the dimension
+is smaller than <math>j</math>. Altogether, one can view the Kaplan-Yorke formula as a
+linear interpolation between the largest <math>j</math> such that <math>\Lambda_j>0</math> and the
+smallest such that the opposite is true (the procedure is schematically
+reproduced
+in <figref>LyapunovExponentFig2.png</figref>). In general, <math>D_{KY}</math> provides an upper
+bound to the ''information'' dimension, but in three dimensional flows
+(two-dimensional maps) and in random dynamical systems it has been 
+proved to coincide with it.
+
+The Kaplan-Yorke formula provides also approximate information on the number of
+the active degrees of freedom. In fact, in typical dissipative models, the
+phase-space dimension is infinite, but the number of independent variables that
+are necessary to uniquely identify the different points of the attractors
+is finite and sometimes even small.
+
+Another dynamical invariant that is connected with the LE is the
+''Kolmogorov-Sinai entropy'' <math>H_{KS}</math> which measures the growth rate of the
+entropy due to the exponential instability of the chaotic motion.
+In this case, the relationship is expressed by the Pesin formula  (Pesin 1977)
+<center><math>
+\label{eq:eq6}
+ H_P \equiv \Lambda_j > H_{KS}
+</math></center>
+where the sum in <math>\Lambda_j</math> is restricted to the strictly expanding 
+directions (see <figref>LyapunovExponentFig2.png</figref> for a schematic representation). 
+In order to take into account the possible fractal structure along the unstable
+directions (this happens in the case of repellors, i.e. transient chaos) this
+formula must be extended to,
+<center><math>
+\label{eq:eq7}
+ H_P = \sum_{\lambda_i>0} d_i \lambda_i 
+</math></center>
+where <math>d_i</math> represents the fractal dimension along the ith direction (in
+standard chaotic attractors <math>d_i=1</math>).
+
+===Fluctuations===
+
+
+As schematically illustrated in <figref>LyapunovExponentFig1.png</figref>, the finite-time LE
+fluctuates. The central limit theorem guarantees that such fluctuations vanish
+when time goes to infinity. However, the so-called generalized LE (Fujisaka 1983, Benzi et al. 1985)
+<math>\mathcal{L}(q)</math> 
+<center><math>
+\label{eq:eq8}
+\mathcal{L}(q) =  \limsup_{t\to\infty}  \frac{1}{q} \ln 
+  \left\langle {\rm e}^{q\lambda(t)}  \right\rangle
+</math></center>
+(in this section, for simplicity, we drop the dependence on the index <math>i</math>)
+is sensitive to such fluctuations.
+It is easy to see that in the limit <math>q\to 0</math>, the usual LE definition
+is recovered.
+ 
+The same problem can be approached in a more transparent way, by expressing
+the probability <math>P(\lambda,t)</math> that a trajectory of length <math>t</math> is characterized
+by an exponent <math>\lambda</math> (in the limit of finite but large enough <math>t</math>) in terms
+of the large-deviation function <math>g(\lambda)</math>,
+<center><math>
+\label{eq:eq9}
+P(\lambda,t) \simeq {\rm e}^{-g(\lambda)t} .
+</math></center>
+
+[[Image:LyapunovExponentFig2.png|thumb|400px|right|  Lyapunov spectrum and its integrated version]]
+
+<math>g(\lambda)</math> is a nonnegative function with a typically quadratic maximum in
+correspondence of the ''usual'' LE <math>\overline \lambda</math>, where
+<math>g(\overline \lambda) = 0</math>. This condition implies that the probability of
+observing <math>\lambda=\overline \lambda</math> does not vanish (exponentially) for
+increasing time. 
+<math>g(\lambda)</math> and <math>\mathcal{L}(q)</math> are related to one another by a Legendre
+transform.
+
+The large-deviation function <math>g</math> is a powerful tool to detect deviations from
+a perfectly hyperbolic behaviour (for instance, discovering that the domain of
+definition of for a positive exponent extends to negative values as well, 
+as a result of homoclinic tangencies.)
+
+Generalized LE are important to establish the connection with different 
+definitions of fractal dimensions: for instance, the correlation dimension,
+that is measured by implementing the Grassberger-Procaccia algorithm (Grassberger and Procaccia 1983), is
+connected with <math>\mathcal{L}(1)</math>.
+
+===Spatially extended systems===
+
+For simplicity we refer to one-dimensional lattices of
+length <math>N</math> and assume that a single variable <math>x_i</math> is defined
+on each lattice site. As a result, the phase-space dimension 
+is <math>N</math>. There are two natural limits that one wishes to consider: 
+thermodynamic and continuum limit. In the former case, we let 
+<math>N</math> go to infinity, by increasing the number of sites and leaving 
+their mutual distance constant.
+In the latter case, <math>N</math> is increased by reducing the spatial
+separation.
+In the thermodynamic limit, it has been observed and proven
+that the LEs come closer to each other 
+in such a way that it makes sense to speak of a Lyapunov spectrum (Ruelle 2004, Grassberger 1989) 
+<center><math>
+\label{eq:eq10}
+\lambda(\rho=i/N) = \lambda_i
+</math></center>
+The existence of a Lyapunov spectrum can be interpreted as 
+the evidence of the extensive character of space-time chaos. 
+In fact, this means that the entropy <math>H_P</math> and the fractal 
+dimension <math>D_{KY}</math> are proportional to
+the system size. In other words, the dynamics in sufficiently
+separated regions (of the physical space) are independent of
+one another.
+
+In the continuum limit, additional (negative) exponents
+appear, which characterize the fast relaxation phenomena
+occurring on short spatial scales.
+
+===Chronotopic approach===
+
+
+Lyapunov exponents have been introduced with the goal of characterizing 
+the time evolution of perturbations of lumped dynamical systems. 
+However in spatially extended systems, it is
+important to describe the spatial evolution as well.
+A first generalization of the LE is obtained by introducing the ''convective''
+exponent, to describe the growth of an initially localized perturbation  (Deissler and Kaneko 1987)
+<center><math>
+\label{eq:eq11}
+u(x,t) = {\rm e}^{ L(v)t} u(x,0) 
+</math></center>
+where <math>v=i/t</math> is the world line along which the evolution is measured
+and <math>u(x,0)</math> is restricted to some finite interval around <math>x=0</math>.
+
+[[Image:LyapunovExponentFig3.png|thumb|300px|right| Two different instances of the convective Lyapunov spectrum]]
+
+[[Image:LyapunovExponentFig4.png|thumb|300px|right| Geometric construction to determine the convective exponent]]
+
+In chaotic systems with left-right symmetry, <math>L(v)</math> is symmetric too
+and attains its maximum value for zero velocity; <math>L(0)</math> coincides with
+the standard maximum LE (see <figref>LyapunovExponentFig3.png</figref>, left panel). 
+As the velocity
+increases (in absolute value), <math>L(v)</math> decreases to eventually become
+negative, beyond some critical value <math>v_0</math> which can be interpreted as
+the maximal propagation of (infinitesimal) perturbations.
+
+Whenever there is no left-right symmetry, it may happen that only perturbations
+propagating with some finite velocity do expand. In such cases, one speaks of
+''convective instabilities'' (see the right panel in <figref>LyapunovExponentFig3.png</figref>. 
+If the system is open, it locally relaxes back to the previous equilibrium 
+state, once the perturbation has travelled away.
+
+Convective exponents are an example of the additional information that 
+can be extracted by implementing the so-called ''chronotopic''
+approach  (Lepri et al. 1996), which is based on the definition of the growth rate of 
+exponentially distributed perturbations 
+<math>u(x) = {\rm e}^{\mu x}u_\mu(x)</math> 
+(standard LE are obtained by assuming <math>\mu =0</math>). 
+By assuming a generic <math>\mu</math>-value in the original evolution equations 
+in tangent space, one can determine the ''generalized'' temporal 
+Lyapunov spectrum <math>\lambda(\rho,\mu)</math>.
+
+The convective exponents can be obtained by Legendre transforming
+<math>\lambda(0,\mu)</math>, i.e.
+
+<center><math> L(v) = \lambda(0,\mu) - \lambda \mu \qquad v = \frac{d\lambda}{d\mu} </math></center>
+
+The corresponding geometrical construction is presented in <figref>LyapunovExponentFig4.png</figref>.
+Notice that one can equivalently proceed from <math>L(v)</math> to <math>\lambda(0,\mu)</math>, in
+which case <math>\mu</math> is determined as <math>\mu = dL/dv</math>.
+
+
+By exchanging the role of space and time variables, one can define
+the complementary ''spatial'' Lyapunov exponents 
+<math>\mu(\lambda,\rho)</math>.
+In one dimensional systems, it has been conjectured that the two kinds of spectra 
+are related to one another and follow from the existence of a superinvariant
+(as it is independent of the space-time parametrization)
+''entropy potential''  (Lepri et al. 1997).
+
+===Lyapunov vectors===
+While the LEs correspond to the limit eigenvalues of a suitable 
+product of matrices, there is no corresponding ''unique'' set of 
+eigenvectors, as they depend on the current position of the phase point.
+In fact this dependence reflects the typically nonlinear shape of both 
+stable and unstable manifolds. However, one cannot directly invoke the 
+vectors <math>{\bf V}_i</math> arising from the Gram-Schmidt orthogonalization procedure, as 
+they are not covariant, i.e. the vector <math>{\bf V}_i({\bf x})</math> defined in <math>\bf x</math>
+is not transformed into <math>{\bf V}_i({\bf y})</math> when <math>\bf x</math> is mapped onto
+<math>\bf y</math>. A proper definition requires to generalize the concept of
+eigenvectors of linear operators (Eckmann and Ruelle 1985). 
+Roughly speaking, the covariant vectors can be obtained by iterating forward
+and backward along the same trajectory to identify the <math>i</math>th vector
+<math>{\bf W}_i</math> as the (backward) most expanding direction within the 
+(forward) most expanding subspace of dimension <math>i</math>.
+Effective algorithms for the determination of the covariant vectors
+have been proposed only recently  (Wolfe and Samelson 2007, Ginelli et al. 2007)
+
+===Finite amplitude Lyapunov exponents===
+
+[[Image:LyapunovExponentFig5.png|thumb|400px|left| Growth of a generic finite-amplitude perturbation]]
+
+In some cases it is useful, if not even necessary, to consider 
+finite-amplitude perturbations. Apart from experimental
+time series, where, in the absence of a model, one is forced to 
+consider finite distances, it is useful to extend the concept of 
+Lyapunov exponents to regimes where nonlinearities are possibly relevant. 
+
+Finite-amplitude exponents may be defined in the following way.
+Given any two nearby trajectories, let <math>\Delta(t)</math> denote their
+mutual distance and measure the times <math>t_n</math> when <math>|\Delta(t_n)|</math>
+crosses (for the first time) a series of exponentially spaced 
+thresholds <math>\theta_n</math> (<math>\theta_n = r \theta_{n-1}</math> -
+see <figref>LyapunovExponentFig5.png</figref>). 
+
+By averaging the time separation between consecutive crossings
+over different pairs of trajectories, one obtains the finite-amplitude
+Lyapunov exponent  (Aurell et al. 1996)
+<center>
+<math>
+\ell =  \frac{r}{\langle t_n-t_{n-1}\rangle}
+</math>
+</center>
+For small enough thresholds, one recovers the usual (maximum) Lyapunov exponent, 
+while for large amplitudes, <math>\ell</math> saturates to zero, since a perturbation
+cannot be larger than the size of the accessible phase-space.
+In the intermediate range, <math>\ell</math> tells us how the growth of a perturbation
+is affected by nonlinearities. 
+
+
+As the definition of finite-amplitude LE does neither involve 
+an infinite-time limit nor that of infinitesimal perturbations, 
+is not mathematically well posed, as the result will
+depend on the selection of the variables.
+Nevertheless, it may profitably be used to extract useful
+information on the presence of collective dynamics, where one
+would like to distinguish between the stability of microscopic
+and macroscopic perturbations, or in the presence of
+different time scales, when some directions saturate very
+rapidly.
+
+
+===Applications===
+LEs prove useful in various contexts. Within dynamical systems,
+LEs, besides providing a detailed characterization of chaotic dynamics,
+can help to assess various forms of synchronization (Pikovsky 2007).
+Another context where LEs help to clarify the underlying dynamics is
+chaotic advection, i.e. the evolution of particles transported by a
+(possibly time-dependent) velocity field,
+<center><math>
+\dot {\bf x} = {\bf F}({\bf x},t)
+</math></center>
+where <math>{\bf  x}(t) </math> denotes the Lagrangian trajectory of a generic
+particle in the physical space. In this case, the existence of a positive
+Lyapunov exponent is synonymous of chaotic mixing (Ottino, 1989).
+
+Another prominent example is Anderson localization of the eigenfunctions
+<math> \psi(x)</math> of the Schrödinger equation in the presence of disorder.
+In this case, the object of study is the spatial dependence of
+<math> \psi(x)</math> (see also the section on the chronotopic approach).
+In one-dimensional systems, in the tight-binding
+approximation, <math> x </math> is an integer variable and the spatial
+evolution corresponds to multiplying by a <math>2\times2 </math> random matrix.
+This is the so-called transfer matrix approach: the invariance under
+spatial reversal implies that the two (spatial) LEs are opposite of
+each other. The most important result is that the positive LE
+coincides with the inverse of the localization length
+<math> \ell_c </math> (Borland 1963, Furstenberg 1963).
+The transfer-matrix approach can be applied also in 
+higher-dimensional spaces, in which case, the inverse localization
+length coincides with the minimal positive LE.
+
+===References===
+
+* L. Arnold, Lyapunov exponents, Lecture Notes in Mathematics, 1186 (1986)
+
+* E. Aurell, G. Boffetta, A. Crisanti, G. Paladin, and A. Vulpiani, Growth of Noninfinitesimal Perturbations in Turbulence, Phys. Rev. Lett. 77:1262 (1996).
+
+* G. Benettin, L. Galgani, A. Giorgilli, and J. M. Strelcyn, Lyapunov characteristic exponents for smooth dynamical systems: a method for computing all of them, Meccanica 15 9:15, 9:21 (1980).
+
+* R. Benzi, G. Paladin, G. Parisi, and  A. Vulpiani, Characterisation of intermittency in chaotic systems, J. Phys A 18:2157 (1985).
+
+* R.E. Borland, The nature of the electronic states in disordered one-dimensional systems, Proc. R. Soc. London, A274:529 (1963).
+
+* R. J. Deissler and K. Kaneko, Velocity-Dependent Liapunov Exponents as a Measure of Chaos for Open Flow Systems, Phys. Lett.119A:397 (1987).
+
+* J.-P. Eckmann and D. Ruelle, Ergodic theory of chaos and strange attractors, Rev. Mod. Phys. 57:617 (1985).
+
+* H. Fujisaka, Statistical Dynamics Generated by Fluctuations of Local Lyapunov Exponents, Prog. Theor. Phys, 70:1264 (1983).
+
+* H. Furstenberg, Noncommuting random products, Trans. Amer. Math. Soc., 108:377 (1963).
+
+* F. Ginelli, P. Poggi, A. Turchi, H. Chat\'e, R. Livi, A. Politi, Characterizing dynamics with covariant Lyapunov vectors, Phys. Rev. Lett. 99, 130601 (2007).
+
+* P. Grassberger and I. Procaccia, Characterization of strange attractors, Phys. Rev. Lett. 50:346 (1983).
+
+* P. Grassberger, Information Content and Predictability of Lumped and Distributed Dynamical Systems, Physca Scripta 40:346 (1989).
+
+* J.L. Kaplan and J.A. Yorke, In Functional Differential Equations and Approximations of Fixed Points, ed. H.-O. Peitgen and H.-O. Walther, 2049 (Berlin, Springer-Verlag, 1979). 
+
+* G.A. Leonov and N.V. Kuznetsov, Time-varying linearization and the Perron effects International Journal of Bifurcation and Chaos 17:1079 (2007)
+
+* S. Lepri, A. Politi, A. Torcini, Chronotopic Lyapunov analysis: (I) A comprehensive characterization of 1D systems, J. Stat. Phys. 82, 1429 (1996).
+
+* S. Lepri, A. Politi, A. Torcini, Entropy potential and Lyapunov exponents, CHAOS 7, 701 (1997).
+
+*  A.M. Lyapunov ''The General Problem of the Stability of Motion'', Taylor & Francis, London 1992.
+
+* V.I. Oseledets, ''A multiplicative ergodic theorem. Lyapunov characteristic numbers for dynamical systems'', Trans. Moscow Math. Soc. 19:197 (1968).
+
+* J.M. Ottino, The Kinematics of Mixing: Stretching, Chaos and Transport (Cambridge University Press 1989).
+
+* Y. Pesin, Characteristic Lyapunov exponents and smooth ergodic theory Russian Math. Surveys, 32:55  (1977).
+
+* D. Ruelle, Rotation numbers for diffeomorphisms and flows, Annales de l'IHP sec. 4, 42:109 (1985).
+
+* D. Ruelle, ''Thermodynamic formalism'' (Cambridge University Press, 2004).
+
+* I. Shimada and T. Nagashima, A numerical approach to ergodic problem of dissipative dynamical systems, Prog. Theor. Phys. 61:1605 (1979) 
+
+* C.L. Wolfe, R.M. Samelson, An efficient method for recovering Lyapunov vectors from singular vectors, Tellus, 59A:355 (2007).
+
+
+===Internal references===
+
+* Shmuel Fishman, Scholarpedia, 5(8):9816 (2010).
+
+* Edward Ott, Scholarpedia, 3(3):2110 (2008).
+
+* Arkady Pikovsky, Misha Rosenblum, Scholarpedia, 2(12):1459 (2007).
+
+* Yakov Sinai, Scholarpedia, 4(3):2034 (2009). 
+
+
+[[Category:Computational Neuroscience]]
+[[Category:Dynamical Systems]]
+[[Category:Physics]]

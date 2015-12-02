@@ -1,0 +1,356 @@
+[[Image:SlowFeatureAnalysis-OptimizationProblem.png|thumb|400px|right|OptimizationProblem|'''Schematics of the optimization problem solved by Slow Feature Analysis.''' Given a set of time-varying input signals, '''x'''(t), SFA learns instantaneous, non-linear functions '''g'''('''x''') that transform '''x''' into slowly-varying output signals, '''y'''(t). The optimization procedure guarantees that SFA returns the global optimum for '''g''' (i.e., the slowest output signal) in a given function space. As the transformations must be instantaneous, trivial solution like low-pass filtering are not possible.]]
+
+<strong>Slow feature analysis (SFA)</strong> is an unsupervised learning algorithm for extracting slowly varying features from a quickly varying input signal.  It has been successfully applied, e.g., to the self-organization of complex-cell receptive fields, the recognition of whole objects invariant to spatial transformations, the self-organization of place-cells, extraction of driving forces, and to nonlinear blind source separation.
+
+==Slow feature analysis==
+
+
+===<span id="SlownessPrinciple">The slowness principle</span>===
+
+[[Image:SlowFeatureAnalysis-SlownessPrinciple.jpeg|thumb|400px|right|SlownessPrinciple|'''Illustration of the slowness principle.''' The movie strip (top) represents a natural visual scene, in which a monkey stands up from a suspended rope, then leaves the field of view to the left. As observers, we experience this visual scene only through the activity of sensory receptors in the retina, whose response is comparable to raw measurements of light intensity in localized parts the visual field (blue traces). While the information about the monkey is contained in their activity, it is distributed in a non-linear way over millions of receptors. To produce meaningful behavior, the brain needs to reconstruct the high-level signals regarding, for instance, the monkey's presence and position (green traces). Since objects in the world are persistent and their appearance changes mostly in a continuous way, these high-level signals change smoothly over time, which can be leveraged to extract them from the sensory input in an unsupervised way. In other words, the brain may use this insight to learn the transformation that maps the blue traces into the green ones.]]
+
+
+From a computational point of view, one can think of perception as the
+problem of reconstructing the external causes of the sensory input to allow generation of adequate behaviour (see [[#AlHacen|AlHacen, Alī al-Ḥasan ibn al-Ḥasan ibn al-Haytham, 10th century, cited in Smith, 2001]]; [[#Helmholtz1910|Helmholtz, 1910]]). 
+
+For example, when looking at a picture on a computer screen, we see the objects that are present on it and their relative position in the image, rather than the color of the individual pixels.
+An active area of research in computational neuroscience is concerned with the way the brain learns to form a representation of these external causes from raw sensory input. An important idea in the field is that objects in the world have common structure, which results in statistical regularities in the sensory input. Using these regularities as a guide, the brain is able to form a meaningful representation of its environment.
+
+At the heart of the slowness principle is one of these regularities, namely that external causes are persistent in time. For example, behaviourally relevant visual elements (objects and their attributes) are visible for extended periods of time and change with time in a continuous fashion, on a time scale of seconds. On the other hand, the primary sensory signal,
+like the responses of individual retinal receptors or the gray-scale values of a
+single pixel in a video camera, are sensitive to very small changes in the environment, and thus vary on a much faster time scale ( <figref>SlowFeatureAnalysis-SlownessPrinciple.jpeg</figref>).
+If it is to explicitly represent the original visual elements, the internal
+representation of the environment in the brain should vary on a slow
+time scale again.
+
+This difference in time scales leads to the central idea of the slowness principle: By finding and extracting slowly varying output signals from the quickly varying input signal we seek to recover the underlying external causes of the sensory input. The slowness principle provides a natural hypothesis for the functional organization of visual cortex and possibly also other sensory areas.
+
+===The optimization problem===
+
+The Slow Feature Analysis algorithm formalizes the general intuition behind the slowness principle as a non-linear optimization problem ( <figref>SlowFeatureAnalysis-OptimizationProblem.png</figref>): Given a (potentially high-dimensional) input signal <math>\mathbf{x}(t)\ ,</math> find functions <math>g_j(\mathbf{x})</math> such that the output signals
+
+:<math>\label{Output}
+y_j(t) := g_j(\mathbf{x}(t))</math>
+
+
+minimize 
+
+:<math>\label{Delta}
+\Delta(y_j) := \langle \dot{y}_j^2 \rangle_t</math>
+
+
+under the constraints
+
+:<math>\label{ZeroMean}
+\langle y_j \rangle_t = 0</math>
+ (zero mean),
+
+:<math>\label{UnitVariance}
+\langle y_j^2 \rangle_t = 1</math>
+ (unit variance),
+
+:<math>\label{Decorrelation}
+\forall i<j: \langle y_i y_j \rangle_t = 0</math>
+ (decorrelation and order).
+
+
+The angular brackets, <math>\langle \cdot \rangle_t\ ,</math> indicate averaging over time and <math>\dot{y}</math> is the derivative of <math>y</math> with respect to time.  The <math>\Delta</math>-value defined by \eqref{Delta} is the objective of the optimization problem, and measures the slowness of an output signal as the time average of its squared derivative.  A low value indicates small variations over time, and therefore slowly-varying signals. 
+
+The <math>\Delta</math>-value is optimized under three constraints: Constraints \eqref{ZeroMean} and \eqref{UnitVariance} normalize all output signals to a common scale, which makes their temporal derivative directly comparable. Constraint \eqref{Decorrelation} requires that the output signals are decorrelated from one another and guarantees that different output signal components code for different information.
+
+The SFA formulation of the slowness principle also avoids two uninteresting solutions of the optimization problem. Firstly, constraints \eqref{ZeroMean} and \eqref{UnitVariance} avoid the trivial constant solution, which is infinitely slow but does not carry any information. Secondly, although SFA seeks to maximize slowness over time, the functions <math>g_j</math> must extract the output signals <math>y_j</math> instantaneously \eqref{Output}.  Solutions that would produce slowly-varying output signals by smoothing the input over time, for example by computing a moving average of <math>x_i(t)\ ,</math> or by low-pass filtering the signals, are thus excluded.
+
+It is this tension between instantaneous processing and slowly-varying output that makes SFA useful in extracting slowly-varying features. For example, in  <figref>SlowFeatureAnalysis-SlownessPrinciple.jpeg</figref>, a function <math>g(t)</math> returning the presence of the monkey could be optimal in the SFA sense as it would compute its output instantaneously, yet produce a slowly-varying signal as the external cause of the signal (the monkey) enters and leaves the visual scene on a slow time scale. (Abruptly but rarely changing features are considered slowly-varying on average as well as defined by \eqref{Delta}.)
+
+===The algorithm===
+
+The optimization problem as stated above is one of [http://en.wikipedia.org/wiki/Calculus_of_variations variational calculus], as it requires optimizing over functions, <math>g_j\ ,</math> rather than over a set of parameters.  If one confines the functions <math>g_j</math> to a finite dimensional function space, such as all polynomials of degree two, one can transform the variational problem into a more conventional optimization over the coefficients of the basis of the function space (e.g., all monomials of degree 1 and 2). In this way, the problem becomes simpler to solve, and one can use algebraic methods, which are the basis of the slow feature analysis algorithm, as shown in the following [[#WiskottSejnowski2002|(Wiskott and Sejnowski, 2002)]].
+
+[[Image:SlowFeatureAnalysis-Algorithm-InputSignal.png|thumb|400px|right|Algorithm-InputSignal|'''Input signal of the simple example described in the text.''' The panels on the left and center show the two individual input components, <math>x_1(t)</math> and <math>x_2(t)\ .</math> On the right, the joint 2D trajectory <math>\mathbf{x}(t) = (x_1(t), x_2(t))</math> is shown.]]
+
+Consider as a simple example the two dimensional input signal <math>x_1(t) := \sin(t) + \cos(11t)^2</math> and <math>x_2(t) := \cos(11t)</math> (<figref>SlowFeatureAnalysis-Algorithm-InputSignal.png</figref>).  Both components are quickly varying, but hidden in the signal is the slowly varying 'feature' <math>y(t) = x_1(t) - x_2(t)^2 = \sin(t)\ ,</math> which can be extracted with a polynomial of degree two, namely <math>g(\mathbf{x})=x_1-x_2^2\ .</math>
+
+[[Image:SlowFeatureAnalysis-Algorithm.png|thumb|400px|right|Algorithm|'''Step-by-step illustration of the SFA algorithm.''' The input signal <math>\mathbf{x}(t)</math> (A) is first expanded in a non-linear function space (B), and then normalized (or "sphered") to zero mean and unit variance (C). In the normalized space, a projection on orthogonal directions always produces output signals that fulfill the constraints of the SFA optimization problem. To find among all possible projections the one that gives signals with slowest variation, one considers the derivative of the expanded signal (D), and computes the directions of smallest variance (D, inner axes). The projection on the first (slowest) of these directions, indicated by the solid line in (D), corresponds to the underlying slowly-varying signal in this example (E). The steps (B-E) are equivalent to finding a quadratic function in the original input space (F).]]
+
+To find the function <math>g(\mathbf{x})</math> that extracts the slow feature from the input signal, one proceeds as follows.
+
+# '''The non-linear problem is transformed to a linear one by expanding the input into the space of nonlinear functions one is considering.''' For example, for polynomials of degree two, expand <math>\mathbf{x}(t)</math> (<figref>SlowFeatureAnalysis-Algorithm-InputSignal.png</figref>A) into new signal components <math>\tilde{z}_1 := x_1, \tilde{z}_2 := x_2, \tilde{z}_3 := x_1^2, \tilde{z}_4 := x_1x_2, \tilde{z}_5 := x_2^2</math> (<figref>SlowFeatureAnalysis-Algorithm-InputSignal.png</figref>B).  Any polynomial of degree two in <math>x_1</math> and <math>x_2</math> can be written as a linear combination of these five components, making the problem linear (the constant term is missing, and will be taken care of in the next step).
+# '''The expanded signal is normalized such that constraints \eqref{ZeroMean}-\eqref{Decorrelation} are satisfied.''' Subtract the mean (this determines the missing constant of the previous step) and apply a linear transformation such that the resulting signal <math>\mathbf{z}(t)</math> has unit variance in all directions (<figref>SlowFeatureAnalysis-Algorithm-InputSignal.png</figref>C).  This is referred to as whitening or sphering and can be done with [http://en.wikipedia.org/wiki/Principal_components_analysis principal component analysis].  If one projects the sphered signal onto any direction, the resulting signal has zero mean and unit variance; if one projects the sphered signal onto two orthogonal directions, the two resulting signals are linearly uncorrelated, as required by the constraints.
+# '''Temporal variation is measured in the normalized space.''' Calculate the time derivative <math>\mathbf{\dot{z}}(t)</math> of the sphered signal (<figref>SlowFeatureAnalysis-Algorithm-InputSignal.png</figref>D).
+# '''The slowest-varying directions are extracted.''' Find the direction of least variance of the time derivative signal (see <math>\mathbf{w}_1</math>-axis (solid line) in <figref>SlowFeatureAnalysis-Algorithm-InputSignal.png</figref>D).  This is the direction in which the sphered signal varies most slowly, because on average the square of the time derivative is smallest.  If more than one output component is needed, take orthogonal directions with the next smallest variance (dashed lines in <figref>SlowFeatureAnalysis-Algorithm-InputSignal.png</figref>D).  Finding these directions can again be done with principal component analysis.  The directions are then the principal components with the smallest eigenvalues, and the eigenvalues are exactly the <math>\Delta</math>-values of the projected signals as defined by \eqref{Delta}. 
+
+The sphered signal projected onto the direction of least variance of the time derivative signal is the desired slow feature (<figref>SlowFeatureAnalysis-Algorithm-InputSignal.png</figref>E).  Combining all the steps above (nonlinear expansion, whitening, projection onto the direction of least variance of the time derivative signal) yields the function <math>g(\mathbf{x})\ ,</math> see <figref>SlowFeatureAnalysis-Algorithm-InputSignal.png</figref>F.  Evaluating <math>g(\mathbf{x})</math> along the trajectory <math>\mathbf{x}(t)</math> yields <math>y(t) = g(\mathbf{x}(t))</math> as shown in <figref>SlowFeatureAnalysis-Algorithm-InputSignal.png</figref>E.
+
+It is possible to combine steps 2 and 4 in one by solving a generalized eigenvalue problem [[#BerkesWiskott2005|(Berkes and Wiskott, 2005)]].
+
+===<span id="Historical">Historical remarks and relations to other approaches</span>===
+
+Probably the first explicit mentioning of slowness (there referred to as smoothness) as a possible objective for unsupervised learning can be found in [[#Hinton1989|(Hinton, 1989, on page 208)]]. Early connectionist models were presented by [[#Foldiak1991|F&ouml;ldi&aacute;k (1991)]] and [[#Mitchison1991|Mitchison (1991)]], who introduced neural networks with local learning rules that minimize temporal variation in the output units, resulting in invariance to input transformations.  [[#Foldiak1991|F&ouml;ldi&aacute;k's (1991)]] approach was based on earlier models of conditioning, and became quite popular for its simplicity and biological plausibility.
+
+The slow feature analysis algorithm [[#Wiskott1998|(Wiskott, 1998]]; [[#WiskottSejnowski2002|Wiskott and Sejnowski, 2002)]] was  developed independently of these earlier approaches and is distinct in several important aspects:
+*Slow feature analysis has a closed form solution while previous approaches use incremental or online learning rules, often in the form of a gradient ascent/descent method.
+*Slow feature analysis is guaranteed to find a globally optimal solution within the finite-dimensional function space and thus does not suffer from local optima.
+*Slow feature analysis yields a set of uncorrelated output signals that are ordered by slowness.  In online learning rules the output signals are either not ordered, i.e. it is not guaranteed that any of the output signal components is the slowest possible one, or it might take a long time to find the faster signal components, because the slower ones have to converge before the faster ones can.
+*Due to the nonlinear expansion, slow feature analysis suffers from a variant of the [http://en.wikipedia.org/wiki/Curse_of_dimensionality curse of dimensionality], meaning that even moderately large input data cannot be handled anymore, because it becomes prohibitively large through the expansion. This problem can be ameliorated by hierarchical processing, which breaks down a large input space into many smaller ones, cf. [[#GridCells|Grid, place, head-direction, and view cells in the hippocampus]] and [[#InvariantObjectRecognition|Invariant visual object recognition]].
+
+As for most learning objectives, the slowness principle can be formalized as a signal processing, probabilistic, or information-theoretical problem, resulting in closely related algorithms, which give different perspectives on the same, core idea:
+
+*The signal processing aspect of temporal slowness is captured by the objective function of the SFA algorithm [[#WiskottSejnowski2002|(Wiskott and Sejnowski, 2002)]]. Although the constraints on input signals is minimal (the variance of the signals and of its derivatives must be defined), proving that SFA recovers the "real" underlying features of the input requires additional assumptions (see the sections [[#NBSS|Nonlinear blind source separation]] and [[#Theory|Theory of slow feature analysis]]).
+
+*The probabilistic perspective builds a slowness model constructively, assuming that the input signals have been generated by a linear combination of a number of (Markovian) slowly-varying causes, which defines a probability distribution of possible trajectories in the input space. Such a model is known as a Linear Dynamical System, Gaussian State Space model, or Kalman filter. The parameters of the linear combination can be learned by maximizing the probability of the observed signals under the model. [[#TurnerSahani2007|Turner and Sahani (2007)]] have shown that SFA can be derived as the deterministic limit of this model. The equivalence between the two approaches is limited to the linear case, beyond which the two solutions diverge. Probabilistic models explicitly represent the uncertainty about the variables, and are thus more flexible when dealing with missing and noisy data.
+
+*The information theoretical point of view is based on learning a compressed representation <math>\mathbf{y}(t)</math> of the input <math> \mathbf{x}(t) </math> that maximizes information about the ''next'' input, <math>\mathbf{x}(t+1)\ .</math> A direct relation to SFA can be derived by assuming Gaussian inputs with reversible statistics [[#Shaw2003|(Shaw, 2003]]; [[#CreutzigSprekeler2008|Creutzig and Sprekeler, 2008]]), where reversible means that the data have the same statistics when they are played backwards. As for the probabilistic perspective, this relation is restricted to the linear case.
+
+Finally, Slow feature analysis can also be used for blind source separation, and can be related to some independent component analysis algorithms based on minimizing temporal correlations [[#BlaschkeBerkesWiskott2006|(Blaschke et al., 2006)]].
+
+==Applications in computational neuroscience ==
+
+===<span id="ComplexCell">Complex-cell receptive fields in primary visual cortex</span>===
+
+[[Image:OptimalStimuli.jpg|thumb|250px|left|OptimalStimuli|Optimal spatio-temporal stimuli for the first 42 quadratic functions found by SFA for natural image sequences. Stimuli are ordered by decreasing slowness of the corresponding output signal. The optimal stimuli resemble those of complex cells in primary visual cortex: they represent oriented edges, and they are invariant to small translations of the optimal stimuli (not shown).]] 
+
+Visual processing in our brain goes through a number of stages, starting from the retina, through the thalamus, and first reaching cortical layers at the primary visual cortex, also called V1.  Neurons in V1 are sensitive to input from small patches of the visual input, their ''receptive field'', and most of them respond particularly well to elementary features such as edges and gratings. Cells in V1 are divided into two classes: simple cells and complex cells.  Both types respond well to edges and gratings, but simple cells are sensitive to the exact location of the stimulus while complex cells are invariant to stimulus shifts within their receptive field. Both types also show an orientation tuning, i.e., they respond strongly to edges and gratings of one orientation and not at all to some other orientation.
+
+Units reproducing many of the properties of complex cells can be obtained by extracting the slowly-varying features of natural image sequences, suggesting that temporal slowness may be one of the principles underlying the organization of the visual system ([[#Kording2005|Koerding ''et al.'', 2004]], [[#BerkesWiskott2005|Berkes and Wiskott, 2005]]).
+To model complex cells with slow feature analysis, one first creates input signals by moving a small window across natural images by translation, rotation, and zoom, thereby imitating the natural visual input. One then applies SFA to this input with polynomials of degree two as the nonlinear expansion. The resulting functions take small image patches in the size of the receptive field as an input and yield a scalar value as an output. If one interprets the scalar output value as a mean firing rate, one can compare the functions directly with neurons and indeed finds that they share many properties with complex cells in V1 ([[#BerkesWiskott2005|Berkes and Wiskott, 2005]]).
+
+[[Image:CellsUnitsOverviewPolar.png|thumb|250px|right|UnitsOverview|Some illustrative examples of the orientation tuning curves of complex cells (left in each pair, black lines) compared with corresponding functions found by SFA (right, blue lines). Responses are plotted in radial direction as a function of the orientation of the input gratings in azimuthal direction. Physiological tuning curves are reproduced from [[#DeValois1982|(De Valois ''et al.'', 1982)]], [http://www.sciencedirect.com/science/journal/00426989 Vision Research], Vol 22, with permission from Elsevier. ]]
+
+<figref>OptimalStimuli.jpg</figref> shows optimal stimuli, i.e., stimuli of fixed energy that yield the strongest output, for the first 42 functions found by SFA. They come in pairs to illustrate how the optimal stimulus should ideally change from one time frame to the next. The optimal stimuli have the shape of localized gratings and are known to be ideal also for simple and complex cells. The functions also show invariance to a shift of the stripes within a localized grating, one of the defining properties of complex cells (not shown).
+
+<figref>CellsUnitsOverviewPolar.png</figref> shows the orientation tuning of selected functions in comparison to neurons in V1. These are in good agreement, and SFA reproduces a variety of different types, such as secondary response lobes (bottom right), and direction selectivity (bottom left). Some functions also show end- and side-inhibition, i.e., sensitivity to the length or width of the input stimulus (not shown).
+
+Some of these results can be derived analytically based on the second-order statistics of natural images, see [[#HarmonicOscillation|The "Harmonic Oscillation" Result]].
+
+===<span id="Hierarchical">Hierarchical SFA networks for high-dimensional data</span>===
+
+[[Image:hierarchical_network.png|thumb|200px|right|HierarchicalNetwork|Schematic of a hierarchical SFA Network with two layers. Linear SFA is applied to each receptive field for dimensionality reduction, followed by quadratic SFA (linear SFA after a quadratic expansion).]]
+
+As mentioned [[#Historical|above]], non-linear SFA suffers from the curse of dimensionality, since the dimensionality of the expanded function space increases very fast with the number of input signals. This is especially a problem for domains that naturally have a high dimensionality, like for instance visual data. For example, quadratic expansion of an input image of 100 by 100 pixels yields a dimensionality of 50,015,000, clearly too large to be handled by modern computers.
+
+One natural solution to this problem is to apply SFA to subsets of the input, extract the slowest-varying features for each subset, and then use the concatenation of these solutions as the input for another iteration of SFA. At each step, a larger fraction of the input data is integrated into the new solution. In this way, the curse of dimensionality can be avoided, although, in general, the final slow features extracted need not be identical to the global solution obtained with the original, complete input.
+Thus, the splitting of the data into smaller patches relies on the locality of feature correlations in the input data, which typically holds for natural images.
+
+This strategy results in hierarchical networks that resemble the feedforward organization of the visual system ( <figref>Hierarchical_network.png</figref>). As we consider increasingly high layers, the effective receptive field size becomes larger, and it is possible to extract increasingly complex features (like whole objects). This is facilitated by the accumulation of computational power with each layer. For example, in a three-layer network with quadratic expansion in each layer the whole network can be represented by functions from a subset of the polynomials of degree up to <math>2^3=8\ .</math> For SFA this was already used in ([[#WiskottSejnowski2002|Wiskott and Sejnowski, 2002]]) and was later applied to more complex stimuli for the modeling of [[#GridCells|Grid, place, head-direction, and view cells in the hippocampus]] and [[#InvariantObjectRecognition|Invariant visual object recognition]].
+
+===<span id="GridCells">Grid, place, head-direction, and view cells in the hippocampus</span>===
+
+[[Image:ModelCells.jpg|thumb|200px|left|SpatialCellTypes|Examples for different simulated cell types from the hippocampal formation: grid cells (top), place cells (middle), and head direction cells (bottom). The upper two graphs show unit activity color coded as a function of location averaged over head direction; the bottom graph shows activity as a function of head direction averaged over location.]]
+
+The [[hippocampus]] is a brain structure important for episodic memory and navigation.  In the hippocampus and neighboring areas, a number of cell types have been identified, whose responses correlate with the animal's position and head direction in space. These "oriospatial" cells include [[place cells]], [[grid cells]], [[head direction cells]], and spatial view cells (<figref>ModelCells.jpg</figref>). Grid cells show a regular firing activity on a hexagonal grid in real space (the grid is rectangular in the model). Place cells are typically localized in space, i.e. they fire only in one or few contiguous places. Head direction cells fire in most areas of the environment but each one only near its  preferred head direction, while grid and place cells are insensitive to the orientation of the animal. These cells are driven by input from different modalities, such as vision, smell, audition etc. In comparison with the rapidly changing visual input during an animal's movement in a natural environment, the firing rates of oriospatial cells change relatively slowly.  This observation is the basis of a model of unsupervised formation of such cells based on visual input with slow feature analysis and sparse coding [[#FranziusSprekelerWiskott2007|(Franzius, Sprekeler, Wiskott 2007)]].  A closely related model has earlier been presented by  [[#WyssKonigVerschure2006|Wyss et al (2006)]].
+
+[[Image:HierarchicalSFAModel.jpg|thumb|400px|right|SpatialLearningModel|Architecture of the hierarchical model for spatial learning. For a given position and orientation of the virtual rat (red arrow in A) in the naturally textured virtual-reality environment (A) input views are generated (B) and processed in a hierarchical network (C). Units in the lower three layers all perform the same sequence (D) of linear SFA (for dimensionality reduction), expansion, additive noise, linear SFA (for feature extraction), and clipping; the last layer performs linear sparse coding.]]
+
+The model architecture is depicted in <figref>HierarchicalSFAModel.jpg</figref>C.  It consists of a hierarchical network, the first three layers of which are trained with SFA with a quadratic expansion.  The last layer, which is linear, is optimized to maximize sparseness, meaning that as few units as possible should be active at any given time while still representing the input faithfully.  The network is trained with visual input (<figref>HierarchicalSFAModel.jpg</figref>B) as perceived by a virtual rat running through a textured environment (<figref>HierarchicalSFAModel.jpg</figref>A).  It is easy to imagine that the color value of each pixel of such an input fluctuates on a fast time scale while the rat changes position and orientation on a much slower time scale.  Since SFA extracts slow features, it computes a representation of position and orientation from the fluctuating pixel values.   Depending on the time scales of rotation and translation of the virtual rat, this can either be a spatial code invariant to the head direction or a directional code invariant to spatial position, the more slowly changing parameter dominates the code.  With slow translation, SFA alone gives rise to regular firing activity on a spatial grid, see <figref>ModelCells.jpg</figref> top.  Sparse coding then generates responses as known from place cells, see <figref>ModelCells.jpg</figref> middle. With slow rotation, SFA and sparse coding lead to responses as known from head direction cells, see <figref>ModelCells.jpg</figref> bottom.
+
+The model computes its spatial representation based on current visual input.  There is no temporal delay or integration involved, which is consistent with the rapid firing onset of place and head direction cells when lights are switched on in a previously dark room. However, animals can approximately determine their current position also in a dark room by integrating their own movement from an initially known position, a process called path integration or dead reckoning.  For instance, when a rat starts in one corner of a dark room and goes ten steps along one wall, then takes a 90 degree turn and goes another 5 steps into the room, it knows where it is even without any visual input.  These two different techniques, sensory driven navigation and path integration, complement each other in real animals, but only the first one is modeled here.
+
+===<span id="InvariantObjectRecognition">Invariant visual object recognition</span>===
+
+[[Image:three_objects.png|thumb|350px|right|ThreeObjectsOutput|Output of a hierarchical SFA network used for object recognition. The five slowest features (B) are plotted over the in-plane angle for the three different objects (A) on which the network has been trained. Object identity can easily be deduced from the first two outputs (yellow and red lines), which resemble step functions and are largely angle invariant. The following outputs contain angle information. All five outputs are practically translation invariant (the gray areas around the lines show the standard deviation under translation). The movement range of the objects is about one object diameter both horizontally and vertically.]]
+
+In object recognition tasks the identity of objects is typically not the only relevant information. Just as important is the configuration of the objects (e.g. the position and orientation of an object). The identities of objects and their configurations are typically slow features in the sense of SFA. After training a hierarchical SFA network with visual input data showing single objects moving about, the network should therefore be able to extract features like object identity and configuration. Another important aspect is that ideally the individual features should be independent of each other, i.e., one wants a position representation that is invariant under changes in object orientation. It has been shown that for simple situations a hierarchical SFA network is indeed able to directly extract the desired features (<figref>Three_objects.png</figref>).
+
+In more complicated situations (e.g., more objects or more configuration features) it is generally not possible to directly interpret the output of a hierarchical SFA network in terms of identity and attributes of individual objects. Nevertheless, the relevant features are much more accessible after the data has been processed by the SFA network and can be easily recovered with an additional post-processing step, using simple supervised or unsupervised methods like linear regression [[#FranziusWilbertWiskott2008|(Franzius et al. 2008)]] or reinforcement learning [[#Legenstein2010|(Legenstein, Wilbert, Wiskott 2010)]]. Other examples for the use of slowness for object recognition can be found in [[#Wallis97|(Wallis et al. 1997)]] and [[#Einhauser05|(Einhäuser et al. 2005)]].
+
+==Technical applications==
+
+===Extraction of driving forces from nonlinear dynamical systems===
+
+Nonlinear [http://www.scholarpedia.org/article/Encyclopedia_of_dynamical_systems dynamical systems] can be observed by monitoring one or several of their variables over time.  The resulting time series can be quite complex and difficult to analyze.  Dynamical systems usually have some internal parameters.  If these parameters change slowly over time, they are called driving forces, and the analysis of the resulting time series is even more difficult.  Since the driving forces usually change more slowly than the variables of the system, they can be estimated in an unsupervised fashion by slow feature analysis [[#Wiskott2003b|(Wiskott, 2003b)]].  Knowing the time course of the driving forces can be useful in itself or can subsequently simplify the analysis of the dynamical system.
+
+[[Image:TentMap.png|thumb|200px|left|TentMap|Tent map function (black) and its cyclically shifted version (red).]]
+
+[[Image:TentMapTimeSeries.png|thumb|400px|right|TentMapTimeSeries|Time series of the iterative tent map (top) produced with a slowly varying cyclic shift (bottom, solid line). The first SFA output (bottom, dots) is highly correlated (<math>r=0.96</math>) with the true driving force.]]
+
+As a simple example consider an iterative tent-map <math>f(w)</math> (<figref>TentMap.png</figref>, black curve). Starting from an arbitrary value <math>w_0</math> between 0 and 1 and then repeatedly applying <math>f(w)</math> results in a discrete time series <math>w_1=f(w_0)\ ,</math> <math>w_2=f(w_1)\ ,</math> <math>w_3=f(w_2)\ ,</math> ... .  The tent-map can be cyclically shifted by <math>\gamma</math> within the interval [0,1] (<figref>TentMap.png</figref>, red curve).  If this shift is slower than the dynamics of the system, it is a driving force. <figref>TentMapTimeSeries.png</figref> (top) shows the resulting time series for <math>\gamma</math> changing like shown by the solid line in the bottom graph of the same figure.  There is no obvious indication of the changing driving force in this time series.
+
+A problem in analyzing this time series with SFA is that it is only one-dimensional, so that a single data point does not carry much information about the current state of the system and its driving force. Such a problem is commonly solved by time embedding, i.e. by considering several successive time points simultaneously. In this case 10 successive time points are taken to form a 10-dimensional input vector, with a shift by one time point from one to the next input vector. Let <math>w_i</math> indicate the one-dimensional time series, with <math>i</math> indicating time in units of iterations. Then the input vectors are <math>\vec{x}_i:=(w_{i-4}, w_{i-3}, w_{i-2}, w_{i-1}, w_{i}, w_{i+1}, w_{i+2}, w_{i-+3}, w_{i-+4}, w_{i+5})^T\ .</math>  To these input vectors slow feature analysis can be applied successfully with polynomials of degree 3. The dots in the bottom graph of <figref>TentMapTimeSeries.png</figref> show the first SFA component, which is highly correlated with the true driving force (correlation <math>r=0.96</math>). Thus, SFA was able to extract the driving force from the observed time series in an unsupervised manner.
+
+===<span id="NBSS">Nonlinear blind source separation (xSFA)</span>===
+
+[[Image:xSFA.png|thumb|300px|right|xSFA|An application of the xSFA algorithm to a nonlinear mixture of audio signals. <math>s_1</math> and <math>s_2</math> are the original sources; <math>x_1</math> and <math>x_2</math> are the nonlinear mixtures; <math>y_1</math> and <math>y_2</math> are the estimated sources extracted with xSFA. On the right are shown scatter plots of each pair of signals. The scatter plots at the lower left illustrate the correlation between extracted and original sources.]]
+
+The task in [http://en.wikipedia.org/wiki/Blind_signal_separation blind source separation (BSS)] is to recover ''source'' signals from observed time series where these signals have been mixed together. An illustrative example involves two persons (the sources) in a room talking simultaneously while recorded by two separate microphones (yielding the mixtures). Generally, the sources are assumed to be statistically independent. If the mixtures are linear in the sources, the problem is reduced to that of [http://en.wikipedia.org/wiki/Independent_component_analysis independent component analysis (ICA)], for which powerful algorithms are readily available. If the relation between the mixtures and the sources is nonlinear, however, the problem is much harder, because many nonlinear transformations of the mixtures generate independent signals. 
+
+Two insights make SFA a good candidate for nonlinear blind source separation: 
+* A nonlinear transformation of a time-varying signal typically varies more quickly than the original signal. Therefore, SFA will prefer the sources over nonlinearly distorted versions of the sources.
+* A linear mixture of two signals varies more quickly than the slower of the two. This suggests that SFA tends to separate the sources.
+
+As a consequence, the slowest signal that is found by applying SFA to the nonlinearly expanded mixture is likely to be the slowest source (or, more precisely, an invertible transformation thereof). This serves as the starting point for extended Slow Feature Analysis (xSFA), an algorithm for nonlinear blind source separation [[#SprekelerZitoWiskott2009| (Sprekeler et al., 2010)]]. The idea is that once the first source is known, it can be removed from the mixture. The slowest signal that can be extracted from the remaining, reduced mixture is the slowest of the remaining sources. After both the first and the second source are removed from the data, SFA should extract the third source. Iteration of this scheme should in principle yield all the sources.  See <figref>XSFA.png</figref> for an example with two sources. The algorithm is closely related to the kTDSEP algorithm proposed by [[#Harmeling2003| Harmeling et al. (2003)]]. 
+
+The algorithm rests on a solid theoretical foundation (see section [[#IndependentSources|Statistically Independent Sources]]).
+
+==<span id="Theory">Theory of slow feature analysis</span>==
+
+=== <span id="HarmonicOscillation">The "Harmonic Oscillation" Result</span> === 
+
+The SFA objective allows deriving analytical solutions for some interesting cases.  [[#Wiskott2003a|Wiskott (2003a)]] has shown that, without any constraints from the input, the optimal output signals of SFA are harmonic oscillations, with faster signals (higher index <math> j </math> <math> \Leftrightarrow </math> larger <math> \Delta </math>-value) oscillating at higher frequencies. Although such optimal output signals do not depend on the input signals, and as such can occur only in case of extreme overfitting, this result helps significantly in the interpretation of many simulation results:
+                                                                                                                                              
+* [[#ComplexCell|Complex cells]]: The orientation and frequency tuning of the complex cell units simulated by [[#BerkesWiskott2005|Berkes and Wiskott (2005)]] can be understood as a means of generating harmonic oscillations when the input patches are rotated or zoomed at constant velocity.
+
+* [[#GridCells|Place- and Head-direction cells]]: The position and head-direction dependence of the highest SFA units in the [[#SpatialLearningModel|hierarchical spatial learning architecture]] is such that when the animal moves or turns at constant speed, the output signals are harmonic oscillations. 
+         
+* [[#InvariantObjectRecognition|Invariant Object Recognition]]: The orientation dependence of the invariant object recognition system leads to sinusoidal output signals if the objects are rotated (in-plane) with constant velocity.
+
+=== <span id="Manifold"> Input Signals from a Manifold <span> ===
+
+The intuition gained from the "harmonic oscillation" result are supported by further theoretical analysis of the case where the input data lie on a smooth [http://en.wikipedia.org/wiki/Manifold manifold], i.e. on a curved surface that is embedded in the potentially high-dimensional input space [[#FranziusSprekelerWiskott2007| (Franzius et al, 2007]]; [[#SprekelerZitoWiskott2009|Sprekeler et al., 2010)]]. The assumptions are:
+                
+* The training data are sampled from a smooth manifold with a probability distribution <math>p(s,\dot s)\ .</math> Here, <math>s</math> is either the input data or an arbitrary parametrization of the manifold and <math>\dot s</math> is its derivative. The theory treats the limit of infinite amount of training data, where this distribution is fully sampled.
+
+* The function space of SFA is sufficiently rich to generate arbitrary (smooth) functions on this input manifold. 
+
+Under these assumptions, the optimal functions <math> g_j(s) </math> can be thought of as standing waves on the input manifold. In mathematical terms, they are the solutions of a partial differential eigenvalue problem [[#FranziusSprekelerWiskott2007|(Franzius et al., 2007)]]:
+
+<math> - \nabla_s \cdot p(s) K(s) \nabla_s g_j(s) = \Delta_j p(s) g_j(s) </math>
+
+where <math> K(s) </math> is a matrix that contains the second moments of the velocity, conditioned on <math>s\ :</math>
+           
+<math> K(s) = \langle \dot s \dot s^T \rangle_{{\dot s}|s} = \int p({\dot s}|s) {\dot s} {\dot s}^T \mathrm{d} {\dot s} \ .</math> 
+         
+The eigenvalue equation is complemented by von Neumann boundary conditions, i.e., for every boundary point <math>s</math> with normal vector <math> n(s)\ :</math>
+
+<math> n(s) \cdot K(s) \nabla_s g_j = 0 \ .</math> 
+
+The eigenvalue equation has the structure of a Sturm-Liouville problem, i.e. it is a generalized wave equation. In line with the harmonic oscillation result, the optimal functions are oscillatory eigenmodes on the input manifold, with the <math>\Delta</math>-value <math>\Delta_j</math> corresponding to the squared oscillation frequency. In this respect, the optimal functions of SFA bear similarities with the Fourier modes of the input manifold. The mathematical structure of the eigenvalue equation ensures that the output signals of the eigenfunctions obey the zero mean and the decorrelation constraint.
+
+[[Image:PC-scholarpedia-figure.png|thumb|350px|right|PC-Theory-vs-Simulation| Comparison of the analytically derived (top) and simulated (bottom) position dependence of the optimal functions for the [[#GridCells|hierarchical spatial learning architecture]] .]]  
+
+In cases where the input manifold is low-dimensional, the optimal functions can be calculated analytically. The highest SFA modules in the [[#SpatialLearningModel|hierarchical spatial learning architecture]]  are an illustrative example: The visual input signal is fully determined by the position and head direction of the simulated rat. Therefore, these three parameters form a parametrization of the input manifold. The theoretically optimal functions on this manifold (assuming a uniform distribution <math> p(s,{\dot s}) = p({\dot s})</math>) are indeed given by the Fourier modes. This theoretical prediction closely matches the simulation results, as shown in <figref>PC-scholarpedia-figure.png</figref>.
+
+=== <span id="IndependentSources"> Recovering Statistically Independent Sources<span> ===
+
+These theoretical results are instrumental in proving that, under certain conditions, SFA is able to reconstruct the original sources of the input signals, even when the sources were non-linearly mixed. This is the case for [http://en.wikipedia.org/wiki/Independence_(probability_theory) statistically independent] sources, for a set of signals, for which no individual signal conveys information about the others. The mathematical form of this assumption is that both the different components <math>s_i</math> of the manifold parametrization and their derivatives are statistically independent, so that the probability <math>p(s)</math> factorizes and the matrix <math>K</math> of the second moments of the velocities is diagonal. In this case, the optimal functions <math> g_j </math> can be shown to be products of functions <math>f_{i\alpha}(s_i)\ ,</math> each of which depends on only one of the sources. The functions <math>f_{i \alpha}</math> are again the solution of a Sturm-Liouville problem:
+
+<math>\label{EV-independent}
+-\frac{d}{d s_i} p(s_i) K_i(s_i) \frac{d}{d s_i} f_{i \alpha}(s_i) = \lambda_\alpha p(s_i) f_{i\alpha}(s_i) \ ,</math>
+ 
+
+again with von Neumann boundary conditions. 
+
+Although the optimal functions for the full SFA problem are products of the functions <math>f_{i \alpha} \ ,</math> it turns out that the functions <math>f_{i \alpha}</math> themselves are also optimal functions that will be part of the full solution, suggesting that some of the output signals of SFA should depend on one of the sources only. Moreover, it can be shown that the slowest non-constant function <math> f_{i1} </math> has a monotonic dependence on its source, suggesting that some of the output signals of SFA are relatively undistorted versions of the original sources. This property can be exploited for the reconstruction of the sources, even when the input data are highly nonlinear mixtures of the sources (see section on [[#NBSS|Nonlinear blind source separation]]).
+
+=== <span id="Transformations"> Transformation-Based Input Signals<span> ===
+
+Analytical results for SFA can also be obtained for restricted
+function spaces, when the training data are generated by applying
+continuous transformations to a set of static templates. The complex cell 
+simulations [[#BerkesWiskott2005|(Berkes and Wiskott, 2005)]] are a good example: 
+The input data are generated by moving, rotating and zooming a set of static 
+natural images.  For an analytical treatment of SFA for this class of data, it is 
+necessary to assume that (a) the transformations form a
+[http://en.wikipedia.org/wiki/Lie_group Lie group] and (b) that the statistics of the training data is
+invariant with respect to these transformations. An example for the invariance assumption 
+would be translation invariance in natural images, where the invariance would mean that the statistics 
+of the full image ensemble (not the statistics of any given image) remains untouched, if all images 
+are shifted by the same amount. 
+
+As for manifold-based input signals, the optimal functions <math>g_j</math> are the
+solutions of an eigenvalue equation:
+
+<math>\label{EV-equation}
+D g_j = \lambda g_j \ ,</math>
+ 
+
+where the operator <math>D</math> is a quadratic form in a set of operators that are often denoted as 
+the generators <math>G_\alpha</math> of the transformation group:
+
+<math>\label{D}
+D = - \sum_{\alpha,\beta} \langle v_\alpha v_\beta \rangle G_\alpha
+G_\beta \ .</math>
+ 
+
+Here, <math> v_\alpha </math> denotes the velocity of the transformation that is
+associated with the generator <math> G_\alpha\ .</math> More information about generators 
+can be found [http://en.wikipedia.org/wiki/Lie_group here] (sections on Lie algebras and 
+the exponential map).
+
+[[Image:RF-simulation-vs-theory.png|thumb|250px|right|Theory-vs-Simulation| Comparison of the analytically derived (top) and simulated (bottom) orientation and frequency tuning of the optimal functions.]]  
+
+A central result of the theory is that the eigenvalue equation \eqref{EV-equation}
+is independent of the statistics of the templates and relies purely on
+the nature and velocity statistics of the transformations. This
+explains the observation of [[#BerkesWiskott2005|Berkes and Wiskott (2005)]] that the structure of
+the simulated receptive fields is strongly affected by the nature of the transformations
+but largely independent of higher order image statistics.
+
+For the concrete example of learning complex cells with second-order
+SFA, the generators are known and the eigenvalue equation \eqref{EV-equation} can be
+solved analytically for the case of translation-invariant
+functions. The analytical solution reproduces several properties of
+the simulated receptive fields, including the grating-structure of the optimal stimuli and 
+their orientation and frequency tuning (<figref>RF-simulation-vs-theory.png</figref>). Side- and end-inhibition effects can
+be interpreted as a weak breaking of translation invariance.
+
+== Software ==
+
+The Slow Feature Analysis algorithm is publicly available in Python and Matlab. 
+
+* The [http://mdp-toolkit.sourceforge.net/ Modular Toolkit for Data Processing (MDP)] is an open-source Python implementation that allows to perform nonlinear SFA, to build hierarchical SFA networks, and to easily combine SFA with other algorithms, for example for classification or dimensionality reduction.
+
+* [http://people.brandeis.edu/~berkes/software/sfa-tk/index.html sfa-tk] is an open-source Matlab implementation of SFA. The library defines functions for linear and quadratic SFA, and allows to define non-linear expansions in custom function spaces.
+
+==References==
+
+*{{Bibitem article 2|A self-organizing neural network that discovers surfaces in random-dot stereograms.|Nature|355(6356)|1992|161-163|Becker|S|Hinton|GE|label=BeckerHinton1992|doi=10.1038/355161a0}}
+
+*{{Bibitem article 2|Slow feature analysis yields a rich repertoire of complex cell properties.|Journal of Vision|5(6)|2005|579-602|Berkes|P|Wiskott|L|label=BerkesWiskott2005|doi=10.1167/5.6.9}}
+
+*{{Bibitem article 2|What is the relationship between slow feature analysis and independent component analysis?|Neural Computation|18(10)|2006|2495-2508|Blaschke|T|Berkes|P, and Wiskott|L|label=BlaschkeBerkesWiskott2006|doi=10.1162/neco.2006.18.10.2495}}
+
+*{{Bibitem article 2|Predictive coding and the slowness principle: An information-theoretic approach.|Neural Computation|20(4)|2008|1026-41|Creutzig|F|Sprekeler|H|label=CreutzigSprekeler2008|doi=10.1162/neco.2008.01-07-455}}
+
+*{{Bibitem article 3|The orientation and direction selectivity of cells in macaque visual cortex.|Vision Research|22(5)|1982|531-544|De Valois|RL|Yund|EW|Hepler|N|label=DeValois1982|doi=10.1016/0042-6989(82)90112-2}}
+
+*{{Bibitem article 2|label=Einhauser05|Learning viewpoint invariant object representations using a temporal coherence principle.|Biological Cybernetics|93|2005|79–90|Einhhäuser|W, and Hipp|J, and Eggert|J, and Körner E, and König P,}}
+
+*{{Bibitem article 1|Learning invariance from transformation sequences.|Neural Computation|3(2)|1991|194-200|F&ouml;ldi&aacute;k|P|label=Foldiak1991|doi=10.1162/neco.1991.3.2.194}}
+
+*{{Bibitem article 2|[http://www.ploscompbiol.org/article/info%3Adoi%2F10.1371%2Fjournal.pcbi.0030166 Slowness and sparseness lead to place, head-direction, and spatial-view cells].|PLoS Computational Biology|3(8)|2007|e166|Franzius|M| Sprekeler|H, and Wiskott|L|label=FranziusSprekelerWiskott2007|doi=10.1371/journal.pcbi.0030166}}
+
+*{{Bibitem article 2|[http://www.springerlink.com/content/239862780068tw81/ Invariant object recognition with slow feature analysis].|Proc. 18th Int. Conf. on Artificial Neural Networks|ICANN 08|2008|Prague|Franzius|M| Wilbert|N, and Wiskott|L|label=FranziusWilbertWiskott2008|doi=10.1007/978-3-540-87536-9_98}}
+
+*{{Bibitem article 2|[http://people.kyb.tuebingen.mpg.de/harmeling/pubs/article_on_ktdsep.pdf Kernel-Based Nonlinear Blind Source Separation]|Neural Computation|15(5)|2003|1089-1124|Harmeling|S|Ziehe|A|Kawanabe|M|Müller|K-R|label=Harmeling2003|doi=10.1162/089976603765202677}}
+
+*{{Bibitem article 1|Treatise on Physiological Optics, III: The Perceptions of Vision|Southall JPC, ed. Rochester N.Y.: Optical Society of America. Laplace, Pierre Simon, Philosophical Essay on Probabilities, translated from the fifth French edition of 1825 by Andrew I. Dale. Springer-Verlag: New York (1995)|1|1910|120|Helmholtz|HL|label=Helmholtz1910}}
+
+*{{Bibitem article 1|Connectionist learning procedures.|Artificial Intelligence|40(1-3)|1989|185-234|Hinton|GE|label=Hinton1989|doi=10.1016/0004-3702(89)90049-0}}
+
+*{{Bibitem article 4|How are complex cell properties adapted to the statistics of natural scenes?|Journal of Neurophysiology|91(1)|2004|206-212|K&ouml;rding|KP|Kayser|C|Einh&auml;user|W|K&ouml;nig|P|label=Kording2005|doi=10.1152/jn.00149.2003}}
+
+*<span id="Legenstein2010">Legenstein, R and Wilbert, N and Wiskott, L (2010). [http://www.ploscompbiol.org/article/info%3Adoi%2F10.1371%2Fjournal.pcbi.1000894 Reinforcement Learning on Slow Features of High-Dimensional Input Streams.] PLoS Comput. Biol. 2010; 6(8): e1000894. doi:10.1371/journal.pcbi.1000894.</span>
+
+*{{Bibitem article 1|Removing time variation with the anti-Hebbian differential synapse.|Neural Computation|3(3)|1991|312-320|Mitchison|G|label=Mitchison1991|doi=10.1162/neco.1991.3.3.312}}
+
+*<span id="Shaw2003">Shaw, J (2003). [http://hdl.handle.net/1802/1318 Predictive coding with temporal invariance.] Technical report UR CSD - TR 859, University of Rochester.</span>
+
+*{{Bibitem article 1|Alhacen's Theory of Visual Perception: A Critical Edition, with English Translation and Commentary, of the First Three Books of Alhacen's De aspectibus, the Medieval Latin Version of Ibn al-Haytham's Kitab al-Manazir, volume 91, parts 4-5 |Transactions of the American Philosophical Society|91|2001|4-5|Smith|AM|label=AlHacen|doi=10.1086/376125}}
+
+*<span id="SprekelerZitoWiskott2009">Sprekeler, H and Zito, T and Wiskott, L (2010). An extension of slow feature analysis for nonlinear blind source separation, in preparation.</span>
+
+*{{Bibitem article 2|[http://www.gatsby.ucl.ac.uk/~turner/Publications/TSNCOMP2006v9.pdf A maximum-likelihood interpretation for slow feature analyis.]|Neural Computation|19(4)|2007|1022-1038|Turner|RE|Sahani|M|label=TurnerSahani2007}}
+
+*{{Bibitem article 2|Invariant face and object recognition in the visual system.|Progress in Neurobiology|51(2)|1997|167-194|Wallis|G| and ET|Rolls|label=Wallis97|doi=10.1016/s0301-0082(96)00054-8}}
+
+*<span id="Wiskott1998">Wiskott, L (1998). [http://itb.biologie.hu-berlin.de/~wiskott/Abstracts/Wis98a.html Learning invariance manifolds.] Proc. 5th Joint Symposium on Neural Computation, JSNC'98, San Diego, May 16, publ. University of California, San Diego, pp. 196-203.</span>
+
+*{{Bibitem article 1|Slow feature analysis: A theoretical analysis of optimal free responses.|Neural Computation|15(9)|2003a|2147-2177|Wiskott|L|label=Wiskott2003a|doi=10.1162/089976603322297331}}
+
+*{{Bibitem article 1|[http://arxiv.org/abs/cond-mat/0312317 Estimating driving forces of nonstationary time series with slow feature analysis.]|arXiv.org e-Print archive|http://arxiv.org/abs/cond-mat/0312317|2003b|1-8|Wiskott|L|label=Wiskott2003b}}
+
+*{{Bibitem article 2|[http://itb.biologie.hu-berlin.de/~wiskott/Abstracts/WisSej2002.html Slow feature analysis: Unsupervised learning of invariances.]|Neural Computation|14(4)|2002|715-770|Wiskott|L|Sejnowski|T|label=WiskottSejnowski2002}}
+
+*{{Bibitem article 3|A model of the ventral visual system based on temporal stability and local memory.|PLoS Biology|4|2006|120|Wyss|R|K&ouml;nig|P|Verschure|P|label=WyssKonigVerschure2006|doi=10.1371/journal.pbio.0040120}}
+
+==External links==
+
+[http://www.ini.rub.de/PEOPLE/wiskott/ Laurenz Wiskott's website] 
+
+[http://www.ini.rub.de/PEOPLE/wiskott/References/SFA-index.html Bibliography on Slow Feature Analysis by Laurenz Wiskott]
+
+[[Category:Computational Neuroscience]]
+[[Category:Vision]]
+
+__AUTOLINKER{1|averaging|learning|memory|network|stability}
+[[Category:Multiple_Curators]]

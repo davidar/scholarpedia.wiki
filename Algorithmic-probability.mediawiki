@@ -1,0 +1,316 @@
+[[Image:RaySolomonoff2001.jpg|thumb|right|Ray Solomonoff in Bioggio, Switzerland, 2001.]]
+''Algorithmic "Solomonoff" Probability'' (AP) assigns to objects an
+''a priori'' probability that is in some sense universal.  This prior
+distribution has theoretical applications in a number of areas, including
+inductive inference theory and the time complexity analysis of algorithms.  
+Its main drawback is that it is not computable and thus can only be
+approximated in practice.
+
+
+== Bayes, Occam and Epicurus ==
+
+In an inductive inference problem there is some observed data <math>D = x_1,
+x_2, \ldots</math> and a set of hypotheses <math>H = h_1,
+h_2, \ldots\ ,</math> one of which may be the true hypothesis generating <math>D\ .</math>
+The task is to decide which hypothesis, or hypotheses, are the most likely to be
+responsible for the observations.  
+An elegant solution to this problem is Bayes' rule,
+
+:<math> 
+P( h | D )= \frac{P(D|h)P(h)}{P(D)}.
+</math>
+
+To compute the relative probabilities of different hypotheses <math>P(D)</math> can be
+dropped as it is an independent constant.  Furthermore, for a given
+hypothesis <math>h</math> it is often straight forward to compute <math>P(D|h)\ .</math>
+A conceptually more difficult problem is to assign the prior probability
+<math>P(h)\ .</math>  Indeed, how can one assign a probability to a hypothesis
+<math>h</math> ''before'' observing any data?
+A theoretically sound solution to this problem was not known until R.J. Solomonoff
+founded algorithmic probability theory in the 1960s.  
+
+Algorithmic probability rests upon two philosophical
+principles.  The first is Epicurus' (342? B.C. - 270 B.C.) principle
+of multiple explanations which states that one should 
+''keep all hypotheses that are consistent with the data''.  
+From Bayes' rule it is clear that in order to keep consistent hypotheses
+what is needed is <math>\forall h : P(h) > 0\ .</math>
+
+The second philosophical foundation is the principle of Occam's razor 
+(1285 - 1349, sometimes spelt Ockham).  
+Occam's razor states that when inferring causes
+''entities should not be multiplied beyond necessity''.  This is widely
+understood to mean: Among all hypotheses consistent with the observations,
+choose the simplest.  In terms of a prior distribution over
+hypotheses, this is the same as giving simpler hypotheses
+higher a priori probability, and more complex ones lower probability.
+
+Using Turing's model of universal computation, Solomonoff (1964) produced a
+universal prior distribution that unifies these two principles.  
+This work was later generalized and extended by a
+number of researchers, in particular L. A. Levin who formalized the initial intuitive approach in a rigorous mathematical setting and supplied the basic theorems of the field.  There now exist a
+number of strongly related universal prior distributions, however this
+article will describe only the discrete universal a priori probability,
+and its continuous counterpart.  See Chapters 4 and 5 of Li and Vitányi (1997)
+for a general survey.
+
+== Discrete Universal A Priori Probability ==
+
+Consider an unknown process producing a binary string of one hundred 1s.  The probability that such
+a string is the result of a uniform random process, such as fair coin
+flips, is just <math>2^{-100} \approx 10^{-30}\ ,</math> like that of any other string of the same length. Intuitively, we feel that there is a difference between a string that we can recognize and distinguish, and the vast majority of strings that are indistinguishable to us. In fact, we feel that a far more
+likely explanation is that some deterministic algorithmic simple process has
+generated this string. This observation was already made by P.-S. Laplace in about 1800,
+but the techniques were lacking for that great mathematician to quantify this insight.
+Presently we do this using the lucky confluence of combinatorics, information theory and theory of algorithms.
+It is clear that, in a world with computable processes,
+patterns which result from simple processes are relatively likely,
+while patterns that can only be produced by very complex processes are
+relatively unlikely.  
+Formally, a computable process that produces a string <math>x</math> is a
+program <math>p</math> that when executed on a universal Turing machine <math>U</math>
+produces the string <math>x</math> as output.
+
+As <math>p</math> is itself a binary string, we can define
+the discrete universal a priori probability, <math>m(x)\ ,</math> to be the
+probability that the output of a universal prefix Turing machine
+<math>U</math> is <math>x</math> when provided with fair coin flips on
+the input tape.  Formally,
+
+:<math>
+m(x) \;:=\; \sum_{p\;:\;U(p)=x} 2^{-\ell(p)},
+</math>
+
+where the sum is over all halting programs <math>p</math> for which
+<math>U</math> outputs the string <math>x\ .</math>  As <math>U</math> is
+a ''prefix'' universal Turing machine the set of valid programs forms a
+prefix-free set and thus the sum is bounded due to [[Kraft's inequality]].
+In fact, the boundedness of the sum
+should be an obvious consequence from realizing that the above expression is
+indeed a probability, which hinges on the fact that a prefix machine is one
+with only {0,1} input symbols and no end-of-input marker of any kind.
+It is easy to see that this distribution is strongly related to Kolmogorov
+complexity in that <math>m(x)</math> is at least the maximum term in the summation,
+which is <math>2^{-K(x)}\ .</math>
+The [[Coding Theorem]] of L.A. Levin (1974) states that equality also
+holds in the other direction in the sense that <math>m(x) = \Theta(2^{-K(x)})\ ,</math>
+or equivalently,
+
+:<math> 
+- \log \; m(x) \;=\; K(x)+O(1).
+</math>
+
+As every string can be computed by at least one program on <math>U\ ,</math> it follows
+that <math>m</math> assigns a non-zero probability to all
+computable hypotheses and thus this distribution respects Epicurus' principle.
+Furthermore, if we measure the complexity of <math>x</math> by its
+Kolmogorov complexity, we see that the simplest strings have the
+highest probability under <math>m(x)\ ,</math> while complex ones have a
+correspondingly low probability.  In this way <math>m</math>
+also formalises the principle of Occam's razor.
+
+Unfortunately, it is impossible in general to know whether any given
+program <math>p</math> will halt when run on <math>U\ ,</math> due to
+the halting problem.  This means that the sum can not be computed, it
+can only be approximated from below. Stated technically, the function
+<math>m()</math> is only lower semi-computable.  Furthermore, <math>m</math>
+is not a proper probability measure but rather a semi-measure as
+<math> \sum_x m(x) < 1\ .</math>  This can be corrected by normalising, 
+however this introduces other theoretical weaknesses and so will not
+be discussed here.
+
+The universal a priori probability <math>m</math> has many
+remarkable properties.  
+A theorem of L.A. Levin states that 
+among the lower semi-computable semi-measures it is
+the largest such function in the following sense: If <math>p</math> is a lower
+semi-computable semi-measure, then there is a
+constant <math>c</math> such that <math>cm(x) \geq p(x)</math> for all
+<math>x\ .</math> In fact, we can take <math>c= 2^{K(p)}</math> with <math>K(p)</math> the prefix Kolmogorov complexity of the distribution <math>p</math> (defined as the least complexity of a prefix Turing machine lower semi-computing the distribution).
+This justifies calling <math>m</math> a [[universal distribution]].
+
+Thus, the same mathematical object <math>m</math> arises in three different ways:
+* The family of lower semi-computable semi-measures contains an element that multiplicatively dominates every other element: a `universal' lower semi-computable semi-measure <math>m\ ;</math>
+* The probability mass function defined as the probability that the universal prefix machine <math>U</math> outputs <math>x</math> when the input is provided by fair coin flips, is the `a priori' probability <math>m\ ;</math> and
+* The probability <math>m(x)</math> has <math>K(x)</math> as its associated Shannon-Fano code (<math>m(x)= 2^{-K(x)+O(1)}</math>).
+
+When three very different definitions (or properties) turn out to define the same object, then this is usually taken in Mathematics to mean that this object is objectively important.
+
+== Continuous Universal A Priori Probability ==
+
+The universal distribution <math>m</math> is defined in a discrete
+domain, its arguments are finite binary strings. For applications such
+as the prediction of growing sequences it is
+necessary to define a similar distribution on infinite binary
+sequences. This leads to the [[universal semi-measure]] <math>M</math>
+defined as the probability that the output of a monotone universal
+Turing machine <math>U</math> starts with <math>x</math> when provided
+with fair coin flips on the input tape. Formally,
+
+:<math>
+M(x) \;:=\; \sum_{p\;:\;U(p)=x*} 2^{-\ell(p)},
+</math>
+
+where the sum is over all minimal programs <math>p</math> for which <math>U</math>'s output
+starts with <math>x</math> (denoted by *).
+
+Like <math>m\ ,</math> it can be shown that <math>M</math> is 
+only a semi-computable semi-measure.  Due to a theorem of
+L.A. Levin it is the largest such function: If <math>\mu</math> is a
+lower semi-computable semi-measure, then there is a constant
+<math>c</math> such that <math>cM(x) \geq \mu(x)</math> for all
+<math>x\ .</math>  The precise definition of these notions is similar
+but more complicated than in the discrete setting above and thus
+we refer the reader to the literature (see for example chapter 4 of
+Li and Vitanyi 1997).
+
+The semi-measure <math>M</math> has similar remarkable properties to
+<math>m\ ,</math> for example, <math>-\log M(x)</math>
+<math>=K(x)-O(\log\ell(x))</math>
+<math>=Km(x)-O(\log\ell(x))\ ,</math>
+where <math>Km(x):=\min\{\ell(p):U(p)=x*\}</math>
+is the [[monotone complexity]].
+Also <math>M</math> divided by the uniform measure <math>2^{-\ell(x)}</math> 
+is the maximal [[algorithmic randomness|semicomputable supermartingale]].
+Additionally, if the infinite
+binary sequences are distributed according to a computable measure
+<math>\mu\ ,</math> then the predictive distribution
+<math>M(x_{n+1}|x_1...x_n):=M(x_1...x_{n+1})/M(x_1...x_n)</math>
+converges rapidly to
+<math>\mu(x_{n+1}|x_1...x_n):=\mu(x_1...x_{n+1})/\mu(x_1...x_n)</math>
+with <math>\mu</math>-probability 1. Hence, <math>M</math> predicts
+almost as well as does the true distribution <math>\mu\ .</math>
+
+== Applications ==
+
+Algorithmic probability has a number of important theoretical applications;
+some of them are listed below. For a more complete survey see Li and Vitanyi (1997).
+
+=== Solomonoff Induction ===
+
+Solomonoff (1964) developed a quantitative formal theory of induction
+based on universal Turing machines (to compute, quantify and assign codes
+to all quantities of interest) and algorithmic complexity (to define what
+simplicity/complexity means).
+The important [[Prediction Error Theorem]] is due to Solomonoff (1978): Let 
+
+:<math>
+S_n = \sum_{\ell(x)=n-1} \mu(x)(M(0|x)-\mu(0|x))^2,
+</math> 
+
+be the expected squared error made in the <math>n</math>-th prediction
+of the next bit of an infinite binary sequence <math>x=x_1
+x_2 x_3 ...</math> in the ensemble of infinite binary sequences
+distributed according to computable measure <math>\mu</math> when
+predicting according to the fixed semi-measure <math>M\ .</math> Then,
+
+:<math>
+\sum_n S_n \leq K(\mu) (\ln 2)/2,
+</math>
+
+that is, the total summed expected squared prediction error is bounded
+by a constant, and therefore, if smooth enough, typically decreases
+faster than <math>1/n\ .</math> In particular it implies
+<math>M(x_{n+1}|x_1...x_n)\to\mu(x_{n+1}|x_1...x_n)</math> with 
+<math>\mu</math>-probability 1, stated above.
+This is remarkable as it means that
+Solomonoff's inductive inference system will learn to correctly predict
+''any'' computable sequence with only the absolute minimum amount of data.
+It would thus, in some sense, be the perfect universal prediction algorithm,
+if only it were computable.
+
+=== AIXI and a Universal Definition of Intelligence ===
+
+It can also be shown that <math>M</math> leads to excellent
+predictions and decisions in more general stochastic environments.
+Essentially ''AIXI'' is a generalisation of Solomonoff induction
+to the reinforcement learning setting, that is, where the agent's
+actions can influence the state of the environment.
+AIXI can be proven to be, in some sense, an optimal reinforcement
+learning agent embedded in an arbitrary unknown environment (Hutter 2004).
+Like Solomonoff induction, the AIXI agent is not computable and thus can
+only be approximated in practice.
+
+Instead of defining
+an optimal general agent, it is possible to turn things around and
+define a universal performance measure for agents acting in computable
+environments, known as [[universal intelligence]].
+
+=== Expected Time/Space Complexity of Algorithms under the Universal Distribution ===
+
+For every algorithm whatsoever, the <math>m</math>-[[average-case complexity]] is always of the same order of magnitude as the [[worst-case complexity]] for computational resources such as time and storage space. This result of Li and Vitanyi means that, if the inputs are distributed  according to the universal distribution, rather than according to the uniform distribution as is customary, then the expected case is as bad as the worst case. For example, the sorting procedure Quicksort has worst-case running time <math>n^2\ ,</math> but expected running time <math>n \log n</math> on a list of n keys for permutations drawn at random from uniformly distributed permutations of <math>n</math> keys. But if the permutations are distributed according to the universal distribution, that is, according to Occam's dictum that the simple permutations have the highest probabilities, as is often the case in practice, then the expected running time rises to the worst-case of <math>n^2\ .</math> Experiments appear to confirm this theoretical prediction.
+
+=== PAC Learning Using the Universal Distribution in the Learning Phase === 
+Using <math>m</math> as the sampling distribution in the learning phase in
+[[PAC-learning]] properly increases the learning power for the family
+of discrete concept classes under computable distributions, and
+similarly for PAC learning of continuous concepts over computable
+measures by using <math>M\ .</math> This model of Li and Vitanyi is akin to using a
+teacher in the learning phase who gives the simple examples first.
+See [[Applications of Algorithmic Information Theory|Applications of
+AIT]].
+
+=== Halting Probability ===
+
+A formally related quantity is the probability that <math>U</math>
+halts when provided with fair coin flips on the input tape (i.e., that
+a random computer program will eventually halt). This halting
+probability <math>\Omega = \sum_x m(x)</math> is also known as ''Chaitin's constant''
+or "the number of wisdom", and has numerous remarkable
+mathematical properties.  For example, it can be used to quantify
+[[Goedel's Incompleteness Theorem]].
+
+
+== References ==
+
+M. Hutter. [http://www.hutter1.net/ai.uaibook.htm ''Universal artificial intelligence: Sequential Decisions based on algorithmic probability''.]
+Springer, Berlin, 2004.
+http://www.springer.com/chl/home/generic/search/results?SGWID=2-40109-22-34425910-0
+
+M. Li and P. M B. Vitanyi.  ''An introduction to Kolmogorov complexity and its applications''.
+Springer, New York, 2nd edition 1997, and 3rd edition 2008.
+http://www.springer.com/chl/home/generic/search/results?SGWID=2-40109-22-165245230-0
+
+L.A. Levin.  Laws of information conservation (non-growth) and aspects of the foundation
+of probability theory.  ''Problems Information Transmission'', 10(3):206-210, 1974.
+
+R. J. Solomonoff. A formal theory of inductive inference:
+[http://world.std.com/~rjs/1964pt1.ps Parts 1]
+[http://world.std.com/~rjs/1964pt2.ps and 2].
+''Information and Control'', 7:1--22 and 224--254, 1964.
+
+R. J. Solomonoff. 
+[http://world.std.com/~rjs/solo1.pdf Complexity-based induction systems: Comparisons and convergence theorems].  ''IEEE Transactions on Information Theory'', IT-24:422-432, 1978.
+
+A. K. Zvonkin and L. A. Levin.
+The complexity of finite objects and the development of the concepts
+of information and randomness by means of the theory of algorithms.
+''Russian Mathematical Surveys'', 25(6):83--124, 1970.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Marcus Hutter (2007) [[Algorithmic information theory]]. Scholarpedia, 2(3):2519.
+* Rodney G. Downey and Jan Reimann (2007) [[Algorithmic randomness]]. Scholarpedia, 2(10):2574.
+* Ming Li and Paul M.B. Vitanyi (2007) [[Applications of algorithmic information theory]]. Scholarpedia, 2(5):2658.
+* Olaf Sporns (2007) [[Complexity]]. Scholarpedia, 2(10):1623.
+
+==External Links==
+
+* Homepages of
+** [http://www.cs.bu.edu/~lnd/ Leonid A. Levin],
+** [http://world.std.com/~rjs/ Ray Solomonoff]
+** [http://www.cs.uwaterloo.ca/~mli/ Ming Li]
+** [http://www.cwi.nl/~paulv/ Paul Vitanyi]
+** [http://www.hutter1.net/ Marcus Hutter]
+** [http://www.cs.auckland.ac.nz/~chaitin/ Gregory Chaitin]
+
+==See Also==
+
+[[Algorithmic information theory]],
+[[Algorithmic Complexity]],
+[[Algorithmic Randomness]]
+
+[[Category:Algorithmic Information Theory]]
+[[Category:Computational Intelligence]]
+[[Category:Multiple_Curators]]

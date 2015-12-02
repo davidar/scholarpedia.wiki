@@ -1,0 +1,312 @@
+The <strong><nowiki>nearest feature line</nowiki></strong> (NFL) method extends the classification capability of the nearest neighbor (NN) method by taking advantages of multiple (more than one) templates per class. It effectively improves the classification performance especially when the number of templates (sample size) per class is small, a problem frequently encountered in many applications such as in face recognition problems. 
+
+It is suggested in [[#Li-FG-98|(Li and Lu, 1998)]] that the ability to generalize better with small sample size is due to the feature lines' ability to expand the representational capacity of the available points, accounting for new conditions not represented by the original set.  There have been attempts of theoretical analysis explaining why nearest feature line works [[#Zhou-ICPR-00|(Zhou et al., 2000)]].
+
+[[Image:Feature_Line.gif|frame|right|fig_NFL|Modified from Li and Lu (1998) with permission. Generalization of two feature points <math>\mathbf{x_1}</math> and <math>\mathbf{x_2}</math> to the feature line <math>\overline{\mathbf{x_1}\mathbf{x_2}}\ .</math> The feature point <math>\mathbf{x}</math> of a query face is projected onto the line as
+point <math>\mathbf{p}\ .</math>.]]
+
+
+==Motivation==
+
+An important part of pattern classification methods is the
+definition of a distance metric. Examples include Euclidean
+distance, Mahalanobis distance, Cosine distance, Hamming distance.
+Such distances are defined between two feature points (FPs) which
+are vectors in a feature space. The nearest neighbor 
+(NN) classification method calculates the distance from the query
+FP to each template FP of a class, and choose the minimum of those
+distances as the query-to-class distance.
+
+In many applications, multiple template FPs are available for a
+class. Such information may be used to improve classification
+performance. This has been ignored by the NN type of methods.
+
+==Overview of Nearest Feature Line==
+
+The nearest feature line (NFL) method [[#Li-FG-98|(Li and Lu, 1998)]], originally
+proposed for face recognition and subsequently used in many
+applications, takes advantages of multiple FPs per class to infer
+intra-class variations from them and extend their capacity to
+represent pattern classes.
+
+The nearest feature line method assumes that that multiple template FPs are
+available per class. Refer to  <figref>Feature_Line.gif</figref>. Consider a pair of
+template FPs belonging to the same class, and the line passing
+through the two FPs. This line is called a feature line (FL). The
+nearest feature line uses the FL to infer intra-class variation, by interpolating
+and extrapolating the two FPs. Thus the FL may approximate
+variation of the class beyond the FPs, generalizing the
+representational capacity of the two FPs. The nearest feature line classification
+rule is based on the nearest feature line distance, namely, the distance between
+the query and its projection onto the FL generated between FPs.
+
+==Definitions==
+
+===Feature Line===
+
+Consider a variation in the image space from point <math>\mathbf{z_1}</math> to
+<math>\mathbf{z_2}</math> and the incurred variation in the feature space from
+<math>\mathbf{x_1}</math> to <math>\mathbf{x_2}\ .</math> The degree of the change may be measured by
+<math>\delta\mathbf{z}=\|\mathbf{z_2}-\mathbf{z_1}\|</math> or <math>\delta\mathbf{x}=\|\mathbf{x_2}-\mathbf{x_1}\|\ .</math>
+When <math>\delta\mathbf{z}\to\mathbf{0}</math> and thus <math>\delta\mathbf{x}\to\mathbf{0}\ ,</math> the locus
+of <math>\mathbf{x}</math> due to the change can be approximated well enough by a
+straight line segment between <math>\mathbf{x_1}</math> and <math>\mathbf{x_2}</math> when the
+variation is small enough. Thus any change between the two can be
+interpolated by a point on the line. A further small change beyond
+<math>\mathbf{x_2}</math> can be extrapolated using the linear model.
+
+The straight line passing through <math>\mathbf{x_1}</math> and <math>\mathbf{x_2}</math> of the
+same class, denoted <math>\overline{\mathbf{x_1}\mathbf{x_2}}\ ,</math> is called a FL of
+that class. The query feature point <math>\mathbf{x}</math> is projected onto an FL
+as point <math>\mathbf{p}</math> (Figure 1).
+
+Assuming that there are <math>N_c>1</math> FPs available for the class <math>c\ ,</math> a
+number of <math>K_c=\frac{N_c(N_c-1)}{2}</math> lines can be constructed to
+represent the class. For example, <math>N_c=5</math> feature points are
+expanded by their <math>K_c=10</math> feature lines. The total number of
+feature lines for a number of <math>M</math> classes is
+<math>N_{total}=\sum_{c=1}^M K_c\ .</math>
+
+===FL Subspace===
+
+The FL approximates linear variants of the class derived from the
+two FPs, and virtually provides an infinite number of FPs of the
+class that the two FPs belong to. For example, in face
+recognition, a face image is subject to illumination, pose,
+expression, and so on. The FL would derive possible variations
+from the two face images. All FLs constitute a ''FL subspace of  the class'' (FLCS). The capacity of the FP set is thus
+expanded beyond the original FPs. A query FP is classified to the
+nearest FLCS by the classification rule.
+
+However, it should be noticed that the locus of the feature point
+of a face image under a perceivable variation in illumination,
+pose, or expression is highly nonconvex and complex
+[[#Bichsel-94|(Bichsel and Pentland,1994)]], and can hardly be precisely described by a
+straight line. To obtain a more accurate description of the
+variations, one may suggest that a higher order curve, such as
+splines [[#Murase-IJCV-95|(Murase and Nayar, 1995)]], should be used. This requires (i)
+that there should be at least three FP points for every class, and
+(ii) that these points should be ordered to account for relative
+variations described by only one parameter.
+
+===FL Distance===
+
+The ''FL distance'' between <math>\mathbf{x}</math> to <math>\overline{\mathbf{x_1}\mathbf{x_2}}</math>
+is derived as
+:<math>
+ d(\mathbf{x},\overline{\mathbf{x_1}\mathbf{x_2}})=\|\mathbf{x}-\mathbf{p}\|
+  </math>
+where <math>\|\cdot\|</math> is some norm.
+
+The projection point can be computed as
+<math>\mathbf{p}=\mathbf{x_1}+\mu(\mathbf{x_2}-\mathbf{x_1})</math> where <math>\mu\in\mathcal{R}\ ,</math> called the
+position parameter can be calculated from <math>\mathbf{x},\mathbf{x_1}</math> and
+<math>\mathbf{x_2}</math> as follows: Because the line segment
+<math>\overline{\mathbf{p}\mathbf{x}}</math> is perpendicular to
+<math>\overline{\mathbf{x_2}\mathbf{x_1}}\ ,</math> we have
+<math>(\mathbf{p}-\mathbf{x})\cdot(\mathbf{x_2}-\mathbf{x_1})=
+[\mathbf{x_1}+\mu(\mathbf{x_2}-\mathbf{x_1})-\mathbf{x}]\cdot(\mathbf{x_2}-\mathbf{x_1})=0</math> where
+"<math>\cdot</math>" stands for dot product, and thus
+<math>\mu={(\mathbf{x}-\mathbf{x_1})\cdot(\mathbf{x_2}-\mathbf{x_1}) \over
+(\mathbf{x_2}-\mathbf{x_1})\cdot(\mathbf{x_2}-\mathbf{x_1})}\ .</math> The parameter <math>\mu</math>
+describes the position of <math>\mathbf{p}</math> relative to <math>\mathbf{x_1}</math> and
+<math>\mathbf{x_2}\ .</math> When <math>\mu=0\ ,</math> <math>\mathbf{p}=\mathbf{x_1}\ .</math> When <math>\mu=1\ ,</math>
+<math>\mathbf{p}=\mathbf{x_2}\ .</math> When <math>0<\mu<1\ ,</math> <math>\mathbf{p}</math> is an interpolating point
+between <math>\mathbf{x_1}</math> and <math>\mathbf{x_2}\ .</math> When <math>\mu>1\ ,</math> <math>\mathbf{p}</math> is a forward
+extrapolating point on the <math>\mathbf{x_2}</math> side. When <math>\mu<0\ ,</math> <math>\mathbf{p}</math> is
+a backward extrapolating point on the <math>\mathbf{x_1}</math> side.
+
+
+==Nearest Feature Line Classification Algorithm==
+
+Let <math>\mathbf{x}^c_i</math> and <math>\mathbf{x}^c_j</math> be two distinct FPs belonging to
+class <math>c\ .</math>
+    
+# Calculate the FL distance between <math>\mathbf{x}</math> of the query and  each pair of feature line <math>\overline{\mathbf{x}^c_i\mathbf{x}^c_j}\ ,</math> for each  class <math>c\ ,</math> and each pair <math>i\neq j\ .</math> This yields a number of  <math>N_{total}</math> distances    
+# Sort the distances in ascending order, each being associated  with a class identifier, the two FPs and the corresponding <math>\mu</math>  value.    
+# Define the ''nearest feature line distance'' as the rank 1 distance :<math>
+ d(\mathbf{x},\overline{\mathbf{x}^{c^*}_{i^*}\mathbf{x}^{c^*}_{j^*}})=
+ \min_{1\le c\le M}\min_{1\le i < j\le N_c}
+ d(\mathbf{x},\overline{\mathbf{x}^c_i\mathbf{x}^c_j})
+  </math>    
+
+The rank 1 result, composed of the best matched class <math>c^*\ ,</math> the
+nearest feature line distance, and the two best matched FPs <math>i^*</math> and <math>j^*</math> of the
+class,  gives the nearest feature line classification. The position parameter
+<math>\mu^*</math> of the first rank match, which indicates the position of
+the projection <math>\mathbf{p}</math> of the query relative to <math>\mathbf{x}^{c^*}_{i^*}</math>
+and <math>\mathbf{x}^{c^*}_{j^*}\ ,</math> may be used to infer the relative position
+of <math>\mathbf{x}\ .</math>
+
+
+== Results ==
+
+Nearest feature line based methods have been successfully applied to various pattern
+classification applications, including face recognition
+[[#Li-IEEE-NN-99|(Li and Lu, 1999)]], image retrieval [[#Li-PAMI-00|(Li et al., 2000)]], audio
+classification [[#Li-SAP-00|(Li, 2000)]], speaker recognition
+[[#Chen-NFL-02|(Chen et al., 2002)]], iris recognition [[#Ma-ICPR-02|(Ma et al., 2002)]], prediction
+of protein locations [[#Gao-CBC-05|(Gao and Wang, 2005)]]. It improves classification
+performance, as compared to NN, especially when the number of
+templates per class is small. The results reported in
+[[#Li-IEEE-NN-99|(Li and Lu, 1999)]]  [[#Li-PAMI-00|(Li et al., 2000)]] [[#Li-SAP-00|(Li, 2000)]] are summarized below
+whereas other results can be found in the respective references.
+
+For face recognition [[#Li-IEEE-NN-99|(Li and Lu, 1999)]], the nearest feature line is compared to
+the NN in terms of error rates on a combination of several face
+databases, using eigenface features [[#Turk-91|(Turk and Pentland, 1991)]]. The error rate
+of the nearest feature line method is between 55.6% and 65.4% of that of the NN
+method for one protocol, and between 43.7% and 48.3% of the
+latter for the other protocol.
+
+For image retrieval [[#Li-PAMI-00|(Li et al., 2000)]], an extensive experimental
+evaluation is carried out using the Brodatz texture database
+[[#Brodatz-66|(Brodatz, 1966)]] and a general color image database. The
+evaluation shows that the nearest feature line produces consistently superior
+results over the NN-type search. For example, the nearest feature line achieves
+90.00% retrieval efficiency as opposed to 74.37% of the NN
+search as reported in Manjunath and Ma [[#Manjunath-Ma-96|(Manjunath and Ma, 1996)]] for
+the Brodatz database (when top 15 matches are considered). For the
+color image database, the nearest feature line has a 75% of increase in retrieval
+efficiency over the NN method (when top 20 matches are
+considered).  
+
+[[#Zhou-IJIT-05|(Zhou and Chee 2005)]] reports experimental results comparing nearest feature line
+with NN and k-NN. The experiments are done on a simulated data set and 15
+real-life benchmark data sets from the UCI machine learning repository. The
+simulated data set assumes 16 classes randomly generated from Gaussian
+distributions. The 15 real-life benchmark data sets from UCI machine learning
+repository are balance, image, ionosphere, iris, lenses, liver, newthyroid,
+pendigits, pima, sonar, soybean, spect, waveform, yeast, and zoo. The value
+k for k-NN are set to 5, 10 and 15. The evaluations are done by using
+leave-one-out tests.  In all experiments, nearest feature line yields consistently higher
+accuracy rates of classifications than NN and k-NN.
+
+==Extensions of Nearest Feature Line==
+
+Recently, several extensions of nearest feature line have been proposed. In a
+straightforward way, the concept of FLs can be generalized to
+nearest feature combinations [[#Li-CVPR-98|(Li, 1998)]], where any number of
+intra-class FPs can be linearly combined, for example, feature
+planes determined by triplets of three FPs, with FLs as a special
+case of combining pairs of FPs. In [[#Chien-IEEE-PAMI-02|(Chien and Wu, 2002)]], nearest feature line is
+extended to nearest feature space (NFS). In [[#Liu-ICPR-04|(Liu et al., 2004)]], the
+nearest feature line distance is extended by a nearest intra-class subspace derived
+by a regularized principal component analysis. In
+[[#Zhang-Li-FG-04|(Zhang et al., 2004)]], nearest feature line is extended to nearest manifold (NM). In
+[[#He-K-NFL-06|(He, 2006)]], kernel method and subspace analysis are
+introduced to extend nearest feature line to nonlinear nearest feature line subspace. In
+[[#Pang-IEE-EL-07|(Pangetal., 2007)]], subspaces are constructed by nearest feature line distance of
+intra-class to achieve a desirable discriminating ability.
+
+Theoretical analysis of nearest feature line is also developed from probability
+perspectives. Given infinite training data, the classification error
+rate of nearest feature line is equal to that of nearest neighbor (NN) method, and is
+always less than or equal to twice the Bayes rate
+[[#Zhou-ICPR-00|(Zhou et al., 2000)]] [[#Orozco-Alzate-07|(Orozco-Alzate and Castellanos-Domingue, 2007)]]. It is shown that if the
+dimension of feature space is large enough, the error rate of nearest feature line is
+smaller than that of NN [[#Zhou-ICPR-00|(Zhou et al., 2000)]].
+
+
+== Previous Work==
+
+The nearest feature line has a relationship with the linear combination approach
+[[#Ullman-LC-91|(Ullman and Basri, 1991)]], the latter being a shape-based approach for
+recognizing 3D objects from 2D images. It makes use of a linear
+combination of two instance templates in a feature space, whereas
+in [[#Ullman-LC-91|(Ullman and Basri, 1991)]] a 3D object is represented by a linear
+combination of 2D boundary maps of the object. An object in the
+image is classified as belonging to a model object if it can be
+expressed as a linear combination of the views of the object for
+some range of coefficients.
+
+A theory of view-based object recognition is presented in
+[[#Poggio-Nature-90|(Poggio and Edelman, 1990)]]. It is based on the observation that the
+views of a shape-based 3D rigid object undergoing transformation
+such as rotation reside in a smooth low-dimensional manifold
+embedded in the space of coordinates of points attached to the
+object; and for the object, there exists a smooth transformation
+function which can map any perspective view into another view of
+the object. Further, it is also demonstrated that this
+transformation function can be approximated from a small number
+of views of the object. The theory is further demonstrated in
+[[#Edelman-Royal-97|(Edelman and Duvdevani-Bar, 1997)]] on a variety of objects, and its
+application is extended from recognition to categorization.
+However, object recognition in those studies is based on shape
+information alone; variations in illumination and texture of
+objects and non-rigid shape changes, crucial issues for face
+recognition, are not dealt with.
+
+In [[#Vetter-97|(Vetter and Poggio, 1997)]], a technique is presented to synthesize a new
+image of an object from a single 2D view of the object using a
+linear combination of images of template objects of the same
+class, provided that the object belongs to ''linear object classes. 
+This approach avoids the use of 3D models for the view
+synthesis and is capable of generating a new view of a 3D object
+from a single 2D view of the object, using both shape and texture
+information. The technique requires correspondence between all
+landmarks of template images and between the new image and one of
+the template images.
+
+It is proven in [[#Shashua-92|(Shashua, 1992)]] that with ideal point light
+sources, the brightness of a new image at a point can be expressed
+as a linear combination of the brightness of three template images
+at the corresponding point, when the viewpoint is fixed and the
+images are subject to variations in illumination only. This
+suggests that variations in illumination can be compensated for
+prior to recognition, by finding the underlying linear combination
+according to the brightness at the corresponding point in the
+images, expressing the new image as the linear combination of the
+three images, and then matching along all the non-shadowed
+corresponding points.
+
+The feature line can be considered as a simpler version of the
+spline type manifold of the parametric appearance representation
+[[#Murase-IJCV-95|(Murase and Nayar, 1995)]]. There, the appearance manifold of an object
+is constructed from images of the object taken on a turnable
+(parameterized by a single parameter) under carefully controlled
+lighting (parameterized by another single parameter). However,
+such strictly controlled conditions are difficult to meet in
+acquiring face images. The nearest feature line provides a simple yet effective
+solution.
+
+==References==
+
+*<span id="Bichsel-94"></span> Bichsel, M. and Pentland, A.P. (1994). "Human face recognition and the face image set's topology". CVGIP: Image Understanding, 59:254-261. 
+*<span id="Brodatz-66"></span> Brodatz, P. (1966). "Textures: A photographic album for artists and designers". Dover Publications, Inc., New York. 
+*<span id="Chen-NFL-02"></span> Chen, K., Wu, T. Y., and Zhang, H. J. (2002). "On the use of nearest feature line for speaker identification". Pattern Recognition Letters, 23:41735-1746. 
+*<span id="Chien-IEEE-PAMI-02"></span> Chien, J. T. and Wu, C. C. (2002). "Discriminant waveletfaces and nearest feature classifiers for face recognition". IEEE Transactions on Pattern Analysis and Machine Intelligence,(12):1644-1649. 
+*<span id="Edelman-Royal-97"></span> Edelman, S. and Duvdevani-Bar, S. (1997). "A model of visual recognition and categorization". Proceedings of Royal Society, London, B-352:1191-1202. 
+*<span id="Gao-CBC-05"></span> Gao, Q. B. and Wang, Z. Z. (2005). "Using nearest feature line and tunable nearest neighbor methods for prediction of protein subcellular locations". Comput. Biol. Chem, pages 388-392. 
+*<span id="He-K-NFL-06"></span> He, Y. H. (2006). "Face recognition using kernel nearest feature classifiers". In Proceedings of Intl. Conf. on Computational Intelligence and Security, pages 678-683. 
+*<span id="Li-CVPR-98"></span> Li, S. Z. (1998). "Face recognition based on nearest linear combinations". In Proceedings of IEEE Computer Society Conference on Computer Vision and Pattern Recognition, pages 839-844, Santa Barbara, CA. 
+*<span id="Li-SAP-00"></span> Li, S. Z. (2000). "Content-based classification and retrieval of audio using the nearest feature line method". IEEE Transactions on Speech and Audio Processing. 
+*<span id="Li-PAMI-00"></span> Li, S. Z., Chan, K. L., and Wang, C. L.(2000). "Performance evaluation of the nearest feature line method in image classification and retrieval". IEEE Transactions on Pattern Analysis and Machine Intelligence, 22(11)1335:1339. 
+*<span id="Li-FG-98"></span> Li, S. Z. and Lu, J. (1998). "Generalizing capacity of face database for face recognition". In Proceedings of Third IEEE International Conference on Automatic Face and Gesture Recognition,pages 402-405, Nara, Japan. 
+*<span id="Li-IEEE-NN-99"></span> Li, S. Z. and Lu,J. (1999). "Face recognition using the nearest feature line method". IEEE Transactions on Neural Networks,10(2):439-443. 
+*<span id="Liu-ICPR-04"></span> Liu, W., Wang, Y. H., Li, S. Z., and Tan, T. N.(2004). "Nearest intra-class space classifier for face recognition". In Proceedings of International Conference on Pattern Recognition, pages 495- 498. 
+*<span id="Ma-ICPR-02"></span> Ma, L., Wang, Y., and Tan, T. (2002). "Iris recognition using circular symmetric filters". In Proceedings of International Conference on Pattern Recognition, pages 414-417. 
+*<span id="Manjunath-Ma-96"></span> Manjunath, B. S. and Ma, W. Y. (1996). "Texture features for browsing and retrieval of image data". IEEE Transactions on Pattern Analysis and Machine Intelligence, 18(8):837-842. 
+*<span id="Murase-IJCV-95"></span> Murase, H. and Nayar, S. K. (1995). "Visual learning and recognition of 3-D objects from appearance". International Journal of Computer Vision, 14:5-24. 
+*<span id="Orozco-Alzate-07"></span> Orozco-Alzate, M. and Castellanos-Domingue, G. (2007). "Nearest Feature Rules and Dissimilarity Representations for Face Recognition Problems", pages 337-356. ISBN 978-3-902613-03-5,Vienna, Austria. 
+*<span id="Pang-IEE-EL-07"></span> Pang, Y., Yuan, Y., and Li, X. (2007). "Generalized nearest feature line for subspace learning". IEE Electronics Letters, pages 1079-1080. 
+*<span id="Poggio-Nature-90"></span> Poggio, T. and Edelman, S. (1990). "A network that learn to recognize three-dimensional objects". Nature, 343:263-266. 
+*<span id="Shashua-92"></span> Shashua, A. (1992). "Illumination and view position in 3D visual recognition". InMoody,J., Hanson,S.J., and Lippman,R.L., editors, Neural Information Processing Systems, volume 4, pages 404-411, SanMateo, CA. Morgan Kaufmann. 
+*<span id="Turk-91"></span> Turk, M. A. and Pentland, A. P. (1991). "Eigenfaces for recognition". Journal of Cognitive Neuroscience, 3(1):71-86. 
+*<span id="Ullman-LC-91"></span> Ullman, S. and Basri, R. (1991). "Recognition by linear combinations of models". IEEE Transactions on Pattern Analysis and Machine Intelligence, 13:992-1006. 
+*<span id="Vetter-97"></span> Vetter, T. and Poggio, T. (1997). "Linear object classes and image synthesis from a single example image". IEEE Transactions on Pattern Analysis and Machine Intelligence, 19(7):733-742. 
+*<span id="Zhang-Li-FG-04"></span> Zhang, J., Li, S. Z., and Wang, J. (2004). "Nearest manifold approach for face recognition". In Proceedings of Sixth IEEE International Conference on Automatic Face and Gesture Recognition, pages 223- 228, Seoul, Korea. 
+*<span id="Zhou-ICPR-00"></span> Zhou, Z. L., Li, S. Z., and Chan, K. (2000). "A theoretical justification of nearest feature line method". In Proceedings of International Conference on Pattern Recognition, pages 759-762.
+*<span id="Zhou-IJIT-05"></span> Zhou, Z. L. and Chee, K. K.(2005) "The Nearest Feature Midpoint - A Novel Approach for Pattern Classification", International Journal of Information Technology, Vol.11 No.1, page 1-15.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Sadaoki Furui (2008) [[Speaker recognition]]. Scholarpedia, 3(4):3715.
+
+
+==See also==
+
+
+
+[[Category:Pattern Recognition]]

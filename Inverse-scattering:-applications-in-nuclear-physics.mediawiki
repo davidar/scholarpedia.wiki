@@ -1,0 +1,1669 @@
+In what follows we  first  set the context
+for inverse scattering in nuclear physics with a brief account
+of inverse problems in general.  We then turn to inverse
+scattering which involves the S-matrix which connects the
+interaction potential between two scattering particles with the
+measured scattering cross section. The term `inverse' is a
+reference to the fact that instead of determining the
+scattering S-matrix from the interaction potential between the
+scattering particles, we do the inverse. That is to say, we
+calculate the interaction potential from the S-matrix. This
+review explains how this can now be done reliably, but the
+emphasis will be upon reasons why one should wish to do this,
+with an account of some of the ways this can lead to
+understanding concerning nuclear interactions.
+
+\[
+\newcommand{\vect}[1]{\mathbf{ #1}}
+\newcommand{\hfp}[1]{ {\frac{#1}{2}^+}}
+\newcommand{\hfm}[1]{ {\frac{#1}{2}^-}}
+\newcommand{\hf}{ {\frac{1}{2}}}
+\newcommand{\Bflam}{ \boldsymbol{\lambda}}
+\newcommand{\Bfdel}{ \boldsymbol{\delta S}}
+\newcommand{\BfDel}{ \boldsymbol{\Delta}}
+\newcommand{\fnlab}[1]{\langle#1\rangle}
+\]
+<!-- \boldmath replaced by \boldsymbol in \Bflam \Bfdel \BfDel -->
+
+
+== General introduction: what are inverse problems? ==
+The subject of this review is a very specific part of the
+research field `Inverse problems', a field of vast scope, with
+dedicated journals including: Inverse Problems in Science and
+Engineering (ISSN 1741-5977, print, and 1741-5985, online),
+and,  Inverse Problems (ISSN 0266-5611, print, and 1361-6420,
+online).
+
+Inverse problems can be understood by contrast with the
+corresponding direct problems, as some examples should make
+clear:
+#Given a distribution of electrical current within the brain, it is a straightforward ''direct'' problem to calculate the magnetic fields outside the head; the ''inverse'' problem of calculating the currents from measured magnetic fields is the much more difficult `biomagnetic inverse problem'.
+# Determining the size and location of a mass of iron ore from sensitive variations of gravity at the Earth's surface is much harder than the straightforward direct problem of calculating fluctuations in gravity at the surface due to known mass concentrations.
+# Various forms of tomography that  are central to modern medicine can be seen as inverse problems.
+
+Such problems have given rise to an active subdiscipline of
+applied mathematics centred around integral equations; browsing
+recent issues of the journals mentioned above will give a
+flavour of the subject, and hint at its importance in modern
+pure and applied science.
+
+The subject of this article is much more restricted: the
+application of inverse scattering in nuclear physics. The
+nuclear inverse problem shares one key property with all of
+those mentioned here: it is much harder and generally less
+well-developed than the corresponding direct problem.  It
+differs somewhat in that each of the other inverse problems is
+widely accepted and plays a key role in the relevant
+scientific, medical or commercial activity. The usefulness of
+inverse methods in nuclear physics is less well-known; this
+article will give examples of where it has been useful, and
+maybe will inspire some new applications that this author has
+not considered.
+
+== Introduction to inverse scattering in nuclear physics==
+In this article, inverse scattering chiefly refers to ''the determination of a local scattering potential that yields a given set of S-matrix elements''.
+Although `true' nuclear interactions are
+understood to be non-local, we discuss only the derivation of local
+representations of the S-matrix. There always exists such a
+representation and in view of the wide range of possible forms of
+non-locality, the determination of a non-local potential from a
+single set of S-matrix elements at a single energy will be
+under-determined and we do not discuss this. We do remark, however,
+that inversion can be the most natural way of determining a local
+equivalent (in the sense of yielding the same S-matrix) of a
+non-local potential. Inverse scattering  can also be extended to
+include the determination of the interaction potential directly from
+scattering observables (from this viewpoint, optical model fitting
+is an approximate form of inverse scattering.)  The
+''inverse'' in
+`inverse scattering' indicates a contrast with the (much easier)
+''direct'' scattering problem in which the S-matrix, and
+thus the
+scattering observables, are calculated from an interaction
+potential. The physical context in which inverse and direct
+scattering are discussed in this article is: the scattering of one
+microscopic body from another in a model where the interaction
+between the bodies is described by a potential and the natural
+solution involves using this potential in the Schrödinger equation. In
+accord with the title of this article, the microscopic bodies that
+predominantly feature in this article are pairs of atomic nuclei,
+with one of them often a nucleon.
+
+This review sets out to do the following:
+# Define the categories of nuclear inverse scattering cases, specifying those that will be given fuller treatment in this review and giving references for those that will not.
+# Present an overview of the various methods that have been applied to the nuclear inverse scattering problem.
+# Present an account of a particular inversion procedure, the iterative-perturbative (IP) inverse scattering algorithm, that has had a wide range of applications. This will include specific examples of what it can do.
+# Show `what inversion can do for you'. This takes the form of a range of examples showing what kind of information or understanding concerning nucleus-nucleus interactions can be obtained using inversion. At the end, we leave it up to the imagination of the reader to extend that range.
+
+This review is specifically ''not'' a comprehensive review
+of the
+formal theory of inverse scattering.
+
+== Definitions and notation == <span id="def"></span>
+The ''direct'' scattering problem, which is in the
+background to
+this review, is the calculation of the scattering of interacting
+microscopic particles, typically but not exclusively a nucleon and
+an atomic nucleus. We assume that there is an interaction potential
+between the interacting particles that can be substituted into the
+time independent Schrödinger's equation[[#footnote1|\({}^{\fnlab{1}}\)]].  This can be solved for the radial wave function
+for specific values of the orbital angular momentum \(l\) (we
+generalize shortly to the case where the particle has spin) having
+asymptotic form 
+
+\begin{equation}  \psi_l(r) \to I_l(r) - S_l O_l(r) . \label{Sl}
+\end{equation}
+
+Eqn. \eqref{Sl} defines the S-matrix \(S_l\) for orbital angular
+momentum quantum number \(l\) for a spinless projectile; \(I_l(r)\) and
+\(O_l(r)\) are the ingoing and outgoing radial solutions, Coulomb wave
+functions, for the case where the projectile and target are both 
+charged. The S-matrix is frequently expressed in terms of phase-shifts
+\(\delta_l\): \(S_l= \exp{2 i \delta_l}\). For complex potentials,
+\(\delta_l\) is complex and \(|S_l| \le 1\) to preserve the unitarity limit.
+
+For a spin-\(\frac{1}{2}\) projectile, we have 
+
+\begin{equation}  \psi_{lj}(r) \to I_{l}(r) -
+S_{lj} O_{l}(r)  \label{Slj}
+\end{equation}
+
+where \(j = l\pm \frac{1}{2}\). The case of
+spin-1 projectiles, such as deuterons,  can also be handled; this
+involves the inversion of a coupled channel S-matrix: 
+
+\begin{equation}
+\psi^J_{ll'}(r) \to \delta_{ll'} I_{l'}(r) - S^J_{ll'} O_{l'}(r)
+\label{SJll} 
+\end{equation}
+
+where \(J\) is the total angular momentum (assuming
+spin zero target nucleus), \(l\), \(l' = J \pm 1\) and have the same
+parity; for \(l=l'=J\) there is no coupling. For cases where both projectiles have spin, nucleon-nucleon scattering being and important example, asymptotic forms will be required for each value of channel spin.
+
+The ''inverse'' problem in these cases reverses the
+situation:
+given \(S_l\), \(S_{lj}\) or \(S^J_{ll'}\), what is the interaction
+potential? We shall also touch on the inverse problem of
+establishing \(S_l\), \(S_{lj}\) or \(S^J_{ll'}\) from measured
+observables.
+
+'''General references:''' The book by K. Chadan and P.C.
+Sabatier [[#chadan|(Chadan and Sabatier, 1989)]] presents a comprehensive  account of inverse
+scattering with an emphasis on the formal aspects.  We refer to this
+as CS89. An old but still useful introduction to inversion is
+Chapter 20 of the book by R.G. Newton [[#newton|(Newton, 1966)]].
+
+'''Review article:''' The review, `The application of inversion
+to nuclear physics', by Kukulin and Mackintosh [[#kukmac|(Kukulin and Mackintosh, 2004)]]
+reviews inverse scattering particularly as applied to nuclear
+scattering, up to 2003 and provides a much more comprehensive
+bibliography than the present one. 
+
+'''Conference proceedings:''' Many articles discussing the
+theory and application of inverse scattering, as well as
+broader aspects of inversion, can be found in the conference
+proceedings: [[#berlin|(Berlin, 1985)]] [[#honnef|(Bad Honnef, 1994)]] [[#balaton|(Lake Balaton, 1997)]].
+
+== Categories of inverse scattering == <span id="categories"></span>
+In this review we shall refer to the following categories of inverse scattering:
+
+'''1. Fixed-\(l\) inversion'''
+
+Given \(S_l(E)\) for all energies \(E\) at a fixed \(l\), determine the
+potential \(V(r)\) that gives \(S_l\). This is the classical inversion
+problem solved by Gel'fand and Levitan and also Marchenko, see [[#chadan|(Chadan and Sabatier, 1989)]]. The term
+`fixed-\(l\) inversion' is misleading since it has been generalized to
+include derivation of spin-orbit and tensor terms for specific fixed
+\(J\) and parity, see Sections [[#fixl|"Fixed-\(l\) methods"]] and [[#NN|"Nucleon-nucleon and similar interactions"]].
+
+'''2. Fixed energy inversion'''
+
+Given \(S_l\) for all \(l\) at a specific energy \(E\), fixed \(E\)
+inversion determines \(V(r)\) that reproduces \(S_l\) at energy \(E\). We
+include under this heading inversion  \(S_{lj} \to  V(r) + \mathbf{ l \cdot s}\ V_{\rm SO}(r)\) and also the generalization for spin-1
+projectiles leading to the determination of a specific tensor
+interaction from \(S^J_{ll'}\) (where (\(-1)^{l'}=(-1)^l)\). Scattering
+from target nuclei with spin can sometimes be treated by determining
+independent interactions for different values of the channel spin.
+Applications in which more general non-diagonal S-matrices are
+inverted to non-diagonal potentials (coupled channel inversion) have
+been discussed.
+
+'''3. Mixed case inversion'''
+
+At low energies, there may be too few active partial waves for
+satisfactory inversion. If there exist sets of \(S_l\) at closely
+spaced energies, they can be inverted together to determine a
+potential in `mixed case' inversion, having aspects of fixed-\(l\) and
+fixed-\(E\) inversion. It can be viewed as incorporating information
+from the local energy dependence of \(S_l\). Mixed case inversion is
+possible with the iterative-perturbative (IP) inversion procedure
+that is presented in Section [[#IP|"Iterative-perturbative (IP) inversion"]].
+
+'''4. Energy-dependent inversion'''
+
+Nuclear potentials are inherently energy dependent. Given \(S_l\) for
+a wider range of energies than is appropriate for mixed case
+inversion, energy-dependent inversion determines a potential with an
+appropriately parameterized energy dependence, and can be considered
+a generalization of mixed case inversion.
+
+'''5. Variants of fixed energy, mixed case and energy-dependent inversion'''
+
+Scattering of identical bosons provides \(S_l\) for just the even
+values of \(l\). Where there are sufficient active partial waves, this
+situation can be handled straightforwardly by the IP method and
+semi-classical (WKB) methods. Likewise, it is often straightforward
+to obtain with IP inversion a parity-dependent potential in cases
+where exchange processes (for example) require separate potentials
+for odd-parity and even-parity partial waves (see Remark 4, below).
+
+'''6. Direct observable-to-potential inversion'''
+
+Using IP inversion, it is possible to combine in one algorithmic procedure
+\(S_l \to V(r)\) inversion together with a determination of \(S_l\) from a fit to
+data. This can be applied with any of types 2 to 5 above. (This is
+distinct from the two-step inversion mentioned in Remark 2 below.)
+
+''Remark 1.'' In principle, type 1 (fixed \(l\)) requires
+\(S_l\) for
+all energies and type 2 (fixed \(E\)) requires \(S_l\) for all \(l\), but
+practical implementations have been developed. For fixed energy inversion,
+this allows a potential to be defined out to a specific radius which depends on the maximum \(l\)-value for which \(S_l\) differs appreciably from unity. This
+effectively puts a lower limit to the energy for which a potential
+can be determined.
+
+''Remark 2.'' In principle
+all methods are subject to problems of non-uniqueness and errors,
+though these problems can often be minimized in practice. Important
+for this is the fact that practical inversion methods may allow the
+inclusion of ''a priori'' information, especially in cases
+tending to be under-determined.
+
+''Remark 3.'' In practical applications, the S-matrix to be
+inverted generally comes from theory or from fits such as R-matrix
+fits or effective range fits to measured observables over a range of
+energies. There have also been applications in which \(S_l\) have been
+determined by fitting observables at a single energy with a direct
+search. Such S-matrix fitting is also an inverse problem and the
+technical and formal aspects of observable-to-\(S_l\) inversion are to
+be found elsewhere, e.g. [[#chadan|(Chadan and Sabatier, 1989)]]. We do mention some applications of
+the resulting `two-step' phenomenology, which might be considered as
+an alternative form of model-independent optical model (OM) fitting,
+having certain advantages. This is true also of type 6, direct
+observable-to-potential inversion.
+
+''Remark 4.'' Methods for both fixed-\(l\) and fixed-\(E\)
+exist for including the energy of
+bound states as input information for the inversion.
+
+''Remark 5.'' A parity-dependent component (e.g. real or
+imaginary
+central, real or imaginary spin-orbit) of a potential may be
+written \(V_{\rm W} + (-1)^l V_{\rm M}\) and, in the context of parity
+dependence, we refer in what follows to \(V_{\rm W}\) and \( V_{\rm M}\)
+as the Wigner and Majorana components. We reserve the term
+`\(l\)-dependent' for other forms of partial wave dependence, never for
+parity dependence.
+
+== Alternative inversions == <span id="alt"></span>
+As an alternative to determining the potential that reproduces the
+S-matrix, one can determine the potential that reproduces the radial
+wave function for a given partial wave. The trivially equivalent
+local potential (TELP) of Franey and Ellis [[#fellis|(Franey and Ellis, 1981)]] is
+necessarily \(l\)-dependent. However \(l\)-weighted TELPs, applicable
+for all \(l\), can be constructed (as in the CC code FRESCO [[#fresco|(Thompson, 1988)]])
+and are widely used to represent dynamic polarization potentials,
+DPPs, (discussed below). As suggested by, for example, the somewhat
+arbitrary nature of the partial wave weighting, weighted  TELPs
+cannot be expected to give the same potential as \(S_l \to V(r)\)
+inversion and actual comparison [[#pangm|(Pang and Mackintosh, 2011)]] confirms that indeed
+there are substantial differences. The consideration of such
+alternative ways of defining a local potential can throw light on
+the physics of local potential models of scattering, as discussed by M. S. Hussein et al.
+[[#hussein|(Hussein, Pato, Canto, and Donangelo, 1981)]].
+
+As an alternative to the \(l\)-dependent TELP,  one can produce a
+spatial representation of the potential \(V(\vect{r})\) that
+reproduces the elastic channel wave function \(\psi(\vect{r})\)
+throughout the nucleus; note the vectorial dependence upon \(\vect{r}\)
+Such a representation illuminates the non-locality induced by
+channel coupling, showing regions where flux leaves and then returns
+to the elastic channel. The real and imaginary parts of the
+`\(\psi\)-potentials' are determined, respectively, from the real and
+imaginary parts of \(\psi(\vect{r})^* \nabla^2 \psi(\vect{r})\) as
+described in [[#npa494|(Mackintosh and Cooper, 1989a)]], and for spin-\(\frac{1}{2}\) projectiles,
+Ref. [[#prc49|(Crespo, Johnson, Tostevin, Mackintosh, and Cooper, 1994)]] and references therein. Ref. [[#npa542 |(Ait-Tahar, Cooper, and Mackintosh, 1982)]]
+compares the very different wave functions within the nucleus for
+\(l\)-dependent and \(l\)-independent potentials that have the same
+asymptotic form, i.e. the same \(S_l\).
+
+== Methods for \(S_l \to V(r)\) inversion == <span id="proc"></span>
+A number of techniques for \(S_l \to V(r)\) inversion have been put
+forward and here we list the most significant with the emphasis on
+the historically significant and those that have been widely
+applied, leading to the understanding of nuclear interactions.
+
+In principle, as has been pointed out by Chadan and
+Sabatier [[#chadan|(Chadan and Sabatier, 1989)]], the nuclear scattering inverse problem
+is under-determined and hence subject to ambiguities. This is
+more of a problem for formal methods that do not readily
+permit the inclusion of prior information. In fact, it proves
+not to be a problem in many practical cases, especially where
+the sought-for potential is not too far from some known
+potential, as, for example, when determining a dynamic
+polarization potential. In other cases, it does matter, and the
+inclusion of prior information in the overall inversion problem
+has to be accepted as reasonable. It's a strength of certain
+inversion procedures that this is possible with them. A
+specific example will be given.
+
+A possible consequence of under-determination is the occurrence of
+rapid wiggles on the potentials that are determined. In effect,
+potentials \(V(r)\) and \(V(r) + \tilde{V}(r)\), where \(\tilde{V}(r)\),
+a `null potential' [[#rsmnull|(Mackintosh, 1979)]], is a function in the form of
+a set of short wavelength oscillations, have exactly, or very nearly
+the same \(S_l\). This is particularly significant since genuine wavy
+features do occur, e.g. as a consequence of underlying
+\(l\)-dependence. Such genuine waviness must be distinguished from the
+spurious. The IP method does afford means for such discrimination.
+
+=== Fixed-\(l\) methods === <span id="fixl"></span>
+The inversion formalism of Gel'fand, Levitan and Marchenko [[#chadan|(Chadan and Sabatier, 1989)]]
+can be made to  yield a spin-orbit potential from
+\(S_{lj}\) and also (in coupled-channel form) yield a tensor
+force when different \(l\) values contribute to the S-matrix for
+specific total angular momentum \(J\) and parity \(\pi\). The problems are:
+(i) nuclear potentials are typically energy dependent but the method
+relates \(S_l\) to a single potential for the whole energy range, and (ii) a
+very wide energy range is required to determine the potential.
+Even for nucleon-nucleon scattering, where the method has been
+applied, the pion threshold limits the energy range.
+
+An alternative approach based on supersymmetric quantum mechanics (SUSY) has been developed by [[#prc55sd|(Sparenberg and Baye, 1997)]], [[#bayeSparenger|(Baye and Sparenberg, 2004)]] which has made a particular contribution to fixed-$l$ inversion (in the extended sense) [[#pusasp|(Pupasov et al, 2011)]], but also has promise for more general inversion (Sparenberg, 2004).
+
+=== Fixed-\(E\) methods and extensions === <span id="fixe"></span>
+Newton [[#newton|(Newton, 1966)]], [[#newton1|(Newton, 1962)]], starting from the fixed-\(l\) formalism
+of Gel'fand and Levitan, devised a restricted fixed-\(E\) inversion
+procedure that was further developed by Sabatier [[#chadan|(Chadan and Sabatier, 1989)]] and
+others (see Section [[#Newton-Sabatier and related methods|"Newton-Sabatier and related methods"]]) into the Newton-Sabatier (NS)
+inversion method. This formalism directly derives a potential from
+S-matrix elements and is formally exact. The related method of
+Lipperheide and Fiedeldey [[#lf|(Lipperheide and Fiedeldey, 1978)]], [[#FL84|(Fiedeldey, Lipperheide, Naidoo, and Sofianos, 1984)]] starts from a specific
+parameterization of \(S_l\).
+
+Fixed-\(E\) inversion methods for application at higher energies based
+on the JWKB approximation and other semi-classical approximations
+have been developed, see Kujawski [[#kujawski|(Kujawski, 1972)]] and
+others [[#SLW|(Da Silveira and Leclerq-Willain, 1987)]]. For applications see Section [[#WKB|"Semiclassical inversion, WKB methods"]].
+
+The most widely applied inversion method is the
+iterative-perturbative (IP) algorithm [[#mk82|(Mackintosh and Kobos, 1982)]] based upon
+the generally linear response of \(S_l\) to changes in
+\(V(r)\) [[#mackob79|(Mackintosh and Kobos, 1979)]].  IP inversion has been extended to
+handle mixed-case inversion, energy-dependent inversion,
+spin-\(\frac{1}{2}\) inversion and some cases of spin-1 inversion leading
+to a tensor interaction.
+
+A number of other approaches to fixed-\(E\) inversion are referenced in
+the review [[#kukmac|(Kukulin and Mackintosh, 2004)]]. The subject of fixed-\(E\) inversion is a topic
+of on-going research, see  e.g. [[#pa2012|(Pálmai and Apagyi, 2012)]].
+
+==== '''''Newton-Sabatier and related methods''''' ==== <span id="NS"></span>
+The formal Newton-Sabatier (NS) inversion method was developed
+into a practical applicable method in the important work of
+Münchow and Scheid [[#ms|(Münchow, and Scheid, 1980)]] (MS). Key aspects were the
+matching of the radial range to the range of \(l\)-values for
+which \(S_l\) was provided, and the adoption of an
+over-determined matrix algorithm.
+
+For the later extension of the MS method to spin-\(\frac{1}{2}\) see Ref. [[#kukmac|(Kukulin and Mackintosh, 2004)]].
+
+Formal inversion methods of this kind simply translate a set of
+\(S_l\)  values to a function \(V(r)\) with the disadvantage that when,
+for example, suspected `noise' in the input \(S_l\) leads to
+oscillatory features in \(V(r)\), it is not possible to adjust the
+precision required of the inversion to evaluate the physicality of
+these features. It is also not straightforward to include prior
+information concerning the potential; such information is useful in
+difficult applications and for eliminating the effects of the
+general under-determination of nuclear inverse
+scattering [[#chadan|(Chadan and Sabatier, 1989)]]. Test inversions do appear to exhibit some
+spurious oscillations that might be difficult to distinguish from
+genuine waviness.
+
+It seems that there have been rather few papers exploiting the MS-NS
+method to extract information about nuclear scattering. However, the
+formal developments by Newton and his successors have been of great
+value, not least for showing that there always is a local potential
+corresponding to an appropriate radial range for a corresponding
+range of partial waves.
+
+An inversion procedure of a similar kind, that due to Lipperheide
+and Fiedeldey [[#lf|(Lipperheide and Fiedeldey, 1978)]], [[#FL84|(Fiedeldey, Lipperheide, Naidoo, and Sofianos, 1984)]], LF, was actually the first to extract
+information concerning nuclear interactions by means of inversion:
+the long range interaction generated by Coulomb excitation of heavy
+ions, see [[#flf|(Fröbrich, Lipperheide, Fiedeldey, 1979)]]. With MS-NS or LF \(S_l \to V(r)\) inversion,
+\(V(r)\) is uniquely determined by \(S_l\), so prior information must
+sometimes be included in the determination of \(S_l\). An
+application [[#allen|(Allen, 1993)]] to the analysis of scattering data
+illustrates this. The resulting potential is compared by Brandan and
+Satchler [[#brandan|(Brandan and Satchler, 1997)]] and adjudged less physical than an
+alternative described in Section [[#discrete|"Discrete-energy OM fitting by inversion"]]. We emphasize that
+this is not a criticism of LF \(S_l \to V(r)\) inversion except
+insofar as the inversion procedure [[#lf|(Lipperheide and Fiedeldey, 1978)]], [[#FL84|(Fiedeldey, Lipperheide, Naidoo, and Sofianos, 1984)]] requires that
+\(S_l\) must be represented rather precisely in a specific multi-term
+rational function form.
+
+==== '''''Semiclassical inversion, WKB methods''''' ==== <span id="WKB"></span>
+WKB methods [[#kujawski|(Kujawski, 1972)]], [[#SLW|(Da Silveira and Leclerq-Willain, 1987)]] are expected to work well at higher
+energies. The implementation of these methods is described in the
+following papers in which inversions exploiting the WKB
+approximations have been carried out:
+[[#allen1|(Allen, Amos, Steward, and Fiedeldey, 1990)]]
+[[#allen2|(Allen, Fiedeldey, Sofianos, Amos, and Steward, 1991)]]. The
+WKB inversion procedure has also been exploited in an interesting
+study of the effects of systematic errors in the analysis of nuclear
+scattering data [[#bennett|(Bennett, Steward, Amos, and Allen, 1996)]].
+
+==== '''''Iterative-perturbative (IP) inversion''''' ==== <span id="IP"></span>
+IP inversion [[#mk82|(Mackintosh and Kobos, 1982)]], [[#imnp438|(Ioannides and Mackintosh, 1985)]] exploits the relatively linear
+response [[#rsmnull|(Mackintosh, 1979)]], [[#mackob79|(Mackintosh and Kobos, 1979)]] of \(S_l\) to changes in \(V(r)\) to
+construct a procedure based on the iterative correction of a
+`starting reference potential', SRP. The SRP in many cases can
+be a zero potential. [[#mk82|(Mackintosh and Kobos, 1982)]] demonstrated the method
+in a calculation of the dynamic polarization potential for the
+breakup of \(^6\)Li. IP inversion was independently developed by
+Kukulin [[#kp88|(Kukulin and Pomerantsev, 1988)]]. The extension to spin-\(\frac{1}{2}\) was presented
+in Ref. [[#npa467|(Ioannides and Mackintosh, 1987)]], the introduction of error analysis in
+Ref. [[#invprob|(Mackintosh and Cooper, 1989b)]] and mixed case inversion in
+Ref. [[#cm91|(Mackintosh and Cooper, 1991)]]. More details of IP inversion and its
+extensions are given in Section [[#IPext|"The IP method and its extensions"]], and applications
+will be described in Section [[#apps|"Applications of inversion ..."]]. The extension of IP
+inversion to data-to-potential direct inversion is described in
+Section [[#direct|"Data-to-potential direct inversion"]].
+
+==== '''''Other fixed-\(E\) inversion methods''''' ==== <span id="other"></span>
+There are various other inversion techniques referred to
+in [[#kukmac|(Kukulin and Mackintosh, 2004)]] and [[#berlin|(Berlin, 1985)]] [[#honnef|(Bad Honnef, 1994)]] [[#balaton|(Lake Balaton, 1997)]].
+These sources cite many references that are valuable for understanding
+the formal issues connected with inversion, but few of the other techniques
+seem to have yielded information concerning nuclear interactions.
+
+=== The IP method and its extensions === <span id="IPext"></span>
+A key feature of IP inversion is
+that it is not tied to specific analytic properties of Schrödinger's
+equation, but simply to the fact that the response of the \(S\)-matrix to
+changes in the potential is approximately linear. This
+near linearity leads to properties which give
+IP inversion a powerful advantage as a practical tool. These include:
+
+(i) It is highly generalizable. Hence, for example, inclusion of spin-orbit and even tensor forces requiring coupled channel extensions, are relatively straightforward and do not compromise the accuracy of the inversion.
+
+(ii) Mixed-case and energy-dependent inversion, as defined above,  are possible.
+
+(iii) Useful information can be obtained when the input data are noisy and incomplete. The iterative procedure can be halted before S-matrix elements are inverted to a greater precision than is warranted by their own precision.
+
+(iv) IP inversion can be incorporated into a one-step observable-to-potential inversion algorithm.
+
+The IP approach described here determines a ''local''
+potential
+corresponding to given \(S\)-matrices as calculated by Schrödinger's
+equation; however it has also been applied [[#prc40|(Cooper and Mackintosh, 1989)]] to determine
+a Dirac potential simply by applying the appropriate transformation
+to the extracted Schrödinger potential.
+
+IP inversion is implemented in the Fortran 90 code Imago. An Imago users's
+manual [[#imago|(Cooper, 1999)]], and also Ref. [[#kukmac|(Kukulin and Mackintosh, 2004)]], give a more general
+and detailed account of the formalism than is given below, which presents
+the basic idea. An earlier short review of IP inversion and its applications,
+including some examples not discussed here, can be found in [[#mcjpg24|(Mackintosh and Cooper, 1998)]].
+
+==== '''''Basic IP method''''' ==== <span id="basic"></span>
+The IP approach is based on the fact that, in general, the scattering
+matrix (or phase shift) responds in a remarkably linear way to changes in
+the scattering potential; explicit examples are given in the appendix of
+Ref. [[#mackob79|(Mackintosh and Kobos, 1979)]]. This makes possible a step-wise linearization
+procedure in which the potential corresponding to some given \(S\)-matrix
+can be established in a series of iterations starting from a guessed
+potential.
+
+The linear response of the \(S\)-matrix to changes in \(V\), which lies at the
+heart of the IP method, can be expressed in various equivalent forms. The
+change, \(\delta S_l\), in the scattering matrix \(S_l(k) = \exp{ 2{\rm i} \delta_l(k)}\) for
+partial wave \(l\) and CM energy \(E =\hbar^2k^2/2m\)
+induced by a small change[[#footnote2|\({}^{\fnlab{2}}\)]]
+in the scattering potential, \(V(r)\rightarrow V(r) + \Delta V(r)\), is
+
+\begin{equation}
+\delta S_l = {\rm i}\frac{ m}{\hbar^2 k} \int_0^{\infty} \psi^2_l
+(r) \Delta V(r) {\rm d}r \label{deles}
+\end{equation}
+
+where
+\(\psi_l\) is a regular solution of Schrödinger's equation
+with the asymptotic normalization:
+
+\begin{equation}
+\psi_l(k,r)\rightarrow I_l(r) - S_l(k)O_l(r) \label{asym1}
+\end{equation}
+
+and \(I_l\) and \(O_l\) are the conventional incoming
+and outgoing Coulomb wave functions. This well known
+result follows immediately from the Wronskian
+relationships for \(I_l\) and \(O_l\). These functions can be written in terms of the
+regular and irregular Coulomb solutions \(F_l = {\rm i}(I_l -O_l)/2\) and
+\(G_l =(I_l +O_l)/2\). If the Coulomb interaction is absent, \(F_l\) and \(G_l\)
+become spherical Bessel \(j_l\) and Neumann \(h_l\) functions: \( F_l \rightarrow j_l(kr)\) and \(G_l \rightarrow h_l(kr).\)
+
+If the target S-matrix to be inverted is \(S_l^{\rm tar}\), then the aim is to
+determine the potential for which the S-matrix \(S_l^{\rm inv} \) renders the sum:
+
+\begin{equation} \sigma^2 = \sum_l |S_l^{\rm tar} -S_l^{\rm inv}|^2 \label{sigsq} 
+\end{equation}
+
+as close to zero as possible, or at least as close as is reasonable. We add that qualifier
+since the target S-matrix will have numerical imprecision or errors or superimposed
+`noise'; it is a virtue of the IP method that precise inversion can be avoided where
+it is inappropriate. Eqn. \eqref{sigsq} omits any labels relating to spin. We shall
+also omit labels on components of the potentials (real, imaginary, real and
+imaginary spin-orbit etc) which are included in Refs. [[#imago|(Cooper, 1999)]] and [[#kukmac|(Kukulin and Mackintosh, 2004)]].
+
+The minimization is carried out iteratively, starting from
+\(V_{\rm SRP}\), the ''starting reference potential'' (SRP).
+In favourable cases, the SRP can be a zero potential. An
+iteration is carried out as follows: if previous iterations
+lead to the current potential \(V(r)^{\rm curr}\), the next step
+is to find 
+
+\begin{equation}  V(r)^{\rm new} = V(r)^{\rm curr} +
+\sum_{i=1}^{N_{\rm b}} \lambda_i v_i(r) \label{new}
+\end{equation}
+
+where
+the \(\lambda_i\) are amplitudes to be determined and the
+\(v_i(r)\) are members of the ''inversion basis'' of dimension
+\(N_{\rm b} \). For the inversion basis, the inversion code
+Imago [[#imago|(Cooper, 1999)]] offers a choice including: displaced
+gaussian functions, zeroth order Bessel functions, spline
+functions and others. To determine amplitudes \(\lambda_i\) such
+that the current S-matrix \(S_l^{\rm curr}\) may become the
+target S-matrix \(S_l^{\rm tar} \) (or, at least, closer to
+\(S_l^{\rm tar} \)), we identify \(\Delta_l = S_l^{\rm tar} - S_l^{\rm curr}\) with the change \( \delta S_l\) expressed in Eqn. \eqref{deles} resulting from the perturbation \(\Delta V = \sum \lambda_i v_i(r)\), to get 
+
+\begin{equation} \Delta_l =  \sum_i^{N_{\rm
+b}} \lambda_i \frac{{\rm i} m}{\hbar^2 k} \int_0^{\infty}
+\psi^2_l (r) v_i(r) {\rm d}r \equiv \sum_i^{N_{\rm b}} M_{li}
+\lambda_i \label{deles1} 
+\end{equation}
+
+where \(\psi_l(r)\) is the regular
+solution involving the current potential \(V(r)^{\rm curr}\). The
+next step involves matrix algebra to determine the best set
+\(\lambda_i\) for the (in general) over-determined system
+Eqn. \eqref{deles1}; note that \(N_{\rm b} \leq N_l\), the number
+of \(l\) values included in the inversion. In the original IP
+work [[#mk82|(Mackintosh and Kobos, 1982)]], and in some subsequent work, we followed
+Ref. [[#ms|(Münchow, and Scheid, 1980)]] in their use of the standard matrix method.
+Using natural matrix notation, Eqn. \eqref{deles1} can be written
+\(\BfDel = \vect{M} \Bflam\) leading to: 
+
+\begin{equation} \Bflam =
+(\vect{M}^\dagger \vect{M})^{-1} \vect{M}^\dagger \BfDel,
+\label{matrix}
+\end{equation}
+
+with \(\vect{M}^\dagger \) the hermitian adjoint
+of \(\vect{M}\). From these values of \(\lambda_i\), the new
+current potential can be calculated from Eqn. \eqref{new}.
+Further iterations can be carried out until a suitable low
+level of \(\sigma\) is reached.
+
+Before describing the practical implementation, which involves
+sequences of iterations rather than a single sequence, we note
+that an alternative to the direct inversion of
+Eqn. \eqref{matrix} has proven superior: singular value
+decomposition, SVD, see, e.g. [[#recipes|(Press, Flannery, Teukolsky, and  Vetterling, 1986)]]. SVD makes
+convergent iteration possible in cases where the direct matrix
+method fails. The first step is to re-write \(\vect{M}\) in the
+following product form: 
+
+\begin{equation} \vect{M}= \vect{U}
+\vect{D}\vect{V}^\dagger \label{UDV} 
+\end{equation}
+
+where \(\vect{V}\) is
+square, \(\vect{V}\vect{V}^\dagger =1\) and \(\vect{U}\vect{U}^\dagger =1\). Matrix \(\vect{U}\) will not be square since we are, in
+general, dealing with an over-determined system. Matrix
+\(\vect{D}\) is diagonal with elements \(d_j\) for \(j =1, \ldots N_b\). We can then write 
+
+\begin{equation} \Bflam = \vect{V} \vect{D}^{-1}
+\vect{U}^\dagger \BfDel \label{labSVD} 
+\end{equation}
+
+where \(\vect{D}^{-1}\)
+is diagonal with elements \(1/d_j\). In general, \(d_j\) vary over
+many orders of magnitude. The smallest \(d_j\)  are the least
+accurately determined, and so can be eliminated. The program
+Imago does this by setting a tolerance limit, with any elements \(d_j\)
+that are below that limit being set to zero. This limit can be lowered
+in successive sequences of iterations as we now describe.
+
+The iterative inversion is not carried out in a single
+sequence, but in a series of discrete sequences of iterations.
+This allows divergences or oscillatory potentials, following
+too large an inversion basis or too small an SVD tolerance, to
+be avoided. A sequence of iterations leading to a modest
+reduction in \(\sigma\) without divergence or spurious
+oscillations can be followed by another sequence that has a
+basis with a larger \(N_b\) or wider radial range, and/or a
+smaller SVD tolerance. This will then, typically, converge to a
+lower value of \(\sigma\). After any sequence of iterations, it
+is possible to backtrack if the chosen inversion parameters
+lead to divergence or to a potential with oscillatory features
+that might be spurious. In practice, depending on the case, one
+or several sequences of iterations will lead to a potential
+that gives a very close fit to the S-matrix without spurious
+oscillations. As implemented in Imago, the fit to both the
+S-matrix and the observables can be seen interactively,
+on-screen, after each sequence of iterations. Interestingly,
+\(\sigma\) can often be reduced by an order of magnitude by
+further iterations even after a visually nearly perfect fit to
+\(S_l\) has been achieved over almost the entire \(l\)-range over
+which \(1 - |S_l|\) is appreciable. Furthermore, for cases with
+many partial waves, a perfect fit to the observables at far
+backward angles requires an exceptionally low \(\sigma\),
+sometimes much lower than required for a good visual fit to
+\(S_l\).
+
+It is a matter of good practice to test the uniqueness of the
+inversion by verifying that the same result is obtained with a
+different SRP or inversion basis.
+
+Following a converged inversion procedure, one can be assured
+that a potential has indeed been found that reproduces the
+input S-matrix to a precision quantified by \(\sigma\) and
+verified by visual fits to both the S-matrix and the
+observables (as mentioned, the latter often being more
+sensitive). In addition, the degree of uniqueness can be tested
+in the way just described. In the case of input \(S_l\) that is
+noisy or less well determined, the iterative process can be
+stopped at a larger value of \(\sigma\) and useful information
+extracted, perhaps from a range of alternative solutions. This
+can happen in cases of heavy ion scattering at low energies
+where there is little useful information in \(S_l\) for low
+values of \(l\) where \(|S_l|\) is typically very small.
+
+==== '''''Spin-\(\frac{1}{2}\) inversion''''' ==== <span id="spinhf"></span>
+The generalization of IP inversion to the spin-\(\frac{1}{2}\)
+case [[#npa467|(Ioannides and Mackintosh, 1987)]], \(S_{lj} \to  V(r) + \mathbf{l \cdot s}\ V_{\rm so}(r)\), is straightforward and its implementation in the code
+Imago is described in Ref. [[#imago|(Cooper, 1999)]].
+For spin-\(\frac{1}{2}\) scattering the potential becomes,
+
+\begin{equation}
+V_{\rm cen}(r) + iW_{\rm cen}(r) + 2\mathbf{ l \cdot s}\,(V_{\rm so}(r) +i W_{\rm so}(r)).\label{v-def}
+\end{equation}
+
+With suitable indexing, it is straightforward
+to expand the matrix system to accommodate the new terms. An
+independent inversion basis for the spin-orbit term can be defined
+and may differ from that for the central term in two respects: (i) it does not extend quite
+to the origin, since only the \(l=0\) radial wave function is
+non-zero there and \(\mathbf{ l \cdot s}\) is zero for \(l=0\), and,
+(ii) it needs not extend to such a great radius, since, in fact,
+spin-orbit terms tend to be small at a radius where central
+terms are still finite.
+
+==== '''''Mixed case and energy-dependent inversion''''' ==== <span id="mixed"></span>
+Mixed case inversion determines the potential that reproduces \(S_{lj}(E_i)\)
+for a few discrete energies \(E_i\). This is particularly useful at low energies
+and with light target nuclei when only a few partial waves are active  --- too few to
+define the potential for a single energy. It is quite straightforward to
+expand the matrix system to include multiple energies and multiple sets
+of target \(S_{lj}\). Because the nuclear optical potential is intrinsically
+energy dependent, mixed case inversion is useful only over relatively
+narrow ranges of energy, unlike energy dependent inversion.
+
+Energy dependent IP inversion allows the parameters of postulated energy dependent
+functions to be optimized in an expansion of the matrix system described above.
+Ref. [[#prc54|(Cooper and Mackintosh, 1996)]] describes the formulation as originally applied and as is
+implemented in Imago. A significant feature is that different parameterized forms
+must be used for the real and imaginary components. This is obviously important
+in the case discussed in Ref. [[#prc54|(Cooper and Mackintosh, 1996)]] where the energy range involved
+crossed the inelastic threshold for p + \(^4\)He scattering.
+
+==== '''''Parity dependence and identical bosons''''' ==== <span id="parity"></span>
+Parity-dependent inversion determines, in effect, separate interactions
+for the even-parity and odd-parity partial waves.  Parity-dependent terms
+can also be straightforwardly generated by including
+a Majorana inversion basis \(v_i^{\rm M}(r)\) so that any term x, where x could refer to
+real central, imaginary central, real spin-orbit or imaginary spin-orbit,
+can have an added Majorana term of the form
+\((-1)^l \sum_i \lambda_i^{\rm M} v_i^{\rm M}(r) \).
+
+Inversion for the scattering of identical bosons involves inversion for which
+\(S_l\) exists only for even \(l\). The only issue for IP inversion is whether
+there are enough partial waves to define the potential with sufficient accuracy.
+Section [[#discrete|"Discrete-energy OM fitting by inversion"]] describes several cases of inversion involving
+identical bosons at fairly high energies for which there were plenty of partial
+waves for satisfactory inversion. For low energy
+identical bosons involving \(S_l\) calculated from theory, it might be possible
+to interpolate to odd \(l\).
+
+==== '''''Including bound state energies''''' ==== <span id="bound"></span>
+It is possible to include the energies of bound states as input to the inversion
+process. This will be useful at low energies where, even with an S-matrix
+for multiple energies in energy-dependent inversion, there is a paucity of information
+with which to define the potential. The method was introduced by Cooper and fully
+described in [[#prc50|(Cooper, 1994)]]. In that reference, a fit to the energy of an \(l=1\)
+bound state in \(^7\)Be was included in an inversion of low energy \(S_{lj}\) for \(^3\)He
+scattering on \(^4\)He, leading to a parity-dependent potential.
+
+==== ''''' Spin-1 inversion yielding tensor interaction ''''' ==== <span id="spin1"></span> 
+The extension of the IP algorithm to spin-1
+inversion is not as straightforward as the extensions described above.
+This follows from the fact that the scattering of spin-1 projectiles from
+a spin-zero target requires, in general, a coupled channel calculation.
+For example for total angular momentum \(j =1\) and positive parity, the \(l=0\) and
+\(l=2\) channels may be coupled by a tensor force interaction. The general S-matrix
+for spin-1 projectiles scattering from a spin-zero target may be written \(S^{j}_{ll^{\prime}}\)
+where \(l= j-1, j\mbox{ and } j+1\). Channels with \(l= j-1 \mbox{ and } j+1\) will, in general,
+be coupled. The possible
+tensor interactions were classified by Satchler [[#np21|(Satchler, 1960)]] [[#satchler|(Satchler, 1983)]] and labeled \(T_{\rm R}\),
+\(T_{\rm P}\) and \(T_{\rm L}\). The third of these is believed to be small,
+and the \(T_{\rm P}\) interaction appears to be hard to distinguish phenomenologically
+from the first, \(T_{\rm R}\), interaction. The \(T_{\rm P}\) interaction might be
+important, but involves gradient operators for which an inversion procedure
+has not been devised. We therefore assume that the inter-nuclear interaction
+may contain a tensor force component of the form:
+
+\begin{equation} T_{\rm R}V_{\rm R}(r) \equiv ((\mathbf{ s \cdot \hat{r}})^2 -2/3)V_{\rm R}(r).
+\label{tr}
+\end{equation}
+
+To invert an S-matrix of the form \(S^{j}_{ll^{\prime}}\) to determine a potential including
+a \(T_{\rm R}\) interaction, requires coupled channel inversion in which a non-diagonal
+S-matrix yields a non-diagonal potential. A specification of the formalism together
+with an account of tests of its performance can be found in Ref. [[#npa677|(Cooper, Kukulin, Mackintosh, and Pomerantsev, 2000)]]. This
+reference also presents the results of inverting \(S^{j}_{ll^{\prime}}\) generated with
+a \(T_{\rm P}\) interaction leading to a \(T_{\rm R}\) interaction. The tests in Ref. [[#npa677|(Cooper, Kukulin, Mackintosh, and Pomerantsev, 2000)]]
+were for a single energy case with no parity dependence, but did include an extension to
+direct data-to-potential inversion, see Section [[#direct|"Data-to-potential direct inversion"]].
+
+Spin-1 inversion leading to a \(T_{\rm R}\) interaction is straightforwardly extended
+to include parity dependence, Section "[[#parity|Parity dependence and identical bosons]]"  in all components as well as
+energy dependence, Section [[#mixed|"Mixed case and energy-dependent inversion"]]. An application of this very general inversion
+to deuteron scattering from \(^4\)He at low energies is presented in Ref. [[#npa723|(Cooper and Mackintosh, 2003)]].
+
+==== '''''Further extensions?''''' ==== <span id="further"></span>
+Spin-1 inversion, just discussed, is a restricted form of coupled
+channel inversion in which a non-diagonal S-matrix is inverted to
+give a non-diagonal potential of a very specific form. Just how far
+the IP concept can be pushed to provide a more general form of
+coupled channel inversion is a challenge for the future. The
+difficulty of providing experimental data of sufficient breadth and
+precision might restrict the application of coupled channel inversion
+to non-diagonal S-matrices that have been calculated from theory.
+
+== Applications of inversion in nuclear scattering == <span id="apps"></span>
+There are a variety of good reasons for determining local potentials
+that reproduce given sets of S-matrices or phase shifts, and some of
+these will emerge from the account given here of the various
+applications of inversion. We cannot give an
+exhaustive list of possible applications, and readers may well be inspired to
+find new ones.
+
+=== Nucleon-nucleon and similar interactions === <span id="NN"></span>
+Unlike nucleon-nucleus potentials, nucleon-nucleon interactions are
+not generally considered to be explicitly energy-dependent and are
+therefore a candidate for the application of fixed-\(l\)
+phase-shift-to-potential inversion. This would exploit the
+comprehensive phase-shift analyses covering a wide energy range. In
+fact `fixed-\(l\)' is a misleading term since the tensor interaction
+mixes \(l\) channels for given conserved total angular momentum and
+parity. The \(l\)-dependence of the potential and the small number of
+active partial waves effectively rule out fixed-\(E\) inversion.
+
+The challenge of applying Gel'fand-Levitan-Marchenko methods,
+generalized to allow for coupled channels inversion to determine the
+non-diagonal tensor interaction, was successfully taken up by von
+Geramb and collaborators, see their articles [[#honnef|(Bad Honnef, 1994)]].
+
+Recently, the supersymmetric, SUSY, method has been applied to coupled channel inversion for nucleon-nucleon scattering, i.e. fixed-\(l\)inversion in the extended sense [[#pusasp|(Pupasov et al, 2011)]].
+
+
+
+=== `Two-step' nuclear elastic scattering phenomenology === <span id="twostep"></span>
+It is often desirable to fit elastic scattering observables with
+potential models that have as few as possible ''a priori''
+assumptions (or prejudices) concerning their nature. To achieve
+this, a number of `model independent' fitting algorithms to
+determine optical model (OM) potentials, typically based on sums of
+gaussian or spline functions, have been developed. These often allow
+point-by-point uncertainties to be assigned to the potential.
+
+The possibility of inversion affords an alternative approach and
+arguments in support of this approach have been
+made [[#rsmnull|(Mackintosh, 1979)]], [[#prc45|(Cooper,  McEwan, and Mackintosh, 1992)]], [[#npa552|(McEwan, Cooper, and Mackintosh, 1993)]], [[#npa576|(Cooper and Mackintosh, 1994)]], [[#npa582|(Cooper and Mackintosh, 1995a)]]. The idea is first to
+determine \(S_l\) or \(S_{lj}\) by fitting the elastic scattering
+observables (angular distributions (ADs) analyzing powers (APs)
+etc). These \(S_l\) or \(S_{lj}\) can then be inverted in a subsequent
+step. We refer to this overall procedure as `two-step nuclear
+(elastic scattering) phenomenology'. We here distinguish two classes
+of two-step phenomenology: (1) determination of the S-matrix at one
+or a few discrete energies, and, (2) the fitting (usually for
+few-nucleon target nuclei) of  functional forms \(S_l(E)\) or \(S_{lj}(E)\),
+over a fairly continuous range of energies, by means of an R-matrix or effective
+range procedure. We discuss these two cases separately, and show
+that they unambiguously reveal the parity dependence of many
+light-ion nucleus-nucleus interactions.
+
+==== '''''Discrete-energy OM fitting by inversion''''' ==== <span id="discrete"></span>
+When elastic scattering data, particularly data of typical precision
+and angular range, are fitted by searching on S-matrix elements,
+various profoundly different solutions may be found. Each S-matrix
+solution will lead, by inversion, to a different potential. In
+fact, the experience of carrying out such searches is very revealing
+about the under-determination of the potential by the data. Even
+so-called `model-independent' OM fits often implicitly embody prior
+information that appears to ameliorate, but not completely remove,
+this problem. S-matrix searches at single energies, therefore,
+should be constrained with prior information; which can be done. We
+note a study of the effects of systematic errors in the analysis of
+nuclear scattering data [[#bennett|(Bennett, Steward, Amos, and Allen, 1996)]].
+
+There are various ways of incorporating prior information. One can
+start with an analytic form for \(S_l\) (e.g. McIntyre, Wang and
+Becker [[#mwb|(McIntyre, Wang, and Becker, 1960)]] (MWB)) and search on the
+parameters [[#prc45|(Cooper,  McEwan, and Mackintosh, 1992)]], [[#npa552|(McEwan, Cooper, and Mackintosh, 1993)]], or one can start from an MWB or
+similar analytic form \(S(l)\) and search on an additive component
+\(\Delta S(l)\) in a way that preserves unitarity. Generally, it is
+important to regulate or constrain the search in appropriate ways.
+Useful, physically motivated, starting functions \(S(l)\) for the
+S-matrix search are the S-matrices calculated by a Glauber model or
+by an existing phenomenological fit, see [[#npa576|(Cooper and Mackintosh, 1994)]].
+
+In Ref. [[#prc45|(Cooper,  McEwan, and Mackintosh, 1992)]], the elastic scattering of \(^{16}\)O on \(^{12}\)C
+at 608 MeV was analyzed by first determining \(S_l\) by fitting the
+elastic scattering data by means of an additive correction to the
+\(S_l\) of the McIntyre, Wang and Becker (MWB) [[#mwb|(McIntyre, Wang, and Becker, 1960)]]
+parameterized form. The correction was a searchable spline function
+of \(l\). The angular distribution was first approximately fitted with
+a five parameter MWB form \(S_l\); the subsequent fitted spline
+function addition led to a threefold reduction in \(\chi^2/N\). The
+resulting corrected MWB-derived potential revealed a very different
+degree of surface transparency compared to the uncorrected MWB
+potential. At this energy the IP inversion is precise and stable,
+leading to effectively identical potentials independently of whether
+the iterative inversion of \(S_l\) started from a ''zero''
+potential,
+\(V(r)=0\), or a Woods-Saxon potential in the neighbourhood of the expected
+result.
+
+Ref. [[#npa552|(McEwan, Cooper, and Mackintosh, 1993)]] discusses in depth the application of two-step
+phenomenology in an account of its application to \(^{12}\)C +
+\(^{12}\)C elastic scattering at 9 energies from 140 to 2400 MeV. This
+paper, in effect, presents a critique of standard OM phenomenology,
+with a discussion of the advantages (including computational
+efficiency) of two-step phenomenology and the means of implementing
+it. The strategy for avoiding spurious solutions was discussed,
+including the application of continuity-with-energy to the
+solutions, which, in this case, revealed apparent serious
+shortcomings of the data at one specific energy. This study also
+revealed weaknesses in the conventional Woods-Saxon phenomenology
+across the whole energy range. At these energies, there is no
+problem in inverting \(S_l\) for just even values of \(l\), as arises with the
+scattering of identical bosons.
+
+An analysis of \(^{16}\)O + \(^{16}\)O elastic scattering was
+carried out [[#npa576|(Cooper and Mackintosh, 1994)]], fitting wide angular range and
+precise data at a single energy, 350 MeV. Alternative solutions
+for \(S_l\) starting from the S-matrices calculated by a Glauber
+model or an existing phenomenological fit, led to very precise
+fits for \(\sigma(\theta)/\sigma_{\rm Ruth}(\theta)\) spanning
+nearly 5 orders of magnitude, leading to very similar
+potentials for \(r \ge 4\) fm. There is little sensitivity at
+radii less than that, contradicting claims for repulsive effects at a
+small radius. Brandan and Satchler [[#brandan|(Brandan and Satchler, 1997)]], in their
+Section 9.2, evaluate the resulting potentials [[#npa576|(Cooper and Mackintosh, 1994)]] in
+comparison with potentials obtained using alternative
+procedures. We note in passing that the simplified Glauber
+model gave \(|S_l|\), but not \(\arg{S_l}\), in close agreement
+with values from the final fitted \(S_l\).
+
+In Ref. [[#npa582|(Cooper and Mackintosh, 1995a)]] two-step inversion is applied to the elastic
+scattering of \(^{11}\)Li from \(^{28}\)Si (at 319 MeV) and from
+\(^{12}\)C (at 637 MeV). This work revealed the profound ambiguities
+in \(S_l\), and thus in \(V(r)\), that occur when fitting data of
+limited range and precision. These ambiguities are more extreme than
+those that are found with conventional OM fitting. Good fits to
+the data were easily (too easily?) obtained in which the large-\(r\)
+tail was surprisingly extended, although this possibly results from
+contamination of the forward angle elastic AD data with inelastic
+scattering. Realizing the full potential of the two-step method for
+analyzing the elastic scattering of halo nuclei awaits the advent
+of sufficiently high quality data.
+
+Inversion can, of course, be applied to an independently fitted
+published S-matrix. In Ref. [[#prc40|(Cooper and Mackintosh, 1989)]] IP inversion of \(S_{lj}\)
+for p + \(^4\)He elastic scattering was carried out for \(S_{lj}\) that
+had been fitted to angular distribution data at a single energy,
+64.9 MeV. The resulting potential was not of Woods-Saxon-like form,
+but exhibited long-wavelength oscillations. The reason for these
+became evident later with subsequent multi-energy inversions, see
+Section [[#rmat|"Inverting S-matrices from R-matrix ..."]]. Ref. [[#prc40|(Cooper and Mackintosh, 1989)]] also presented real and
+imaginary, scalar and vector, Dirac equivalent to the Schrödinger
+potentials. This demonstrated that, with certain limitations, Dirac
+equation \(S \to V\) inversion which can be done by way of Schrödinger
+equation equivalence.
+
+==== '''''Inverting S-matrices from R-matrix and effective range fits''''' ==== <span id="rmat"></span>
+Mixed case and energy-dependent inversion make possible an
+alternative form of two-step inversion. The first step now takes the
+form of an R-matrix or effective range fit to elastic scattering
+data over a possibly quite wide energy range, which might include
+shape resonances. The result is an analytic form of S-matrix in
+which the (typically) small number of active partial waves is
+compensated for by the fact that \(S_{lj}(E)\) exists for a
+substantial range of energy \(E\). Satisfactory inversion becomes
+possible even in cases where the energy range is much less than is
+required for fixed-\(l\) inversion and, also, the number of partial
+waves is much fewer than what is required for fixed-\(E\) inversion.
+Inversion of this kind becomes particularly interesting when the
+results can be compared with the potentials derived from the
+inversion of \(S_{lj}(E)\) from RGM or similar theories for the same
+few-nucleon systems; we discuss the specific case of nucleon
+scattering from \(^4\)He in Section [[#rgm|"RGM ... "]].
+
+In Section [[#discrete|"Discrete-energy OM fitting by inversion"]] it was mentioned that single-energy
+two-step inversion for p + \(^4\)He led to wavy potentials.
+Multi-energy inversion provides an explanation and points to a
+significant property of nucleus-nucleus interactions between
+few-nucleon nuclei. [[#cm91|(Mackintosh and Cooper, 1991)]] applied mixed case inversion to
+\(S_{lj}\) for p + \(^4\)He that had been fitted, using R-matrix and
+effective range expansions, to experimental data at several discrete
+energies. As a result, the following alternative emerged:
+''either'' (i) the potential is wavy (as it was for 64.9
+MeV),
+''or'', (ii) there is a smooth but parity-dependent
+potential.
+The parity dependence is such that the odd-parity potential has a
+substantially greater range and volume integral than the even-parity
+potential. We shall see in Section [[#rgm|"RGM ... "]] that exactly this form
+of parity dependence emerges from the inversion \(S_{lj}\) derived
+from theories that include exchange processes (excluding knock-on,
+Fock term, exchange). [[#cm91|(Mackintosh and Cooper, 1991)]] found that the p + \(^4\)He and
+n + \(^4\)He ''nuclear'' interactions were essentially
+identical in
+the odd-parity channels (as required by charge symmetry) but
+differed somewhat for \(r \le 2\) for the even-parity channels.
+
+In Ref. [[#cm91|(Mackintosh and Cooper, 1991)]], only energies below the inelastic threshold were
+involved so the potentials were real, unlike those of
+Ref. [[#prc40|(Cooper and Mackintosh, 1989)]] or those found in Ref. [[#prc54|(Cooper and Mackintosh, 1996)]] in which
+energy dependent IP inversion was introduced. Potentials for p +
+\(^4\)He scattering were found by inverting \(S_{lj}(E)\) from various
+R-matrix and effective range fits to experimental data from zero
+energy to about 65 MeV. The resulting potentials fitted the shape
+resonances at energies below the inelastic threshold, and became complex
+above the threshold, reproducing the data reasonably well up to 65 MeV.
+The opening of a relatively small number of specific channels at various
+energies above the threshold revealed the limits of potential models
+in which the potential varies smoothly with energy. Such a model
+evidently requires either the `many open channel' condition of the
+standard optical model, or, the `zero open channel' situation that
+holds below threshold; neither is true between the threshold and 65
+MeV for p + \(^4\)He. Refs.[[#cm91|(Mackintosh and Cooper, 1991)]], [[#prc54|(Cooper and Mackintosh, 1996)]] together demonstrated,
+on an empirical basis, that the real (and imaginary above threshold)
+central as well as spin-orbit components of the nucleon-\(^4\)He
+potential are parity dependent; they also established the
+practicality of energy-dependent inversion. The key finding: over
+the whole energy range considered, the parity dependence of the real
+central part is such that the odd-parity component has both a longer
+range and a greater volume integral than the even-parity term. Thus,
+potentials that have a factor \((1 + \alpha (-1)^l)\) multiplying a single
+radial form (as have been applied in optical model fits) are too
+restrictive.
+
+Parity dependence extends beyond 5-nucleon systems: IP inversion of
+\(S_l\) that had been fitted [[#plaga|(Plaga et al., 1987)]] to \(^4\)He + \(^{12}\)C elastic
+scattering data yielded [[#npa517|(Cooper and Mackintosh, 1990a)]] a strongly parity-dependent
+potential that reproduced the scattering data very well, including
+the shape resonances. The potential differed in the surface region
+from previous phenomenological potentials that had been found in a
+conventional way; this is of possible astrophysical significance.
+
+The \(^3\)He + \(^4\)He interaction, which is also of astrophysical
+importance, was shown to be strongly parity-dependent by Cooper in
+Ref. [[#prc50|(Cooper, 1994)]] in which both empirical and theoretical \(S_{lj}\)
+were inverted. The bound state energy was also included as input to
+an IP inversion for the first time, contributing to the
+determination of the interaction.
+
+=== Data-to-potential direct inversion === <span id="direct"></span>
+It is possible to combine the determination and the IP inversion of the
+S-matrix into one algorithm, see
+Refs [[#yadf|(Kukulin and Pomerantsev, 1996)]], [[#npa618|(Cooper, 1997a)]], [[#npa645|(Mackintosh, Cooper, and Kukulin, 1999)]], [[#npa677|(Cooper, Kukulin, Mackintosh, and Pomerantsev, 2000)]], [[#npa723|(Cooper and Mackintosh, 2003)]]. Scattering
+data that has been measured for multiple energies can be included,
+in this way implementing energy-dependent, direct data-to-potential
+inversion.
+
+In Ref. [[#npa618|(Cooper, 1997a)]], for protons scattering from \(^{16}\)O at 7
+energies from 27.3 MeV to 46.1 MeV, very precise wide angular range
+AD and AP data were fitted using energy-dependent direct
+data-to-potential inversion. Parity-dependent real and imaginary
+central potentials and complex Wigner spin-orbit potentials were
+determined. The even-parity and odd-parity central potentials were
+smooth and behaved in a regular way with energy. The odd-parity
+(Majorana) terms were very like those found from the inversion,
+described elsewhere, of \(S_{lj}\) derived from RGM calculations
+of protons scattering from \(^{16}\)O. Fits of equal quality lacking
+parity dependence would certainly require wavy potentials.
+This work by Cooper might reasonably be described as
+state-of-the-art nucleon scattering phenomenology for a single
+nucleon-nucleus pair; it conclusively establishes the parity
+dependence of the interaction between a nucleon and \(^{16}\)O. As a
+result, we conclude that the omission of parity dependence from
+tests of folding model theories, as applied to nuclei as light as
+\(^{16}\)O, will lead to misleading results.
+
+In [[#npa645|(Mackintosh, Cooper, and Kukulin, 1999)]] a parity-dependent potential, including spin-orbit
+terms, that gave a fair simultaneous fit to ADs and APs for \(^6\)Li +
+\(^4\)He scattering at 19.6, 27.7 and 37.5 MeV, was found. The
+Majorana terms were essential for the fit in this few-nucleon
+system. This appears to be something one must presume to be required
+in all few-nucleon system inversions, see Section [[#rgm|"RGM ... "]].
+
+In Ref. [[#npa677|(Cooper, Kukulin, Mackintosh, and Pomerantsev, 2000)]], which introduced coupled-channel IP inversion for
+the scattering of spin-1 projectiles leading to a \(T_{\rm R}\) tensor
+interaction, data-to-potential inversion was carried out fitting
+multiple energy data including angular distributions, vector
+analyzing powers and the three tensor analyzing powers for deuterons
+scattering from \(^4\)He. The energy range was from 8 to 13 MeV for 6
+discrete energies; 4000 data were fitted with a potential that
+included parity-dependent central and tensor terms. A subsequent
+study [[#npa723|(Cooper and Mackintosh, 2003)]] fitted a wider range of energies, including the
+three D-state resonances. Strong, complex parity-dependent \(T_{\rm R}\) tensor interactions were revealed.
+
+Direct data-to-\(V\) inversion of data covering a
+substantial range of energies, leading to a \(T_{\rm R}\) tensor interaction,
+with all components parity-dependent  (where required by the data) and
+energy dependent, represents the most complete implementation of
+the IP inversion procedure.
+
+=== Determination of potentials from theory === <span id="theory"></span>
+The inversion of S-matrices calculated from a theory is not subject to
+the problems that may arise, e.g. from noise and experimental
+uncertainties, when the S-matrix determined from scattering data is
+inverted. Applications of the inversion of calculated S-matrices
+include: (i) determining in a
+natural and efficient way, the local potential that is S-matrix equivalent
+to non-local or \(l\)-dependent potentials; (ii) deriving potentials
+that represent the scattering for those theories
+(see e.g. Section [[#rgm|"RGM ... "]]  and Section [[#kmt|"Potential representation of KMT ..."]]) that calculate
+scattering directly without the intermediary of potentials; (iii)
+providing arguably the best method of calculating the dynamic
+polarization potential (DPP) due to the coupling of inelastic or
+reaction channels to the elastic channel.
+
+==== '''''Dynamic polarization potentials (DPP) by CC-plus-inversion''''' ==== <span id="dpp"></span>
+The contribution of inelastic processes to nucleus-nucleus
+interactions is represented by the dynamic polarization
+potential (DPP) [[#brandan|(Brandan and Satchler, 1997)]] [[#satchler|(Satchler, 1983)]] the non-local and
+\(l\)-dependent form of which (for inelastic scattering, at
+least) was derived by Feshbach [[#feshbach|(Feshbach, 1958)]]. This has been
+calculated with various approximations, see for example
+Refs. [[#CS77|(Coulter and Satchler, 1977)]], [[#rawit87|(Rawitscher, 1987)]], and leads to a highly non-local and
+\(l\)-dependent expression. Moreover, the inclusion of coupling
+to transfer channels with full finite range coupling and the
+inclusion of non-orthogonality terms has never been achieved in
+such calculations. Finally, the results are not easily related
+to phenomenology since it is necessary to establish local and
+\(l\)-independent equivalent potentials from such calculations and
+this requires the calculation of \(S_{lj}\) from non-local and
+\(l\)-dependent potentials.
+
+There is an alternative procedure for calculating DPPs that can
+handle reaction channels, coupling of all orders and (in principle)
+exchange processes: `coupled channel plus inversion'. In
+this method, a potential is first found by inverting the elastic channel S-matrix
+from a coupled channel calculation. When the bare 
+potential of the CC calculation is subtracted from this inverted
+potential, the resulting  difference potential is a local
+and \(l\)-independent representation of the DPP arising from the channel 
+coupling. A full discussion of this procedure, its advantages and limitations, 
+and a comparison with other methods, is given in [[#prc81|(Mackintosh and Keeley, 2010)]].
+The method used in earlier attempts to extract the contribution
+of channel coupling to the optical potential (see [[#npa164|(Mackintosh, 1971)]]
+and references cited there) was to refit the CC angular distributions,
+but this is subject to the many limitations of optical model fitting.
+
+Many processes that contribute to the DPP can be studied with
+CC-plus-inversion: coupling to inelastic channels, reaction
+channels, particle or cluster exchange and projectile breakup.
+IP inversion was introduced in a study [[#mk82|(Mackintosh and Kobos, 1982)]] of the
+contribution of projectile breakup to the \(^6\)Li-nucleus
+interaction. Many other studies of the DPP due to breakup of
+\(^6\)Li have been made; [[#impl86|(Ioannides and Mackintosh, 1986)]] described generic
+properties of the DPP that were common to the breakup of
+deuterons and \(^6\)Li. A recent paper on \(^6\)Li breakup,
+Ref. [[#pangm|(Pang and Mackintosh, 2011)]] which has many references, compared DPPs
+derived using \(S\)-matrix inversion and those from an
+\(l\)-weighted TELP, see Section [[#alt|"Fixed-l methods"]], and found marked
+differences. The DPP due to the breakup of the halo nucleus
+\(^6\)He has also been studied [[#prc70|(Mackintosh and Keeley, 2004)]], [[#prc71|(Keeley and Mackintosh, 2005)]], [[#prc79|(Mackintosh and Keeley, 2009)]]: both the
+real and imaginary parts have remarkably long tails
+attributable to Coulomb breakup. The tail on the imaginary part
+is absorptive for \(r\ge 13\) fm but emissive for smaller \(r\);
+the real part is attractive at large radii, but with a sharp
+change to repulsion at about 15 fm. Potentials are presented
+out to 60 fm. In Ref. [[#npa834|(Keeley, Mackintosh, and Beck, 2010)]] DPPs are compared for the
+breakup of \(^6\)Li, \(^7\)Be and \(^8\)B scattering from \(^{58}\)Ni.
+Breakup in which the Coulomb interaction plays a much smaller
+role was evaluated for protons scattering from \(^6\)He in [[#prc67|(Mackintosh and Rusek, 2003)]].
+
+A stimulus to the development of IP inversion was the
+discovery [[#npa209|(Mackintosh, 1973b)]], [[#npa230|(Mackintosh, 1974)]], [[#plb44|(Mackintosh, 1973a)]], [[#plb62|(Mackintosh and Kobos, 1976)]] that the coupling to deuteron
+channels appeared to have a large effect on proton scattering. This
+raised the question of what contribution this coupling makes to the
+nucleon OMP. An early application [[#plb178|(Mackintosh, Ioannides, and Thompson, 1986)]]
+of spin-\(\frac{1}{2}\) [[#npa467|(Ioannides and Mackintosh, 1987)]] IP inversion presented the effects of finite
+range p\(\Leftrightarrow \)d coupling  on the real and imaginary, central
+and spin-orbit terms of the p + \(^{40}\)Ca OMP at 30.3 MeV. The effect
+of finite-range coupling (not included in the earlier work) on the DPP
+was shown and the individual and total contributions of lumped
+\(\frac{5}{2}\)+, \(\frac{1}{2}\)+ and \(\frac{3}{2}\)+ pickup states was presented.
+Later studies of the contribution to the proton OMP of
+p\(\Leftrightarrow \)d coupling, including non-orthogonality terms
+previously omitted, are referenced in [[#prc81|(Mackintosh and Keeley, 2010)]]; these include
+cases of proton scattering from halo nuclei, most recently [[#prc83a|(Keeley and Mackintosh, 2011)]], [[#prc83b|(Mackintosh and Keeley, 2011)]].
+
+In Ref. [[#mcinp472|(Ioannides, Mackintosh, and Cooper, 1987)]] it was found that coupling to mass-three
+channels had a major effect on deuteron elastic scattering; inversion
+revealed large repulsive DPPs. Subsequent developments of CRC codes
+permit the inclusion of non-orthogonality corrections and finite range
+interactions, not included in Ref. [[#mcinp472|(Ioannides, Mackintosh, and Cooper, 1987)]], and, at the same
+time, spin-1 inversion leading to the \(T_{\rm R}\) had been developed.
+These advances were exploited in Ref. [[#prc77|(Keeley and Mackintosh, 2008)]] which determined
+the real and imaginary, central, spin-orbit and tensor DPPs generated
+by coupling to mass-3 pickup channels for 52 MeV deuterons scattering from
+\(^{40}\)Ca. The volume integral of the real, central DPP is much smaller than
+before [[#mcinp472|(Ioannides, Mackintosh, and Cooper, 1987)]], but the magnitude point-by-point is not small,
+reflecting the wavy character of both real and imaginary components.
+This is indicative of \(l\)-dependence, Sect. [[#ldep|"Inverting \(S_{lj}\) ..."]], and could not
+have been picked up by refitting the elastic scattering angular distributions
+from CC calculations, as in [[#npa164|(Mackintosh, 1971)]].
+
+'''J-weighted inversion.''' Inversion has not been developed for spin \(>1\)
+and Ref. [[#prc77|(Keeley and Mackintosh, 2008)]] introduced and tested a means of achieving
+inversion leading to a meaningful central potential for projectiles
+with large spin. The idea is to define a J-weighted S-matrix:
+
+\begin{equation} \bar{S}_l = \frac{\sum_J(2J+1)
+S^J_{ll}}{\sum_J(2J+1)} \label{sbar} 
+\end{equation}
+
+that could be inverted in the usual way. It was found that for the spin-1
+case studied in Ref. [[#prc77|(Keeley and Mackintosh, 2008)]], the imaginary part of the J-weighted DPP
+was close to the imaginary part of the central DPP from the complete inversion.
+The real part was qualitatively reproduced. The J-weighted procedure was later
+applied to the breakup of \(^6\)Li, \(^7\)Be and \(^8\)B scattering from \(^{58}\)Ni
+mentioned above, Ref. [[#npa834|(Keeley, Mackintosh, and Beck, 2010)]].
+
+==== '''''RGM, GCM and other few-body cases; exchange contributions''''' ==== <span id="rgm"></span>
+Inversion can play a particular role in supporting our
+understanding of the scattering of few-nucleon systems. Even a
+scattering system as simple as a nucleon plus \(^4\)He becomes very
+complicated if all reaction channels, realistic NN interactions
+and a full account of exchange processes are to be included. At
+least until recently, the standard methods of calculating
+scattering observables would be the application of resonating
+group methods (RGM) or generator coordinate methods
+(GCM) [[#wildertang|(Wildermuth and Tang, 1977)]], [[#slyv|(Suzuki, Lovas, Yabana, and Varga, 2003)]]. Even for systems of 4 or 5
+nucleons, greatly simplified nucleon-nucleon interactions,
+generally omitting tensor terms, have been employed. How are such
+theories to be tested in view of the inevitably approximate
+fits to data? Inversion provides a partial solution. In
+Section [[#rmat|"Inverting S-matrices from R-matrix ..."]] we described the inversion of S-matrices
+that had been fitted to experimental observables and noted that
+definite qualitative features of the potentials emerged, e.g.
+parity-dependent potentials with specific differences between
+the strength and range of the even-parity and odd-parity terms.
+Such features are a consequence of the various exchange terms
+that are precisely those aspects of the scattering process that
+RGM and GCM calculations treat correctly. The inversions to be described
+support very well the general conclusions of RGM and GCM
+calculations. In particular, it becomes possible to study the
+contributions of the many different exchange processes, apart
+from knock-on exchange (c.f. Section [[#ldep|"Inverting \(S_{lj}\) ..."]]), that are
+included in RGM-GCM calculations, including those that are
+responsible for parity dependence. LeMere et al.,
+[[#flemere|(LeMere, Studeba, Horiuchi, and Tang, 1979)]], [[#flemere1|(LeMere, Fujiwara, Tang, and Liu, 1982)]] discussed in qualitative terms the
+nature of the contributions specific exchange terms would make.
+Moreover, Baye [[#baye|(Baye, 1986)]] has made predictions concerning the
+way the effect of exchange processes, including those leading
+to parity dependence, depends upon the masses of the
+interacting nuclei. It is important to check such things,
+particularly since, as we have already seen,  parity dependence
+is substantial for neutrons or protons scattering on \(^4\)He
+and apparently important for p + \(^{16}\)O. Is it still
+important for n + \(^{40}\)Ca? Baye's work would suggest not, but
+we need to know since its presence or absence would make a
+difference in precise checks of folding model theory for n +
+\(^{40}\)Ca.
+
+The p + \(^4\)He case is of particular interest for two reasons:
+it is less intractable than most, and clear parity
+dependence has been found from the analysis of experimental data,
+as reported in Section [[#rmat|"Inverting S-matrices from R-matrix ..."]].
+RGM calculations of \(S_{lj}\) for p + \(^4\)He scattering, in some of
+which d + \(^3\)He configurations were included, were inverted
+using mixed case inversion. The calculations were below
+threshold so the potentials were real. The inversion
+confirmed the key result from the inversion of empirical R-matrix
+phase shifts, that the potential shows strong parity dependence
+such that the odd-parity potential is of considerably greater
+range and volume integral than the even-parity term.
+More elaborate p + \(^4\)He RGM calculations extending
+above the inelastic threshold  with coupling to the d + \(^3\)He
+channels were presented in Ref. [[#npa626|(Cooper, 1997b)]]. The contribution of
+the breakup of the deuteron in the d + \(^3\)He channels was studied.
+It was found that the reaction channels increased the Majorana term
+in the proton potential. In this work, the contribution of the
+p + \(^4\)He channel to the d + \(^3\)He interaction was determined
+for \(S= \frac{1}{2}\) and \(S = \frac{3}{2}\) channel spins.
+
+A challenge for energy-dependent IP inversion was the
+inversion [[#npa742|(Mackintosh, 2004)]] of  \(S_{lj}\) from 0 to 25 MeV for
+p + \(^6\)He, calculated [[#pdes|\({}^{\fnlab{3}}\)]] using RGM. No reaction channels
+were included, but parity dependence was allowed for in the inversion.
+Spin-orbit terms were also included. Two specific questions were posed: (i)
+is the energy dependence of the real, central Wigner term consistent
+with the energy dependence of the global optical potential? and,
+(ii) is there a Majorana term that is less than that for p + \(^4\)He
+in a way that is consistent with the predictions of Baye [[#baye|(Baye, 1986)]]?
+Inversion yielded a single parity-dependent potential with an energy-dependent form
+that fitted \(S_{lj}(E)\) over essentially the whole energy range, and
+verified both points (i) and (ii). Point (i) is interesting since
+it shows that the global OM energy dependence extends down to mass 6. Since
+there were no reaction channels in the RGM, it suggests that, as widely
+assumed but sometimes doubted, the bulk of the energy dependence of the
+nucleon-nucleus interaction is, indeed, a product of knock-on exchange.
+
+In Ref. [[#npa592|(Cooper and Mackintosh, 1995b)]], RGM S-matrices for the following cases
+were inverted and the potentials evaluated: p + \(\alpha\), n +
+\(\alpha\), p + \(^3\)He, n + \(^3\)H, n + \(^6\)Li, n + \(^{16}\)O and n
++ \(^{40}\)Ca. For the cases where the channel spin exceeded \(\frac{1}{2}\),
+potentials (without spin-orbit components) were determined
+separately for each value of the channel spin. The Majorana
+terms were generally large, and in cases where there were two
+values of channel spin the Majorana term was quite different
+for each value, usually in a way for which plausible physical
+reasons exist, in line with what had been
+suggested [[#flemere1|(LeMere, Fujiwara, Tang, and Liu, 1982)]]. This work verified the parity
+dependence of the p + \(^{16}\)O interaction, and also found very
+little parity dependence for n + \(^{40}\)Ca, as long as the
+\(l=0\) partial wave was excluded. Apart from this last proviso,
+this is in close accord with the predictions of
+Baye [[#baye|(Baye, 1986)]].
+
+The contributions, together and separately, of specific
+exchange terms for \(^4\)He + \(^{16}\)O, \(^3\)He + \(^4\)He and \(^3\)H
++ \(^4\)He, were studied by inversion in Ref. [[#npa589|(Mackintosh and Cooper, 1995)]]. Of
+the various conclusions that were drawn, we mention just one:
+when a parity-''in''dependent purely phenomenological
+imaginary
+potential is included in the RGM calculation, in order to
+enable a more reasonable comparison with experiment, the
+imaginary part of the inverted potential is parity dependent.
+This might be due to the fact that the real potentials for each
+parity had differing degrees of non-locality and hence
+differing Perey effects. Perey effects are discussed in
+Section [[#ldep|"Inverting \(S_{lj}\) ..."]] below where the effect of non-locality on
+the inverted imaginary potential is noted.
+
+S-matrices, \(S_l\), from RGM calculations [[#wada|(Wada and Horiuchi, 1988)]] for
+\(^{16}\)O + \(^{16}\)O elastic scattering, for seven energies from
+30 MeV to 500 MeV, were inverted [[#npa562 |(Ait-Tahar, Mackintosh, Cooper and Wada, 1993)]] using IP
+inversion. Since the direct (non-exchange) potential was fixed,
+this provided an energy-dependent local equivalent of the
+interaction generated by the exchange term. [[#wada|(Wada and Horiuchi, 1988)]] had determined \(V(r)\) from the RGM
+\(S_l\) using \(l\)-weighted WKB inversion, so the IP inversions
+constituted a test of \(l\)-weighted WKB inversion; this appeared
+to work quite well for energies of 150 to 300 MeV, but was not
+accurate at the lower energies studied, 30 - 59 MeV. At 150 MeV
+and below, the exchange terms are quite strongly repulsive at
+the nuclear surface but attractive at the nuclear centre. These
+effects are much smaller at the higher energies, there being no
+surface repulsion at 500 MeV.
+
+==== '''''Potential representation of KMT and comparable theories''''' ==== <span id="kmt"></span>
+Other theoretical formulations of nuclear scattering also produce an
+S-matrix directly, without the intermediate stage of generating
+a potential. Such methods do not as yet give perfect fits to
+observables, so it is of interest to compare the local
+potential that would reproduce the \(S_{lj}\) of the formalism
+with the well-established phenomenological OMP. An example of
+such a theory is that due to Kerman, McManus and Thaler [[#kmtREF|(Kerman, McManus, and Thaler, 1959)]],
+KMT. More recent developments of KMT theory have included
+multiple scattering terms and Pauli blocking effects. In
+Ref. [[#prc49|(Crespo, Johnson, Tostevin, Mackintosh, and Cooper, 1994)]] first and second order KMT potentials for
+nucleon-\(^{16}\)O scattering are calculated at 100 and 200 MeV
+by applying IP inversion to the corresponding KMT S-matrix. The
+volume integrals and rms radii of the four components of the
+inverted potentials are given, facilitating a comparison with
+established global phenomenology as well as with the results of
+alternative theories based on local density approximation
+nuclear matter theory. Ref. [[#prc49|(Crespo, Johnson, Tostevin, Mackintosh, and Cooper, 1994)]] gives references to
+earlier KMT calculations by the first three authors and others.
+
+==== '''''Inverting \(S_{lj}\) from non-local and explicitly \(l\)-dependent potentials'''''====
+<span id="ldep"></span> '''Non-locality:''' IP inversion, whether
+energy dependent or not, is a convenient means of determining
+the local equivalent of a non-local potential. The non-locality
+in the nucleon-nucleus interaction that is due to inelastic
+processes is not well established, but the non-locality due to
+knock-on exchange (Fock term) is well known, and is the major
+source of the energy dependence of the local OMP. The energy
+independent Perey-Buck [[#pb|(Perey and Buck, 1962)]] non-local potential, which
+fits nucleon elastic scattering over a wide energy range, is
+thought to represent the exchange non-locality in a simple
+parameterized way. If the \(S_{lj}\) for a non-local potential
+can be calculated (this is straightforward), then IP inversion
+immediately yields the local-equivalent potential. If
+\(S_{lj}(E)\) is calculated over a wide range of energies, then
+energy-dependent IP inversion immediately yields the energy
+dependence of the local equivalent potential. This has been
+done [[#jpg23|(Mackintosh and Cooper, 1997)]] for the Perey-Buck potential, leading to a
+calculated energy dependence that well matches the energy
+dependence of the empirical OMP. IP inversion was also applied to
+\(S_{lj}\) that had been calculated from a potential in which the real part was
+of Perey-Buck non-local form but in which the imaginary part
+was local. The resulting local potential had an imaginary term
+that was reduced compared to that included with the non-local
+real potential; the reduction factor was just the
+Perey [[#perey|(Perey, 1963)]] reduction factor of the wave function within
+the nucleus that is due to the non-locality of the real
+potential.
+
+The  S-matrix for a microscopic non-local calculation of neutron-\(^{16}\)O
+scattering was inverted in [[#prc49rawit|(Rawitscher, Lukaszek, Mackintosh, and Cooper, 1994)]]. It was found that the
+damping of the wave function within the nucleus, following from an exact
+microscopic treatment of exchange, matched very closely the damping
+associated with the phenomenological Perey-Buck potential: the original
+Perey effect [[#perey|(Perey, 1963)]]. This leaves surprisingly little room for
+damping from reaction and inelastic processes suggesting, maybe
+in line with Austern's picture [[#austern|(Austern, 1965)]], that the non-locality arising
+from channel coupling redistributes flux, but this occurs without a
+global reduction in the magnitude of the wave function.
+
+'''\(l\)-dependence:''' IP inversion also provides a means of finding
+the \(l\)-independent equivalent to an explicitly \(l\)-dependent potential; this must
+exist. Parity dependence is not the only form of \(l\)-dependence
+that has been proposed, on various grounds, as a property of
+phenomenological OMPs (the Feshbach theoretical potential is
+\(l\)-dependent and also see Refs. [[#pl68b|(Mackintosh and Cordero, 1977)]], [[#km79|(Kobos and Mackintosh, 1979)]], [[#km81|(Kobos and Mackintosh, 1981)]]). As we
+have emphasized, the S-matrix \(S_l\) that is calculated from an
+\(l\)-dependent potential can be inverted to yield an
+\(l\)-independent equivalent. There is a motivation for doing so:
+if model-independent OM phenomenology produced a local potential
+of a form that was recognizably equivalent to an \(l\)-dependent
+potential, that might be regarded as evidence that there is
+`really' \(l\)-dependence of that form. As an example, in
+Ref. [[#npa542 |(Ait-Tahar, Cooper, and Mackintosh, 1982)]], \(S_l\) from \(l\)-dependent potentials that had
+been fitted to \(^{16}\)O + \(^{16}\)O scattering for energies from
+30 MeV to 150 MeV were inverted. The real and imaginary
+\(l\)-dependencies were of quite different forms according to
+quite different physical motivations. The inverted potentials
+varied with energy in a systematic way. However, the imaginary
+part in particular was quite unlike any found with standard
+optical model phenomenology, casting some doubt on the
+particular \(l\)-dependence of the imaginary potential introduced
+by Chatwin et al. [[#chatwin|(Chatwin, Eck, Robson, and Richter, 1970)]].
+
+In Ref. [[#prc76|(Mackintosh and Keeley, 2007)]], local and \(l\)-independent DPPs arising from
+pickup coupling were found that had a significant emissive region
+at the nuclear centre. The possibility that this points to an
+\(l\)-dependent underlying DPP is supported by earlier [[#npa476|(Mackintosh, Cooper, and Ioannides, 1988)]]
+model calculations. In these model calculations, \(S_l\) calculated
+for an explicitly \(l\)-dependent local potential were inverted leading
+to an imaginary term with a strong emissive region at the nuclear centre.
+Note that such an emissive region does not imply unitarity breaking:
+an \(l\)-dependent potential can be devised for which \(|S_l|\le 1\)
+for all \(l\), and for which the \(l\)-independent equivalent potential
+nevertheless has local emissive regions. Note that the emissive region
+reported in [[#prc76|(Mackintosh and Keeley, 2007)]] was in the DPP, not the full potential.
+
+In Section [[#rmat|"Inverting S-matrices from R-matrix ..."]], it was reported that nucleon-\(^4\)He scattering
+presented the following alternative: the potential exhibited either
+''waviness'' or ''parity dependence''. RGM calculations
+clearly imply a preference for parity dependence. Exchange
+processes that occur with much heavier
+scattering pairs of nuclei are also believed to lead to
+parity
+dependence. Michel and Reidemeister [[#zp333|(Michel, and Reidemeister, 1989)]] presented
+strong evidence that the \(^4\)He - \(^{20}\)Ne interaction at
+54.1
+MeV contained a Majorana (i.e. \( (-1)^l\)) term. Cooper and
+Mackintosh [[#zp337|(Cooper and Mackintosh, 1990b)]] applied IP inversion to the \(S_l\)
+derived from the potential of Ref. [[#zp333|(Michel, and Reidemeister, 1989)]] and found a
+parity-independent potential giving the same \(S_l\). It had
+a substantial oscillatory feature, suggesting that the
+`waviness or parity-dependence' alternative is a general
+feature.
+In this case, a quite small Majorana term led to quite a
+considerably wavy \(l\)-independent equivalent.
+This is not an argument against parity dependence, but,
+apart
+from showing the power of IP inversion, it also suggests
+that
+wavy potentials found in model independent OM fitting should
+be
+considered seriously as a clue to underlying parity
+dependence.
+Therefore, seeking perfect fits to elastic scattering data,
+even when wavy potentials result, should not be dismissed as
+`fitting elephants' (see page 223 of Ref. [[#brandan|(Brandan and Satchler, 1997)]]);
+all
+the information content of the experimental elastic
+scattering
+data can be given meaning  --- that is surely desirable.
+
+== Summary and outlook ==
+For a wide range of energies and projectile-target
+combinations, \(S\to V\) inversion, and also observable \(\to V\) inversion, are
+straightforward, and would be routine if the possible
+applications
+were more widely appreciated. This review has concentrated
+on giving
+some account of the information concerning nuclear
+interactions that
+has been obtained, and left to other reviews the task of an
+exposition of the mathematical basis of inverse scattering
+and the
+attendant formal problems.
+
+We note here some present limitations to the application of
+inversion,
+with the hope that others might rise to the challenge of
+solving them:
+
+'''Limitation 1: Spin.''' At present successful inversions
+are
+routine for the following cases: spin-zero on spin-zero,
+spin-\(\frac{1}{2}\)
+on spin zero; spin-1 on spin-zero. Spin-1 on spin-zero is
+currently
+limited to determining the \(T_{\rm R}\) interaction, the best
+established tensor interaction. This limitation on spin gets
+in the
+way of desired calculations mostly for the inversion of
+S-matrix
+elements from theory rather than for S-matrices extracted
+from
+experiments. For example, the calculation of the DPP for
+\(^7\)Li or
+\(^9\)Be breakup cannot exploit the full S-matrix from a CC
+calculation in which the spin of the projectile was treated
+properly, even for a spin-zero target. The multiplicity of
+possible
+tensor forms is discouraging, to say the least. However, a
+suitable
+weighted S-matrix, such as that defined in Eqn. \eqref{sbar},
+can
+determine at least the central potential implicit in the
+S-matrix
+output from a coupled channel calculation with particles of
+spin \(> \frac{1}{2}\) in the elastic channel. This approach was used
+for
+deuterons in Ref. [[#prc77|(Keeley and Mackintosh, 2008)]] and for \(^6\)Li (1\(^+\)), \(^7\)Be\((\frac{3}{2}\)
+\(^-\))and \(^8\)B (2\(^+\)) in Ref. [[#npa834|(Keeley, Mackintosh, and Beck, 2010)]], but no
+spin-orbit potentials could be extracted. 
+
+Useful inversions can be performed in cases where both nuclei
+have spin: in Ref. [[#npa592|(Cooper and Mackintosh, 1995b)]] separate potentials
+(without
+spin-orbit interaction) were derived for each of the two
+values of
+channel-spin for p + \(^3\)He and n + \(^6\)Li scattering (in
+both
+cases, the Majorana term was very different for each value
+of
+channel spin.) However, full inversion for higher spin
+remains
+a challenge.
+
+'''Limitation 2: Coupled channel inversion.''' The full and
+practical solution to the problem
+
+\begin{equation} S^{J\pi}_{\alpha \alpha'} \to V_{\alpha
+\alpha'}(r)
+\label{ccinv}
+\end{equation}
+
+remains elusive, though there
+have been
+proposed extensions of the NS method. The one fully
+successful
+coupled channel inversion procedure is the IP extension
+described
+above leading to the non-diagonal \(T_{\rm R}\) interaction
+for spin-1
+projectiles. This suggests that further extensions are
+possible,
+although the profusion of possible non-diagonal potentials
+is
+challenging. Coupled channel inversion might make it
+possible to
+answer questions such as: how do coupled reaction
+channels [[#npa209|(Mackintosh, 1973b)]]
+modify the deformation parameters that emerge in the
+analysis of inelastic
+scattering from deformed nuclei?
+
+Finally, a personal viewpoint: understanding the
+nucleon-nucleus
+interaction potential is of fundamental importance in
+nuclear physics.
+Much progress has been made in achieving a unified
+perspective
+for positive and negative energies. Nevertheless, some form
+of local density
+approximation is implicit in most studies and the
+extracted potentials are local and \(l\)-independent. The
+non-locality
+due to knock-on exchange is included in an approximate way,
+but the role
+of other forms of non-locality, which are known to be
+present, is obscure
+at best. Moreover, there is little understanding of how the
+interaction 
+depends upon the particular last-occupied orbitals or
+collectivity of 
+individual nuclei. Coupled channel-plus-inversion offers
+scope for
+understanding the processes which occur when a nucleon, and
+particles
+in channels coupled to the nucleon channels, interact with
+the curved nuclear
+surface, with its density gradients.
+
+== Footnotes ==
+\(\fnlab{1}\). <span id="footnote1"></span>
+We do not consider wave packets nor do we consider the justification for the stationary state treatment of scattering.
+
+\(\fnlab{2}\). <span id="footnote2"></span>
+When spin-orbit interactions are considered, we add relevant labels, e.g. \(S_{lj}\).
+
+\(\fnlab{3}\). <span id="pdes">P. Descouvement, private communication.</span>
+
+==References ==
+* {{bibitem article 4|label=npa562|[http://dx.doi.org/10.1016/0375-9474(93)90034-U Energy dependence of a local equivalent potential for RGM phase shifts for \({}^{16}O-{}^{16}O\).]|Nucl. Phys. A|562|1993|101|Ait-Tahar|S|Mackintosh|RS|Cooper|SG|Wada|T}}
+* {{bibitem article 3|label=npa542|[http://dx.doi.org/10.1016/0375-9474(92)90108-V An l-independent representation of a deep l-dependent \({}^{16}O+{}^{16}O\) potential.]|Nucl. Phys. A|542|1982|499|Ait-Tahar|S|Cooper|SG|Mackintosh|RS}}
+* {{bibitem article etal|label=allen|[http://dx.doi.org/10.1016/0370-2693(93)91702-O An optical potential from inversion of the 350 MeV \({}^{16}O-{}^{16}O\) scattering data.]|Phys. Lett. B|298|1993|36|Allen|LJ}}
+* {{bibitem article 4|label=allen1|[http://dx.doi.org/10.1103/PhysRevC.41.2021 \({}^{12}C-{}^{12}C\) potential by inversion.]|Phys. Rev. C|41|1990|2021|Allen|LJ|Amos|K|Steward|C|Fiedeldey|H}}
+* {{bibitem article 4|label=allen2|[http://dx.doi.org/10.1103/PhysRevC.44.1606 Heavy-ion potentials derived from strong-absorption-model parametrizations of the scattering function.]|Phys. Rev. C|44|1991|1606|Allen|LJ|Fiedeldey|H|Sofianos|SA|Amos|K|Steward|C}}
+* {{bibitem article 1|label=austern|[http://dx.doi.org/10.1103/PhysRev.137.B752 Wave Functions of Nonlocal Potentials: The Perey Effect.]|Phys. Rev.|137|1965|B752|Austern|N}}
+* {{bibitem book 0|label=balaton|Proc. Conf. `Inverse and algebraic quantum scattering Theory', Lake Balaton.|Springer Verlag|Berlin|1997|editors=Apagyi B editor.|series=Lecture Notes in Physics 488.|isbn=ISBN 3 540 663021-x.}}
+* {{bibitem article 1|label=baye|[http://dx.doi.org/10.1016/0375-9474(86)90429-X Parity dependence in heavy-ion scattering.]|Nucl. Phys. A|460|1986|581|Baye|D}}
+* {{bibitem article 2|label=bayeSparenger|[http://arxiv.org/pdf/1205.6239.pdf Inverse scattering with supersymmetric quantum mechanics.]|J. Phys. A: Math. Gen |37|2004|10223|Baye|D|Sparenberg|JM}}
+* {{bibitem article 3|label=bennett|[http://dx.doi.org/10.1103/PhysRevC.54.822 Effects of systematic errors in analyses of nuclear scattering data.]|Phys. Rev. C|54|1996|822|Bennett|MT|Steward|C|Amos|K|Allen|LJ}}
+* {{bibitem book 0|label=berlin|Proc. Conf. `Advanced methods in the evaluation of nuclear scattering data', Berlin|Springer Verlag|Berlin|1985|editors=Krappe HJ and Lipperheide R editors.|series=Lecture Notes in Physics 236.|isbn=ISBN 3 540 15990 8.}}
+* {{bibitem article 2|label=brandan|[http://dx.doi.org/10.1016/S0370-1573(96)00048-8 The interaction between light heavy-ions and what it tells us.]|Physics Reports|285|1997|143|Brandan|ME|Satchler|GR}}
+* {{bibitem book 2|label=chadan|Inverse Problems in Quantum Scattering Theory, Second Edition.|Springer|New York-Berlin|1989|Chardan|K|Sabatier|PC}}
+* {{bibitem article 3|label=chatwin|[http://dx.doi.org/10.1103/PhysRevC.1.795 Extension of the Optical Model and Its Application to the Elastic Scattering of \({}^{16}O\) by \({}^{16}O\) Nuclei.]|Phys. Rev. C|1|1970|795|Chatwin|RA|Eck|JS|Robson|D|Richter|A}}
+* {{bibitem article 1|label=prc50|[http://dx.doi.org/10.1103/PhysRevC.50.359 Potentials by inversion of \({}^3He+\alpha\) phase shifts and bound state energies in \({}^7Be\).]|Phys. Rev. C|50|1994|359|Cooper|SG}}
+* {{bibitem article 1|label=npa618|letter=a|[http://dx.doi.org/10.1016/S0375-9474(97)00055-9 Energy-dependent inversion of \(p+{}^{16}O\) scattering data.]|Nucl. Phys. A|618|1997|87|Cooper|SG}}
+* {{bibitem article 1|label=npa626|letter=b|[http://dx.doi.org/10.1016/S0375-9474(97)81560-6 Antisymmetry and channel coupling contributions to the absorption for \(p+\alpha / d+{}^3He\).]|Nucl. Phys. A|626|1997|715|Cooper|SG}}
+* {{bibitem article 1|label=imago|Notes for Imago users|Open University report| |1999| |Cooper|SG}} Copies can be supplied by R.S. Mackintosh.
+* {{bibitem article 4|label=npa677|[http://dx.doi.org/10.1016/S0375-9474(00)00309-2 An inversion procedure for coupled-channel scattering: determining the deuteron-nucleus tensor interaction.]|Nucl. Phys. A|677|2000|187|Cooper|SG|Kukulin|VI|Mackintosh|RS|Pomerantsev|VN}}
+* {{bibitem article 2|label=prc40|[http://dx.doi.org/10.1103/PhysRevC.40.502 \(p-{}^4He\) scattering: Inversion of phase shifts at 64.9 MeV.]|Phys. Rev. C|40|1989|502|Cooper|SG|Mackintosh|RS}}
+* {{bibitem article 2|label=npa517|letter=a|[http://dx.doi.org/10.1016/0375-9474(90)90036-L S-Matrix to potential inversion of low-energy \(\alpha-{}^{12}C\) phase shifts.]|Nucl. Phys. A|517|1990|285|Cooper|SG|Mackintosh|RS}}
+* {{bibitem article 2|label=zp337|letter=b|[http://dx.doi.org/10.1007/BF01294970 An l-independent representation of a Majorana potential.]|Z. Phys. A.|337|1990|357|Cooper|SG|Mackintosh|RS}}
+* {{bibitem article 2|label=npa576|[http://dx.doi.org/10.1016/0375-9474(94)90261-5 \({}^{16}O + {}^{16}O\) elastic scattering at 350 MeV studied by inversion.]|Nucl. Phys. A|576|1994|308|Cooper|SG|Mackintosh|RS}}
+* {{bibitem article 2|label=npa582|letter=a|[http://dx.doi.org/10.1016/0375-9474(94)00477-5 \({}^{11}Li+{}^{28}Si\) and \({}^{11}Li+{}^{12}C\) elastic scattering studied by inversion.]|Nucl. Phys. A|582|1995|283|Cooper|SG|Mackintosh|RS}}
+* {{bibitem article 2|label=npa592|letter=b|[http://dx.doi.org/10.1016/0375-9474(95)00310-W Quantitative contribution of antisymmetry to the nucleon-nucleus potential.]|Nucl. Phys. A|592|1995|338|Cooper|SG|Mackintosh|RS}}
+* {{bibitem article 2|label=prc54|[http://dx.doi.org/10.1103/PhysRevC.54.3133 Energy dependent potentials determined by inversion: The \(p+\alpha\) potential up to 65 MeV.]|Phys. Rev. C|54|1996|3133|Cooper|SG|Mackintosh|RS}}
+* {{bibitem article 2|label=npa723|[http://dx.doi.org/10.1016/S0375-9474(03)01082-0 Data-to-potential inversion for tensor polarized deuterons scattered from \({}^4He\).]|Nucl. Phys. A|723|2003|45|Cooper|SG|Mackintosh|RS}}
+* {{bibitem article 4|label=prc50BIS|[http://dx.doi.org/10.1103/PhysRevC.50.1308 Local \({}^4p\) potentials from resonating-group method phase shifts.]|Phys. Rev. C|50|1994|1308|Cooper|SG|Mackintosh|RS|Csótó|A|Lovas|RG}} <!--- formerly prc50 --->
+* {{bibitem article 3|label=prc45|[http://dx.doi.org/10.1103/PhysRevC.45.770 Elastic scattering phenomenology by inversion: \({}^{16}O\) on \({}^{12}C\) at 608 MeV.]|Phys. Rev. C|45|1992|770|Cooper|SG|McEwan|MA|Mackintosh|RS}}
+* {{bibitem article 2|label=CS77|[http://dx.doi.org/10.1016/0375-9474(77)90099-9 Pick-up and inelastic scattering contributions to the proton optical potential.]|Nucl. Phys. A|293|1977|269|Coulter|CA|Satchler|GR}}
+* {{bibitem article 5|label=prc49|[http://dx.doi.org/10.1103/PhysRevC.49.1091 Equivalent local potentials to multiple scattering calculations of nucleon-nucleus scattering.]|Phys. Rev. C|49|1994|1091|Crespo|R|Johnson|RC|Tostevin|JA|Mackintosh|RS|Cooper|SG}}
+* {{bibitem article 2|label=SLW|[http://dx.doi.org/10.1088/0305-4616/13/2/005 Nucleus-nucleus potential from the scattering data by quasi-classical inversion.]|J. Phys. G|13|1987|149|Da Silveira|R|Leclerq-Willain|Ch}}
+* {{bibitem article 1|label=feshbach|[http://dx.doi.org/10.1016/0003-4916(58)90007-1 Unified theory of nuclear reactions.]|Ann. Phys.|5|1958|357|Feshbach|H}}&nbsp;&nbsp; {{bibitem article 0|[http://dx.doi.org/10.1016/0003-4916(62)90221-X A unified theory of nuclear reactions. II.]|Ann. Phys.|19|1962|287}}
+* {{bibitem article 2|label=fellis|[http://dx.doi.org/10.1103/PhysRevC.23.787 Coulomb and nuclear inelastic excitations and the optical potential for heavy ions]|Phys. Rev. C|23|1981|787|Franey|MA|Ellis|PJ}}
+* {{bibitem article 4|label=FL84|[http://dx.doi.org/10.1103/PhysRevC.30.434 Semiclassical and quantal inversion of nuclear scattering at fixed energy.]|Phys. Rev. C|30|1984|434|Fiedeldey|H|Lipperheide|R|Naidoo|K|Sofianos|SA}} 
+* {{bibitem book 4|label=recipies|Numerical Recipes: The Art of  Scientific Computing.|Cambridge University Press|Cambridge|1986|Press|WH|Flannery|BP|Teukolsky|SA|Vetterling|WT}}
+* {{bibitem article 3|label=flf|[http://dx.doi.org/10.1103/PhysRevLett.43.1147 Long-Range Heavy-Ion Potential Induced by Multiple Coulomb Excitation.]|Phys. Rev. Lett.|43|1979|1147|Fröbrich|P|Lipperheide|R|Fiedeldey|H}}
+* {{bibitem book 0|label=honnef|Int. Symp. on Quantum Inversion Theory and Application, Bad Honnef|Springer Verlag|Berlin|1994|series=Lecture Notes in Physics 427.|isbn=ISBN 3 540 57576 8.}}
+* {{bibitem article 4|label=hussein|[http://dx.doi.org/10.1103/PhysRevC.23.926 Phase-shift vs wave-function-equivalent polarization potentials.]|Phys. Rev. C|23|1981|926|Hussein|MS|Pato|MP|Canto|LF|Donangelo|R}}
+* {{bibitem article 2|label=imnp438|[http://dx.doi.org/10.1016/0375-9474(85)90380-X A method for S-matrix to potential inversion at fixed energy: (I). Method description and evaluation.]|Nucl. Phys. A|438|1985|354|Ioannides|AA|Mackintosh|RS}}
+* {{bibitem article 2|label=impl86|[http://dx.doi.org/10.1016/0370-2693(86)90632-5 Universal features of the breakup contribution to the composite particle optical potential.]|Physics Letters B|169|1986|113|Ioannides|AA|Mackintosh|RS}}
+* {{bibitem article 2|label=npa467|[http://dx.doi.org/10.1016/0375-9474(87)90541-0 S-Matrix to potential inversion at fixed energy: (II). Inclusion of spin ; CRC effects in proton scattering.]|Nucl. Phys. A|467|1987|482|Ioannides|AA|Mackintosh|RS}} <!-- double label imnp467 --->
+* {{bibitem article 2|label=mcinp472|[http://dx.doi.org/10.1016/0375-9474(87)90221-1 Do we understand deuteron scattering at all?: The polarization potential due to mass-three channels.]|Nucl. Phys. A|472|1987|85|Ioannides|A|Mackintosh|RS|Cooper|SG}}
+* {{bibitem article 2|label=prc71|[http://dx.doi.org/10.1103/PhysRevC.71.057601 Breakup dynamic polarization potential for \({}^6He+{}^{208}Pb\) at 27 MeV: Energy dependence and generic properties.]|Phys. Rev. C|71|2005|057601|Keeley|N|Mackintosh|RS}}
+* {{bibitem article 2|label=prc77|[http://dx.doi.org/10.1103/PhysRevC.77.054603 Pickup coupling effects in deuteron scattering: The case of \(d+{}^{40}Ca\).]|Phys. Rev. C|77|2008|054603|Keeley|N|Mackintosh|RS}}
+* {{bibitem article 2|label=prc83a|[http://dx.doi.org/10.1103/PhysRevC.83.044608 Dynamic polarization potential due to pickup coupling for proton scattering from \({}^6He\).]|Phys. Rev. C|83|2011|044608|Keeley|N|Mackintosh|RS}} 
+* {{bibitem article 3|label=npa834|[http://dx.doi.org/10.1016/j.nuclphysa.2010.01.148 Breakup Coupling Effects on Near-Barrier \({}^6Li\), \({}^7Be\) and \({}^8B + {}^{58}Ni\) Elastic Scattering Compared.]|Nucl. Phys. A|834|2010|792c|Keeley|N|Mackintosh|RS|Beck|C}}
+* {{bibitem article 3|label=kmtREF|[http://dx.doi.org/10.1016/0003-4916(59)90076-4 The scattering of fast nucleons from nuclei.]|Ann. Phys.|8|1959|551|Kerman|AK|McManus|H|Thaler|RM}} <!-- formerly kmt -->
+* {{bibitem article 2|label=km79|[http://dx.doi.org/10.1088/0305-4616/5/1/012 The phenomenology of proton elastic scattering and evidence for angular-momentum-dependent optical-model potentials.]|J. Phys. G|5|1979|97|Kobos|AM|Mackintosh|RS}}
+* {{bibitem article 2|label=km81|[http://th-www.if.uj.edu.pl/acta/vol12/abs/v12p1029.htm Further Application of Angular Momentum Dependent Potentials to Proton Elastic Scattering.]|Acta Physica Polonica B|12|1981|1029|Kobos|AM|Mackintosh|RS}}
+* {{bibitem article 1|label=kujawski|[http://dx.doi.org/10.1103/PhysRevC.6.709 Inverse Problem for Heavy-Ion Elastic Scattering and the Connection Between Parametrized Phase-Shift and Optical-Potential Models.]|Phys. Rev. C|6|1972|709|Kujawski|E}}&nbsp;&nbsp; {{bibitem article 0|[http://dx.doi.org/10.1103/PhysRevC.7.475 Erratum]|Phys. Rev. C|8|1973|100}}
+* {{bibitem article 2|label=kukmac|[http://dx.doi.org/10.1088/0954-3899/30/2/R01 The application of inversion to nuclear scattering.]|J. Phys. G|30|2004|R1|Kukulin|VI|Mackintosh|RS}}
+* {{bibitem book 2|label=kp88|Solution of inverse scattering problem with account of incompleteness and errors in input data.|Kalinin University|Kalinin|1988|Kukulin|VI|Pomerantsev|VN|editors=Gorbatov AM editor.|series=In: `Microscopic methods in theory of few-body systems', v.I, p. 104.}}
+* {{bibitem article 3|label=yadf| |Yad. Fiz.|59|1996|428|Kukulin|VI|Pomerantsev|VN|Zuev|SB}}&nbsp;&nbsp; {{bibitem article 0| |Phys. At. Nucl.|59|1996|403}}
+* {{bibitem article 4|label=lemere1|[http://dx.doi.org/10.1103/PhysRevC.26.1847 Detailed investigation of exchange effects in \({}^3He+\alpha\) and \(\alpha+{}^{16}O\) scattering.]|Phys. Rev. C|26|1982|1847|LeMere|A|Fujiwara|Y|Tang|YC|Liu|QKK}}
+* {{bibitem article 4|label=lemere|[http://dx.doi.org/10.1016/0375-9474(79)90201-X Antisymmetrization effects on the effective internuclear potential.]|Nucl. Phys. A|320|1979|449|LeMere|A|Studeba|DJ|Horiuchi|H|Tang|YC}}
+* {{bibitem article 2|label=lf|[http://dx.doi.org/10.1007/BF01434612 Inverse problem for potential scattering at fixed energy.]|Z. Phys.|A286|1978|45|Lipperheide|R|Fiedeldey|H}}&nbsp;&nbsp; {{bibitem article 0|[http://dx.doi.org/10.1007/BF01412467 Inverse problem for potential scattering at fixed energy. II.]|Z. Phys.|A301|1981|81}}
+* {{bibitem article 1|label=npa164|[http://dx.doi.org/10.1016/0375-9474(71)90223-5 On the collective contribution to the nuclear optical potential.]|Nucl. Phys. A|164|1971|398|Mackintosh|RS}}
+* {{bibitem article 1|label=plb44|letter=a|[http://dx.doi.org/10.1016/0370-2693(73)90327-4 Proton elastic scattering and coupling to pickup channels.]|Phys. Lett. B|44|1973|437|Mackintosh|RS}}
+* {{bibitem article 1|label=npa209|letter=b|[http://dx.doi.org/10.1016/0375-9474(73)90054-7 Transfer contribution to inelastic scattering: Pick-up channels and proton inelastic scattering from \({}^{24}Mg\).]|Nucl. Phys. A|209|1973|91|Mackintosh|RS}}
+* {{bibitem article 1|label=npa230|[http://dx.doi.org/10.1016/0375-9474(74)90302-9 The influence of strongly coupled pickup channels on proton elastic scattering.]|Nucl. Phys. A|230|1974|195|Mackintosh|RS}}
+* {{bibitem article 1|label=rsmnull|[http://dx.doi.org/10.1088/0305-4616/5/11/014 Proposed new approach to an empirical optical model.]|J. Phys. G|5|1979|1587|Mackintosh|RS}}
+* {{bibitem article 1|label=npa742|[http://dx.doi.org/10.1016/j.nuclphysa.2004.06.002 The \(p+{}^6He\) interaction from \(E_{c.m.}=0.5\) to \(25\) MeV.]|Nucl. Phys. A|742|2004|3|Mackintosh|RS}}
+* {{bibitem article 2|label=npa494|letter=a|[http://dx.doi.org/10.1016/0375-9474(89)90201-7 Studying the heavy-ion dynamic polarization potential.]|Nucl. Phys. A|494|1989|123|Mackintosh|RS|Cooper|SG}}
+* {{bibitem article 2|label=invprob|letter=b|[http://dx.doi.org/10.1088/0266-5611/5/5/004 The iterative-perturbative inversion procedure: estimating errors and establishing reliability.]|Inverse Problems|5|1989|707|Mackintosh|RS|Cooper|SG}}
+* {{bibitem article 2|label=cm91|[http://dx.doi.org/10.1103/PhysRevC.43.1001 Proton-\({}^4 He\) potential derived from phase shifts.]|Phys. Rev. C|43|1991|1001|Mackintosh|RS|Cooper|SG}}
+* {{bibitem article 2|label=npa589|[http://dx.doi.org/10.1016/0375-9474(95)00171-V Exchange contributions to nucleus-nucleus potentials deduced from RGM phase shifts using inversion.]|Nucl. Phys. A|589|1995|377|Mackintosh|RS|Cooper|SG}}
+* {{bibitem article 2|label=jpg23|[http://dx.doi.org/10.1088/0954-3899/23/5/009 The energy dependence of the nucleon - nucleus potential.]|J. Phys. G|23|1997|565|Mackintosh|RS|Cooper|SG}}
+* {{bibitem article 2|label=mcjpg24|[http://dx.doi.org/10.1088/0954-3899/24/8/039 Using inverse scattering methods to study inter-nucleus potentials.]|J. Phys. G|24|1998|1599|Mackintosh|RS|Cooper|SG}}
+* {{bibitem article 3|label=npa476|[http://dx.doi.org/10.1016/0375-9474(88)90485-X Apparent emissive effects in local optical potentials.]|Nucl. Phys. A|476|1988|287|Mackintosh|RS|Cooper|SG|Ioannides|AA}}
+* {{bibitem article 3|label=npa645|[http://dx.doi.org/10.1016/S0375-9474(98)00623-X Determination of \({}^6Li-{}^4He\) interaction from multi-energy scattering data.]|Nucl. Phys. A|645|1999|399|Mackintosh|RS|Cooper|SG|Kukulin|VI}}
+* {{bibitem article 2|label=pl68b|[http://dx.doi.org/10.1016/0370-2693(77)90272-6 Evidence for explicit angular momentum dependence of the proton optical model potential.]|Phys. Lett. B|68|1977|213|Mackintosh|RS|Cordero-L.|LA}}
+* {{bibitem article 2|label=prc70|[http://dx.doi.org/10.1103/PhysRevC.70.024604 Breakup dynamic polarization potential for \({}^6He+{}^{208}Pb\) at 27 MeV.]|Phys. Rev. C|70|2004|024604|Mackintosh|RS|Keeley|N}}
+* {{bibitem article 2|label=prc76|[http://dx.doi.org/10.1103/PhysRevC.76.024601 Strong pickup-channel coupling effects in proton scattering: The case of \(p+{}^{10}Be\).]|Phys. Rev. C|76|2007|024601|Mackintosh|RS|Keeley|N}}
+* {{bibitem article 2|label=prc79|[http://dx.doi.org/10.1103/PhysRevC.79.014611 \({}^6He\) breakup dynamic polarization potential reexamined]|Phys. Rev. C|79|2009|014611|Mackintosh|RS|Keeley|N}}
+* {{bibitem article 2|label=prc81|[http://dx.doi.org/10.1103/PhysRevC.81.034612 Strong coupling effects in proton scattering from \({}^8He\).]|Phys. Rev. C|81|2010|034612|Mackintosh|RS|Keeley|N}}
+* {{bibitem article 2|label=prc83b|[http://dx.doi.org/10.1103/PhysRevC.83.057601 Addendum to "Strong coupling effects in proton scattering from \({}^8He\)".]|Phys. Rev. C|83|2011|057601|Mackintosh|RS|Keeley|N}}
+* {{bibitem article 2|label=plb62|[http://dx.doi.org/10.1016/0370-2693(76)90484-6 The real and imaginary proton optical potentials: The importance of deuteron channels.]|Phys. Lett. B|62|1976|127|Mackintosh|RS|Kobos|AM}}
+* {{bibitem article 2|label=mackob79|[http://dx.doi.org/10.1088/0305-4616/5/3/006 The physical interpretation of angular momentum dependent optical potentials.]|J. Phys. G|5|1979|359|Mackintosh|RS|Kobos|AM}}
+* {{bibitem article 2|label=mk82|[http://dx.doi.org/10.1016/0370-2693(82)90983-2 Potential model representation of \({}^6 Li\) break-up through a simple inversion procedure.]|Phys. Lett.|116B|1982|95|Mackintosh|RS|Kobos|AM}}
+* {{bibitem article 3|label=plb178|[http://dx.doi.org/10.1016/0370-2693(86)90459-4 Finite-range coupled reaction channel calculation of pickup contribution to the proton optical-model potential.]|Phys. Lett. B|178|1986|1|Mackintosh|RS|Ioannides|AA|Thompson|IJ}}
+* {{bibitem article 2|label=prc67|[http://dx.doi.org/10.1103/PhysRevC.67.034607 Dynamic polarization potential for \({}^6He+p\) due to breakup.]|Phys. Rev. C|67|2003|034607|Mackintosh|RS|Rusek|K}}
+* {{bibitem article 3|label=npa552|[http://dx.doi.org/10.1016/0375-9474(93)90501-N Elastic-scattering phenomenology by inversion: (I). \({}^{12}C + {}^{12}C.]\) from 140 to 2400 MeV.]|Nucl. Phys. A|552|1993|401|McEwan|MA|Cooper|SG|Mackintosh|RS}}
+* {{bibitem article 3|label=mwb|[http://dx.doi.org/10.1103/PhysRev.117.1337 Analysis of Alpha-Particle Elastic Scattering Experiments.]|Phys. Rev.|117|1960|1337|McIntyre|JA|Wang|KH|Becker|LC}}
+* {{bibitem article 2|label=zp333|[http://dx.doi.org/10.1007/BF01299685 Evidence for a parity dependence of the \(\alpha+{}^{20}Ne\) interaction.]|Z. Phys. A.|333|1989|331|Michel|F|Reidemeister|G}}
+* {{bibitem article 2|label=ms|[http://link.aps.org/doi/10.1103/PhysRevLett.44.1299 Modification of the Newton Method for the Inverse-Scattering Problem at Fixed Energy.]|Phys. Rev. Lett.|44|1980|1299|Münchow|M|Scheid|W}}
+* {{bibitem article 1|label=newton1|[http://dx.doi.org/10.1063/1.1703790 Construction of Potentials from the Phase Shifts at Fixed Energy.]|J. Math. Phys.|3|1962|75|Newton|RG}}
+* {{bibitem book 1|label=newton|Scattering Theory of Waves and Particles|McGraw-Hill|New York|1966|Newton|RG}}
+* {{bibitem article 2|label=pa2012|[http://arxiv.org/abs/1202.1931v1 Fixed energy potentials through an auxiliary inverse eigenvalue problem.]|arXiv| |2012|1202.1931v1|Pálmai|T|Apagyi|B}}
+* {{bibitem article 2|label=pangm|[http://dx.doi.org/10.1103/PhysRevC.84.064611 Dynamic polarization potential due to \({}^{6}Li\) breakup on \({}^{12}C\).]|Phys. Rev. C|84|2011|064611|Pang|DY|Mackintosh|RS}}
+* {{bibitem book 1|label=perey|Perey|FG|in "Direct Interactions and Nuclear Reaction Mechanisms"|editors=Clemental E and Villi C editors.|Gordon and Breach|New York|1963}}
+* {{bibitem article 2|label=pb|[http://dx.doi.org/10.1016/0029-5582(62)90345-0 A non-local potential model for the scattering of neutrons by nuclei.]|Nucl. Phys.|32|1962|353|Perey|F|Buck|B}}
+* {{bibitem article etal|label=plaga|[http://dx.doi.org/10.1016/0375-9474(87)90436-2 The scattering of alpha particles from \({}^{12}C\) and the \({}^{12}C(\alpha,\,\gamma){}^{16}O\) stellar reaction rate.]|Nucl. Phys. A|465|1987|291|Plaga|R}}
+* {{bibitem article 1|label=rawit87|[http://dx.doi.org/10.1016/0375-9474(87)90076-5 The microscopic Feshbach optical potential for a schematic coupled channel example.]|Nucl. Phys. A|475|1987|519|Rawitscher|GH}}
+* {{bibitem article 4|label=pusasp|[http://www.ncbi.nlm.nih.gov/pubmed/21568547 Reconstructing the nucleon-nucleon potential by a new coupled-channel inversion method.]|Phys. Rev. Lett|106|2011|152301|Pupasov|BF|Sparenberg|JM|Mackintosh|RS|Baye|D}}
+* {{bibitem article 4|label=prc49rawit|[http://dx.doi.org/10.1103/PhysRevC.49.1621 Local representation of the exchange nonlocality in \(n-{}^{16}O\) scattering.]|Phys. Rev. C|49|1994|1621|Rawitscher|GH|Lukaszek|D|Mackintosh|RS|Cooper|SG}}
+* {{bibitem article 1|label=np21|[http://dx.doi.org/10.1016/0029-5582(60)90035-3 Spin-orbit coupling for spin-1 particles.]|Nucl. Phys.|21|1960|116|Satchler|GR}}
+* {{bibitem book 1|label=satchler|Direct Nuclear Reactions|Clarendon Press|Oxford|1983|Satchler|GR}}
+* {{bibitem article 1|label=sparenberg1987|[http://prc.aps.org/abstract/PRC/v69/i3/e034601 Clarification of the relationship between bound and scattering states in quantum mechanics: Application to \({}^{12}C+a\)]|Phys. Rev. C |69|1987|034601|Sparenberg|JM}}
+* {{bibitem article 2|label=prc55sd|[http://prc.aps.org/abstract/PRC/v55/i5/p2175_1 Inverse scattering with singular potentials: a supersymmetric approach.]|Phys. Rev. C|55|1997|2175|Sparenberg|JM|Baye|D}}
+* {{bibitem book 4|label=slyv|Structure and reactions of light exotic nuclei.|Taylor and Francis|London|2003|Suzuki|Y|Lovas|RG|Yabana|K|Varga|K}}
+* {{bibitem article 1|label=fresco|[http://dx.doi.org/10.1016/0167-7977(88)90005-6 Coupled reaction channels calculations in nuclear physics.]|Comput. Phys. Rep.|7|1988|167|Thompson|IJ}}
+* {{bibitem article 2|label=wada|Study of \({}^{16}O-{}^{16}O\) Potential by the Resonating Group Method. I.]|Prog. Theor. Phys.|80|1988|488|Wada|T|Horiuchi|H}}
+* {{bibitem book 2|label=wildertang|A unified theory of the nucleus|Academic Press|New York|1977|Wildermuth|K|Tang|YC}}
+
+== See Also ==
+[[Category:Experimental Nuclear Physics]]
+[[Category:Theoretical Nuclear Physics]]

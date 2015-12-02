@@ -1,0 +1,126 @@
+[[Image:PIE.jpg|thumb|250px|right|F1|Examples of CMU PIE face images.]]
+[[Image:Eigenfaces.jpg|thumb|250px|right|F2|The leftmost in the first row is the average face, the others are top two eigenfaces; the second row shows eigenfaces with least three eigenvalues.]]
+<strong>Eigenfaces</strong> refers to an appearance-based approach to face recognition that seeks to capture the variation in a collection of face images and use this information to encode and compare images of individual faces in a holistic (as opposed to a parts-based or feature-based) manner. Specifically, the eigenfaces are the principal components of a distribution of faces, or equivalently, the eigenvectors of the covariance matrix of the set of face images, where an image with <math>N</math> pixels is considered a point (or vector) in <math>N</math>-dimensional space. The idea of using principal components to represent human faces was developed by Sirovich and Kirby (Sirovich and Kirby 1987) and used by Turk and Pentland (Turk and Pentland 1991) for face detection and recognition. The Eigenface approach is considered by many to be the first working facial recognition technology, and it served as the basis for one of the top commercial face recognition technology products. Since its initial development and publication, there have been many extensions to the original method and many new developments in automatic face recognition systems. Eigenfaces is still often considered as a baseline comparison method to demonstrate the minimum expected performance of such a system.
+
+The motivation of Eigenfaces is twofold:
+* Extract the relevant facial information, which may or may not be directly related to human intuition of face features such as the eyes, nose, and lips. One way to do so is to capture the statistical variation between face images.
+
+* Represent face images efficiently. To reduce the computation and space complexity, each face image can be represented using a small number of parameters.
+
+The eigenfaces may be considered as a set of features which characterize the global variation among face images. Then each face image is approximated using a subset of the eigenfaces, those associated with the largest eigenvalues. These features account for the most variance in the training set.
+
+==Computing the Eigenfaces==
+
+Before generating eigenfaces, face images are normalized to line up the eyes and mouths, then all resampled at the same pixel resolution. Eigenfaces are then extracted out of the image data by means of principal component analysis (PCA) in the following manner:
+  
+# Given <math>M</math> face images with the size of <math>h \times w\ ,</math> each image is transformed into a vector of size <math>D(=hw)</math> and placed into the set: <math>\{\Gamma_1, \Gamma_2, \cdots, \Gamma_M\}\ .</math> The face images should be appropriately scaled and aligned, and the backgrounds (and possibly non-face areas such as hair and neck) should be constant or removed.
+# Each face differs from the average by the vector  <math>\Phi_i=\Gamma_i-\Psi\ ,</math> where the average face is defined by  <math>\Psi=\frac{1}{M}\sum^M_{i=1}\Gamma_i\ .</math>    
+# The covariance matrix <math>\mathbf{C} \in \mathbb{R}^{D \times D}</math> is defined as: <math>\mathbf{C} = \frac{1}{M}\sum^M_{i=1}\Phi_i \Phi^\top_i = \mathbf{A}\mathbf{A}^\top, </math> where <math>\mathbf{A}=\{\Phi_1,\Phi_2,\cdots,\Phi_M\} \in \mathbb{R}^{D \times M}\ .</math>    
+# Determining the eigenvectors of <math>\mathbf{C}</math> is an intractable task for typical image sizes when <math> D \gg M \ .</math> However, to efficiently compute the eigenvectors of <math>\mathbf{C}\ ,</math> one may first compute the eigenvectors of the much-smaller <math>M \times M</math> matrix <math>\mathbf{A}^\top \mathbf{A}\ .</math>  The eigenvector and eigenvalue matrices of <math>\mathbf{A}^\top \mathbf{A}</math> are defined as: <math>\mathbf{V}=\{\mathbf{v}_1,
+\mathbf{v}_2,\cdots\, \mathbf{v}_r\}</math> and  <math>\Lambda=diag\{\lambda_1, \lambda_2,\cdots\, \lambda_r\}\ ,</math>  <math>\lambda_1 \geq \lambda_2 \geq \cdots \lambda_r > 0\ ,</math> where <math>r</math> is the rank of <math>\mathbf{A}\ .</math> Note that eigenvectors corresponding to eigenvalues of zero have been discarded.    
+# The eigenvalue and eigenvector matrices of  <math>\mathbf{C}</math> are <math>\Lambda</math> and  <math>\mathbf{U}=\mathbf{AV}\Lambda^{-1/2}\ ,</math> where  <math>\mathbf{U}=\{\mathbf{u}_i\}</math> is the collection of eigenfaces. 
+<figref>PIE.jpg</figref> shows some examples from the '''CMU PIE''' dataset (Sim et al. 2003), and  <figref>Eigenfaces.jpg</figref> shows the average face and eigenfaces derived from the dataset.
+
+==PCA and SVD==
+
+
+This section discusses the close relationship between PCA and SVD. PCA seeks to find <math>k</math> "principal axes," which define an orthonormal coordinate system that can capture most of the variance in data. For example, given the data matrix <math>\mathbf{A}\ ,</math> the covariance matrix (outer product matrix) can be written as <math>\mathbf{C}=
+\mathbf{AA}^\top\ ,</math> and the principal components <math>\mathbf{u}_i</math>
+:<math>
+\mathbf{AA}^\top \mathbf{u}_i = \lambda_i \mathbf{u}_i
+</math>
+where <math>\mathbf{u}_i</math> are the eigenvectors of <math>\mathbf{AA}^\top</math> associated with eigenvalues <math>\lambda_i\ .</math> When <math>\mathbf{AA}^\top</math> is too large to be efficiently decomposed, one can circumvent this by computing the inner product matrix <math>\mathbf{A}^\top \mathbf{A}</math> as in Step 4,
+:<math>
+\mathbf{A}^\top \mathbf{A} \mathbf{v}_i = \lambda_i \mathbf{v}_i
+</math>
+where <math>\mathbf{v}_i</math> are the eigenvectors of <math>\mathbf{A}^\top \mathbf{A}</math> associated with eigenvalues <math>\lambda_i\ .</math> Note that <math>\lambda_i</math> is nonnegative, and <math>\mathbf{u}_i=\lambda^{-0.5}_i \mathbf{Av}_i</math> for those nonzero eigenvalues. This explains Step 5, which is written in the matrix form. 
+
+The SVD of <math>\mathbf{A}</math> is the following factorization:
+:<math>
+\mathbf{A} = \mathbf{U} \Delta \mathbf{V}^\top = \sum \delta_i \mathbf{u}_i \mathbf{v}^\top_i
+</math>
+where <math>\mathbf{U}</math> and <math>\mathbf{V}</math> are orthogonal matrices, the diagonal matrix <math>\Delta</math> contains the singular value <math>\delta_i\ ,</math> which could be positive, zero, or even negative. Connecting to PCA, <math>\mathbf{U}</math> and <math>\mathbf{V}</math> are the eigenvector matrices of <math>\mathbf{AA}^\top</math> and <math>\mathbf{A}^\top\mathbf{A}\ ,</math> and <math>\delta^2_i = \lambda_i</math> for any <math>i\ .</math>
+
+==Using Eigenfaces in Face Processing==
+ 
+The eigenfaces span an <math>m</math>-dimensional subspace of the original image space by choosing the subset of eigenvectors <math>\widehat{\mathbf{U}}=\{\mathbf{u}_1, \cdots, \mathbf{u}_m\}</math>
+associated with the <math>m</math> largest eigenvalues. This results in the so-called ''face space'', whose origin is the average face, and whose axes are the eigenfaces (see  <figref>Facespace.jpg</figref>). To perform face detection or recognition, one may compute the distance within or from the face space.
+
+[[Image:Facespace.jpg|thumb|200px|right|F3|Visualization of a 2D face space, with the axes representing two Eigenfaces.]]
+[[Image:Recons.jpg|thumb|200px|right|F4|Original images (Row 1) and their projections into the face space (Row 2).]]
+
+===Face detection===
+
+Because the face space (the subspace spanned by the eigenfaces) defines the space of face images, face detection can be considered as detecting image patches that lie close to the face space. In other words, the projection distance <math>\delta</math> should be within some threshold <math>\theta_{\delta}\ .</math> The point-to-space distance <math>\delta</math> is the distance between the face image and its projection onto the face space, and it can be computed as
+:<math>
+\delta = \|(\mathbf{I}-\widehat{\mathbf{U}}\widehat{\mathbf{U}}^\top)(\Gamma-\Psi)\| 
+</math>
+where <math>\mathbf{I}</math> is the identity matrix.  As shown in  <figref>Recons.jpg</figref>, the distance between an image (above) and its face space projection (below) is much smaller for a face than for a nonface (tree) image.
+
+===Face recognition===
+
+A new face <math>\Gamma</math> is projected into the face space by <math>\Omega=\widehat{\mathbf{U}}^\top (\Gamma-\Psi)\ ,</math> where <math>\widehat{\mathbf{U}}</math> is the set of significant eigenvectors. Note that the weight vector <math>\Omega</math> is the representation of the new face in face space. One simple way to determine which face class <math>\Gamma</math> belongs to is minimizing the Euclidean distance
+:<math>
+\epsilon_k = \|\Omega-\Omega_k\|
+</math>
+where <math>\Omega_k</math> is the weight vector representing the <math>k</math>th face class. The face <math>\Gamma</math> is considered as belonging to class <math>k</math> if the the minimum <math>\epsilon_k</math> is smaller than some predefined threshold <math>\theta_{\epsilon}\ ;</math> otherwise, it is classified as unknown.  <figref>Facespace.jpg</figref> illustrates the projection and
+recognition by visualizing face space as a plane.
+
+==Eigenface Extensions==
+
+The Eigenface approach was an important step towards appearance-based recognition in computer vision. However, the method is sensitive to variation in lighting, scale, pose, facial expression, and occlusion. To work well, the face must be presented in frontal view, at the appropriate scale, in a similar lighting condition, in a defined (typically neutral) expression, and unoccluded. To handle the variety of challenges faced by real face recognition systems, many modifications and extensions have been proposed since the original work.
+
+The idea of ''View-Based Eigenfaces'' (Pentland et al. 1994) is to build a set of separate
+eigenspaces, each capturing the variation of face images in a common view. When classifying a new face <math>\Gamma\ ,</math> the first step is to determine its view. This can be accomplished by computing the minimum distance <math>\delta_l</math> to individual eigenspace <math>l\ .</math>
+:<math>
+\delta_l = \|
+(\mathbf{I}-\widehat{\mathbf{U}}_l\widehat{\mathbf{U}}^\top_l)(\Gamma-\Psi_l)
+\|
+</math>
+where <math>\Psi_l</math> and <math>\widehat{\mathbf{U}}_l</math> are the average face and eigenfaces of view <math>l\ .</math> Once the proper view is determined, the image is projected onto the corresponding eigenfaces, and then recognized as in Section<figref>Facespace.jpg</figref>.
+
+Another variation of the eigenface approach, called ''Eigenfeatures'', or ''Modular Eigenfaces'', is to compute eigenspaces for facial features, yielding eigeneyes, eigennoses, and eigenmouths. One may wish to improve face recognition performance by incorporating the eigenfeatures with the eigenfaces. This can be viewed as representing face images in a layered approach, where a coarse representation (i.e., eigenface) of the whole face is augmented by a fine representation (i.e., eigenfeature) of facial features. The eigenface approach has also been used to represent local face patches, rather than the whole face, which are then combined in a multi-classifier approach.
+
+The idea of Eigenfaces has been extended very widely, for example, Fisherfaces (Belhumeur et al. 1997), Kernel Eigenfaces (Yang 2002), and others. Being aware that PCA is optimal for pattern representation, rather than classification, Fisherfaces seek the linear discriminants of the face distribution based on the Fisher criterion. Since PCA only captures the second order statistics (i.e., covariance matrix) of face images, Kernel Eigenfaces were developed to capture the higher order information. This can be accomplished by using the Kernel Principal Component Analysis (KPCA). Finally, the Eigenfaces technique has been even applied to other areas, such as eigenvoice (Kuhn et al. 2000) and eigengait (Huang et al. 1999).
+
+== Commercial Use ==
+
+The original Eigenfaces work was driven by an interest in automatic television audience monitoring on behalf of Arbitron Inc. The initial U.S. patent (#5,164,992 and #RE36,041) was licensed by several companies, most notably Viisage Technology (now part of L-1 Identity Solutions Inc.), who built their commercial face recognition products around the eigenfaces approach.
+
+
+== References == 
+
+* P. Belhumeur, J. Hespanha, and D. Kriegman, Eigenfaces vs. Fisherfaces: Recognition Using Class Specific Linear Projection, IEEE Transactions on Pattern Analysis and Machine Intelligence, 19(7):711--720, 1997.
+
+* P. S. Huang, C. J. Harris, and M. S. Nixon, Recognising Humans by Gait via Parametric Canonical Space, Artificial Intelligence in Engineering, 13(4):359--366, October 1999.
+
+* R. Kuhn, J. C. Junqua, P. Nguyen, and N. Niedzielski, Rapid Speaker Adaptation in Eigenvoice Space, IEEE Transactions on Speech and Audio Processing, 8(6):695--707, 2000.
+
+* A. Pentland, B. Moghaddam, and T. Starne, View-based and Modular Eigenspaces for Face Recognition, IEEE Conference on Computer Vision and Pattern Recognition, Seattle, WA, June 1994.
+
+* T. Sim, S. Baker, and M. Bsat, The CMU Pose, Illumination, and Expression Database, IEEE Transactions on Pattern Analysis and Machine Intelligence, 25(12):1615 -- 1618, December 2003.
+
+* L. Sirovich and M. Kirby, Low-dimensional Procedure for the Characterization of Human Faces, Journal of the Optical Society of America A, 4:519--524, 1987.
+
+* M. Turk and A. Pentland, Eigenfaces for Recognition, Journal of Cognitive Neuroscience, 3(1), 1991.
+
+* M. Turk and A. Pentland, Face Recognition using Eigenfaces, IEEE Conference on Computer Vision and Pattern Recognition, Maui, HI, June 1991.
+
+* M. H. Yang, Face Recognition Using Kernel Methods, Advances in Neural Information Processing systems (NIPS), pages 215--220, 2002.
+
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Olaf Sporns (2007) [[Complexity]]. Scholarpedia, 2(10):1623.
+
+== See also ==
+
+* [[Fisherfaces]]
+* [[Principal Component Analysis]]
+* [[Face Recognition]] 
+* [[Face Detection]]
+
+[[Category:Pattern Recognition]]
+[[Category:Biometrics]]
+[[Category:Multiple Curators]]

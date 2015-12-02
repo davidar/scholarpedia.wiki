@@ -1,0 +1,1258 @@
+__AUTOLINKER{0}
+ 
+A <strong>Gr&ouml;bner basis</strong> is a set of multivariate nonlinear polynomials enjoying
+certain properties that allow simple algorithmic solutions for many fundamental
+problems in mathematics and natural and technical sciences.
+
+Examples of such problems are: the solution of algebraic systems of equations,
+the representability of polynomials in terms of other polynomials, the analysis
+and construction of nonlinear cryptosystems, the closed form summation and
+integration of expressions involving special functions, the closed form
+solution of linear boundary value problems (differential equations).
+Amazingly, also problems that seem to be far away form algebra as, for example,
+the automated proof and discovery of geometrical theorems, the construction of
+graph colorings and the solution of Sudoku games can be reduced to Gr&ouml;bner
+bases computations.  Examples of problems in natural and technical sciences that
+have recently been solved by the Gr&ouml;bner bases methodology are intelligent
+control of oil platforms, reverse engineering of software, finding genetic
+relationship between species, and solving the inverse robotic kinematics.
+
+Here is a typical example of a Gr&ouml;bner basis consisting of three polynomials
+in three variables:
+
+:<math>
+  \{x^3 - x^2+2, y - 2x^2 +1, z - 3x+5\}.
+</math>
+
+In this example, we see one of the advantageous properties of Gr&ouml;bner bases:
+The equation system 
+
+:<math>
+  x^3 - x^2+2=0,\quad y - 2x^2 +1=0,\quad z - 3x+5=0
+</math>
+
+in this Gr&ouml;bner basis form can be easily solved. Namely, one first will find
+the three possible solutions <math>x</math> of the first equation and then substitute each
+of these solutions into the second and third equation to determine the
+corresponding <math>y</math> and&nbsp;<math>z\ ,</math> respectively.
+
+The fundamental insight and contribution of Gr&ouml;bner bases theory is that
+''every'' polynomial system, no matter how complicated, can be 
+transformed---by an algorithm---into Gr&ouml;bner basis form, see 
+[[Buchberger's algorithm]].
+
+In this article, we will explain by examples 
+the general notion of Gr&ouml;bner basis, 
+the fundamental mathematical properties of Gr&ouml;bner bases,
+the algorithm for constructing Gr&ouml;bner bases, 
+and some example applications of Gr&ouml;bner bases.  
+The notion of Gr&ouml;bner basis and the fundamental results of 
+Gr&ouml;bner bases theory was introduced by Bruno Buchberger&nbsp;[ [[#GBBIB706|5]], [[#GBBIB699|6]] ].
+Further information can be found in
+the textbooks and survey articles on Gr&ouml;bner bases given in the list of references 
+[ 
+[[#GBBIB411|2]], 
+[[#GBBIB238|3]],
+[[#GBBIB428|4]], 
+[[#GBBIB529|7]], 
+[[#GBBIB265|8]],
+[[#buchberger82a|9]], 
+[[#green|11]],
+[[#GBBIB569|14]],
+[[#1277601|15]], 
+[[#GBBIB443|16]],
+[[#GBBIB448|17]],
+[[#dickenstein|18]],
+[[#GBBIB341|19]],
+[[#GBBIB415|20]],
+[[#GBBIB1|21]], 
+[[#GBBIB4|22]],
+[[#GBBIB726|24]], 
+[[#GBBIB2|29]],
+[[#RobKrz2|30]],
+[[#maruyama|32]],
+[[#Mishra|33]], 
+[[#GBBIB838|35]],
+[[#noro|36]],
+[[#prasolov|39]], 
+[[#wang|47]], 
+[[#GBBIB3|48]]
+].
+For a comprehensive collection of research articles, see&nbsp;[[#zapletal|[1]]].
+
+== The Notion of Gr&ouml;bner bases ==
+
+Gr&ouml;bner bases are sets of multivariate polynomials satisfying certain 
+conditions. 
+There are numerous equivalent conditions by which Gr&ouml;bner bases can be defined. 
+We give here two of them. 
+
+=== Definition via the Leading Power Product Property ===
+
+In this article, a &quot;basis&quot; is just a set <math>B</math> of multivariate polynomials, 
+like
+:<math>
+ B=\{x z^2-3 y z+1,x^2-2 y,x y-5 z\}.
+</math>
+Such a basis is called a Gr&ouml;bner basis if and only if
+<blockquote>
+all leading power products of linear combinations of polynomials
+in the basis are multiples of at least one of the leading power
+products in the set. 
+</blockquote>
+
+By a ''linear combination'' of polynomials we mean a sum of 
+polynomial multiples of these polynomials. For example,
+:<math>
+  -2 y^2 z^2+15 y z^2-5 z=(-x y)(x z^2-3 y z+1)+(y z^2)(x^2-2 y)+(-3yz+1) (x y-5 z)
+</math>
+is a linear combination of the polynomials 
+<math>x z^2-3 y z+1\ ,</math> <math>x^2-2 y\ ,</math> and <math>x y-5 z\ .</math>
+
+By a ''power product'' we mean polynomials that are obtained from 
+the variables only by multiplication. For example, <math>x^3 y^2</math> is a 
+power product. Every polynomial can be written uniquely as a linear
+combination of power products with constant coefficients. For example,
+the polynomial
+:<math>
+  -2 y^2 z^2+15 y z^2-5 z
+</math>
+consists of the power products <math>y^2z^2\ ,</math> <math>yz^2\ ,</math> and&nbsp;<math>z</math>
+with coefficients <math>-2\ ,</math> <math>15\ ,</math> and <math>-5\ ,</math> respectively. 
+
+[[Image:Groebnerbases-Powerproducts.png|thumb|300px|right|fig2|The multiples of <math>x^3y^2</math>]]
+
+Multiplicative relations among power products can be visualized by arranging the power
+products into a grid as shown in Figure&nbsp;<figref>Groebnerbases-Powerproducts.png</figref> for two variables. 
+The ''multiples'' of some power product, as for example&nbsp;<math>x^3y^2\ ,</math>
+can then be visualized by the shaded area in Figure&nbsp;<figref>Groebnerbases-Powerproducts.png</figref>.
+
+The ''leading power product'' of a polynomial is the largest power 
+product appearing in the polynomial. 
+For this,
+some ''ordering'' has to be imposed on the power products, for example
+(in the case of the three variables <math>x,y,z</math>)
+:<math>
+  1 \prec x \prec y \prec z \prec x^2 \prec x y \prec x z \prec y^2 \prec y z \prec z^2 \prec x^3 \prec \dots
+</math>
+In Figure&nbsp;<figref>Groebnerbases-Deg.png</figref> a suitable ordering for the power products in two variables
+is shown. In Gr&ouml;bner bases theory, 
+the order can be chosen freely as long as <math>1</math> is the minimum element
+and <math>u\prec v</math> implies <math>ut\prec vt</math> for all power products <math>u,v,t\ .</math>
+
+[[Image:Groebnerbases-Deg.png|thumb|300px|right|fig3|A degree ordering]]
+
+With the ordering above, the leading power products of 
+:<math>
+ x z^2-3 y z+1,\quad x^2-2 y,\quad x y-5 z
+</math>
+are <math>x z^2\ ,</math> <math>x^2\ ,</math> and <math>xy\ ,</math> respectively.
+
+The basis
+:<math>
+ B=\{x z^2-3 y z+1,x^2-2 y,x y-5 z\}
+</math>
+is not a Gr&ouml;bner basis because, as seen above,
+:<math>
+  -2 y^2 z^2+15 y z^2-5 z
+</math>
+is a linear combination of the basis elements, but its leading power product
+<math>y^2z^2</math> is not a multiple of any of <math>xz^2\ ,</math> <math>x^2\ ,</math> and&nbsp;<math>xy\ .</math>
+
+The phenomenon that linear combinations of basis elements may have 
+a leading power product that is ''not'' a multiple of any of the 
+leading power products in the basis comes from the fact that, by 
+linear combination, multiples of leading polynomials of the basis 
+polynomials may cancel. In our example, the power product <math>x^2yz^2</math>
+appears in 
+:<math>
+  (-x y)(x z^2-3 y z+1)=-x^2yz^2+3xy^2z-xy
+</math>
+and in
+:<math>
+  (y z^2)(x^2-2 y)=x^2yz^2-2y^2z^2
+</math>
+but disappears in their sum.
+
+=== Definition via the Church-Rosser Property ===
+
+An alternative definition of Gr&ouml;bner bases is as follows. 
+A basis is called a Gr&ouml;bner basis if and only if
+<blockquote>
+the division process with respect to the basis has the Church-Rosser property.
+</blockquote>
+
+The ''division process'' for a polynomial with respect to a basis
+is a repeated subtraction by multiples of basis elements to the effect
+of replacing a power product in the polynomial by several power products
+that are smaller in the chosen ordering.
+This process is also called ''reduction.'' As an example,
+:<math>
+  3x^3z+x^2z^2
+  \quad\to\quad x^2 z^2+6xyz
+  \quad\to\quad 9xyz-x
+  \quad\to\quad 45z^2-x
+</math>
+is a chain of three reduction steps with respect to the basis <math>B=\{x z^2-3 y z+1,x^2-2 y,x
+y-5 z\}\ .</math>  To explain the first arrow, observe that the polynomial on its right is
+obtained from the polynomial on the left by subtraction of
+<math>3xz</math> times the second basis element.  
+By this operation, the term <math>3x^3z</math> got rewritten to the smaller
+term&nbsp;<math>6xyz\ .</math>
+Similarly, the second and third arrow are obtained using the <math>x</math> times the first 
+and <math>9z</math> times the third basis element, respectively. 
+The last polynomial, <math>45z^2-x\ ,</math> cannot be reduced any further. 
+It is therefore called a ''remainder'' of <math>3x^3z+x^2z^2</math> upon division by&nbsp;<math>B\ .</math>
+
+A binary relation like <math>\to</math> is said to have the ''Church-Rosser property''
+if whenever <math>f</math> and <math>g</math> are connected by a path of arrows and 
+reverse arrows, then <math>f</math> and <math>g</math> have some common successor&nbsp;<math>u</math> with
+respect to the relation (Figure&nbsp;<figref>Groebnerbases-Churchrosser.png</figref>).
+
+[[Image:Groebnerbases-Churchrosser.png|thumb|300px|right|fig4|The Church-Rosser property]]
+
+For example, consider <math>f=3x^3z+3xyz-x</math> and <math>g=x^2z^2+30z^3</math> and let 
+<math>\to</math> be the reduction with respect to <math>B=\{x z^2-3 y z+1,x^2-2 y,x y-5 z\}\ .</math> 
+Then
+:<math>
+\begin{array}{rlll}
+  f = 3x^3z+3xyz-x
+   &\quad\leftarrow\quad
+   3x^3z+x^2 z^2&\qquad&\text{(by }x\text{ times the first basis element)}\\
+   &\quad\rightarrow\quad
+   x^2z^2+6xyz&\qquad&\text{(by }3xz\text{ times the second basis element)}\\
+   &\quad\rightarrow\quad
+   x^2z^2+30z^3=g&\qquad&\text{(by }6z\text{ times the third basis element)}
+\end{array}
+</math>
+and <math>f</math> and <math>g</math> have indeed a common successor <math>u=45z^2-x\ ,</math> because
+:<math>
+\begin{array}{rlll}
+  f &\quad\rightarrow\quad
+    9x y z - x&\qquad&\text{(by }3xz\text{ times the second basis element)}\\
+    &\quad\rightarrow\quad
+    45z^2-x&\qquad&\text{(by }9z\text{ times the third basis element)}\\
+ \text{and}\quad
+  g &\quad\rightarrow\quad
+    3xyz+30z^2-x&\qquad&\text{(by }x\text{ times the first basis element)}\\
+    &\quad\rightarrow\quad
+    45z^2-x&\qquad&\text{(by }3z\text{ times the third basis element)}.
+\end{array}
+</math>
+However, <math>B</math> is not a Gr&ouml;bner basis, because <math>f=2 y^2 z^2-5 y</math> and 
+<math>g=25 z^3-x y</math> are also connected via
+:<math>
+ \begin{array}{rlll}
+  f=2 y^2 z^2-5 y 
+  &\quad\leftarrow\quad
+  x^2 y z^2 - 5 y&\qquad&\text{(by }yz^2\text{ times the second basis element)}\\
+  &\quad\rightarrow\quad
+  3 x y^2 z-x y-5 y&\qquad&\text{(by }xy\text{ times the first basis element)}\\
+  &\quad\rightarrow\quad
+  -x y+15 y z^2-5 y&\qquad&\text{(by }3yz\text{ times the third basis element)}\\
+  &\quad\leftarrow\quad
+  5 x y z^2-x y&\qquad&\text{(by }5y\text{ times the first basis element)}\\
+  &\quad\rightarrow\quad
+  25 z^3-x y=g&\qquad&\text{(by }5z^2\text{ times the third basis element)}
+\end{array}
+</math>
+but do not have a common successor&nbsp;<math>u\ .</math> 
+(<math>f</math>&nbsp;cannot be reduced further and has thus no successor at all. 
+Using the third basis element with multiplier <math>-1\ ,</math> the only successor 
+of <math>g</math> is <math>25 z^3 - 5 z \neq f\ .</math>) 
+
+It is not hard to see that this definition is equivalent to the previous
+(and to several other characterizations not mentioned here). These characterizations
+have in common that they are not constructive in the sense that they 
+involve a statement about infinitely many objects (&quot;all linear combinations&quot;
+or &quot;all pairs <math>f</math> and <math>g</math>&quot;). Later, we will give another characterization
+of Gr&ouml;bner bases by which it can be checked in finitely many steps whether a given basis 
+is a Gr&ouml;bner basis. The proof of this criterion is not trivial, and it is the corner stone
+of the Gr&ouml;bner bases methodology.
+
+== Fundamental Properties of Gr&ouml;bner Bases ==
+
+=== The Elimination Property ===
+
+For solving a system of multivariate polynomial equations, it is interesting to
+know linear combinations of the given polynomials that contain as few variables
+as possible. For example, it is not obvious at first glance how to find the solutions
+of the system
+:<math>
+ x z^2-3 y z+1=0,\quad 
+ x^2-2 y=0,\quad
+ x y-5 z=0
+</math>
+But from the linear combination 
+:<math>
+\begin{array}{rl}
+  x^7-15 x^5+100&= 100 (x z^2-3 y z+1)\\
+   &\quad{}+(x^5-15 x^3+10 x^2 z-150 z)(x^2-2 y) \\
+   &\quad{}+(2 x^4-30 x^2+20 x z) (x y-5 z)
+\end{array}
+</math>
+it can be seen that any solution <math>(x,y,z)</math> of the system must have as
+<math>x</math>-coordinate a root of this univariate polynomial of degree&nbsp;7. (Observe that the 
+linear combination becomes zero whenever all the polynomials of the original
+system become zero.) 
+
+Linear combinations only containing some of the variables are hard to
+find for arbitrary bases, but easy to find for Gr&ouml;bner bases: it can be proved that if the
+ordering of the power products is such that all power products containing
+unwanted (&quot;bad&quot;) variables are greater than any power product only containing
+wanted (&quot;good&quot;) variables, then 
+<blockquote>
+the linear combinations containing only good variables of all Gr&ouml;bner 
+basis elements are precisely the linear combinations of the Gr&ouml;bner basis elements 
+containing only good variables. 
+</blockquote>
+In particular, a linear combination only with good variables exists
+if and only if already the Gr&ouml;bner basis contains some polynomial with only
+good variables. 
+
+[[Image:Groebnerbases-Lex.png|thumb|300px|right|fig5|Lexicographic ordering]]
+
+The prototypical example for an ordering supporting the elimination property
+is the ''lexicographic order,'' which for three variables looks as follows
+(cf. Figure&nbsp;<figref>Groebnerbases-Lex.png</figref> for two variables):
+:<math>
+\begin{array}{rl}
+  & 1 \prec x \prec x^2 \prec x^3 \prec x^4 \prec \cdots \\
+\prec& y \prec xy \prec x^2y \prec x^3y \prec x^4y \prec \cdots \\
+\prec& y^2 \prec xy^2 \prec x^2y^2 \prec x^3y^2 \prec x^4y^2 \prec \cdots\\
+  & \cdots\cdots\cdots\cdots\\
+\prec& z \prec xz \prec x^2z \prec x^3z \prec x^4z \prec \cdots \\
+\prec& yz \prec xyz \prec x^2yz \prec x^3yz \prec x^4yz \prec \cdots \\
+\prec& y^2z \prec xy^2z \prec x^2y^2z \prec x^3y^2z \prec x^4y^2z \prec \cdots\\
+  & \cdots\cdots\cdots\cdots
+\end{array}
+</math>
+
+Here is a Gr&ouml;bner basis with respect to that ordering:
+:<math>
+\left.
+\begin{array}{ll}
+&\left.
+ \begin{array}{ll}
+  &\{x^2-5x+6,\qquad\qquad\qquad\bigr\}\quad x \text{ only}\\
+  &\,\,2 x y-4 y-x+2,\\
+  &\,\,4 y^2+3 x-10,
+\end{array}\right\}\quad x,y\text{ only}\\
+  &\qquad x z^2-2 z^2-4 x+8,\\
+  &\qquad z^3-4 x z+8 z+2 x-6\}.
+\end{array}\right\}\text{all variables}
+</math>
+All linear combinations free of <math>y</math> and <math>z</math> of these polynomials are multiples
+(with polynomials in&nbsp;<math>x</math>) of the first polynomial. 
+All linear combinations free of <math>z</math> of these polynomials are linear combinations
+(with polynomial coefficients in <math>x</math> and&nbsp;<math>y</math>) of the first three polynomials. 
+
+In analogy to systems of linear equations, a Gr&ouml;bner basis with respect to lexicographic
+ordering is also called a ''triangular system.''
+The solutions of such a system can be easily determined. In the example:
+
+* First solve <math>x^2-5x+6=0\ ,</math> yielding <math>x=2</math> and <math>x=3\ .</math>
+
+* Setting <math>x=2\ ,</math> the system simplifies to 
+:<math>\{0,0,4 y^2-4,0,z^3-2\}\ :</math>
+giving <math>y=\pm1</math> and <math>z=\sqrt[3]{2}\ ,</math> <math>z=\omega\sqrt[3]{2}\ ,</math> <math>z=\omega^2\sqrt[3]{2}</math> where <math>\omega=\exp(2\pi\mathrm{i}/3)=(1+\sqrt3\mathrm{i})/2\ .</math>
+
+* Setting <math>x=3\ ,</math> the system simplifies to 
+:<math> \{0,2 y-1,4 y^2-1,z^2-4,z^3-4 z\} \ :</math> 
+giving <math>y=\tfrac12</math> and <math>z=\pm\sqrt2\ .</math>
+
+* Together, the solutions of the system are precisely the eight points
+:<math>
+  \begin{array}{rl}
+    &(2,1,\sqrt[3]{2}), \,\,
+    (2,-1,\sqrt[3]{2}), \,\,
+    (2,1,\omega\sqrt[3]{2}), \,\,
+    (2,-1,\omega\sqrt[3]{2}), \\
+    &(2,1,\omega^2\sqrt[3]{2}), \,\,
+    (2,-1,\omega^2\sqrt[3]{2}), \,\,
+    (3,\tfrac12,-\sqrt2), \,\,
+    (3,\tfrac12,\sqrt2).
+  \end{array}
+</math>
+
+For Gr&ouml;bner bases, unlike for arbitrary triangular systems, it is guaranteed that each
+partial solution can be extended to a full solution of the system.
+This means that every solution <math>x</math> of the first polynomial
+can be extended to a solution <math>(x,y)</math> of the polynomials in <math>x</math> 
+and&nbsp;<math>y\ ,</math> and each of these solutions can be further extended to a solution 
+<math>(x,y,z)</math> of the polynomials in <math>x,y,z\ ,</math> etc. 
+
+=== The Canonicality Property ===
+
+Call two polynomials <math>f</math> and <math>g</math> ''congruent'' modulo a basis&nbsp;<math>B</math>
+if <math>f</math> can be obtained from <math>g</math> by adding a linear combination of
+elements from&nbsp;<math>B\ .</math>
+
+In general, given some <math>f\ ,</math> <math>g</math> and <math>B\ ,</math> it is hard to decide whether or
+not <math>f</math> and <math>g</math> are congruent modulo&nbsp;<math>B</math>
+because for deciding this, in general one has to check infinitely many linear combinations.
+But if <math>B</math> is a Gr&ouml;bner basis,
+congruence of two polynomials modulo&nbsp;<math>B</math> can be decided easily, because
+it can be proved for Gr&ouml;bner bases&nbsp;<math>B</math> that
+
+<blockquote>
+<math>f</math> is congruent to <math>g</math> modulo <math>B</math> if and only if <math>R(f,B)=R(g,B)\ .</math>
+</blockquote>
+
+Here, <math>R(f,B)</math> denotes the remainder of the polynomial <math>f</math> upon multivariate
+division by the polynomials in&nbsp;<math>B\ ,</math> i.e., the congruence of
+<math>f</math> and <math>g</math> modulo <math>B</math> can be decided by computing remainders.
+This can also be expressed in the following way: For a Gr&ouml;bner basis&nbsp;<math>G\ ,</math>
+the function <math>R(f,G)</math> is a ''canonical simplifier for the congruence
+modulo&nbsp;<math>G\ .</math>''
+
+In general, a function <math>S</math> is called a ''canonical simplifier'' for an
+equivalence relation <math>\sim</math> if <math>S</math> maps all elements of an equivalence
+class to the same representative of that class, i.e., whenever <math>f\sim g\ ,</math> then 
+<math>S(f)=S(g)\ .</math> In our case, the equivalence relation is the congruence modulo
+a fixed basis <math>B\ ,</math> sometimes denoted by the symbol <math>\equiv_B\ .</math>
+
+As an example, let <math>f=2z^2-2y^3+2y-4\ ,</math> <math>g=z^5-4z^3-y^2+5</math> and 
+:<math>
+\begin{array}{rl}
+ B=\{&x^2-5 x+6, \,\,
+     2 x y-4 y-x+2, \,\,
+     4 y^2+3 x-10, \\
+     &x z^2-2 z^2-4 x+8, \,\,
+     z^3-4 x z+8 z+2 x-6\}.
+\end{array}
+</math>
+<math>B</math>&nbsp;is a Gr&ouml;bner basis and <math>f</math> and <math>g</math> are congruent because
+:<math>
+  R(f,B)=2z^2+\tfrac34x+\tfrac{11}2\text{ and }R(g,B)=2z^2+\tfrac34x+\tfrac{11}2
+</math>
+are equal. In contrast, for <math>h=z^5-4y^3-x^2+5</math> we find 
+:<math>
+  R(h,B)=2z^2+16xz-32z-4y-\tfrac{23}2x+24
+</math>
+and we can conclude that ''none'' of the infinitely many possible linear combinations 
+will turn <math>h</math> into&nbsp;<math>f\ .</math> If <math>B</math> were not a Gr&ouml;bner basis, 
+no such conclusion could be drawn at this point.
+
+As an important special case, if <math>B</math> is a Gr&ouml;bner basis and <math>f</math> is a polynomial,
+it can be decided whether or not <math>f</math> is a linear combination of the elements of&nbsp;<math>B\ :</math>
+This is the case if and only if <math>R(f,B)=0\ .</math>
+For example, the polynomial <math>z^5-4z^3-2z^2+8</math> is a linear combination of elements
+of&nbsp;<math>B\ ,</math> because
+
+:<math>
+\begin{array}{rlrlrlrlrlrlrlrlrlrlrl}
+  &z^5-4z^3-2z^2+8\\
+  \to\quad& 4xz^3-12z^3-2xz^2+4z^2+8&\quad&\text{(by }z^2\text{ times the fifth basis element)}\\
+  \to\quad& -12z^3-2xz^2+4z^2+16x^2z-32xz-8x^2+24x+8&\quad&\text{(by }4x\text{ times the fifth basis element)}\\
+  \to\quad& -2xz^2+4z^2+16x^2z-80xz+96z-8x^2+48x-64&\quad&\text{(by }-12\text{ times the fifth basis element)}\\
+  \to\quad& 16x^2z-80xz+96z-8x^2+40x-48&&\text{(by }-2\text{ times the fourth basis element)}\\
+  \to\quad& -8x^2+40x-48&&\text{(by }16z\text{ times the first basis element)}\\
+  \to\quad& 0&&\text{(by }-8\text{ times the first basis element)}.
+\end{array}
+</math>
+
+It is important to note that the computation of <math>R(f,B)</math> can be done 
+by an algorithm, and therefore, it can be checked by an algorithm whether
+or not a given polynomial can be written as a linear combination of the polynomials
+in a given Gr&ouml;bner basis. 
+
+In commutative algebra, the above result is also expressed in the following 
+terminology: if <math>G</math> is a Gr&ouml;bner basis and <math>f</math> a polynomial, then <math>R(f,G)=0</math>
+if and only if &quot;<math>f</math>&nbsp;belongs to the ideal generated by the elements of&nbsp;<math>G</math>&quot;.
+
+=== The Syzygy Property ===
+
+A representation of zero as a linear combination of some polynomials is called a 
+''syzygy.'' For example, as
+:<math>
+  0=(-1)(2y^2+x z-y z+4y-2z)+(-x)(x y+2x-z)+(y+2)(x^2+2y-z),
+</math>
+the tuple <math>(-1,-x,y+2)</math> is a syzygy for&nbsp;<math>(2y^2+x z-y z+4y-2z,x y+2x-z,x^2+2y-z)\ .</math> 
+An alternative terminology calls <math>(-1,-x,y+2)</math> a solution of the
+linear ''diophantine equation''
+
+:<math>
+  0=(2y^2+x z-y z+4y-2z)P_1+(x y+2x-z)P_2+(x^2+2y-z)P_3
+</math>
+
+with unknown polynomials <math>P_1,P_2,P_3\ .</math>
+
+In general, given a tuple of polynomials, it is hard to find its infinitely many syzygies.
+But if the coefficients of the diophantine equation form a Gr&ouml;bner basis, then the syzygies can
+be determined easily: It can be shown that
+<blockquote>
+  in this case, the syzygies are
+  precisely the linear combinations of the 
+  finitely many 
+  principal syzygies obtained from
+  cofactors of all S-polynomials. 
+</blockquote>
+The ''S-polynomial'' of two polynomials <math>f,g</math> is defined as
+
+:<math>
+ \mathrm{SPOL}(f,g):=\mathrm{lcm}(\mathrm{LPP}(f),\mathrm{LPP}(g))\Bigl(\frac{f}{\mathrm{LM}(f)}-\frac{g}{\mathrm{LM}(g)}\Bigr),
+</math>
+
+where <math>\mathrm{LPP}(p)</math> is the leading power product of the polynomial&nbsp;<math>p</math> 
+and <math>\mathrm{LM}(p)</math> is the leading monomial of&nbsp;<math>p\ ,</math> i.e., the leading power product 
+together with its coefficient.
+For example, for <math>f=xy+2x-z\ ,</math> <math>g=x^2+2y-z\ ,</math> we have
+
+:<math>
+ \mathrm{SPOL}(f,g)=\mathrm{lcm}(xy,x^2)\Bigl(\frac{f}{xy}-\frac{g}{x^2}\Bigr)=
+    xf-yg=2x^2-xz-2y^2+yz.
+</math>
+
+The notion of S-polynomials plays a key role not only for finding syzygies, 
+but also for the construction of Gr&ouml;bner bases (see below and [[Buchberger algorithm]]).
+
+The S-polynomial of two polynomials <math>f</math> and <math>g</math> is, by definition, 
+a particular linear combination of <math>f</math> and&nbsp;<math>g\ ,</math> and so its
+remainder upon division by a Gr&ouml;bner basis containing <math>f</math> and <math>g</math> must be zero. 
+For the example <math>f=xy+2x-z\ ,</math> <math>g=x^2+2y-z</math> with <math>B=\{2y^2+xz-yz+4y-2z,f,g\}</math> (which is a Gr&ouml;bner basis), we have
+:<math>
+ \begin{array}{rll}
+  \mathrm{SPOL}(f,g)&=2x^2-xz-2y^2+yz\\
+  &\to -x z-2 y^2+y z-4 y+2 z&\qquad\text{(by }2\text{ times }g)\\
+  &\to 0&\qquad\text{(by }-1\text{ times the first basis element)}.
+ \end{array}
+</math>
+This reduction gives rise to the alternative representation
+:<math>
+ 2x^2-xz-2y^2+yz=(-1)(2y^2+xz-yz+4y-2z)+(0)(xy+2x-z)+(2)(x^2+2y-z),
+</math>
+in which <math>(-1,0,2)</math> is called a ''cofactor tuple'' of <math>2x^2-xz-2y^2+yz</math> 
+with respect to&nbsp;<math>B\ .</math>
+
+A ''principal syzygy'' is obtained by taking the difference of such a
+representation of <math>\mathrm{SPOL}(f,g)</math> and the representation <math>\mathrm{SPOL}(f,g)=xf-yg</math> above.
+In the example, 
+:<math>
+ 0 = (-1)(2y^2+xz-yz+4y-2z)+(-x)(xy+2x-z)+(y+2)(x^2+2y-z)
+</math>
+gives the syzygy <math>(-1,-x,y+2)\ .</math> 
+
+From the S-polynomial of the first and the second element of&nbsp;<math>B\ ,</math> we get the 
+principal syzygy <math>(-\tfrac12x,y-\tfrac12z,\tfrac12z)\ ,</math> and from the S-polynomial
+of the first and the third element of&nbsp;<math>B\ ,</math> we get the principal syzygy 
+<math>(-\tfrac12x^2-y+2,2x-\tfrac12xz,y^2+\tfrac12xz-4)\ .</math> According to the syzygy
+property, since <math>B</math> is a Gr&ouml;bner basis, ''all'' the syzygies 
+for&nbsp;<math>(2y^2+x z-y z+4y-2z,x y+2x-z,x^2+2y-z)</math> are linear combinations of
+:<math>
+  (-1,-x,y+2),\quad(-\tfrac12x^2-y+2,2x-\tfrac12xz,y^2+\tfrac12xz-4),
+  \quad\text{and}\quad(-\tfrac12x,y-\tfrac12z,\tfrac12z).
+</math>
+If <math>B</math> was not a Gr&ouml;bner basis, this construction would
+in general not produce a finite representation of all syzygies.
+
+== Construction of Gr&ouml;bner bases ==
+
+An arbitrary set of polynomials is in general not a Gr&ouml;bner basis. However, 
+for every basis <math>B</math> there exists a Gr&ouml;bner basis <math>G</math> which is
+equivalent to <math>B</math> in the sense that the linear combinations of elements of
+<math>B</math> are precisely the same as the linear combinations of elements of&nbsp;<math>G\ .</math> 
+For <math>B</math> and <math>G</math> equivalent in this sense, the congruence of polynomials
+modulo <math>B</math> agrees with the congruence modulo&nbsp;<math>G\ .</math> 
+
+Given an arbitrary basis&nbsp;<math>B\ ,</math> an equivalent Gr&ouml;bner basis <math>G</math> can be 
+found constructively by [[Buchberger Algorithm|Buchberger's Algorithm]]. This algorithm relies on
+Buchberger's Theorem:
+<blockquote>
+  A basis is a Gr&ouml;bner basis if and only if all S-polynomials 
+  of any two basis elements reduce to zero. 
+</blockquote>
+
+As an example, <math>B=\{x y+2 x-z,x^2+2 y-z\}</math> is not a Gr&ouml;bner basis, because
+:<math>
+ \begin{array}{rl}
+  \mathrm{SPOL}(x y+2 x-z,x^2+2 y-z)&=x(x y+2 x-z) - y(x^2+2 y-z)\\
+  &=2x^2-2y^2-xz+yz\\
+  &\to\quad -x z-2 y^2+y z-4 y+2 z
+ \end{array}
+</math>
+(by <math>2</math> times the second basis element), where the latter cannot be reduced any further. 
+
+Buchberger's algorithm for computing a Gr&ouml;bner basis <math>G</math> equivalent to
+a given arbitrary basis <math>B</math> is a completion procedure. Starting with <math>G=B\ ,</math>
+the algorithm searches for polynomials <math>f,g\in G</math> whose S-polynomial <math>\mathrm{SPOL}(f,g)</math>
+does not reduce to zero. If no such pair exists, then
+<math>G</math>&nbsp;is a Gr&ouml;bner basis by the above theorem.
+Otherwise, some <math>\mathrm{SPOL}(f,g)</math> has a nonzero remainder&nbsp;<math>r</math> after division by&nbsp;<math>G\ .</math>
+In this case, we replace <math>G</math> by <math>G\cup\{r\}</math> and iterate. 
+It is not trivial to prove that this procedure will always terminate after
+finitely many such extensions of the basis. 
+
+In the example above, <math>G:=B\cup\{-x z-2 y^2+y z-4 y+2 z\}</math> is a Gr&ouml;bner 
+basis, because for this extended basis all S-polynomials reduce to zero. 
+
+More on the construction of Gr&ouml;bner bases can be found in a separate 
+Scholarpedia article on [[Buchberger Algorithm|Buchberger's Algorithm]].
+All examples of Gr&ouml;bner bases in the present article were constructed by using
+this algorithm, which is implemented in all computer algebra systems like
+Maple, Mathematica, etc. 
+
+
+== Applications of Gr&ouml;bner Bases ==
+
+In the following, we will illustrate some of the many applications of Gr&ouml;bner bases
+
+* in commutative algebra, the field from which Gr&ouml;bner bases theory originated,
+* in other areas of mathematics,
+* in science and engineering. 
+
+Some of the applications in commutative algebra are immediate consequences
+of the various (equivalent) definitions of Gr&ouml;bner bases and were exemplified 
+already above: solving systems of nonlinear equations, solving the 
+congruence problem modulo polynomial systems, 
+and solving linear diophantine polynomial equations. 
+
+=== Other Applications in Commutative Algebra ===
+
+==== Intersection of Ideals ====
+
+Given two bases <math>B\ ,</math>&nbsp;<math>B'\ ,</math> we can ask for the set of polynomials that can be 
+written as a linear combination of the polynomials in <math>B</math> and also as a
+linear combination of the polynomials in&nbsp;<math>B'\ .</math> For example, if <math>B=\{x^2-2y+1\}</math>
+and <math>B'=\{3x-5,3y+1\}\ ,</math> then <math>p=x^3+5x^2y-2xy-10y^2+x+5y</math> is such a polynomial, 
+because there are the two representations
+:<math>
+  p=(x+5y)(x^2-2y+1)
+</math>
+and
+:<math>
+  p=\tfrac19(3x^2+5)(3x-5)+\tfrac19(15x^2-30y-6x+25)(3y+1).
+</math>
+All the polynomials with this property can again be described in terms of 
+a single finite basis. For example, the polynomials which can be written as
+multiples of <math>x^2-2y+1</math> and also as linear combinations of <math>3x-5</math> and <math>3y+1</math> are
+precisely the linear combinations of <math>3x^2y+x^2-6y^2+y+1</math> and <math>3x^3-5x^2-6xy+3x+10y-5\ .</math>
+
+It can be shown that, given two bases <math>B</math> and&nbsp;<math>B'\ ,</math> 
+the polynomials in the Gr&ouml;bner basis of <math>tB\cup(1-t)B'</math> (with respect to an
+elimination ordering ranking <math>t</math> highest) that do not contain
+the variable&nbsp;<math>t</math> form a basis 
+whose linear combinations form exactly the polynomials that simultaneously 
+are linear combinations of <math>B</math> and 
+linear combinations of&nbsp;<math>B'\ .</math>
+
+Indeed, the two polynomials <math>3x^2y+x^2-6y^2+y+1</math> and <math>3x^3-5x^2-6xy+3x+10y-5</math> 
+in our example were obtained as precisely those two <math>t</math>-free elements in the 
+Gr&ouml;bner basis of <math>\{t(x^2-2y+1),(1-t)(3x-5),(1-t)(3y+1)\}</math>
+with respect to some ordering that ranks&nbsp;<math>t</math> highest:
+:<math>
+  \{3x^2y+x^2-6y^2+y+1,
+    3x^3-5x^2-6xy+3x+10y-5,
+    40t + 9x^2 - 18y - 31\}.
+</math>
+
+==== Envelopes ====
+
+[[Image:Groebnerbases-Envel.png|thumb|300px|right|fig6|Envelope of a family of circles.]]
+
+Consider a family of curves defined by equations <math>p(x,y,t)=0</math>
+depending on a parameter&nbsp;<math>t\ .</math>  Under suitable conditions, an
+equation for the envelope of this family can be found by eliminating
+<math>t</math> from the equations <math>p=0</math> and
+<math>\frac\partial{\partial t}p=0\ .</math>  If <math>p</math> is a polynomial,
+this can be done with Gr&ouml;bner bases.
+
+For example, the polynomial <math>p=(x-t)^2+y^2-t</math> describes the circles
+with center <math>(t,0)</math> and radius <math>\sqrt t</math>
+(Figure&nbsp;<figref>Groebnerbases-Envel.png</figref>, red).  The Gr&ouml;bner basis of
+<math>\{(x-t)^2+y^2-t,-2(x-t)-1\}</math> with respect to the lexicographic order
+with <math>t>y>x</math> is 
+:<math> \{4 y^2-4 x-1,2 t-2 x-1\}, </math> 
+and the
+equation <math>4y^2-4x-1=0</math> describes the (blue) enveloping curve in
+Figure&nbsp;<figref>Groebnerbases-Envel.png</figref>.
+
+==== Hilbert Dimension ====
+
+[[Image:Groebnerbases-Intersect2.png|thumb|300px|right|fig7|A space curve (red) obtained as the intersection of two hypersurfaces (gray).]]
+
+A collection of multivariate polynomials defines the geometric object in the 
+multidimensional space consisting of those points where all the polynomials 
+in the collection vanish simultaneously. For example, the equation <math>x+y+z-1</math>
+defines a plane in&nbsp;<math>\mathbb{R}^3\ ,</math> the equation <math>x^2+y^2-1</math> defines a cylinder with
+radius&nbsp;<math>1</math> parallel to the <math>z</math>-axis, and both equations together define 
+the red curve shown in Figure&nbsp;<figref>Groebnerbases-Intersect2.png</figref>.
+
+One of the possibilities to define the dimension of such a geometric object is
+via variables that are algebraically independent modulo the defining equations:
+the dimension is the minimal number <math>d</math> of variables such that no (nonzero) 
+linear combination of the defining polynomials involves only <math>d</math> variables.
+Except in some degenerate cases, this definition matches the geometric intuition 
+(points have dimension&nbsp;0, curves have dimension&nbsp;1, surfaces have dimension&nbsp;2, etc.)
+
+The dimension of a geometric object can be read off from the leading power products
+in the Gr&ouml;bner basis of the defining polynomials: it is the maximum number of 
+variables for which there exists no power product in these variables in the Gr&ouml;bner 
+basis with respect to a degree order. In the example of the cylinder defined by <math>x^2+y^2-1\ ,</math> 
+the dimension is <math>2\ ,</math> because there is no leading power product in <math>y</math> and <math>z</math> alone
+(so the dimension is at least&nbsp;<math>2</math>) and there is a leading power product in <math>x\ ,</math> <math>y\ ,</math> <math>z\ ,</math>
+(so the dimension is less than&nbsp;<math>3</math>). For the intersection curve of the cylinder with
+the plane defined by <math>x+y+z-1\ ,</math> we have the Gr&ouml;bner basis
+:<math>
+ \{\,x+y+z-1,2 y^2+2 y z-2 y+z^2-2 z\,\}.
+</math>
+We have no leading power product in <math>z</math> alone, so the dimension is at least&nbsp;<math>1\ ,</math> but we have
+a leading power product for any choice of two variables (<math>x,y</math> or <math>x,z</math> or <math>y,z</math>), so the dimension is less than&nbsp;<math>2\ .</math>
+
+
+=== Applications in Other Areas of Mathematics ===
+
+==== Geometric Theorem Proving ====
+
+[[Image:Groebnerbases-Apollonius.png|thumb|300px|right|fig11|The theorem of Apollonius.]]
+
+Gr&ouml;bner bases can be used for proving theorems in elementary geometry that can be 
+rephrased as quantified formulas involving polynomial equations and inequations. 
+As an example, consider the theorem of Apollonius: If <math>ABC</math> is a right triangle 
+with its right angle at&nbsp;<math>A\ ,</math> then the circle through the midpoints of all three
+sides also contains the foot point <math>H</math> of the altitude drawn from <math>A</math> to the 
+side&nbsp;<math>BC</math> (Figure&nbsp;<figref>Groebnerbases-Apollonius.png</figref>). 
+
+(It is also true, and even simpler to prove, that <math>A</math> always lies on the circle.)
+
+In order to prove this theorem, we choose a cartesian coordinate system where <math>A</math>
+is the origin and <math>B</math> and <math>C</math> are on the axes, so that <math>A=(0,0)\ ,</math> <math>B=(x,0)</math> and
+<math>C=(0,y)</math> for some <math>x,y\ .</math> In terms of these coordinates, we clearly have 
+<math>U=(x/2,0)\ ,</math> <math>V=(x/2,y/2)\ ,</math> <math>W=(0,y/2)</math> as the midpoints of the three sides. 
+The other relevant points can be described implicitly by equations that must be
+satisfied by their coordinates. The point <math>H=(h_1,h_2)</math> is determined by the 
+equations 
+:<math>
+\begin{array}{ll}
+  h_1x-h_2y=0&\qquad(AH\text{ is orthogonal to }BC)\\
+  h_1y+h_2x-xy=0&\qquad(B,H,C\text{ are on one line}).
+\end{array}
+</math>
+The midpoint <math>M=(m_1,m_2)</math> of the circle through <math>U,V,W</math> can be expressed by the 
+equations
+:<math>
+\begin{array}{llll}
+  &(m_1-x/2)^2+m_2^2=(m_1-x/2)^2+(m_2-y/2)^2&\qquad(|MU|=|MV|)\\
+  &(m_1-x/2)^2+m_2^2=m_1^2+(m_2-y/2)^2&\qquad(|MU|=|MW|).
+\end{array}
+</math>
+To prove that <math>H</math> lies on the circle through <math>U,V,W\ ,</math> it suffices to show that
+for all <math>x,y,h_1,h_2,m_1,m_2</math> the equations above imply 
+:<math>
+  (m_1-x/2)^2+m_2^2=(m_1-h_1)^2+(m_2-h_2)^2.
+</math>
+This is equivalent to saying that there do not exist <math>x,y,h_1,h_2,m_1,m_2</math> such that 
+the equations above and
+:<math>
+  (m_1-x/2)^2+m_2^2\neq (m_1-h_1)^2+(m_2-h_2)^2
+</math>
+hold at the same time. 
+
+Now, this is equivalent to saying that there do not exist <math>x,y,h_1,h_2,m_1,m_2</math> and <math>z</math> 
+such that the equations above and 
+:<math>
+  1 - z ((m_1-x/2)^2+m_2^2-( (m_1-h_1)^2+(m_2-h_2)^2 )) = 0
+</math>
+hold at the same time.
+
+This question about the existence of common solutions of polynomials can now
+be decided by the Gr&ouml;bner basis method: A set of polynomials has no common solutions
+if and only if its Gr&ouml;bner basis contains&nbsp;<math>1\ .</math>
+
+In many cases, however, the corresponding Gr&ouml;bner basis delivers possible solutions
+which can be considered as &quot;degenerate&quot; cases (in which the validity of the theorem 
+cannot be guaranteed) whereas, for all other cases the theorem is guaranteed to be 
+true. 
+
+In our example, the Gr&ouml;bner basis of 
+:<math>
+\begin{array}{rl}
+  \{&h_1x-h_2y, h_1y+h_2x-xy,\\
+    &(m_1-x/2)^2+m_2^2 - (m_1-x/2)^2 -(m_2-y/2)^2,\\
+    &(m_1-x/2)^2+m_2^2-m_1^2-(m_2-y/2)^2,\\
+    &((m_1-x/2)^2+m_2^2- (m_1-h_1)^2-(m_2-h_1)^2)z-1\}
+\end{array}
+</math>
+is 
+:<math>
+  \{x,y,1+z(h_1^2+h_2^2-2h_1m_1-2h_2m_2)\}.
+</math>
+This means that the theorem may be violated for the degenerate triangle 
+where <math>x=y=0\ ,</math> but certainly holds true for all interesting triangles. 
+
+==== Graph Coloring ====
+
+[[Image:Groebnerbases-Graph.png|thumb|200px|right|fig10|Graph coloring.]]
+
+A <math>k</math>-coloring of a graph <math>G=(V,E)</math> is an assignment of colors taken from <math>k</math> colors 
+to the vertices of the graph in such a way that any two vertices <math>v_1,v_2\in V</math>
+connected by an edge have a different color. Figure&nbsp;<figref>Groebnerbases-Graph.png</figref> shows an example
+for a <math>3</math>-coloring of a graph.
+
+The problem of finding all <math>k</math>-colorings for a given graph can be reduced to 
+the solution of a system of polynomial equations, and so it can be done by
+means of Gr&ouml;bner bases. We use the <math>k</math>th roots of unity as colors, and variables
+to represent vertices. The condition that a vertex should have a color is then 
+encoded by the polynomials <math>x^k-1\ .</math> The polynomial 
+:<math>
+  \frac{x^k-y^k}{x-y}=x^{k-1}+x^{k-2}y+x^{k-3}y^2+\cdots+x y^{k-2}+y^{k-1}
+</math>
+encodes the condition that the vertices corresponding to the variables <math>x</math> and <math>y</math>
+must have different colors. 
+
+For the example graph in Figure&nbsp;<figref>Groebnerbases-Graph.png</figref>, the equation system for finding
+all <math>3</math>-colorings is 
+:<math>
+\begin{array}{rllll}
+  \{&x_1^3-1=0,x_2^3-1=0,x_3^3-1=0,x_4^3-1=0,&\quad&\text{(one out of three color per vertex)}\\
+    &x_1^2+x_2 x_1+x_2^2=0,&&\text{(different colors for vertex 1 and 2)}\\
+    &x_1^2+x_3 x_1+x_3^2=0,&&\text{(different colors for vertex 1 and 3)}\\
+    &x_2^2+x_3 x_2+x_3^2=0,&&\text{(different colors for vertex 2 and 3)}\\
+    &x_2^2+x_4 x_2+x_4^2=0,&&\text{(different colors for vertex 2 and 4)}\\
+    &x_3^2+x_4 x_3+x_4^2=0\}&&\text{(different colors for vertex 3 and 4)}.
+\end{array}
+</math>
+The system has six solutions, one of which is 
+:<math>
+  x_1=\omega,\quad
+  x_2=\omega^2,\quad
+  x_3=\omega^3,\quad
+  x_4=\omega,
+</math>
+where <math>\omega=\exp(2\pi\mathrm{i}/3)=\tfrac12(-1+\sqrt3\mathrm{i})\ .</math> It corresponds to the coloring
+depicted above. (In this simple example, all colorings are identical up to permutation of colors.)
+
+==== Summation and Integration ====
+
+Gr&ouml;bner bases can be used for evaluating integrals of special functions. 
+Many analytic functions can be defined by some finite set of initial values 
+and a finite set of differential equations they satisfy.
+For example, the function
+:<math>
+  f(x,t):=\exp(-t^2 x)
+</math>
+can be described as the (unique) function satisfying
+:<math>
+\begin{array}{ll}
+  &\frac{d}{dx}f(x,t)+t^2 f(x,t)=0\\
+  &\frac{d}{dt}f(x,t)+2 x t f(x,t)=0,
+\end{array}
+</math>
+and <math>f(0,0)=1\ .</math>
+Suppose we are given these differential equations, as a description of&nbsp;<math>f(x,t)\ ,</math> 
+and want to find differential equations which have the function 
+:<math>
+  F(x):=\int_0^\infty f(x,t)\,dt
+</math>
+as (unique) solution.
+
+The basic idea is to construct from the given differential equations for <math>f(x,t)</math> by
+suitable linear combinations and/or applications of partial derivatives a new differential
+equation for <math>f(x,t)</math> from which a differential equation for <math>F(x)</math> can be obtained.
+The application of a derivative with respect to a variable&nbsp;<math>x</math> may be rephrased 
+as multiplication with an additional variable&nbsp;<math>D_x\ .</math> In this point of view, 
+differential equations in <math>x</math> and&nbsp;<math>t</math> are polynomials in <math>x,t,D_x,D_t</math> which
+can be added and multiplied. It must be noted however that multiplication in
+this setting is no longer commutative: The product rule
+:<math>
+  \frac{d}{dx} x u(x) = u(x) + x \frac{d}{dx} u(x)
+</math>
+requires commutation rules such as <math>D_x x = x D_x + 1\ .</math>
+
+Gr&ouml;bner bases can be generalized to such domains with noncommutative 
+multiplication&nbsp;[ 
+[[#chyzak98|13]], 
+[[#koutschan09|27]], 
+[[#GBBIB839|31]], 
+[[#GBBIB60|34]],
+[[#rosenkranz|41]]
+],
+and this can be used for solving the integration problem.
+In order to find a differential equation in <math>x</math> satisfied by the integral&nbsp;<math>F(x)\ ,</math>
+compute a non-commutative Gr&ouml;bner basis with respect to an ordering that ranks&nbsp;<math>t</math>
+highest. In the example, this gives
+:<math>
+ \{4x^2 D_x+2x+D_t^2,t D_t-2xD_x,2tx+D_t,t^2+D_x\}.
+</math>
+The first element of this Gr&ouml;bner basis corresponds to the differential equation
+:<math>
+  \frac{d^2}{dt^2}f(x,t)+4x^2\frac{d}{dx}f(x,t)+2x f(x,t)=0.
+</math>
+We integrate this equation from <math>0</math> to&nbsp;<math>\infty\ .</math>
+In the first term, the integral cancels the derivative <math>d/dt</math> and we are left with
+<math>\frac d{dt}f(x,t)|_0^\infty\ ,</math> which evaluates to&nbsp;<math>0\ .</math>
+In the other two terms, the integral threads over multiplications by <math>x</math> and&nbsp;<math>d/dx\ ,</math> so
+we finally find 
+:<math>
+  4x^2\frac{d}{dx} F(x)+2x F(x)=0.
+</math>
+Many integrals can be handled in this way, including integrals involving special functions 
+such as Bessel functions or Jacobi polynomials. Also recurrence equations for infinite sums
+can be found by a similar technique. 
+
+==== Linear Integer Optimization ====
+
+Gr&ouml;bner bases can be used to solve certain integer optimization problems. 
+For example, consider the question of finding the minimum number of coins 
+(pennies, nickels, dimes, and quarters) that is needed to pay&nbsp; \(\$1.17\).
+
+The key idea is to encode the number of coins as exponents of variables. 
+For example, using variables <math>P,N,D,Q</math> for the various kinds of coins,
+the power product <math>P^7 N^2 D^5 Q^2</math> represents seven pennies and two nickles
+and five dimes and two quarters. The total number of coins is then given
+by the total degree of the term, <math>7+2+5+2=16</math> in the example. 
+
+In order to minimize the number of coins, compute a Gr&ouml;bner basis 
+with respect to a degree ordering of 
+:<math>
+  \{P^5-N,P^{10}-D,P^{25}-Q\}.
+</math>
+This gives
+:<math>
+  G=\{N^2-D,D^3-NQ,D^2N-Q,P^5-N\}.
+</math>
+Because of the chosen ordering, reduction of some polynomial with 
+respect to <math>G</math> yields a polynomial whose degree is minimal among all
+the polynomials which are equivalent to the original one. 
+Therefore, an optimal way of paying&nbsp; \(\$1.17\) is found by computing
+the normal form of some arbitrary way of paying&nbsp; \(\$1.17\).
+Because of
+:<math>
+  R(P^7 N^2 D^5 Q^2, G) = P^2DNQ^4,
+</math>
+we find that eight coins are needed.
+
+A general description of this technique applicable to arbitrary linear
+optimization problems can be found in Section&nbsp;2.8 of&nbsp;[ [[#GBBIB411|2]] ].
+
+=== Applications in Science and Engineering ===
+
+==== Coding Theory ====
+
+One of the aims of coding theory is to conceive schemes for transmitting information 
+through a communication channel in such a way that errors that may possibly occur during 
+the transmission can be detected and corrected by the receiver. According to a classical 
+coding scheme, instead of transmitting data items <math>a_0,a_1,\dots,a_n</math> directly,
+we take the polynomial <math>p(x)=a_0+a_1x+\cdots+a_nx^n</math> and transmit the values
+<math>p(0),p(1),p(2),\dots,p(n),p(n+1),\dots,p(n+5)\ ,</math> say. 
+If the transmission was correct, then the coefficients of <math>p</math> can be recovered from
+these values by interpolation. 
+If not, i.e., if some of the values <math>p(i)</math> were transmitted incorrectly, then we will
+typically find that there does not exist a polynomial of degree&nbsp;<math>n</math> matching all the
+transmitted values. 
+
+In this case, Gr&ouml;bner bases can be used to determine a plausible candidate for the 
+correct data vector from an erroneous vector of transmitted data. Continuing the 
+example situation sketched before, assume we have received the data values <math>p_0,p_1,\dots,p_{n+5}\ .</math> 
+Our goal is to construct a polynomial <math>p(x)=a_0+a_1x+\cdots+a_nx^n</math> of degree at 
+most&nbsp;<math>n</math> such that <math>p(i)=p_i</math> for many points&nbsp;<math>i\ .</math> 
+At these points, we will have the equations
+:<math>
+ a_0+a_1i+a_2i^2+\cdots+a_ni^n=p_i.
+</math>
+At points <math>i</math> where an error occurred in the transmission, the equation will not hold,
+but if we knew that the errors occurred at positions <math>e_1,e_2,\dots,e_5\ ,</math> say, then 
+:<math>
+  (i-e_1)(i-e_2)(i-e_3)(i-e_4)(i-e_5)(a_0+a_1i+a_2i^2+\cdots+a_ni^n-p_i)=0
+</math>
+would be valid for every <math>i=0,1,\dots,n+5\ .</math> 
+Considering now the unknown quantities <math>e_1,e_2,\dots,e_5</math> and <math>a_0,a_1,\dots,a_n</math> as variables,
+we have an algebraic system of equations
+:<math>
+\begin{array}{ll}
+  &e_1e_2e_3e_4e_5(a_0-p_0)=0,\\
+  &(1-e_1)(1-e_2)(1-e_3)(1-e_4)(1-e_5)(a_0+a_1+\cdots+a_n-p_1)=0,\\
+  &(2-e_1)(2-e_2)(2-e_3)(2-e_4)(2-e_5)(a_0+a_12+\cdots+a_n2^n-p_2)=0,\\
+  &\vdots
+\end{array}
+</math>
+with <math>n+6</math> variables and <math>n+6</math> equations, which can be solved with Gr&ouml;bner bases. 
+
+This solves the error correction problem in principle. However, the method given here
+is a somewhat oversimplified version of what is actually applied in practice. In order
+to obtain efficient error correcting algorithms, refined techniques have to be applied
+which are beyond the scope of this text. 
+(In particular, the appropriate coefficient fields in the context of coding are
+finite and specific algorithmic techniques available in such fields can be applied.
+See&nbsp;[ [[#coding|42]] ] for details.)
+
+==== Robotics ====
+
+The &quot;general inverse kinematics problem&quot; in robotics asks for determining 
+how the various joints in a robot have to be turned in order to reach a certain
+position. For example, given a point in 3D space and an orientation, we may ask
+for the appropriate angles of the joints in order to reach the point with the 
+requested orientation.
+In general, these problems lead to a system of nonlinear equations, which in 
+principle can be solved by Gr&ouml;bner bases. 
+
+[[Image:Groebnerbases-Robot1.png|thumb|300px|right|fig12|Example robot.]]
+
+As a simple example, consider the &quot;robot&quot; depicted in Figure&nbsp;<figref>Groebnerbases-Robot1.png</figref>, consisting of three
+straight segments of length&nbsp;<math>1</math> connected via joints that can independently rotate around
+angles <math>\phi_1\ ,</math> <math>\phi_2\ ,</math> and&nbsp;<math>\phi_3\ ,</math> respectively. 
+Choosing the foot of the robot as
+the origin of a coordinate system, we want to access the
+point <math>(2,0)</math> (cross in Figure&nbsp;<figref>Groebnerbases-Robot1.png</figref>) from northwest (arrow in Figure&nbsp;<figref>Groebnerbases-Robot1.png</figref>).
+By elementary trigonometry, it can be found that the position of the robot's gripper can be
+expressed in terms of <math>\phi_1,\phi_2,\phi_3</math> as
+:<math>
+ \binom{-\sin(\phi_1)-\sin(\phi_1+\phi_2)-\sin(\phi_1+\phi_2+\phi_3)}
+       {\cos(\phi_1)+\cos(\phi_1+\phi_2)+\cos(\phi_1+\phi_2+\phi_3)}
+ =
+ \binom 20.
+</math>
+The restriction on the direction simply translates into <math>\phi_1+\phi_2+\phi_3=-\tfrac34\pi\ .</math>
+
+In order to solve these equations via Gr&ouml;bner bases, it is necessary to
+transform them into polynomial equations. One way of doing this is to introduce
+auxiliary variables <math>s_1,s_2,s_3,c_1,c_2,c_3</math> for
+<math>\sin(\phi_1),\sin(\phi_2),\sin(\phi_3),\cos(\phi_1),\cos(\phi_2),\cos(\phi_3)\ ,</math>
+respectively, and solve the equations for the auxiliary variables first rather
+than directly for <math>\phi_1,\phi_2,\phi_3\ .</math> The requirement for <math>(s_i,c_i)</math> to be
+on the unit circle is accommodated by additional equations <math>s_i^2+c_i^2-1=0</math> for
+<math>i=1,2,3\ .</math> 
+
+In our example, using trigonometric addition theorems, 
+the requirement on the target position translates into the polynomials
+:<math>
+   \begin{array}{rl}
+     p_1&={-}c_2 s_1-c_2 c_3 s_1-c_1 s_2-c_1 c_3 s_2-c_1 c_2 s_3+s_2 s_3 s_1-s_1-2,\\
+     p_2&={-}c_1 s_2 s_3-c_3 s_1 s_2-c_2 s_1 s_3+c_2 c_1+c_2 c_3 c_1+c_1-s_1 s_2.
+   \end{array}
+</math>
+From the requirement on the target direction, we obtain the two polynomials
+:<math>
+   \begin{array}{rl}
+     p_3&={-}c_2 c_3 s_1-c_1 c_3 s_2-c_3 s_1 s_2-c_1 c_2 s_3-c_2 s_1 s_3-c_1 s_2 s_3+c_1 c_2
+     c_3+s_1 s_2 s_3,\\ 
+     p_4&={-}c_2 c_3 s_1-c_1 c_3 s_2+c_3 s_1 s_2-c_1 c_2 s_3+c_2 s_1 s_3+c_1 s_2 s_3-c_1 c_2 c_3+s_1
+    s_2 s_3-\sqrt{2},
+   \end{array}
+</math>
+by applying <math>\sin</math> and <math>\cos\ ,</math> respectively, on both sides of <math>\phi_1+\phi_2+\phi_3=-\tfrac34\pi</math>
+and using trigonometric addition theorems to rewrite the right hand sides in terms of 
+<math>\sin(\phi_1)\ ,</math> <math>\sin(\phi_2)\ ,</math> <math>\sin(\phi_3)\ ,</math> <math>\cos(\phi_1)\ ,</math> <math>\cos(\phi_2)\ ,</math>&nbsp;<math>\cos(\phi_3)\ .</math>
+Finally, the polynomials
+:<math>
+\begin{array}{rl}
+   p_5&=c_1^2+s_1^2-1,\\
+   p_6&=c_2^2+s_2^2-1,\\
+   p_7&=c_3^2+s_3^2-1
+\end{array}
+</math>
+restrict the solutions to the unit circle. 
+
+[[Image:Groebnerbases-Robotsolutions.png|thumb|600px|right|fig13|The two solution configurations.]]
+
+It turns out that the equation system
+:<math>
+  p_1=p_2=p_3=p_4=p_5=p_6=p_7=0
+</math>
+has two distinct solutions, 
+which correspond to the two configurations shown in Figure&nbsp;<figref>Groebnerbases-Robotsolutions.png</figref>.
+Computer algebra systems like
+Mathematica can do the required Gr&ouml;bner basis computation in less than a second.
+
+==== Software Engineering ====
+
+Gr&ouml;bner bases can be used for finding invariant properties of loops, which are needed 
+in automated program verification. As an example, consider the following program for 
+computing the product of two integers <math>a,b\ :</math>
+
+ (x, y, z) := (a, b, 0);
+ while not (y = 0) do
+   if y mod 2 = 0
+   then (x, y, z) := (2*x, y/2, z)
+   else (x, y, z) := (2*x, (y-1)/2, x+z)
+   end if
+ end while
+ return z
+
+Writing <math>X,Y,Z</math> for the respective values of the program variables <math>x,y,z</math> at the
+beginning of the loop, a polynomial&nbsp;<math>p</math> is a loop invariant if
+:<math>
+  p(X,Y,Z,x,y,z)=0
+</math>
+in all subsequent iterations. Such polynomials can be found by Gr&ouml;bner bases computations
+as follows. 
+Denote by <math>f_1,f_2</math> the maps in the assignments of the two branches of the conditional 
+statement in the example code above,
+:<math>
+\begin{array}{rl}
+ f_1(x,y,z)&=(2x,\tfrac12 y,z),\\
+ f_2(x,y,z)&=(2x,\tfrac12(y-1),x+z).
+\end{array}
+</math>
+Using a symbolic recurrence solver, it is possible to find closed form expressions for the 
+<math>n</math>-fold iterated application of these maps to <math>(x,y,z)\ .</math> For <math>n\geq0\ ,</math> we have
+:<math>
+\begin{array}{rl}
+ f_1^n(x,y,z)&=(2^n x, \bigl(\tfrac12\bigr)^n y, z),\\
+ f_2^n(x,y,z)&=(2^n x, \bigl(\tfrac12\bigr)^n(y+1)-1, (2^n-1)x+z).
+\end{array}
+</math>
+In examples where such closed form representations are not immediate, symbolic recurrence
+solvers can be used to obtain these representations. 
+To rephrase the iterated maps as polynomial maps, define
+:<math>
+\begin{array}{rlrlrlrl}
+ F_1\colon &x\mapsto u x,&\quad&y\mapsto v y, &\quad&z\mapsto z\\
+ F_2\colon &x\mapsto u x,&\quad&y\mapsto v(y+1)-1,&\quad& z\mapsto (u-1)x+z,
+\end{array}
+</math>
+where <math>u</math> and <math>v</math> are new variables that denote <math>2^n</math> and <math>\bigl(\tfrac12\bigr)^n\ ,</math> respectively. 
+
+We can find all the polynomials which remain fixed under an arbitrary number&nbsp;<math>n</math>
+of applications of&nbsp;<math>f_1</math> by eliminating the auxiliary variables <math>u</math> and <math>v</math> from
+:<math>
+ \{F_1(x-X),F_1(y-Y),F_1(z-Z),uv-1\}
+ =\{u x - X, v y - Y, z - Z, u v - 1\}.
+</math>
+Using Gr&ouml;bner bases, one finds
+:<math>
+ \{x - X - z + Z, X y - X Y + z + y z - Z - y Z\}.
+</math>
+For these two polynomials we have <math>F_1(p)=p\ ,</math> and all other polynomials with this property are
+linear combinations of those. 
+
+Next, we search among these linear combinations for polynomials that are also fixed under&nbsp;<math>f_2^n</math>
+by eliminating <math>u</math> and <math>v</math> from
+:<math>
+  \{F_2(x - X - z + Z), F_2(X y - X Y + z + y z - Z - y Z), uv-1\}.
+</math>
+This gives <math>\{x y - X Y + z - Z\}\ .</math> 
+
+Further applications of <math>F_1</math> or <math>F_2</math> will leave this basis 
+fixed, and therefore
+:<math>
+   x y - X Y + z - Z = 0
+</math>
+is an invariant of the loop. 
+
+Taking into account the initialization <math>X=a,Y=b,Z=0\ ,</math> it follows that 
+:<math>
+   x y - a b + z = 0
+</math>
+is true in each iteration of the loop. 
+Taking also into account the termination condition <math>y=0</math> of the loop, it follows that
+:<math>
+  z - a b = 0
+</math>
+is true after the loop. This proves the correctness of the program. 
+
+See [ [[#laura|28]], [[#Rodriguez-Carbonell|40]], [[#Sankaranarayanan|44]] ] for further information 
+on loop invariant generation using Gr&ouml;bner bases.
+
+==== Petroleum Industry ====
+
+[[Image:Groebnerbases-Oil.png|thumb|300px|right|fig14|Oil production.]]
+
+Gr&ouml;bner bases can be used to analyze and optimize the production of oil in offshore platforms.
+If an oil field is accessed through several points (Figure&nbsp;<figref>Groebnerbases-Oil.png</figref>), then the amount of oil or
+gas which can be maximally extracted at one point depends on how much oil is extracted at the 
+other points. The oil compartments in a field are not independent from each other but there are 
+geological interactions between them, so that it is possible that reducing the extraction rate at 
+one access point may increase the total production of all points. 
+
+These interactions are hard to model as they depend on parameters which are difficult to measure. 
+A pragmatic approach is therefore to directly establish the relations between extraction 
+parameters at the access points and the resulting production gains. 
+
+In the oversimplified situation given in Figure&nbsp;<figref>Groebnerbases-Oil.png</figref>, we have three access points. Denote by
+<math>e_1,e_2,e_3</math> the extraction parameters and let <math>p_1,p_2,p_3</math> denote the amount of oil obtained at
+the respective points. We are interested in how <math>p_1,p_2,p_3</math> are related to <math>e_1,e_2,e_3\ .</math>
+If we assume that these relations can be described by a system of 
+polynomials <math>f_1,\dots,f_m</math> such that
+:<math>
+  f_i(e_1,e_2,e_3,p_1,p_2,p_3)=0\quad(i=1,\dots,m)
+</math>
+then such polynomials can be constructed from sample values that are obtained by testing many
+different values for the extraction parameters <math>e_1,e_2,e_3</math> and measuring the resulting
+values for <math>p_1,p_2,p_3\ .</math>  
+This problem is a multivariate version of polynomial interpolation,
+which can be solved by the algorithm of Buchberger and Moeller&nbsp;[ [[#buchberger82|10]] ], which
+in fact yields a Gr&ouml;bner bases <math>\{f_1,\dots,f_m\}\ .</math>
+In practice, since measurements are inaccurate, a numerical variant of this
+algorithm must be applied&nbsp;[ [[#heldt09|25]] ].
+
+From this Gr&ouml;bner basis, it is then possible to determine 
+how <math>e_1,e_2,e_3</math> have to be chosen such
+that that total production gain <math>p_1+p_2+p_3</math> is maximal or some other optimality
+criterion is met. 
+
+==== Other Applications ====
+
+The Gr&ouml;bner bases
+methodology has been applied successfully in literally dozens of other areas
+[ 
+[[#GBBIB840|12]], [[#DGreen|23]], [[#CombGB|26]], [[#pachter|37]], [[#park|38]], 
+[[#rosenkranz|41]], [[#CBCodCrypt|43]], [[#sturmfels|45]], [[#vasconcelos|46]]
+].
+In all these applications, the general principle is to reformulate a particular problem
+as a question about sets of multivariate polynomials, then to do one or more Gr&ouml;bner
+bases computations, so that finally the key properties of Gr&ouml;bner bases 
+(the elimination property, the canonicality property, or the syzygy property)
+can be used to answer the question.
+
+We encourage experts in the various application fields to complement this article 
+by additional subsections describing these applications. 
+
+
+== References ==
+
+# <span id="zapletal"></span> Gr&ouml;bner Bases Bibliography. Compiled by B. Buchberger and A. Zapletal in the course of the Special Semester on Gr&ouml;bner Bases at [http://www.ricam.oeaw.ac.at RICAM] (Radon Institute for Computational and Applied Mathematics) and [http://www.risc.jku.at RISC] (Research Institute for Symbolic Computation), Linz, Austria, 2006: http://www.ricam.oeaw.ac.at/Groebner-Bases-Bibliography/.
+# <span id="GBBIB411"></span> W.&nbsp;Adams and P.&nbsp;Loustaunau. ''An Introduction to Gr&ouml;bner Bases''. AMS, Providence, 1994.
+# <span id="GBBIB238"></span> T.&nbsp;Becker, V.&nbsp;Weispfenning, and H.&nbsp;Kredel. ''Gr&ouml;bner Bases: A Computational Approach to Commutative Algebra''. Springer New York, 1993.
+# <span id="GBBIB428"></span> B.&nbsp;Buchberger. Introduction to Gr&ouml;bner Bases. In [[#green|[11]]], pages 3--31.
+# <span id=GBBIB706></span> B.&nbsp;Buchberger. ''Ein Algorithmus zum Auffinden der Basiselemente des Restklassenringes nach einem nulldimensionalen Polynomideal (An Algorithm for Finding the Basis Elements of the Residue Class Ring of a Zero Dimensional Polynomial Ideal)''. PhD thesis, University of Innsbruck, 1965. English translation in Journal of Symbolic Computation, 41(3--4):475--511, 2006.
+# <span id="GBBIB699"></span> B.&nbsp;Buchberger. Ein algorithmisches Kriterium f&uuml;r die L&ouml;sbarkeit eines algebraischen Gleichungssystems (An algorithmic criterion for the solvability of algebraic systems of equations). ''Aequationes Mathematicae'', 4(3):374--383, 1970. English translation in&nbsp;[[#green|[11]]], pages&nbsp;535--545.
+# <span id="GBBIB529"></span> B.&nbsp;Buchberger. Gr&ouml;bner-bases: An algorithmic method in polynomial ideal theory.In ''Multidimensional Systems Theory -- Progress, Directions and Open Problems in Multidimensional Systems'', pages 184--232. Reidel Publishing Company, Dodrecht--Boston--Lancaster, 1985.
+# <span id="GBBIB265"></span> B.&nbsp;Buchberger. Gr&ouml;bner bases and systems theory. ''Multidimensional Systems and Signal Processing'', 12(3--4):223--251, 2001.
+# <span id="buchberger82a"></span> B.&nbsp;Buchberger and R.&nbsp;Loos. Algebraic simplification. In ''Computer Algebra: Symbolic and Algebraic Computation'', pages 11--43. Springer, Wien, 1982.
+# <span id="buchberger82"></span> B.&nbsp;Buchberger and H.&nbsp;M. M&ouml;ller. The construction of multivariate polynomials with preassigned zeros. In ''Proceedings of EUROCAM'82'', volume 144 of ''LNCS'', pages 24--31. Springer, Berlin/Heidelberg, 1982. 
+# <span id="green"></span> B.&nbsp;Buchberger and F.&nbsp;Winkler, editors. ''Gr&ouml;bner Bases and Applications'', London Mathematical Society Lectures Notes Series 251. Cambridge University Press, 1998.
+# <span id="GBBIB840"></span> J.&nbsp;Bueso, J.&nbsp;G. Torrecillas, and A.&nbsp;Verschoren. ''Algorithmic Methods in Non-Commutative Algebra: Applications to Quantum Groups'' Kluwer, Dordrecht, 2003.
+# <span id=chyzak98"></span> F.&nbsp;Chyzak and B.&nbsp;Salvy. Non-commutative elimination in Ore algebras proves multivariate identities. ''Journal of Symbolic Computation'', 26(5--6):187--227, 1998.
+# <span id="GBBIB569"></span> A.&nbsp;Cohen. Gr&ouml;bner bases, an introduction. In ''Some Tapas of Computer Algebra'', volume&nbsp;4 of ''Algorithms and Computation in Mathematics'', pages 1--33. Springer, Berlin, 1999. 
+# <span id="1277601"></span> D.&nbsp;Cox. Gr&ouml;bner bases: A sampler of recent developments. In ''Proceedings of ISSAC'07'', pages 387--388, ACM, New York, 2007.
+# <span id="GBBIB443"></span> D.&nbsp;Cox, J.&nbsp;Little, and D.&nbsp;O'Shea. ''Ideals, Varieties, and Algorithms: An Introduction to Computational Algebraic Geometry and Commutative Algebra''. Springer, New York, 1992.
+# <span id="GBBIB448"></span> D.&nbsp;Cox, J.&nbsp;Little, and D.&nbsp;O'Shea. ''Using Algebraic Geometry''. Springer, New York, 1998.
+# <span id="dickenstein"></span> A.&nbsp;Dickenstein and I.Z. Emiris, editors. ''Solving Polynomial Equations''. Algorithms and Computation in Mathematics. Springer, Berlin/Heidelberg, 2005.
+# <span id="GBBIB341"></span> D.&nbsp;Eisenbud. Gr&ouml;bner Bases. In ''Commutative Algebra With a View Toward Algebraic Geometry'', chapter&nbsp;15, pages 321--384. Springer, New York, 1999.
+# <span id="GBBIB415"></span> R.&nbsp;Fr&ouml;berg. ''An Introduction to Gr&ouml;bner Bases''. John Wiley &amp; Sons, Chichester, 1998.
+# <span id="GBBIB1"></span> K.&nbsp;Geddes, S.&nbsp;Czapor, and G.&nbsp;Labahn. Gr&ouml;bner bases for polynomial ideals. In ''Algorithms for Computer Algebra'', chapter&nbsp;10, pages 429--472.  Kluwer, Dordrecht, 1992.
+# <span id="GBBIB4"></span> J.&nbsp;von&nbsp;zur Gathen and J.&nbsp;Gerhard. Gr&ouml;bner bases. In ''Modern Computer Algebra'', chapter&nbsp;21, pages 565--596. Cambridge University Press, 1999.
+# <span id="DGreen"></span> D.&nbsp;J. Green. ''Gr&ouml;bner Bases and the Computation of Group Cohomology'', volume 1828 of ''Lecture Notes in Mathematics''. Springer, Berlin/Heidelberg, 2003.
+# <span id="GBBIB726"></span> G.&nbsp;Greuel and G.&nbsp;Pfister. ''A Singular Introduction to Commutative Algebra''.  Springer, Berlin/Heidelberg, 2002.
+# <span id="heldt09"></span> D.&nbsp;Heldt, M.&nbsp;Kreuzer, S.&nbsp;Pokutta, and H.&nbsp;Poulisse. Approximate computation of zero-dimensional polynomial ideals. ''Journal of Symbolic Computation'', 44(11):1566--1591, 2009.
+# <span id="CombGB"></span> M.&nbsp;Klin, G.A. Jones, A.&nbsp;Jurisic, M.&nbsp;Muzychuk, and I.&nbsp;Ponomarenko, editors. ''Algorithmic Algebraic Combinatorics and Gr&ouml;bner Bases''. Springer, Berlin/Heidelberg, 2009.
+# <span id="koutschan09"></span> C.&nbsp;Koutschan. ''Advanced Applications of the Holonomic Systems Approach''. PhD thesis, RISC-Linz, Johannes Kepler Universit&auml;t Linz, 2009.
+# <span id="laura"></span> L.&nbsp;Kovacs and T.&nbsp;Jebelean. An algorithm for automated generation of invariants for loops with conditionals. In ''Proceedings of SYNASC'05'', pages 245--249. IEEE Computer Society Press, 2005.
+# <span id="GBBIB2"></span> M.&nbsp;Kreuzer and L.&nbsp;Robbiano. ''Computational Commutative Algebra 1''. Springer, Berlin/Heidelberg, 2000.
+# <span id="RobKrz2"></span> M.&nbsp;Kreuzer and L.&nbsp;Robbiano. ''Computational Commutative Algebra 2''. Springer, Berlin/Heidelberg, 2005.
+# <span id="GBBIB839"></span> H.&nbsp;Li. ''Noncommutative Gr&ouml;bner Bases and Filtered-Graded Transfer'', volume 1795 of ''Lecture Notes in Mathematics''. Springer, Berlin/Heidelberg, 2002.
+# <span id="maruyama"></span> M.&nbsp;Maruyama. ''Gr&ouml;bner Basis and its Applications''. Kyoritsu Shuppan, Tokyo, 2002. (Japanese.)
+# <span id="Mishra"></span> B.&nbsp;Mishra. Computational ideal theory. In ''Algorithmic Algebra'', Texts and Monographs in Computer Science, chapter&nbsp;3, pages 71--132. Springer, New York, 1993.
+# <span id="GBBIB60"></span> F.&nbsp;Mora. An introduction to commutative and non-commutative Gr&ouml;bner bases. ''Theoretical Computer Science'', 134(1):131--173, 1994.
+# <span id="GBBIB838"></span> F.&nbsp;Mora. ''Solving Polynomial Equation Systems II: Macaulay's Paradigm and Gr&ouml;bner Technology''. Cambridge University Press, New York, 2005.
+# <span id="noro"></span> M.&nbsp;Noro and K.&nbsp;Yokoyama. ''Computational Fundamentals of Gr&ouml;bner bases''. University of Tokyo Press, Tokyo, 2003. (Japanese.)
+# <span id="pachter"></span> L.&nbsp;Pachter and B.&nbsp;Sturmfels. ''Algebraic Statistics for Computational Biology''.  Cambridge University Press, Cambridge, 2005.
+# <span id="park"></span> H.&nbsp;Park and G.&nbsp;Regensburger, editors. ''Gr&ouml;bner Bases in Control Theory and Signal Processing''. Radon Series on Computational and Applied Mathematics. De Gruyter, Berlin, 2007.
+# <span id="prasolov"></span> V.&nbsp;V. Prasolov. Gr&ouml;bner bases. In ''Polynomials'', Algorithms and Computation in Mathematics, chapter 6.2. Springer, Berlin/Heidelberg, 2004. English translation of ''Mnogotchleny'', Moscow Center for Continuous Math. Education, 2001.
+# <span id="Rodriguez-Carbonell"></span> E.&nbsp;Rodriguez-Carbonell and D.&nbsp;Kapur. Generating all polynomial invariants in simple loops. ''Journal of Symbolic Computation'', 42(4):443--476, 2007.
+# <span id="rosenkranz"></span> M.&nbsp;Rosenkranz and D.&nbsp;Wang, editors. ''Gr&ouml;bner Bases in Symbolic Analysis''. Radon Series on Computational and Applied Mathematics. De Gruyter,   Berlin, 2007.
+# <span id="coding"></span> S.&nbsp;Sakata. Gr&ouml;bner bases in coding theory. In [[#green|[11]]], pages 205--220.
+# <span id="CBCodCrypt"></span> M.&nbsp;Sala, T.&nbsp;Mora, L.&nbsp;Perret, S.&nbsp;Sakata, and C.&nbsp;Traverso, editors. ''Gr&ouml;bner Bases, Coding, and Cryptography''. Springer, Berlin/Heidelberg, 2009.
+# <span id="Sankaranarayanan"></span> S.&nbsp;Sankaranarayanan, H.&nbsp;B. Sipma, and Z.&nbsp;Manna. Non-linear Loop Invariant Generation using Gr&ouml;bner Bases. In ''Proceedings of POPL'04'', pages 318--329. ACM, New York, 2004.
+# <span id="sturmfels"></span> B.&nbsp;Sturmfels. ''Algorithms for Invariant Theory''. Texts and Monographs in Symbolic Computation. Springer, Wien, 1993.
+# <span id="vasconcelos"></span> W.&nbsp;V. Vasconcelos. ''Computational Methods in Commutative Algebra and Algebraic Geometry''. Algorithms and Computation in Mathematics. Springer, Berlin/Heidelberg, 1998.
+# <span id="wang"></span> D.&nbsp;Wang. ''Elimination Methods''. Texts and Monographs in Symbolic Computation. Springer, Wien, 2001.
+# <span id="GBBIB3"></span> F.&nbsp;Winkler. The method of Gr&ouml;bner bases. In ''Polynomial Algorithms in Computer Algebra'', Texts and Monographs in Symbolic Computation, chapter&nbsp;8. Springer, Wien, 1996.
+
+== See also ==
+''(pending)''
+
+[[Category:Applied mathematics]]
+[[Category:Multiple Curators]]
+<!-- -->

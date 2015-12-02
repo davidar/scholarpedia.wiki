@@ -1,0 +1,455 @@
+[[Rival penalized competitive learning]] (RPCL) is a development of [[competitive learning]] in help of an appropriate balance between two opposite mechanisms (namely a participating mechanism and a leaving mechanism), such that an appropriate number of agents or learners will be allocated to learn multiple structures underlying observations. Moreover, RPCL has been further extended into a general [[competitive divide-conquer learning]] framework for multi-agents to divide and conquer a complicated task. Furthermore, RPCL may be regarded as a simplified and approximated implementation of the [[Bayesian Ying Yang Learning]], from which we are actually lead to a family of RPCL extensions. 
+
+
+== Classical competitive learning: from WTA to FSCL ==
+
+
+[[Image:rpcl-fig1.GIF|thumb|500px|center|fig1|Competitive learning for clustering analysis and dead unit problem.]]
+
+[[Image:4Clusters.JPG|thumb|350px|left|fig2a|  Samples of four clusters.]]
+
+Proposed decades ago, classical '''[[competitive learning]]''' (CCL) is usually used for making '''data clustering''' by a number of units or agents. Each agent is featured by a parametric point <math>\theta_j=m_j</math> that moves among the observation samples and seeks to be located at the center of a cluster of samples, such that several points collectively perform ''clustering analysis''. As a sample <math>x_t</math> comes, each <math>m_j</math> evaluates a degree of its suitability on representing <math>x_t</math> by an individual value or criterion, e.g.,  <math> \varepsilon_t(\theta_j)=\Vert x_t- m_j \Vert^2 \ ,</math> and competes to be  allocated to represent <math>x_t\ .</math> The competition is guided globally by the winner-take-all (WTA) policy as follows
+:<math>\label{compete}
+p_{ j, t}= \begin{cases} 1, & \mbox{if}\quad j=c, \\  0, & \mbox{otherwise;}\end{cases} \,\,\,
+ c=arg \ min_{ j} \varepsilon_t(\theta_j).
+</math>
+
+Then, each <math>m_j</math> is updated to further  reduce <math>\varepsilon_t(\theta_j)</math>  by 
+:<math>\label{up-m}
+m_j^{new}= m_j^{old}+ \eta p_{ j, t} (x_t- m_j^{old}).
+</math>
+
+When <math>m_1, m_2</math> are initialized as in <figref>Rpcl-fig1.GIF</figref>(a), as a sample <math>x</math> comes, <math>m_1</math> becomes the winner and then moves a little bit towards <math>x\ .</math> Next, as another sample <math>x</math> comes in <figref>Rpcl-fig1.GIF</figref>(b), <math>m_2</math> becomes the winner and then moves similarly. Finally, <math>m_1</math> and <math>m_2</math> each converge to one clusters' center as in <figref>Rpcl-fig1.GIF</figref>(c).
+
+
+[[Image:BasicCL.gif|thumb|550px|center|fig2b|   Three dead units by CCL (double click it to see animation).]]
+
+[[Image:FSCL1.gif|thumb|550px|center|fig2c|  FSCL makes all the four units placed (double click it to see animation).]]
+
+However, if  <math>m_1, m_2</math> are initialized as in the top part of <figref>Rpcl-fig1.GIF</figref>(d), <math>m_2</math> always becomes the winner and finally moves the middle point between two clusters, while <math>m_1 </math> never wins and becomes dead. This is known as the ''under-utilized ''  or ''dead unit '' problem, featured by a WTA based competitive learning (Rumelhart et al., 1985; Grossberg, 1978; Hecht-Nielsen, 1987), which makes the task of clustering analysis badly performed. This problem comes from unequal chances for the  dead agents to participate competition due to their unfavorable initial locations. Thus, it is desired that every agent should be initialized to have an equal chance to join competition, which is actually difficult to implement without a priori knowledge on the entire clustering structure, while such a knowledge is exactly the goal of this competitive learning.
+
+One way to tackle this difficulty is a so-called frequency sensitive competitive learning (FSCL) (Ahalt, et al., 1990), in help of modifying <math>\varepsilon_t(\theta_j)</math> into
+:<math>\label{fscl}
+\varepsilon_t(\theta_j)=\alpha_j \Vert x_t- m_j \Vert^2,
+</math>
+
+where <math>\alpha_j</math> is the frequency that the <math>j</math>-th agent won in past. Illustrated in <figref>4Clusters.JPG</figref> is an example of four clusters, the CCL resulted in three dead units in <figref>BasicCL.gif</figref>, while the FSCL makes all the four units placed to the cluster's centers instead of becoming dead, as shown in  <figref>FSCL1.gif</figref>.
+
+Such a sprit of reducing the winning rates of frequent winners can also be implemented in alternative ways, e.g., ''conscience'' (Desieno, 1988), ''leaky learning'' (Rumelhart et al., 1985; Grossberg, 1978), ''convex bridge'' (Hecht-Nielsen, 1987), and neighbor sharing in '''Kohonen network''' (Kohonen,1982).
+
+[[Image:FSCL2.gif|thumb|550px|center|fig2d|   When <math>k</math> is pre-assigned to 5.  the frequency sensitive mechanism   also brings the extra one into data to disturb the correct locations of others (double click it to see animation).]]
+
+
+== Rival penalized competitive learning ==
+
+
+[[Image:Rpcl-fig3.jpg|thumb|400px|left|fig3| RPCL and automatic allocation.]]
+
+The way of reducing the winning rates works when the number <math>k</math> of clusters is known. Unfortunately,   <math>k</math> is usually unknown. Not only it is no doubt that both CCL and FSCL  will result in  bad performances when <math>k</math> is given a smaller number, but also FSCL fails when <math>k</math> is pre-assigned to a value larger than an appropriate one. As illustrated in <figref>FSCL2.gif</figref>, the frequency sensitive mechanism will bring the extra agents into data to disturb the correct locations of other agents. Thus, how to determine <math>k</math> is a critical difficulty too.
+
+One solution is provided under the name of Rival Penalized Competitive Learning (RPCL), proposed in the early 1990s for clustering analysis and detecting lines in an image [[#RPCL93|(Xu,  Krzyzak, & Oja, 1992, 1993)]]. As illustrated in <figref>Rpcl-fig3.jpg</figref>, not only the winner is learned but also its rival (i.e., the second winner) is repelled a little bit from the sample to reduce a duplicated information allocation. As a sample <math>x</math> comes, <math>m_1</math> is the winner and <math> m_2</math> is its rival in <figref>Rpcl-fig3.jpg</figref>(a), <math>m_1</math> is moved towards <math>x</math> by a small step size, while <math>m_2</math> is repelled away from <math>x</math> by a much smaller step size. Similarly in <figref>Rpcl-fig3.jpg</figref>(b), <math>m_3</math> is the winner and moved towards <math>x\ ,</math> while <math>m_2</math> is its rival and repelled away from <math>x\ .</math>
+
+[[Image:RPCL.gif|thumb|550px|center|fig3d| Rival penalized mechanism makes extra agents driven far away(double click it to see animation).]]
+
+More precisely, the RPCL differs from FSCL in that eq.\eqref{up-m} is implemented with  eq.\eqref{compete} replaced by 
+:<math>\label{rpcl}
+p_{ j, t}= \begin{cases} 1, & \mbox{if} \, j=c, \\  -\gamma, &
+\mbox{if}\,  j= r, \\ 0, & \mbox{otherwise}, \end{cases}
+\begin{cases} c=arg \ min_{ j}
+\varepsilon_t(\theta_j), \\  r=arg \ min_{ j \ne c }
+\varepsilon_t(\theta_j),\end{cases}
+</math>
+where <math> \gamma</math> approximately  takes  a number between <math>0.05</math> and <math>0.1</math> for controlling the penalizing strength. 
+ 
+As illustrated in <figref>Rpcl-fig3.jpg</figref>(c), <math>m_1</math> and <math> m_3</math> finally converge to clusters' centers, while <math> m_2</math> is driven far away from samples. Shown in <figref>RPCL.gif</figref> is an experimental result that improves its FSCL counterpart in <figref>FSCL2.gif</figref>, with a disturbing agent  driven  away from samples. Adding this rival penalized mechanism makes extra agents driven far away from data as long as the number of agents is initially given to be larger than the number of clusters to be detected. In other words,     RPCL can allocate an appropriate number of learning agents to detect a correct number of clusters or objects automatically during learning. This ''automatic allocation'' is a favorable nature that both CCL and FSCL as well as the conventional clustering algorithms (e.g., ''k-means'') do not have. In past decades, a large number of applications of RPCL  have been made  (Acciani, et al., 2003; Nair, 2003; Nakkrasae & Sophatsathit, 2004).
+
+
+== A general framework for competitive divide-conquer learning ==
+
+CCL, FSCL, and RPCL can be investigated systemically from the perspective of a general framework for learning agent based problem solving. That is, multiple learning agents coordinately divide a complicated task into a number of subtasks and each subtask is mainly conquered by one learning agent such that the entire task can be well solved collectively by these multiple learning agents [[#RHT07|(Xu, 2007)]]. In the following, we introduce the  basic ingredients of this general framework. 
+
+[[Image:stru.gif|thumb|600px|center|struc|  (a) Ellipse fitting, (b) Gaussian distribution, (c) a two step iterative learning ]]
+
+'''(a) Agent's structure''' <math>\quad</math>  Each agent needs a hardware <math>M_j</math> that is able to handle one specific problem solving task. This <math>M_j</math> is usually featured by a pre-designed structure with a set <math>\theta_j</math> of parameters to be determined. The simplest example is that <math>M_j</math> is given by a point <math>\theta_j=m_j\ .</math> In general,  <math>M_j</math>   models or fits its environment, from which we get  <math>x_t(\theta_j) </math> as a reconstruction of <math>x_t</math>  by  <math>M_j\ .</math> Beyond a point <math>m_j\ ,</math>  <math>M_j</math> can also be a curve or shape as shown in <figref>Stru.gif</figref>(a) for objection detection in a noise situation [[#BYY02|(Xu,  2002]]; Liu, Qiao, & Xu, 2006), outperforming  the classical Hough transform (HT) (Hough, 1962) and  Randomized Hough transform (RHT) [[#RHT90|(Xu,  Oja, & Kultanen, 1990]]; [[#RHT930|Xu &  Oja, 1993)]]. Generally, <math>M_j(\theta_j)</math> can  be other parametric structure too. 
+ 
+'''(b) Individual criterion'''<math>\quad</math> Each agent   has an  individual   value <math>\varepsilon_t(\theta_j) </math>  to evaluate how good this   <math>x_t(\theta_j) </math> is reconstructed by <math>M_j.</math> Considering the error  <math>\ e_t (\theta_j )=x_t- x_t(\theta_j)\ ,</math> it can be measured  by one of the following two related choices:
+
+* The errors are  directly measured by certain norm,   e.g., in a <math>L_2</math> norm <math>\varepsilon_t(\theta_j)=\Vert e_t (\theta_j )\Vert^2\ .</math> For a simple case <math>\!\theta_j=m_j\ ,</math> we have <math>\!x_t(\theta_j)=m_j</math> and <math> \varepsilon_t(\theta_j)=\Vert x_t- m_j \Vert^2\ .</math> 
+
+* Observing that a larger error occurs with a smaller chance, an error may be alternatively measured by its probability distribution,  e.g., <math>  x - m_j </math> is measured by a Gaussian as shown  in  <figref>Stru.gif</figref>(b). In general,  we have   <math>\!q(\varepsilon(\theta_j)| \theta_j) </math> or  <math>q(x | x (\theta_j), \theta_j) \ ,</math> which is further  concisely rewritten into <math> q(x |\theta_j) \ .</math> Plus a priori <math> \alpha_j </math> for the chance of the  corresponding agent to be involved,  we get the following probabilistic distribution based measure:  
+:<math>\label{error-r1}
+\begin{array}{l}
+\varepsilon_t(\theta_j)=-\begin{cases} 
+\ln{[\alpha_j q(x_t|\theta_j)]},  & (a)\, Type\, A, \\  
+\ln{ q(x_t|\theta_j)^{\alpha_j} } -\ln  \mathcal C(  \theta), & (b)\, Type\, B. \end{cases}\\
+ C(\theta)= \int \prod_j q(x|\theta_j)^{\alpha_j}dx\approx \sum_t \prod_j{ q(x_t|\theta_j)^{\alpha_j}}.   
+\end{array}
+</math>
+Type B with <math>q(x| \theta_j)=G(x|m_j, \Sigma_j)</math> can be regarded as a further extension of eq.\eqref{fscl}.   
+
+'''(c) Global principle'''<math>\quad</math> Agents are coordinated globally  to combine individual criteria <math>\{ \varepsilon_t(\theta_j)\}_{j=1}^k\ ,</math> in one of the following two manners:
+*  One is operational based, e.g., the simple ones by eq.\eqref{compete} or  eq.\eqref{rpcl}. Generally, we can denote  an allocation scheme as follows:
+:<math>\label{aloc}
+p_{ j, t}= ALOC[\{{\varepsilon_t(\theta_j) }\}_{j=1}^k]
+</math>
+ 
+* The other  is evaluation based, by a principle  on the overall performance jointly by all the agents.
+
+'''(d) Updating rule'''<math>\quad</math> As a further  extension of eq.\eqref{up-m},  agents  are modified to adapt <math>x_t</math> according to the allocation by <math> p_{ j, t}\delta \theta_j\ ,</math> with
+:<math>\label{update}
+\delta
+\theta_j=Reduce(\varepsilon_t(\theta_j^{old})),</math>
+where  <math>Reduce(\varepsilon_t(\theta_j)) </math> denotes an operator that acts on <math>\theta_j^{old}</math> and <math>x_t</math> to yield a direction along which <math>\varepsilon_t(\theta_j) </math> reduces within a neighborhood region of <math>\theta_j^{old}\ .</math> When <math> \varepsilon_t(\theta_j) </math> is differentiable,  <math>Reduce(\varepsilon_t(\theta_j)) </math> can be  given by <math>-\nabla_{  \theta_j}\varepsilon_t(\theta_j) </math> or <math>-{\mathcal P}\nabla_{  \theta_j}\varepsilon_t(\theta_j) </math>  on <math>D(\theta_j) \ ,</math> where <math>-{\mathcal P}\nabla_{  \theta_j}\varepsilon_t(\theta_j) </math> has a positive projection on <math>-\nabla_{  \theta_j}\varepsilon_t(\theta_j) \ .</math> 
+
+'''(e) A-I/(Y[[a]]ng-Y[[i]]ng) alternation''' <math>\quad</math> As shown in <figref>Stru.gif</figref>(c),   a ''conquering ''  action is performed via an updating rule by eq.\eqref{update} to [[i]]mprove the fit of agents to samples, while a ''dividing '' action is performed via  an [[a]]llocation scheme by eq.\eqref{aloc}. The two steps A-I, also called Y[[a]]ng-Y[[i]]ng steps from the perspective of [[Bayesian Ying Yang learning]] (see the last two subsections of this paper), are iteratively implemented. To get a useful iteration, the following three issues should be considered:
+
+* The updating by Step I/Ying needs an appropriate control of a small enough learning stepsize.
+* During the iteration,   we should keep    <math>\begin{array}{l}\theta_j^{new}\in D(\theta_j) \end{array}</math> that usually consists of three types of constraints. One is <math>\begin{array}{l}\alpha_j>0, \ \sum_j \alpha_j=1 \end{array}\ ,</math> the second is the covariance matrix <math>\Sigma_j</math> that should be positive definite. One typical way is transforming  them to be function of parameters that are free of constraints, e.g., <math>\begin{array}{l}\alpha_j=exp(c_j)/\sum_j exp(c_j)\end{array}</math> and <math>\begin{array}{l}\Sigma_j=S_jS_j^T\end{array}</math> [[#BYY01|(Xu, 2001)]]. Moreover, there is also a constraint that a  matrix locates within the Stiefel manifold   <math>\begin{array}{l}UU^T=I\end{array}\ ,</math> for which  one way bases on projection [[#BYY01|(Xu, 2002)]] while the other bases on differential geometry (Edelman, Arias,& Smith, 1998).  
+* In addition to estimating unknown parameters <math>\begin{array}{l}\{ \theta_j \}_{j=1}^k\end{array}\ ,</math>  it also needs to select an appropriate number <math>k</math> of agents, such that not only each agent  performs best according to its individual criterion but also a best overall performance is achieved, which highly depends on  <math>p_{ j, t}\ .</math>   In the literature of statistics and machine learning, the task of determining the number <math>k</math> belongs to what is usually called ''model selection''.
+
+
+==Two stage,  stepwise, and automatic  model selection==
+
+In general,  model selection  refers to select an appropriate one among a family of infinite many candidate structures  <math>\{S_{\mathbf k}( \theta)\}</math>  with each <math>S_{\mathbf k}</math> in a same configuration  but in different scales, each of which is labeled by a scale parameter <math>{\mathbf  k} </math>  in term of  one integer or a set of integers.  Selecting an appropriate <math>{\mathbf  k} </math> means getting a structure consisting of an appropriate number of free parameters.   At a given <math>{\mathbf k}  \ ,</math> we expect that <math>S_{\mathbf k}  </math> best fits or represents a given set <math>\Chi_N  </math> of samples with a finite size <math>N  </math> and determine  <math>\theta_{\mathbf k}  </math> of all the unknown parameters within <math>S_{\mathbf k}\ ,</math>  such that the error of using <math>S_{\mathbf k}(\theta^*_{\mathbf k} )</math> to represent <math>\Chi_N  </math> becomes the least. For our problem discussed in previous section, we have <math>S_{\mathbf k}=\{M_{j}\}_{j=1}^k</math> and <math>\theta_{\mathbf k}=\{\theta_{j}\}_{j=1}^k\ ,</math> while    <math>{\mathbf  k} </math>  is simply the number <math>{\mathbf k} \ .</math> 
+
+For  a   best fitting principle (e.g., a maximum likelihood (ML)  principle ),  its fitting error  monotonically decreases as <math>{\mathbf k}</math> grows up, until the error reaches zero at <math>{\mathbf k}={\mathbf k}_N\ ,</math> a value that relates to  <math>N </math>  and is usually much bigger than an appropriate  <math>{\mathbf k}^*\ .</math> In this case, a large part of structure has actually been used to fit noises or outliers, which not only wastes computing resources but also degrades the  generalization  performance on new samples  with a same underlying regularity.  This is usually called <nowiki>''over-fitting''</nowiki> problem, for which we cannot get an appropriate <math>k^*  \ .</math> Typically, this problem is tackled along  one of the following three directions.
+
+'''(a) Two stage implementation''' <math>\quad</math> First, enumerate a candidate set of  <math>{\mathbf  k} </math>   and  its corresponding unknown set <math>\theta_{\mathbf k} </math>  of parameters by  ML learning  for a solution <math>\theta^*_{\mathbf k} </math>  at each <math>{\mathbf  k}.</math>  Second,  use a model selection criterion <math>J(\theta^*_{\mathbf k})</math>   to select a best <math>{\mathbf  k}^*.</math>    In the literature, there exist several typical model selection criteria, including Akaike information criterion (AIC)  and extensions (Akaike, 1974; Bozdogan & Ramirez, 1988; Cavanaugh, 1997), Bayesian approach related criteria under the names of Bayesian inference criterion (BIC) (Schwarz, 1978),   Minimum message length (MML) (Wallace &  Boulton,1968; Wallace &  Dowe, 1999),  Minimum description length (MDL) (Rissanen, 1986, 2007), Cross validation (CV) based criteria (Stone,  1978; Rivals & Personnaz, 1999), and the VC dimension based generalization error bound (Vapnik, 1995).  Unfortunately, these criteria usually provides a rough estimate that may not yield a satisfactory performance. Also, this two stage approach usually incurs a huge computing cost. Moreover, the parameter learning  performance deteriorates rapidly as <math>{\mathbf  k} </math>   increases, which makes the value of <math>J(\theta^*_{\mathbf k})</math>  evaluated unreliably.   
+
+'''(b) Stepwise model selection either incrementally or decrementally''' <math>\quad</math>  Incremental  algorithms attempt  to keep as much as possible what already  learned as <math>{\mathbf  k} </math> increases step by step, focusing on learning newly  added parameters (Ghahramani & Beal, 2000; Salah and & Alpaydin,  2004).  Such an incremental implementation can  save computing costs, but usually leads to suboptimal performance because  both those newly added parameters and the old  parameter set <math>\theta_{\mathbf k}</math> need to be re-learned while the old  parameter set <math>\theta_{\mathbf k}</math> actually has been   not updated. This suboptimal problem may be  lessened by a decremental implementation that starts with <math>{\mathbf  k} </math> at a large value and decreases <math>{\mathbf  k} </math> step by step. At each step, one takes a subset out of <math>\theta_{\mathbf k}</math> to consider. Such a procedure can be formulated as a tree searching.  The initial  parameter set <math>\theta_{\mathbf k} </math> is the root of the tree, and discarding one subset moves to  one immediate descendant. A depth-first searching suffers from a suboptimal performance seriously, while a breadth-first searching suffers a huge combinatorical computing cost. Usually, a trade off between the two extremes  is adopted.
+ 
+'''(c) Automatic model selection''' <math>\quad</math>  One early  exemplar is   the effort on RPCL that is featured  by driving  an extra agent far away from data   or  equivalently pushing  the proportion <math>\alpha_j</math> that samples are allocated to this agent towards zero.  Subsequently, Bayesian Ying Yang  learning was proposed  in (Xu,1995, 2002) and systematically developed,  which  leads to not only new model selection criteria but also algorithms with automatic model selection  via maximizing a Ying Yang harmony functional (Xu,  2002, 2004).
+
+In general, this automatic model selection  demonstrates a quite difference nature from  the usual  incremental or decremental implementation that bases on evaluating the change <math>J(\theta^*_{\mathbf k})- J(\theta^*_{\mathbf k}\cup \theta_{\delta})</math>  as a subset <math> \theta_{\delta}</math> of parameters is added or removed. Instead,   automatic model selection is  associated with a learning algorithm or a learning principle with   the following two features:
+
+* There is an indicator <math>\rho(\theta_e)</math>  associated with a subset <math>\theta_e \in \theta_{\mathbf k}</math>, indicating a particular structural component that is effectively discarded if either or both of  its corresponding  <math>\rho(\theta_e)=0</math>, e.g., a Gaussian component in Fig. 8(a) is discarded if either or both of its corresponding <math>\alpha_l=0</math> and  <math>Tr[\Sigma_l]=0</math>.
+
+*  In  implementation of   this learning algorithm or optimizing this learning principle, there is an mechanism that automatically  drives <math>\rho(\theta_e)\to 0</math>, if the corresponding structure is redundant and thus can be effectively discarded.
+
+Readers are referred to page 287 of [[Bayesian_Ying_Yang_learning#BYY10|a recent overview]] (Xu, 2010), 
+and Sect.2.2.2 of [[Bayesian_Ying_Yang_learning#BYY12|a recent tutorial]] (Xu, 2012) for further details about automatic model selection.
+
+
+== Automatic model selection from coordinated opposite mechanisms ==
+
+[[Image:rpcl-fig4.jpg|thumb|400px|right|fig4|  (a) coordinated mechanisms, (b)  rewarding vs penalizing via variances.]]
+
+As illustrated in <figref>Rpcl-fig4.jpg</figref>(a),  an appropriate combination of a global principle and individual criteria  actually results in  ''automatic model selection''  during parameter learning, due to a coordination of  two opposite mechanisms, namely one for each agent to participate and the other for each agent to leave.
+
+As mentioned early, the WTA allocation by eq.\eqref{compete} used in CCL leads to the ''dead unit'' problem because agents do not have an equal chance to participate. This problem can be solved via a participating mechanism that lets each agent to have an equal initial chance to participate. For the FSCL that bases still on the WTA allocation by eq.\eqref{compete},  its  local criterion by eq.\eqref{fscl} provides a participating mechanism that penalizes those  frequent winners and compensates those constant losers. However, it  fails when the number of agents in consideration   is   larger than an appropriate one, due to lacking of a  mechanism for an incapable or extra agent to leave. 
+
+As
+illustrated in   <figref>Rpcl-fig4.jpg</figref>(a), it is  an appropriate balance between such a  leaving mechanism and the participating mechanism that leads to  automatic model selection, and such a balance may come from  one or more of the following different aspects.
+
+'''(a) Allocating policy''' <math>\quad</math>   RPCL improves FSCL via penalizing a rival by eq.\eqref{rpcl}, which provides a mechanism to drive an incapable or extra agent away. An appropriate balance between this leaving mechanism and the participating mechanism is  controlled by the de-learning rate <math>\gamma</math> in eq.\eqref{rpcl}. 
+
+'''(b) Local criterion''' <math>\quad</math>  We consider Type A in eq.\eqref{error-r1} with a special Gaussian <math>p(x| \theta_j)=G(x|m_j, \sigma_j^2I)\ ,</math> while Type B can be analyzed similarly. It follows  that <math>\varepsilon_t(\theta_j)=-\ln{\alpha_j }+ 0.5 [{\Vert x_t-m_j\Vert^2 / \sigma_j^{2}}+d\ln{(2\pi \sigma_j^2)}]
+</math> varies with <math>\sigma_j^{2}</math> as  shown in <figref>Rpcl-fig4.jpg</figref>(b), where <math>d</math> is the dimension of <math>x\ .</math> If the <math>j</math>-th  agent  wins  a lot of samples, <math>\sigma_j^{2}</math> will become larger than a threshold, and not only  <math>\varepsilon_t(\theta_j)</math> will increase but also the gap between  different agents reduces. In other words, the competing ability of an agent  that won too much in past is self-penalized and the competing ability of a weaker agent is compensated for a relative boosting, which effectively provides a participating mechanism    similar to <math>\alpha_j</math> in eq.\eqref{fscl}. This similarity can also be observed from the term <math>0.5  {\Vert x_t-m_j\Vert^2 / \sigma_j^{2}}</math> in which  <math>\sigma_j^{-2}\propto \alpha_j</math>  takes a role similar to <math>\alpha_j</math> in eq.\eqref{fscl}.  On the other hand, when the <math>j</math>-th agent won too fewer samples and thus its <math>\sigma_j^{2}</math> drops  below certain threshold, not only <math>\varepsilon_t(\theta_j)</math> will increase but also the corresponding gap between different agents increases. Therefore, an incapable/extra agent is self-penalized to fade out, which also provides  a leaving mechanism that is different from the RPCL one by eq.\eqref{rpcl}. Moreover, as the competing ability of the <math>j</math>-th agent decreases, its <math>\alpha_j</math> decreases and the other <math>\alpha_i</math> will relatively increase.   That is, the term <math>-\ln{\alpha_j }</math> effectively enhances this self-penalizing  featured leaving mechanism. Readers are referred to Sect.3.3.1 of Ref [[#RHT07|(Xu, 2007)]] for further details. 
+
+'''(c) Bayes priories''' <math>\quad</math> In  Bayesian approaches, the role of  a prior is basically equivalent to adding  a term  <math>-\ln{q(\theta_j)}</math> into the error  <math> \varepsilon_t(\theta_j)</math>, that is,
+:<math>\label{error-re}
+\begin{array}{l}
+L(x_t,\theta_{\ell})=-\varepsilon_t(\theta_{\ell})+\ln{q(\theta_{\ell})}, 
+   \end{array}
+</math>
+where the minimization of <math>-\ln{q(\theta_j)}</math>  drives those redundant structures discarded. Readers are referred to a [[Bayesian Ying Yang learning#three-shi|systematic comparative investigation]](Shi, Tu, & Xu, 2011) of three typical Bayesian approaches on the case of  Type A in eq.(5) with  <math> q(x|\theta_j)= G(x|m_j,\Sigma_j),</math> namely, a Gaussian mixture as follows
+:<math>\label{gm}
+\begin{array}{l}
+ q(x|\phi)=\sum_{j=1}^k \alpha_j G(x|m_j,\Sigma_j). \end{array}
+</math> 
+The three  Bayesian approaches are the minimum message length (MML) (Wallace &  Dowe, 1999; Figueiredo & Jain, 2002),  variational Bayes (VB) (Corduneanu  &  Bishop, 2001), and  [[Bayesian Ying Yang learning|BYY harmony learning]], respectively.   Without any priors, both  VB and MML, as well as other existing Bayesian  approaches, degenerate to the maximum likelihood  learning and thus are poor in automatic model selection. However, BYY is still capable of automatic model selection, and  its performance can be further improved when appropriate priors are incorporated.
+
+
+== Automatic model selection :  BYY harmony learning, RPCL extensions, and alternation-in-batch   ==
+
+[[Bayesian Ying Yang learning]] provides a unified framework that coordinately accommodates the above three scenarios. Not only    <math>L(x_t,\theta_{\ell})</math> by eq.\eqref{error-re} is used as one basic component with the last two scenarios covered naturally, but also  BYY is capable of automatic model selection even without priors. Interestingly,  RPCL learning may  be regarded as a simplified and approximated  implementation of the BYY harmony learning, from which we are actually lead to a family of  RPCL extensions. 
+
+The  [[Bayesian Ying Yang learning|BYY harmony learning]] is implemented by maximizing 
+:<math>\label{hmbyy3}
+\begin{array}{l}
+H(p \Vert q, \theta )=\sum_{t=1}^{N}\sum_{\ell=1}^k
+  p(\ell|x_t) L(x_t,\theta_{\ell}), \  L(x_t,\theta_{\ell})=-\varepsilon_t(\theta_{\ell})+\ln{q(\theta_{\ell})},  \\
+subject \ to \begin{cases} p(\ell |x_t) \le q(\ell |x_t, \theta), & j\in \mathcal{C}_{\kappa}(x_t), \\ p(\ell |x_t)=0, &  otherwise. 
+\end{cases}, \ \  \ \kappa \le k, \  \   q(\ell|x_t, \theta) = { e^{L(x_t,\theta_{\ell})} \over  \sum_{j \in \mathcal{C}_{\kappa}(x_t)} e^{L(x_t,\theta_{j})}}, \\
+\mathcal{C}_{\kappa}(x_t) \subset  \{1,2,\dots, k\} \ consists \ of   \ \ell \  indices \ that \ correspond \ the \ first \ \kappa \  largest \ values \ of  \ L(x_t,\theta_{\ell}). 
+   \end{array}
+</math>
+When 
+<math>\kappa=k</math>, <math> q(\ell|x_t, \theta)</math> is the Bayesian posteriori structure that corresponds to <math>L(x_t,\theta_{\ell})</math>. Generally when  <math>\kappa<k</math>,  this  <math> \mathcal{C}_{\kappa}(x_t)</math> makes <math> q(\ell|x_t, \theta)</math> focus on an apex zone  of  <math>L(x_t,\theta_{\ell})</math>. The  structure of <math> p(\ell|x_t)</math> comes from <math> q(\ell |x_t, \theta)</math> subject to a principle of matched dynamic range, that is, <math> p(\ell |x_t) \le q(\ell |x_t, \theta)</math> (see [[Bayesian Ying Yang learning#matched dynamic|the page]] for more details).
+
+Maximizing <math> H(p \Vert q, \theta ) </math>  with respect to  <math> p(\ell|x_t)</math> and then solving  the   gradient flow with respect to <math>\theta_{j}</math>, we get  
+:<math>\label{ghying}
+\begin{array}{l}
+  \nabla_{\theta_{j}}H(p \Vert q, \theta )=\sum_{t=1}^{N} \delta_{j\in \mathcal{C}_{\kappa}(x_t)}
+  p_{j, t}\nabla_{\theta_{j}} L(x_t,\theta_{j}),  \ p_{j, t}= p(\ell|x_t, \theta^{old})[1+ \Delta_{j,t}(\theta^{old})], \\
+ \Delta_{j,t}(\theta)= L(x_t,\theta_{j})-  \sum_{\ell \in \mathcal{C}_{\kappa}(x_t) } p(\ell|x_t, \theta) L(x_t,\theta_{\ell}), \\
+ p(\ell |x_t) =\begin{cases} q(\ell |x_t, \theta), & j\in \mathcal{C}_{\kappa}(x_t), \\ 0, &  otherwise. 
+\end{cases}, \ \ 
+\delta_{j\in \mathcal{C}_{\kappa}(x_t)}=\begin{cases} 1, & j\in \mathcal{C}_{\kappa}(x_t), \\ 0, &  otherwise. 
+\end{cases} 
+  \end{array}
+</math>
+
+This  flow  becomes same as the one for  the ML learning if we let   <math>\Delta_{\ell,t}=0.</math>  It is this relative fitness <math>\Delta_{\ell,t}</math> that the BYY harmony learning differs from the ML learning.    If  <math>\Delta_{\ell,t}>0,</math> updating goes along the same direction 
+of the  ML learning but with an increased strength. If  <math>0>\Delta_{\ell,t}> - 1 </math>,   updating still goes along the ML  learning  direction but with a reduced strength. When <math>\Delta_{\ell,t}<-1</math> updating reverses to the opposite direction, i.e., becoming  de-learning,  
+which becomes similar to RPCL. Therefore, a global level maximization of   <math> H(p \Vert q, \theta ) </math> actually induces a local balance of leaving mechanism and participating mechanism,  similar to ones discussed in <figref>Rpcl-fig4.jpg</figref>. 
+
+Actually, <math> p_{\ell, t} </math>  in eq.\eqref{ghying}  provides a   new allocation scheme, which   leads to  a family of RPCL extensions by implementing the alternation  in <figref>Stru.gif</figref>(c), simply with  <math>\delta \theta_j=\nabla_{\theta_{j}}L(x_t,\theta_{j})</math>. Further insight can be obtained from the following three aspects:
+
+'''(a) RPCL approximation  and further improvements'''  <math>\quad</math>  In the special case    <math>\kappa=2</math>,  we observe that 
+:<math>\label{cr}
+\begin{array}{l}
+   \ell^c_t=arg\max_{\ell}   L(x_t, \theta_{\ell}),  \ \ \ \ell^r_t=arg\max_{\ell \ne \ell^c_t}   L(x_t, \theta_{\ell}), \\ 
+\Delta_{\ell,t}=\begin{cases} \eta_t, &   \ell =\ell^c_t, \\ -\eta_t, &  \ell =\ell^r_t, 
+\end{cases}  \ \  \eta_t=p(\ell^c_t|x_t, \theta^{old})p(\ell^r_t|x_t, \theta^{old})[L(x_t, \theta_{\ell^c_t})-  L(x_t, \theta_{\ell^r_t})] \ge 0, 
+ \end{array}
+</math>
+from which we have <math> p(\ell^c_t|x_t, \theta^{old})(1+ \Delta_{\ell^c_t,t})\ge 0 </math> for the winner while <math> p(\ell^r_t|x_t, \theta^{old})(1+ \Delta_{\ell^r_t,t}) <0 </math> when <math>  \eta_t>1 </math> for the rival. This situation is exactly the same as RPCL. Thus,  RPCL can be explained as a bottom level simplified approximation of the BYY harmony learning, e.g., one simple way is modifying <math> L(x_t,\theta_{\ell^c_t})</math>  in eq.\eqref{error-re} by adding a large enough positive constant.  Being different from  RPCL,  it is also possible to have   <math>1 \ge  \eta_t >0</math> for which there will be  still a weak learning but no de-learning. That is, penalizing is not unconditional for every rival, and this conditional penalizing actually provides  an improvement over RPCL. Also,   here we have  avoided  the difficulty of  specifying an appropriate de-learning strength  <math>\gamma</math> that is required by RPCL in eq.\eqref{rpcl}.
+
+'''(b) A direct extension to supervised learning'''   <math>\quad</math> The trick of adding a large enough positive constant to one of  <math> L(x_t,\theta_{\ell})</math>  in eq.\eqref{error-re} will make the above discussed RPCL  become directly   applicable to  supervised learning, i.e., given  each pairing  <math>\{x_t, \ell_t\}</math>. Simply, we modify  eq.\eqref{error-re} into 
+
+:<math>\label{error-rec}
+\begin{array}{l}
+L(x_t,\theta_{\ell})=-\varepsilon_t(\theta_{\ell})+\ln{q(\theta_{\ell})}+C\delta_{\ell, \ell^*}, \  C >0 \ is \ a \ large \  enough  \ constant,\\
+\delta_{\ell, \ell^*}=\begin{cases} 1 & \ell= \ell^*,  \\ 0, &  otherwise. \end{cases}  \\ \ell^*=\begin{cases} \ell_t, &(a) \ given \ a \  pairing \ \{x_t, \ell_t\}, \\arg\max_{\ell} [-\varepsilon_t(\theta_{\ell})+\ln{q(\theta_{\ell})}], & (b) \  \ given \ only  \  \{x_t\}. 
+\end{cases} 
+   \end{array}
+</math>
+Actually, it covers the cases of (a) supervised learning with   every pairing  <math>\{x_t, \ell_t\}</math> given, (b) unsupervised learning with   only  <math>\{x_t\}</math> available, and (c) a mixed situation of (a) and (b).
+
+'''(c) A spectrum from WTA CL to  BYY harmony learning''' <math>\quad</math> At one extreme  <math>\kappa =1</math>, we are lead to  the classical competitive learning similar to eq.\eqref{compete}. At the other extreme  <math>\kappa =k</math>, we are lead to  the standard BYY harmony learning. Generally, as <math>\kappa</math> varies from <math>\kappa =1</math> to    <math>\kappa =k</math>,  we get a spectrum of variants and extensions of RPCL.
+
+In addition to implementing the alternation  in <figref>Stru.gif</figref>(c) adaptively, it follows from eq.\eqref{ghying} that we may also make the following Ying Yang alternation-in-batch 
+
+* '''A step''':  get <math>p_{j, t}</math> in eq.\eqref{ghying} for all the samples in <math>\{x_t\}</math>;
+
+* '''I step''':      update <math>\theta_{\ell}^{new}=(1-\gamma)\theta_{\ell}^{old}+\gamma\theta_{\ell}^*</math> for every  <math>\ell</math> with an appropriate learning stepsize  <math>\gamma</math>, where  <math>\theta^*=\{\theta_{\ell}^* \}</math> is the root of the following equations: 
+
+:<math>\label{yyb}
+\begin{array}{l}
+  \nabla_{\theta_{j}}H(p \Vert q, \theta )=0, \forall j.
+  \end{array}
+</math>
+
+Typically, taking Gaussian mixture by eq.\eqref{gm}
+as an example, <math>\theta^*=\{\theta_{\ell}^* \}</math> is obtained simply in a format same as the M-step of the conventional EM algorithm (Redner & Walker, 1984; Xu & Jordan, 1996). That is, we have
+:<math>\label{ying-M}
+\begin{array}{l}
+\alpha_{j}^*={1 \over N}\sum_{ t=1}^N p_{j, t}, \  m_{j}^*={1 \over N\alpha_{j}^*} \sum_{ t=1}^N p_{j, t}x_t, \  \Sigma_{j}^*={1 \over N\alpha_{j}^*}  \sum_{ t=1}^N p_{j, t}( x_t- m^{old}_{j})( x_t- m^{old}_{j})^T].
+\end{array}
+</math>
+Further details about this topic are referred to  [[Bayesian_Ying_Yang_learning#BYY_algorithm_versus_EM_algorithm_for_learning_Gaussian_mixture|the page]].
+
+
+==Extensions to supervised learning:  mixture-of-experts, RBF nets, and subspace based functions==
+
+In the original papers [[RPCL93|(Xu,  Krzyzak, & Oja, 1992, 1993)]],  one application of RPCL  was for learning normalized radial basis function (RBF) networks  in a two stage implementation. First, a clustering algorithm (e.g., k-means) in (Moody, & Darken, 1989)  is  replaced by RPCL with the number of clusters determined automatically.  Second, the output layer is estimated by a least square linear fitting. Subsequently, it has been  shown that  a normalized  RBF networks can be regarded as a simplified case of the following  alternative  mixture of experts (ME): 
+:<math>\label{me}
+\begin{array}{l}
+q(z |x, \theta)=\sum_{j=1}^k p(j|x, \phi)G(z|f_j(x,\phi_j), \Gamma_j), \  p(j|x, \phi)={ \alpha_j G(x|m_j,\Sigma_j)/ q(x|\phi)}, 
+\end{array}
+</math> 
+where  <math>q(x|\phi)</math> is  given  by  eq.\eqref{gm}. Its  maximum likelihood (ML) learning is  implemented by the EM algorithm [[AME95|(Xu, Jordan, & Hinton, 1995)]].
+
+For a regression task, typically we consider  <math>f(x|\phi_j)=w_j^T x +c_j</math>  with    <math>E[z|x]=\sum_{j=1}^k p(j|x, \phi) f_j(x,\phi_j)</math> that  implements a type of piecewise linear regression. It becomes an extended normalized radial basis function (RBF)  networks at the following special case
+:<math>\label{rbf}
+\begin{array}{l}
+ E[z|x]=\sum_{j=1}^k {  exp[-0.5(x-m_j)^T\Sigma_j^{-1} (x-m_j)]  \over \sum_{r=1}^k exp[-0.5(x-m_r)^T\Sigma_r^{-1} (x-m_r)]}f_j(x,\phi_j) \  when \  \alpha_j={|\Sigma_j|/\sum_{i=1}^k |\Sigma_i|}, 
+\end{array}
+</math>
+and further degenerates to a  normalized RBF networks (Moody, & Darken, 1989) simply with <math>w_j=0\ .</math> As a result, the conventional  two stage  but suboptimal implementation of a normalized RBF learning is replaced by the EM algorithm [[RBF98|(Xu, 1998b)]]. Furthermore, RPCL and Bayesian Ying Yang learning have  also been adopted for determining the number of basis functions [[BYY01|(Xu, 2001)]]. 
+
+These learning algorithms can also be summarized under  the 
+general divide-conquer learning framework shown in  <figref>Stru.gif</figref>,  with  the Type A case of eq.\eqref{error-r1} extended  into : 
+:<math>\label{error-r2}
+\begin{array}{l}
+ \varepsilon_t(\theta_j)=- \ln{[\alpha_j G(x|m_j,\Sigma_j)G(z|f_j(x,\phi_j), \Gamma_j)]}, \ \mbox{for the alternative ME,} 
+\end{array}
+</math>
+and  the  learning  algorithms introduced in the previous section directly apply.  Readers are further  referred to   Fig.2 and Fig. 3 of [[SBD09|(Xu, 2009)]], where   adaptive learning algorithms of EM, RPCL, and BYY harmony learning are summarized in a unified format for learning  the alternative ME and RBF networks.
+
+[[ Image:sbf.gif|thumb|450px|right|sbf|  Subspace based function]]
+
+For a finite size of training samples distributed in small dimensional subspaces, considering  each <math> G(x|m_j,\Sigma_j)</math> can not  well capture these subspace structures. Instead,  we regard  samples as generated from each  subspace with independent factors distributed along each coordinate of a  lower  dimensional subspace. 
+
+In  implementation,  we may  simply let  <math> G(x|m_j,\Sigma_j)</math> to be replaced by <math> G(x|m_j,A_j\Lambda_jA_j+\Sigma_j)</math> in both eq.\eqref{me} and eq.\eqref{error-r2},    with  basis functions on lower dimensional subspace spanned by the columns of  <math>A_j.</math> The weak point is that  automatic model selection is not applicable to the dimensions of these  subspaces, which  need to be specified in advance or obtained via two stage implementation of model selection. 
+
+Instead, we may consider the  subspace based  functions (SBF) as shown in <figref>Sbf.gif</figref>. Being different from eq.\eqref{error-r2},  the BYY harmony learning   is made by   the maximization of  <math>H(p \Vert q, \theta )</math> with their dimensions determined via automatic model selection,  where <math>\varepsilon_t(\theta_j)</math> and <math>q(\ell|x_t, \theta) </math> are extended as follows : 
+:<math>\label{error-rbf}  
+\begin{array}{l}
+ \varepsilon_t(\theta_j)=- e(x_t,y_{j,t},\, \theta_j)+0.5Tr[\Gamma_j^{y|x}\Pi_j^y], \ y_{j,t}=arg\min_y \ e(x_t,y,\, \theta_j),  \\
+e(x_t,y,\, \theta_j)=-\ln{[\alpha_j G(x_t|A_jy+\mu_j,\Sigma_j)G(y|0, \Lambda_j)G(z|W_j^z\xi+c_j,\Gamma_j^z)]}, \\ 
+\theta_j=\{\alpha_j, A_j, \mu_j,\Sigma_j, \Lambda_j, W_j^z, c_j,\Gamma_j^z)\}, \\
+ \Pi_j^y=-\nabla_y^2 e(x_t,y,\theta_j), \ \Gamma_j^{y|x}=\varepsilon_{j,t}\varepsilon_{j,t}^T, \ \varepsilon_{j,t}=W_jx_t+w_j-y_{j,t}, \\
+ q(\ell|x_t, \theta) = { e^{-e(x_t,y_{j,t},\ \theta_{\ell})+0.5\ln{|\Pi_{\ell}^{\ y}|}+0.5m_{\ell}\ln{(2\pi)}} \over  \sum_{j \in \mathcal{C}_{\kappa}(x_t)} e^{-e(x_t,y_{j,t},\ \theta_j)+0.5\ln{|\Pi_{j}^{\ y}|}+0.5m_{j}\ln{(2\pi)}}},  
+\end{array}
+</math>
+based on  which we piecewise-linearly implement  the mapping  <math>x \to z</math> when <math>\xi=z</math>  by  <math>z=W_j^zx+c_j</math>, and  a cascading mapping  <math>y \to z</math>  when <math>\xi=y</math> by  <math>z=W_j^zy +c_j</math> that follows the mapping <math>x_t \to y_t=W_jx_t+w_j,</math>  which is  also obtained  during learning.
+
+We may still use the Ying Yang alternation-in-batch by  eq.\eqref{yyb},  additionally including  "getting <math>y_{j,t}</math> in eq.\eqref{error-rbf} for all the samples in <math>\{x_t\}</math>". Moreover,   <math>  \nabla_{\theta_{j}}H(p \Vert q, \theta )</math> in  eq.\eqref{ghying} is   modified into 
+:<math>\label{ghyingsbf}
+\begin{array}{l}
+  \nabla_{\theta_{j}}H(p \Vert q, \theta )=\sum_{t=1}^{N}\delta_{j\in \mathcal{C}_{\kappa}(x_t)}  \nabla_{\theta_{j}}H_t(p \Vert q, \theta ),\\
+\nabla_{\theta_{j}}H_t(p \Vert q, \theta )= p_{j, t}\nabla_{\theta_{j}} L(x_t,\theta_{j})-0.5 p(j|x_t, \theta^{old}) \nabla_{\theta_{j}} Tr[\Gamma_j^{y|x}\Pi_j^y] -0.5 \Delta_{j,t}(\theta^{old})\nabla_{\theta_{j}} |\Pi_j^y |
+\end{array}
+</math>
+
+Readers are referred to   Fig.6 and Fig. 7 of [[SBD09|(Xu, 2009)]], where   adaptive learning algorithms of RPCL and BYY harmony learning are summarized in a unified format for learning  the  above SBF functions and  their variants with binary <math>y</math>, as well as data smoothing regularization in consideration.
+
+
+
+==Relations to reinforcement learning==
+
+For  reinforcement learning, there are  a set <math>S</math>   of  states  and a set <math>A</math> of actions. There is also a policy  that chooses an action  <math>a_t \in A</math>   at a state <math>s_t</math>.   The action <math>a_t</math>  makes the learner  move to a new state <math>s_{t+1}</math>. Associated with the transition  <math>(s_t, a_t, s_{t+1})</math>,   there is a scalar immediate reward  <math>r_{t+1}</math>. The goal is to maximize  <math>\sum_{t=1}^{\infty}\gamma^t r_{t+1}</math> by determining a sequence of actions  <math>a_1, \cdots, a_t</math>.  One popular algorithm is called  Q-learning, featured by learning  a table <math>Q(s_t, a_t)</math>  as follows:
+:<math>\label{Qlearn}
+\begin{array}{l}
+Q^{new}(s_t, a_t)=(1-\eta_t) Q^{old}(s_t, a_t) + \eta_t[r_{t+1}+\gamma\max_a Q^{old}(s_t, a)],
+\end{array}
+</math>
+where <math>\eta_t >0</math> is a learning step size  and <math>\gamma >0</math> is a weighting constant. At a state <math>s_t</math>, an action  <math>a_t \in A</math>  is selected by the following winner-take-all (WTA) competition 
+:<math>\label{Qwta}
+\begin{array}{l}
+a_t=arg\max_a Q^{old}(s_t, a).
+\end{array}
+</math>
+
+Noticing that the action   <math>a</math>  takes a role similar to  <math>j</math> and <math>\varepsilon_t(\theta_j)=-\ln{Q^{old}(s_t, j)}=-\ln{Q^{old}(s_t, a)}</math>, the above WTA competition is equivalent to giving <math>p_{ j, t}</math> by eq.\eqref{compete}, and  can be easily extended to the ones by  eq.\eqref{rpcl}, eq.\eqref{aloc}, and eqs.\eqref{hmbyy3}& \eqref{ghying}. Moreover,  we can modify eq.\eqref{Qlearn} into
+:<math>\label{MQlearn}
+\begin{array}{l}
+Q^{new}(s_t, j_t)=(1-\eta_t) Q^{old}(s_t, j_t)+ \eta_tp_{ j, t}[r_{t+1}+\gamma Q^{old}(s_t, j_t)], \forall j_t \in A_{j^*_t}^{\kappa}, \ j^*_t=arg\max_{j}Q^{old}(s_t, j),
+\end{array}
+</math>
+where <math>A_{j^*_t}^{\kappa}</math> consists of the indices of <math>j</math> that correspond the first  <math>\kappa</math> largest values of <math>Q^{old}(s_t, j)</math>. From this  equation, we can  get improved variants of reinforcement learning with help of   rival penalized competitive learning, competitive divide-conquer learning, and BYY harmony learning, respectively.
+
+On the other hand, it follows from eq.\eqref{MQlearn} that we may also implement the  BYY harmony learning by eq.\eqref{hmbyy3} with  help of a modified Q-learning. Let <math>\theta</math>  to be quantized into a set <math>S</math> of discrete values  with each value  as a state, and let  the values of <math>\ell</math> to denote different actions.  Given a set <math>X_{t}=\{x_1, \cdots, x_{t}\}</math> of samples,  we consider
+:<math>\label{HQlearn}
+\begin{array}{l}
+Q(s_t, \ell)=H(\theta_{\ell} )=\sum_{x_t\in X_t} p_{ \ell, t} L(x_t, s_t, \ell),
+\end{array}
+</math>
+with <math>p_{ \ell, t}=p(\ell|x_t)</math> and <math>r_{t}=L(x_t, s_t, \ell)</math>. Then, eq.\eqref{MQlearn} can be interpreted as an incremental updating formulae of the discrete value <math>Q(s_t, \ell)=H(\theta_{\ell} )</math> upon receiving a new sample <math>x_{t+1}</math>, while a transition  <math>(s_t, \ell_t, s_{t+1})</math> or  <math>T(s_t, \ell_t)= s_{t+1}</math> corresponds to an updating <math>\theta^{old}</math>  into <math>\theta^{new}</math> along one ascent direction of <math>H(p \Vert q, \theta )</math>. 
+
+
+
+
+== References ==
+
+* Acciani, G., et al.  (2003), <nowiki> "A feature extraction unsupervised neural network for an environmental data set"</nowiki>, ''Neural Networks ''  16: 427-436.
+
+* Ahalt, SC.,  et al.  (1990), <nowiki>"Competitive learning algorithms for vector quantization"</nowiki>, ''Neural Networks''  277-291.
+
+*Akaike, H (1974), <nowiki>"A new look at the statistical model identification"</nowiki>, ''IEEE Tr. Automatic Control''  19: 714-723.
+
+*Bozdogan, H &  Ramirez, DE (1988), <nowiki>"FACAIC: Model selection algorithm for the orthogonal factor model using AIC and FACAIC"</nowiki>,      ''Psychometrika''  53(3): 407-415.
+
+*Cavanaugh, JE (1997), <nowiki>"Unifying the derivations for the Akaike and corrected Akaike information criteria"</nowiki>, ''Statistics & Probability Letters'' 33: 201-208.
+
+* Corduneanu A &  Bishop C M. (2001), <nowiki>"  Variational Bayesian model selection
+for mixture distributions"</nowiki>, '' Proceedings of the 8th International Conference on Artificial Intelligence and Statistics'', 2001, 27–34
+
+* Desieno, D  (1988), <nowiki>"Adding a conscience to competitive learning"</nowiki>, ''Proc. of IEEE int. conf. on Neural Networks'',  Vol.I, pp.117-124.
+
+* Edelman, A, Arias, TA, & Smith, ST,  (1998), <nowiki>"The geometry of algorithms with orthogonality constraints"</nowiki>,  ''SIAM J. Matrix Anal. Appl.'', 20:303-353.
+
+* Figueiredo M A F, Jain A K. (2002), <nowiki>"  Unsupervised learning of finite
+mixture models "</nowiki>, '' IEEE Transactions on Pattern Analysis and Machine Intelligence '',  24(3): 381–396
+
+* Ghahramani, Z  &  Beal, MJ (2000), <nowiki>"Variational inference for
+Bayesian mixtures of factor analyzers"</nowiki>, in Solla,  Leen, & Muller (eds),  ''Advances in Neural Information Processing Systems 12'',   449-455.
+
+* Grossberg, S  (1987), <nowiki>"Competitive learning: from iterative activation to adaptive resonance"</nowiki>,  ''Cognitive Science'', 11: 23-63.
+
+* Hecht-Nielsen, R  (1987), <nowiki>"Counterpropagation networks"</nowiki>, ''Applied Optics''  26: 4979-4984.
+
+* Hough, PVC  <nowiki>"Method and means for recognizing complex patterns"</nowiki>, ''U.S. Patent 3069654'', Dec.18, 1962.
+
+* Jacobs,  RA.,  et al.  (1991), <nowiki>"Adaptive mixtures of local experts"</nowiki>, ''Neural Computation''  3: 79-87.
+
+* Jordan, MI  &  Xu,  L  (1995),  <nowiki>"Convergence results for the EM approach to mixtures of experts"</nowiki>, ''Neural Networks''  8: 1409-1431.
+
+* Kohonen, T  (1982), <nowiki>"Self-organized formation of topologically correct feature maps"</nowiki>, ''Biological Cybernetics''  43: 59-69.
+
+* Liu, ZY, Qiao, H, &  Xu, L  (2006), <nowiki>"Multisets Mixture learning based Ellipse Detection"</nowiki>,  ''Pattern Recognition''  39: 731-735.
+
+* Ma,  J, Wang, T, &  Xu, L (2004), <nowiki>"A gradient BYY harmony learning rule on Gaussian mixture with automated model selection"</nowiki>, ''Neurocomputing'' 56: 481-487.
+
+* Moody, J & Darken, J (1989) <nowiki>"Fast learning in networks of locally-tuned processing units"</nowiki>, ''Neural Computation'' 1: 281-294.
+
+* Nair, TM., et al., (2003) <nowiki>"Rival penalized competitive learning (RPCL): a topology-determining algorithm for analyzing gene expression data"</nowiki>, ''Computational Biology and Chemistry''  27: 565-574.
+
+* Nakkrasae, S, & Sophatsathit, P (2004),  <nowiki>"An RPCL-based indexing approach for software component
+classification"</nowiki> ''International J. of Software Engineering and Knowledge Engineering'' 14: 497-518.
+
+* Redner, RA & Walker, HF (1984), <nowiki>"Mixture densities, maximum likelihood, and the EM algorithm"</nowiki>, ''SIAM Review'' 26: 195-239.
+
+* Rissanen, J (1986), <nowiki>"Stochastic complexity and modeling"</nowiki>, ''Annals of Statistics''   14 (3): 1080-1100.
+
+* Rissanen, J  (2007), ''Information and Complexity in Statistical Modeling'',  Springer, 2007.
+
+* Rivals, I  &  Personnaz, L (1999)  <nowiki>"On cross validation for model selection"</nowiki>, ''Neural Computation''  11: 863-870.
+
+* Robbins, H., & Monro, S., (1951), <nowiki>"A stochastic approximation method"</nowiki>, ''Ann. Math. Statist.'' 22:400-407.
+
+* Rumelhart, DE & Zipser, D (1985), <nowiki>"Feature discovery by competitive learning"</nowiki>,  ''Cognitive Science'' 9: 75-112.
+
+*Salah, AA & Alpaydin, E. (2004), <nowiki>"Incremental mixtures of factor analyzers"</nowiki>, ''Proc. the 17th International Conference on  Pattern Recognition'',  23-26 Aug. 2004,  Cambridge, UK,  Vol.1, 276-279.
+
+* Schwarz, G (1978), <nowiki>"Estimating the dimension of a model"</nowiki>, ''Annals of Statistics''  6: 461-464.
+
+*Stone, M (1978), <nowiki>"Cross-validation: A review"</nowiki>, ''Math. Operat. Statist.'' 9: 127-140.
+
+* Vapnik, VN (1995),  ''The Nature of Statistical Learning Theory'', Springer.
+
+* Wallace,  CS &  Dowe, DR  (1999),  <nowiki>"Minimum message length and Kolmogorov complexity"</nowiki>, ''Computer Journal''   42 (4): 270-280.
+
+* <span id="SBF09">[http://www.cse.cuhk.edu.hk/~lxu/papers/overview/rbf-sbf09.pdf Xu, L (2009)], <nowiki>"Learning Algorithms for RBF Functions and Subspace Based Functions"</nowiki>, Ch.3 in "Handbook of Research on Machine Learning Applications and Trends: Algorithms, Methods and Techniques", eds. by Olivas, Guerrero, Sober, Benedito, \& Lopez, IGI Global publication,  pp60-94.
+
+*<span id="RHT07">[http://www.cse.cuhk.edu.hk/~lxu/papers/journal/RHT07.pdf Xu, L (2007)], <nowiki>"A Unified Perspective  and New Results on RHT Computing, Mixture Based Learning, and Multi-learner Based Problem Solving"</nowiki>, ''Pattern Recognition'' 40: 2129-2153.
+ 
+*<span id="BYY02"> [http://www.cse.cuhk.edu.hk/~lxu/papers/journal/NNsp02.pdf Xu, L  (2002)], <nowiki>"BYY Harmony Learning, Structural RPCL, and Topological Self-Organizing on Unsupervised and Supervised Mixture Models"</nowiki>, ''Neural Networks'' 15: 1125-1151.
+
+*<span id="BYY01"> [http://www.cse.cuhk.edu.hk/~lxu/papers/journal/XUIJNS01.PDF Xu, L (2001)], <nowiki>"Best Harmony, Unified RPCL   and Automated Model Selection   for Unsupervised and Supervised Learning on Gaussian Mixtures, ME-RBF Models and Three-Layer Nets"</nowiki>, ''International J. of Neural Systems'' 11: 3-69.
+
+*<span id="RPCL98"> [http://www.cse.cuhk.edu.hk/~lxu/papers/conf-chapters/XURPCLijcnn98.pdf Xu, L  (1998a)], <nowiki>"Rival Penalized Competitive Learning, Finite Mixture, and Multisets Clustering"</nowiki>, ''Proc. of  IJCNN98'', Anchorage,  Vol.II, pp.2525-2530.
+
+*<span id="RBF98"> [http://www.cse.cuhk.edu.hk/~lxu/papers/journal/XURBF98nc.PDF Xu, L (1998b)], <nowiki>"RBF nets, mixture experts, and Bayesian Ying-Yang learning"</nowiki>, ''Neurocomputing''  19(1-3):  223-257.
+
+*<span id="ME95"> [http://www.cse.cuhk.edu.hk/~lxu/papers/journal/Xujordannc96.pdf  Xu, L & Jordan, MI (1996)],  <nowiki>"On convergence properties of the EM algorithm for Gaussian mixtures"</nowiki>, ''Neural Computation'' 8(1): 129-151.
+
+*<span id="AME95"> [http://www.cse.cuhk.edu.hk/~lxu/papers/conf-chapters/nips94-ngate.pdf  Xu, L, Jordan, MI, &  Hinton, GE (1995)], <nowiki>"An Alternative Model for Mixtures of Experts"</nowiki>, in Cowan,  Tesauro, and Alspector, eds., ''Advances in Neural Information Processing Systems 7'', MIT Press, 633-640.
+
+*<span id="RPCL93">[http://www.cse.cuhk.edu.hk/~lxu/papers/journal/IEEETNNrpcl93.PDF  Xu,  L,  Krzyzak, A,  &  Oja, E (1993)],  <nowiki>"Rival Penalized Competitive Learning for Clustering Analysis, RBF net and Curve Detection"</nowiki>,  ''IEEE Tr. on Neural Networks'' 4: 636-649.
+
+*<span id="RHT93">[http://www.cse.cuhk.edu.hk/~lxu/papers/journal/IEEETNNrpcl93.PDF  Xu,  L,  & Oja, E (1993)],  <nowiki>"Randomized Hough Transform (RHT): Basic Mechanisms, Algorithms and Complexities"</nowiki>, ''Computer Vision, Graphics, and Image Processing: Image Understanding'' 57: 131-154.
+
+* Xu,  L,  Krzyzak, A  &  Oja, E  (1992), <nowiki>"Unsupervised and Supervised Classifications by Rival Penalized Competitive Learning"</nowiki>,  ''Proc. of 11th Intl. Conf. on Pattern Recognition'', Hauge, Netherlands, Aug.30-Sept.3,  1992, Vol.I, pp.672-675.
+
+*<span id="RHT90"> [http://www.cse.cuhk.edu.hk/~lxu/papers/journal/xuoprl90.pdf Xu,  L,   Oja, E &  Kultanen, P (1990)],  <nowiki>"A New Curve Detection Method: Randomized Hough transform (RHT)"</nowiki>, ''Pattern Recognition Letters'' 11: 331-338.
+
+ 
+== Internal links ==
+
+* Lei Xu (2007) [[Bayesian Ying Yang learning]]. Scholarpedia, 2(3):1809.
+* Teuvo Kohonen and Timo Honkela (2007) [[Kohonen network]]. Scholarpedia, 2(1):1568.
+
+== External links ==
+ 
+Author's website (http://www.cse.cuhk.edu.hk/~lxu/)
+
+
+==See also==
+
+* [[Unsupervised learning]]
+* [[Data clustering]]
+* [[Competitive learning]]
+* [[Winner-take-all]]
+* [[Kohonen network]]
+* [[Mixtures of experts]]
+* [[Gaussian mixture]]
+* [[Radial basis function networks]]
+
+
+
+[[Category:Unsupervised Learning]]
+[[Category:Supervised Learning]]
+[[Category:Computational Intelligence]]

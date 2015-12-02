@@ -1,0 +1,257 @@
+Coupled oscillators interact via mutual adjustment of their amplitudes and phases.  When coupling is weak, amplitudes are relatively constant and the interactions could be described by <strong><nowiki>phase models</nowiki></strong>. 
+[[Image:PhaseModel.gif|frame|right|F1|Phase of oscillation (denoted by <math>\vartheta</math> in the rest of the article) of the [[FitzHugh-Nagumo model]] with I=0.5. The phase here is measured in units of time. The zero-phase point <math>x_0</math> is chosen to correspond to the peak of the potential (the peak of spike).]]
+
+
+== Phase of oscillation ==
+
+Many physical, chemical, and biological systems can produce rhythmic oscillations (Winfree 2001), which can be represented mathematically by a nonlinear [[dynamical system]] 
+:<math>
+x' = f(x) 
+</math>
+having a [[periodic orbit]] <math>\gamma\ .</math> Let <math>x_0</math> be an arbitrary point on <math>\gamma\ ,</math> then any other point on the periodic orbit can be characterized by the time, <math>\vartheta\ ,</math> since the last passing of <math>x_0\ ;</math> see <figref>PhaseModel.gif</figref>. The variable <math>\vartheta</math> is called '''phase of oscillation''', and it is bounded by the period of oscillation <math>T\ .</math> The phase is often normalized by <math>T</math> or <math>T/2\pi\ ,</math> so that it is bounded by <math>1</math> or <math>2\pi\ ,</math> respectively. 
+
+The phase of oscillation can also be defined outside <math>\gamma</math> using the notion of [[isochron]]s. The change of variables <math>x(t) = \gamma(\vartheta(t))</math> transforms the nonlinear system in a neighborhood of <math>\gamma</math> into an equivalent but simpler phase model 
+:<math>
+\vartheta' = 1.
+</math>
+Such a change of variables removes the amplitude but saves the phase of oscillation (Ermentrout 1986). It is often convenient to assume that the phase <math>\vartheta</math> is defined on the unit circle <math>S^1\ .</math> 
+
+The phase of oscillation could also be defined for chaotic systems (Pikovsky et al. 2001) using the observation that many chaotic attractors, as in [[Rossler oscillator]], look like smeared limit cycles. 
+
+
+[[Image:PhaseModelQ.gif|frame|right|F2|Examples of function <math>Q=(Q_1, Q_2)</math> for Andronov-Hopf oscillator <math>z'=(1+i)z-z|z|^2</math> and van der Pol oscillator <math>x'=x-x^3-y\ ,</math> <math>y'=x\ ;</math> modified from Izhikevich (2007).]]
+
+== Weak forcing ==
+
+The same change of variables transforms a weakly forced oscillator 
+:<math>
+x' = f(x) + \varepsilon s(t)
+</math>
+into the phase model of the form
+:<math>
+\vartheta' = 1 + \varepsilon Q(\vartheta) \cdot s(t),  
+</math>
+where, the term <math>\varepsilon s(t)</math> denotes a weak time-dependent (and possibly <math>x</math>-dependent) input, e.g., from other oscillators in a network; the dot, "<math>\cdot</math>", denotes the scalar (dot) product of two vectors; The function <math>Q(\vartheta)\ ,</math> illustrated in the <figref>PhaseModelQ.gif</figref>, is called ''linear response function'',  ''sensitivity function'', or ''infinitesimal PRC''. This impulse response function, kernel, or Green's function can then be convolved with the actual input received by each oscillator in order to compute the total phase resetting of the oscillator received over one cycle of the network oscillation. <math>Q(\vartheta)</math> satisfies three equivalent conditions (Izhikevich 2007):
+* '''Winfree''': <math>Q(\vartheta)</math> is a normalized [[phase response curve]] (PRC) to infinitesimal pulsed perturbations. That is, one measures PRC of the oscillator <math>x'=f(x)</math> by perturbing each component of state vector <math>x</math> with brief pulses of small amplitude with area of the pulse <math>A\ ,</math> and then takes <math>Q=</math>PRC<math>/A</math> in the limit <math>A\rightarrow 0 \ .</math>  
+* '''Kuramoto''': <math>Q(\vartheta) = </math>grad<math>\Theta(x)\ ,</math> where <math>\Theta(x)</math> is the [[isochron]] function defined in a neighborhood of the periodic orbit <math>\gamma\ .</math>  That is, one starts from every point <math>x</math> in a neighborhood of <math>\gamma</math> and determines its asymptotic phase, <math>\Theta(x)\ ,</math> relative to the phase of the solution starting with <math>x_0\ .</math>
+* '''Malkin''': <math>Q(\vartheta)</math> is the solution to the adjoint problem <math>
+dQ/d\vartheta=-\{Df(\gamma(\vartheta))\}^\top Q\;, </math> with the normalization condition <math>Q(\vartheta) \cdot f(\gamma(\vartheta))=1</math> for any <math>\vartheta\ .</math> That is, one determines the [[Jacobian matrix]] <math>Df</math> along the periodic orbit and then solves, usually numerically, the adjoint problem. 
+
+Malkin's condition, though least intuitive, is the most useful in applications.
+
+== Examples of reduction ==
+
+The infinitesimal PRC function <math>Q(\vartheta)</math> can be found analytically in a few simple cases.
+
+=== Phase oscillators ===
+A nonlinear phase oscillator <math>\dot{x} = f(x)</math> with periodic phase variable <math>x \in [0, 1]</math> and <math>f>0</math> has <math>Q(\vartheta) = 1/f(\gamma(\vartheta))\ .</math> Indeed, the function can be found from Malkin's normalization condition <math>Q(\vartheta) \cdot f(\gamma(\vartheta))=1\ .</math>
+ 
+=== SNIC oscillators === 
+A system near [[saddle-node on invariant circle]] (SNIC) [[bifurcation]] has <math>Q(\vartheta)</math> proportional to <math>1-\cos^2 \vartheta\ .</math> 
+<!-- Bard, do we want to elaborate here? --> 
+
+=== Andronov-Hopf oscillators ===
+A system near supercritical [[Andronov-Hopf bifurcation]] has <math>Q(\vartheta)</math> proportional to <math>\sin (\vartheta-\psi)\ ,</math> where <math>\psi</math> is a constant phase shift.  
+<!-- Bard, do we want to elaborate here? --> 
+
+=== Other interesting cases ===
+Izhikevich (2000) derived the phase model for weakly coupled relaxation oscillators. Brown et al. (2004) consider other interesting cases, including homoclinic oscillators. Coupled bursters are considered by Izhikevich (2007). [[Pulse coupled oscillators]] provide many other analytically solvable examples.
+
+== Weakly coupled oscillators ==
+
+Let us treat <math>s(t)</math> in <math>x' = f(x) + \varepsilon s(t)</math> as the input from the network, and consider weakly coupled oscillators 
+:<math>
+x_i' = f_i(x_i) + \varepsilon \sum_{j=1}^n g_{ij}(x_i, x_j). 
+</math>
+The corresponding phase model 
+:<math>
+\vartheta_i' = 1 + \varepsilon \, Q_i(\vartheta_i) \cdot \sum_{j=1}^n g_{ij}(\gamma_i(\vartheta_i), \gamma_j(\vartheta_j)),
+</math>
+has the form 
+:<math>
+\vartheta_i' = 1 + \varepsilon \sum_{j=1}^n h_{ij}(\vartheta_i, \vartheta_j),
+</math>
+where <math>h_{ij} = Q_i g_{ij}</math> describes the influence of phase of the j-th oscillator on the i-th oscillator, and each <math>\vartheta_i</math> has its own period <math>T_i\ .</math> 
+
+The implicit assumption of weak coupling is that the relative position (phase) of the oscillators changes slowly with respect to their motion around the limit cycle (absolute phase). This implies slow convergence to a steady state phase locking. If the coupling is not sufficiently weak but is pulsatile in nature, the methods for [[pulse-coupled oscillators]] can be utilized, otherwise there are no general methods.
+
+== Phase model ==
+
+Introducing '''phase deviation variables''' <math>\vartheta_i = t + \varphi_i\ ,</math> one can transform the system above into the form
+:<math>
+\varphi_i' = \varepsilon \sum_{j=1}^n h_{ij}(t + \varphi_i, \ t + \varphi_j).
+</math>
+This system can be averaged to the '''phase model'''
+:<math>
+\varphi_i' = \varepsilon \sum_{j=1}^n H_{ij}(\varphi_j-\varphi_i)\;,   
+</math> 
+where each function 
+:<math>
+H_{ij}(\chi) = \lim_{T\rightarrow \infty} \frac{1}{T} \int_0^T h_{ij}(t, \ t +\chi)\, dt
+</math>
+describes the interaction between oscillators. This function is just a constant unless the oscillators have ''nearly resonant'' periods, i.e., the ratio <math>T_i/T_j</math> is <math>\varepsilon</math>-close to a low-order rational number <math>p/q</math> (<math>p+q</math> is small). Since the dynamics of two coupled non-resonant oscillators is described by an uncoupled phase model (<math>H=</math>const), such oscillators cannot phase lock. That is, the phase of one of them cannot change the phase of the other one even on the long time scale of order <math>1/\varepsilon\ .</math>
+
+Computational neuroscience provides an important application of phase models. In this case, the state variables <math>x_i</math> and <math>x_j</math> describe activities of the post-synaptic (forced) and pre-synaptic (forcing) periodically firing neurons, and the function <math>g_{ij}</math> describes the time course of synaptic input. The phase variables <math>\varphi_i</math> and <math>\varphi_j</math> describe the timings of firings of the neurons, and the function <math>H_{ij}</math> describes normalized [[phase resetting curve]] (Netoff et al 2005).
+
+== Analysis ==
+
+=== Two coupled oscillators === 
+Consider two mutually coupled oscillators with nearly identical periods
+:<math>
+\varphi'_1   =   1 + \varepsilon \omega_1 + \varepsilon H_{12}(\varphi_2-\varphi_1)   
+</math>
+:<math>
+\varphi'_2  =  1 + \varepsilon \omega_2 + \varepsilon H_{21}(\varphi_1-\varphi_2)\;,   
+</math> 
+where <math>\omega_i = H_{ii}(0)</math> are small frequency deviations. Let <math>\chi = \varphi_2-\varphi_1</math> denote the phase difference between the oscillators, then
+:<math>
+\chi' = \varepsilon \omega + \varepsilon H(\chi), 
+</math>
+[[Image:PhaseModelH.gif|frame|right|F3|Examples of the connection function H; modified from Izhikevich (2007). The units on the y-axis are "phase/time".]]
+where 
+:<math>
+\omega = \omega_2 - \omega_1
+</math>
+and
+<math>
+H(\chi) = H_{21}(-\chi)-H_{12}(\chi),
+</math>
+is the frequency mismatch and the anti-symmetric part of the coupling, respectively, illustrated in the <figref>PhaseModelH.gif</figref>, dashed curves. A stable [[equilibrium]] of this system corresponds to a stable limit cycle of the phase model. 
+
+All equilibria of this system are solutions to <math>H(\chi) = -\omega\ ,</math> provided that <math>\omega</math> is small enough. Geometrically, the equilibria are intersections of the horizontal line <math>-\omega</math> with the graph of <math>H\ .</math> They are stable if the slope of the graph is negative at the intersection, i.e., <math>H'(\chi)<0\ .</math>  If oscillators are identical, then <math>H(\chi)</math> is an odd function (i.e., <math>H(-\chi)=-H(\chi)</math>), and <math>\chi=0</math> and <math>\chi=\pi</math> are always equilibria, possibly unstable, corresponding to the in-phase and anti-phase synchronized solutions. The in-phase [[synchronization]] of coupled oscillators in the figure is stable because the slope of <math>H</math> (dashed curves) is negative at <math>\chi=0\ .</math> The max and min values of the function <math>H</math> determine the tolerance of the network to the frequency mismatch <math>\omega\ ,</math> since there are no equilibria outside this range.
+
+=== Chains of oscillators === 
+The behavior of chains of phase models is considerably more complex than that of pairs, even for nearest neighbor coupling. The reason for this is that when coupling is local, oscillators at the ends get different inputs from those in the middle so that phase locking may not even exist. However, in a large class of models, chains can be analyzed either by direct calculation or by letting the size of the chains tend to infinity. In the former case, Cohen et al. (1982) examined a linear chain of nearest neighbor oscillators with a frequency gradient:
+:<math> 
+\theta_i' = \omega_i + \sin (\theta_{i+1}-\theta_i) + \sin(\theta_{i-1}-\theta_i).
+</math>
+As long as the differences in the frequencies are small enough, there will be a phase-locked solution. Interestingly, if the length of the chain is <math> N </math> and the frequency gradient is linear with slope <math>b</math> then <math>b = O(1/N)</math> as <math>N\to\infty\ .</math> That is, nearest neighbor chains can support very small gradients when the coupling is sinusoidal (and, in fact, any odd periodic function).  However, if the coupling function contains any even components (that is, replace <math> sin\theta </math> with <math> \sin (\theta+\beta) \ ,</math> then  frequency gradients as that are <math> O(1) </math> can be supported in nearest neighbor chains of coupled phase oscillators.  Kopell & Ermentrout (1986,1990) derived a set of continuum equations from which general phase-locked solutions could be found. 
+  
+Networks of oscillators that are not arranged in a ring have "boundaries" that can lead to patterns of phase difference that look like waves. If the coupling is isotropic, the waves take the form of one-dimensional target waves, either originating at the center and propagating symmetrically to the edges, or starting at the edges and propagating to the center. For example, an array of nearest neighbor-coupled oscillators of the form
+:<math>
+\theta_i' = \sin(\theta_{i+1}-\theta_i - \alpha) + \sin(\theta_{i-1}-\theta_i -\alpha) \quad i=0,\ldots,N
+</math>
+with no "i-1" term for oscillator 0 and no "i+1" term for oscillator N, will generate a wave with phase which are roughly of the form <math>
+\theta_i =  \alpha |N/2-i|. </math>
+With anisotropic coupling, the waves are almost straight lines, <math> \theta_i = \pm \alpha i. </math> 
+These results were proven in a series of papers by Ermentrout and Kopell.
+
+=== Linear arrays of oscillators === 
+
+Now consider a network of <math>n>2</math> weakly all to all coupled oscillators. To determine the existence and stability of synchronized states in the network, we need to study equilibria of the corresponding phase model 
+:<math>
+\varphi_i' = \varepsilon \omega_i + \varepsilon \sum_{j\neq i}^n H_{ij}(\varphi_j-\varphi_i).   
+</math>
+Existence of one [[equilibrium]] of the phase model above implies the existence of the entire circular family of equilibria, since translation of all <math>\varphi_i</math> by a constant phase shift does not change the phase differences <math>\varphi_i-\varphi_j</math> and hence the form of the phase model. This family corresponds to a [[periodic orbit]], on which all oscillators have equal frequencies and constant phase shifts, i.e., they are [[synchronized]], possibly out-of-phase. 
+  
+Vector <math>\phi=(\phi_1,\ldots,\phi_n)</math> is an equilibrium when 
+:<math>
+0 = \omega_i + \sum_{j\neq1}^n H_{ij}(\phi_j-\phi_i)    
+</math>   for all <math>i\ .</math>
+It is stable when all [[eigenvalue]]s of the linearization matrix (Jacobian) at <math>\phi</math> have negative real parts, except one zero eigenvalue corresponding to the [[eigenvector]] along the circular family of equilibria (<math>\phi</math> plus a phase shift is a solution too since the phase shifts <math>\phi_j-\phi_i</math> are not affected). 
+
+In general, determining the stability of equilibria is a difficult problem. Ermentrout (1992) found a simple sufficient condition. If 
+* <math>a_{ij} = H_{ij}'(\phi_j-\phi_i) \geq 0\ ,</math> and
+* the directed graph defined by the matrix <math>a = (a_{ij})</math> is connected, (i.e., each oscillator is influenced, possibly indirectly, by every other oscillator), 
+then the equilibrium <math>\phi</math> is neutrally stable, and the corresponding limit cycle <math>x(t+\phi)</math> of the phase model is asymptotically stable. 
+
+Another sufficient condition was found by Hoppensteadt and Izhikevich (1997). If the phase model satisfies  
+* <math>\omega_1=\cdots = \omega_n = \omega</math> (identical frequencies) 
+* <math>H_{ij}(-\chi) = - H_{ji}(\chi)</math> (pair-wise odd coupling)
+for all <math>i</math> and <math>j\ ,</math> then the network dynamics converge to a limit cycle. On the cycle, all oscillators have equal frequencies <math>1+\varepsilon\omega</math> and constant phase deviations. The proof follows from the observation that the phase model is a gradient system in a rotating coordinate system.
+
+
+
+=== 2D Arrays of oscillators ===
+Two-dimensional arrays provide a much richer class of dynamics. Consider the two-dimensional analogues of the one-dimensional chain of nearest-neighbor coupled oscillators:
+:<math>
+\theta_{i,j}' = H_N(\theta_{i+1,j}-\theta_{i,j}) + H_S(\theta_{i-1,j}-\theta_{i,j})
+ + H_E(\theta_{i,j+1}-\theta_{i,j}) + H_W(\theta_{i,j-1}-\theta_{i,j})
+</math>
+It can be shown that the patterns of phase-locked activity are of the form 
+:<math>
+\theta_{i,j} = \Psi_i + \Phi_j 
+</math>
+where <math> \Psi_i,\Phi_j </math> are solutions to the one-dimensional chains using <math> H_{N,S} </math> or <math>  H_{E,W} </math> respectively.  
+
+Beyond these cross product patterns, it is possible to find non-trivial spatial patterns which are not a consequence of boundary effects. For example, consider the simple sinusoidal array
+:<math>
+\theta_{i,j}' = \omega + \sum_{k,l} \sin(\theta_{k,l}-\theta_{i,j})
+</math>
+where <math> (k,l) </math> are the 2,3, or 4 nearest neighbors of <math> (i,j) </math> in a <math> 2N \times 2N </math> array of oscillators. Paullet and Ermentrout proved that there is a stable rotating wave solution to this in addition to the stable synchronous solution. For example, when N=2, the pattern of phases is:
+:<math>    
+\begin{array}{cccc} 
+0 & x & \pi/2-x & \pi/2 \\
+-x & 0 & \pi/2 & \pi/2+x \\
+3\pi/2+x & 3\pi/2 & \pi & \pi-x \\
+3\pi/2 & 3\pi/2-x & \pi+x & \pi
+\end{array}
+</math>
+where <math> \cos 2x = 2 \sin x. </math>  This generalizes to any odd interaction function. For non-odd interactions, the rotating waves have a twist and look more like classic spiral waves.
+
+== References ==
+
+* Brown E., Moehlis J., and Holmes P. (2004) On the phase reduction and response dynamics of neural oscillator populations. Neural Computation, 16:673-715.
+* Cohen, A.H., Holmes, P.J. and Rand, R.H., (1982) The nature of the coupling between segmental oscillators of the lamprey spinal generator for locomotion: A mathematical model, J. Mathematical Biology 13:345-369.
+* Ermentrout, G. B. (1986) Losing amplitude and saving phase. Lecture Notes in Biomath., 66, Springer, Berlin-New York.
+* Ermentrout G. B. (1992) Stable periodic solutions to discrete and continuum arrays of weakly coupled nonlinear oscillators. SIAM Journal on Applied Mathematics 52:1665-1687.
+* Glass L. and Mackey M.C. (1988) From Clocks to Chaos. Princeton University Press. 
+* Hoppensteadt F.C. and Izhikevich E.M. (1997) Weakly Connected Neural Networks. Springer-Verlag,  NY 
+* Izhikevich E.M. (2007) Dynamical Systems in Neuroscience: The Geometry of Excitability and Bursting. The MIT Press.
+* Izhikevich E.M. (2000) Phase Equations For Relaxation Oscillators. SIAM Journal on Applied Mathematics, 60:1789-1805 
+* Kopell, N.  and Ermentrout G.B. (1986) Symmetry and phaselocking in chains of weakly coupled oscillators. Comm. Pure Appl. Math. 39: 623-660.
+* Kopell  N. and Ermentrout  G.B. (1990) Phase transitions and other phenomena in chains of coupled oscillators. SIAM J. Appl. Math.  50:1014-1052
+* Kuramoto Y. (1984) Chemical Oscillations, Waves, and Turbulence. Springer-Verlag, New York. 
+* Netoff T. I., Acker C. D., Bettencourt J.C. and White J.A. (2005) Beyond two-cell networks: Experimental measurement of neuronal responses to multiple synaptic inputs. J. Comp. Neurosci. 18:287-295
+* Pikovsky A., Rosenblum M., Kurths J. (2001) Synchronization: A Universal Concept in Nonlinear Science. CUP, Cambridge. 
+* Paullet J. E. and Ermentrout G. B. (1994) Stable rotating waves in two-dimensional discrete active media. SIAM J. Appl. Math. 54: 1720-1744
+* Ren L. and Ermentrout G. B. (1998) Monotonicity of phaselocked solutions in chains and arrays of nearest-neighbor coupled oscillators. SIAM J. Math. Anal. 29:208-234
+* Winfree A. (2001) The Geometry of Biological Time. Springer-Verlag, New York, second edition.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Yuri A. Kuznetsov (2006) [[Andronov-Hopf bifurcation]]. Scholarpedia, 1(10):1858.
+
+* John W. Milnor (2006) [[Attractor]]. Scholarpedia, 1(11):1815.
+
+* John Guckenheimer (2007) [[Bifurcation]]. Scholarpedia, 2(6):1517.
+
+* Jonathan E. Rubin (2007) [[Burst synchronization]]. Scholarpedia, 2(10):1666.
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+
+* Eugene M. Izhikevich (2007) [[Equilibrium]]. Scholarpedia, 2(10):2014.
+
+* Bard Ermentrout (2008) [[Ermentrout-Kopell canonical model]]. Scholarpedia, 3(3):1398.
+
+* Eugene M. Izhikevich and Richard FitzHugh (2006) [[FitzHugh-Nagumo model]]. Scholarpedia, 1(9):1349.
+
+* Kresimir Josic, Eric T. Shea-Brown, Jeff Moehlis (2006) [[Isochron]]. Scholarpedia, 1(8):1361.
+
+* Rodolfo Llinas (2008) [[Neuron]]. Scholarpedia, 3(8):1490.
+
+* Jeff Moehlis, Kresimir Josic, Eric T. Shea-Brown (2006) [[Periodic orbit]]. Scholarpedia, 1(7):1358.
+
+* Carmen C. Canavier (2006) [[Phase response curve]]. Scholarpedia, 1(12):1332.
+
+* Carmen C. Canavier and Srisairam Achuthan (2007) [[Pulse coupled oscillators]]. Scholarpedia, 2(4):1331.
+
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+* Emmanuil E. Shnol (2007) [[Stability of equilibria]]. Scholarpedia, 2(3):2770.
+
+* Arkady Pikovsky and Michael Rosenblum (2007) [[Synchronization]]. Scholarpedia, 2(12):1459.
+
+* Frank Hoppensteadt (2006) [[Voltage-controlled oscillations in neurons]]. Scholarpedia, 1(11):1599.
+
+
+== See Also ==
+
+[[Ermentrout-Kopell canonical model]], [[Isochron]], [[Kuramoto model]], [[Periodic orbit]], [[Phase response curve]], [[Pulse coupled oscillators]], [[Relaxation oscillator]], [[Synchronization]], [[Voltage-controlled oscillations in neurons]]
+
+[[Category:Oscillators]]
+[[Category:Synchronization]]
+[[Category: Computational Neuroscience]]
+[[Category: Dynamical Systems]]
+[[Category:Multiple_Curators]]

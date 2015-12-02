@@ -1,0 +1,41 @@
+The actual learning of the learner agent's controller <math>\Omega^\mathsf{x}</math> from the set of demonstrations <math>\mathfrak{Y}</math> can take many forms, we denote it <math>\Omega^\mathsf{x}=\mathfrak{L}(\mathsf{x},\mathsf{y})\ .</math>  Key is the concept of ''generalization'', or the ability of the robot to behave appropriately in situations that do not occur during the demonstrations.  Often, there is an element of discovering task equivalence inherent in generalization.  The distinction between the task equivalence in <math>\{\phi_\mathsf{x}, \phi_\mathsf{y}\}</math> and the generalization that occurs during learning is mostly one of scale.  The mappings <math>\phi</math>s remove whole dimensions (all readings from temperature/color sensors) before learning takes place, while generalization occurs over observed values.  If, during learning, a behavior is generalized over a particular dimension to the point that values on that dimension do not affect the behavior, it is equivalent to removing that dimension from consideration.
+
+The learning process itself can take several forms, depending on how <math>\mathfrak{Y}</math> are collected, <math>\Omega^\mathsf{x}</math> is estimated, and whether or not explicit evaluations of <math>M</math> are performed.  We now provide some general frameworks which can be used to perform <math>\mathfrak{L}\ .</math>
+
+===== Batch Learning =====
+Batch learning can be described pseudo-algorithmically as:
+
+#Collect <math>\mathfrak{Y}</math> from <math>\Omega^\mathsf{y}</math>
+#Derive <math>\Omega^\mathsf{x}</math> from <math>\mathfrak{Y}</math> based on analytical analysis of <math>M</math>
+
+In batch learning, all samples from the demonstrator are collected before learning takes place.  Usually, this is because the data collection process itself is difficult, tedious, or expensive (perhaps an expert must be paid).  Further, batch learning techniques are often used, which may take a long time to process the data (compared to the time spent collecting it).  Thus, it is infeasible to collect some data, process it, and then collect more.
+
+When using batch learning, care must be taken to sample the demonstrators behavior sufficiently.  This generally means starting from a wide variety of initial positions, but can also mean perturbing the human in different ways.  The idea is that the demonstrations cover, or span, all the possible situations the robot may encounter during autonomous execution.  Usually, human intuition is used to determine which demonstrations are sufficient.
+
+The learning process itself often makes use of the mathematical properties of <math>M\ ,</math> such as an analytical solution to maximize it.  As such, it is often not computed during learning itself, but used as an evaluative tool afterwards.
+
+===== Self-Improvement Learning =====
+Similar to batch learning, self-improvement learning collects <math>\mathfrak{Y}</math> all in one go.  The difference lies in how <math>\Omega^\mathsf{x}</math> is estimated:
+
+#Collect <math>\mathfrak{Y}</math> from <math>\Omega^\mathsf{y}</math>
+#Derive <math>\Omega^\mathsf{x}</math> from <math>\mathfrak{Y}</math>
+#Generate <math>\mathfrak{X}</math> from <math>\Omega^\mathsf{x}</math>
+#Evaluate <math>M(\Omega^\mathsf{x},\Omega^\mathsf{y})</math>
+#Update <math>\Omega^\mathsf{x}</math>
+#Repeat from 3
+
+Particularly, once <math>\Omega^\mathsf{x}</math> is derived, it will be used to generate new samples, which then drive the improvement of <math>\Omega^\mathsf{x}</math> itself.  A simple approach is to estimate the gradient of <math>\nabla M/\nabla \Omega^\mathsf{x}</math> from the evaluation samples, and then change <math>\Omega^\mathsf{x}</math> accordingly.  In both this and batch learning, a particular variant is ''one-shot'' learning, where only one demonstration is provided.
+
+===== Interactive Learning =====
+Similar to self-improvement, interactive learning approaches <math>\Omega^\mathsf{x}</math> iteratively.  The difference is that the demonstrator is included in the iterative framework, providing more data as needed:
+
+#Collect <math>\mathfrak{Y}</math> from <math>\Omega^\mathsf{y}</math>
+#Derive <math>\Omega^\mathsf{x}</math> from <math>\mathfrak{Y}</math>
+#Generate <math>\mathfrak{X}</math> from <math>\Omega^\mathsf{x}</math>
+#Evaluate <math>M(\Omega^\mathsf{x},\Omega^\mathsf{y})</math>
+#Collect additional <math>\mathfrak{Y}</math> from <math>\Omega^\mathsf{y}</math> if needed
+#Update <math>\Omega^\mathsf{x}</math>
+#Repeat from 3
+
+
+Opposite of batch learning, interactive learning often requires that the learning process itself be relatively speedy, and that demonstrations be relatively easy to acquire.  The idea is that after observing the robot's behavior in step 3, the demonstrator can provide additional demonstrations targeted at the errors made by the robot.  Thus, the reliance on human intuition as to what parts of the space must be explored is lessened.

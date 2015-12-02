@@ -1,0 +1,553 @@
+This article is a brief guide to the field of algorithmic information
+theory (AIT), its underlying philosophy, and the most important
+concepts. AIT arises by mixing information theory and computation
+theory to obtain an objective and absolute notion of information in an
+individual object, and in so doing gives rise to an objective and
+robust notion of randomness of individual objects. This is in contrast to
+classical information theory that is based on random variables and
+communication, and has no bearing on information and randomness of
+individual objects. After a brief overview, the major subfields,
+applications, history, and a map of the field are presented.
+
+==Overview==
+<span id="secInt"></span>
+
+'''Algorithmic information theory (AIT)''' is the
+[[information theory]] of individual objects, using
+[[computer science]], and concerns itself with the
+relationship between computation, information, and randomness.
+
+The information content or complexity of an object can be measured by
+the length of its shortest description. For instance the string
+ "0101010101010101010101010101010101010101010101010101010101010101"
+has the short description "32 repetitions of '01'", while
+ "1100100001100001110111101110110011111010010000100101011110010110"
+presumably has no simple description other than writing down the string
+itself. More formally, the [[Algorithmic Complexity| Algorithmic "Kolmogorov" Complexity]]
+(AC) of a string <math>x</math> is defined as the length of the shortest
+program that computes or outputs <math>x\ ,</math> where the program is run on
+some fixed reference universal computer.
+
+A closely related notion is the probability that a universal
+computer outputs some string <math>x</math> when fed with a program chosen
+at random. This [[Algorithmic Probability|Algorithmic
+"Solomonoff" Probability]] (AP) is key in addressing the old
+philosophical problem of [[induction]] in a formal way.
+
+The major drawback of AC and AP are their incomputability.
+Time-bounded "Levin" complexity penalizes a slow program by adding
+the logarithm of its running time to its length. This leads to
+computable variants of AC and AP, and [[Universal Search|Universal "Levin" Search]]
+(US) that solves all inversion problems in optimal (apart from some unrealistically large
+multiplicative constant) time.
+
+AC and AP also allow a formal and rigorous definition of randomness
+of individual strings that does not depend on physical or
+philosophical intuitions about nondeterminism or likelihood.
+Roughly, a string is [[Algorithmic Randomness|Algorithmic "Martin-Loef" Random]] (AR) if it is incompressible in the sense that its algorithmic complexity is equal to its length.
+
+AC, AP,  and AR are the core subdisciplines of AIT, but AIT spawns
+into many other areas. It serves as the foundation of the
+[[Minimum Description Length]] (MDL)
+principle, can simplify proofs in computational complexity theory,
+has been used to define a universal similarity metric between
+objects, solves the Maxwell daemon problem, and many others.
+
+==Algorithmic "Kolmogorov" Complexity (AC)==
+<span id="secAC"></span>
+
+[[Algorithmic complexity]] formalizes the notions of simplicity and
+complexity. Intuitively, a string is simple if it can be described in 
+a few words, like "the string of one million ones", and is complex if 
+there is no such short description, like for a random string whose 
+shortest description is specifying it literally  bit by bit. Typically 
+one is only interested in descriptions or ''codes'' that are effective 
+in the sense that decoders are ''[[algorithm]]s'' on some computer.
+The universal [[Turing machine]] <math>U</math> is the standard
+abstract model of a general-purpose computer in theoretical computer 
+science. We say that program <math>p</math> is a description of 
+string <math>x</math> if <math>p</math> run on <math>U</math> outputs 
+<math>x\ ,</math> and write <math>U(p)=x\ .</math> The length of the 
+shortest description is denoted by
+:<math>
+K(x) := \min_p\{\ell(p): U(p)=x\}
+</math>
+where <math>\ell(p)</math> is the length of <math>p</math> measured in
+bits. One can show that this definition is independent of the choice 
+of <math>U</math> in the sense that <math>K(x)</math> changes by at 
+most an additive constant independent of <math>x\ .</math> The statement
+and proof of this invariance theorem (Solomonoff 1964, Kolmogorov 
+1965, Chaitin 1969) is often regarded as the birth of algorithmic 
+information theory.
+This can be termed [[Kolmogorov's Thesis]]: the
+intuitive notion of `shortest effective code' in its widest sense is
+captured by the formal notion of Kolmogorov complexity, and no formal
+mechanism can yield an essentially shorter code. Note that the
+shortest code is one for which there is a general decompressor: the
+Kolmogorov complexity establishes the ultimate limits to how short a
+file can be compressed by a general purpose compressor.
+
+There are many variants, mainly for technical reasons: The
+historically first "plain" complexity, the now more important "prefix" 
+complexity, and many others. Most of them coincide within an additive 
+term in the length of the string. In this Wiki page we use <math>K</math> for the
+prefix complexity variant. A [[prefix Turing machine]] has a separate
+input tape which it reads from left-to-right without backing up, a 
+separate worktape on which the computation takes place, and a separate 
+output tape on which the output is written. We define a [[halting
+program]] as the initial segment of the input that is scanned at the 
+time when the machine halts, and the [[output]] is the string that has
+been written to the separate output tape at that time.
+
+The conditional prefix complexity
+:<math>
+K(x|y):=\min_p\{\ell(p):U(y, p)=x\}
+</math>
+is the length of the shortest binary program
+<math>p\in\{0,1\}^*</math> on a so called universal prefix Turing 
+machine <math>U</math> with output <math>x</math> and input 
+<math>y</math> (Li and Vitanyi 1997).
+
+For non-string objects (like numbers <math>n\ ,</math> pairs of strings <math>(x,y)\ ,</math>
+or computable functions <math>f</math>) one can specify some default coding
+<math>\langle\cdot\rangle</math> and define
+<math>K(\mbox{object}):=K(\langle\mbox{object}\rangle)\ .</math>
+
+[[Image:Algorithmic_Information_Theory_Kplot.gif|thumb|300px|right|figK|Schematic
+graph of prefix Kolmogorov complexity <math>K(x)</math> with string 
+<math>x</math> interpreted as integer. <math>K(x)\geq\log x</math> for
+"most" <math>x</math> and <math>K(x)\leq \log x+2\log\log x+c</math>
+for all <math>x</math> for suitable constant <math>c\ .</math>]]
+
+The most important properties are:
+
+* that <math>K</math> is approximable from above in the limit, but not  computable,
+* the upper bounds <math>K(x|\ell(x))\leq\ell(x)</math> and <math>K(n)\leq \log n+2\log\log n\ ,</math>
+* [[Kraft's inequality]] implies <math>\sum_x 2^{-K(x)}\leq 1\ ,</math>
+* the lower bound <math>K(x)\geq\ell(x)</math> for "most" <math>x</math> and <math>K(x)\to\infty</math> for <math>\ell(x)\to\infty\ ,</math>
+* extra information bounds <math>K(x|y)\leq K(x)\leq K(x,y)\ ,</math>
+* subadditivity <math>K(xy)\leq K(x,y)\leq K(y)+K(x|y)\ ,</math>
+* symmetry of information <math>K(x,y)=K(x|y,K(y))+K(y)=K(y,x)\ ,</math>
+* information non-increase <math>K(f(x))\leq K(x)+K(f)</math> for computable functions <math>f\ ,</math>
+* and coding relative to a probability distribution (MDL) <math>K(x)\leq -\log P(x)+K(P)</math> for computable probability distributions <math>P\ ,</math>
+
+where all (in)equalities hold within an additive constant.
+Furthermore, it shares many properties with Shannon's entropy
+(information measure), but <math>K</math> has many advantages.
+A schematic graph of <math>K</math> as an integer function is depicted 
+in  <figref>Algorithmic_Information_Theory_Kplot.gif</figref>.
+
+
+==Algorithmic "Solomonoff" Probability (AP)==
+<span id="secAP"></span>
+
+Solomonoff (1964) considered the probability that a universal
+computer outputs some string <math>x</math> when fed with a program chosen
+at random. This [[Algorithmic Probability|Algorithmic "Solomonoff" Probability]]
+(AP) is key in addressing the old philosophical problem of [[induction]] in a formal way.
+It is based on
+
+* [[Occam's razor]] (choose the simplest model consistent with the data),
+* Epicurus' principle of multiple explanations (keep all explanations consistent with the data),
+*  Bayes's Rule (transform the a priori distribution to a posterior distribution according to the evidence, experimentally obtained data),
+*Universal Turing machines (to compute, quantify and assign codes to all quantities of interest), and
+* algorithmic complexity (to define what simplicity/complexity means).
+
+Occam's razor (appropriately interpreted and in compromise with
+Epicurus' principle of indifference) tells us to assign high/low a
+priori plausibility to simple/complex strings <math>x\ .</math> Using <math>K</math> as the
+complexity measure, we can settle on the a priori probability of <math>x</math> equals <math>2^{-K(x)}\ ,</math> justified by Kraft's inequality above.
+The  definition of
+[[Algorithmic Probability|Algorithmic "Solomonoff" Probability]] (AP), also called universal a
+priori probability, was made precise by L.A. Levin.
+We can distinguish the a priori probability of discrete objects <math>x\ ,</math>
+like natural numbers or finite binary strings, customarily denoted by <math>m(x)\ ,</math> and the a priori probability density function of continuous
+objects, like the family of all finite and infinite binary sequences,
+denoted by <math>M\ .</math> For details see the page [[Algorithmic Probability|Algorithmic "Solomonoff" Probability]]. The discrete version is the probability that the output of a
+universal prefix Turing machine <math>U</math> is <math>x</math>
+when provided with fair coin flips on the input tape. The continuous notion is suitable for applications to prediction of the next element in a growing time sequence, and it is this notion that was invented by Solomonoff. <math>M(x)</math> means a measure of probability concentrated on the set of all binary sequences (finite or infinite) starting with <math>x\ .</math> Formally, <math>M</math>
+can be defined as
+:<math>
+M(x) \;:=\; \sum_{p\;:\;U(p)=x*} 2^{-\ell(p)}
+</math>
+where the sum is over all (so-called minimal, not necessarily
+halting, denoted by *) programs <math>p</math> for which <math>U</math> outputs a string
+starting with <math>x\ .</math> <math>M</math> is closely related to <math>K\ :</math> Clearly, <math>M(x) \geq 2^{-K(x)}\ .</math> Since the shortest programs <math>p</math> weigh heavily in the sum, <math>M(x) \leq 2^{-K(x)-O(\log |x|)}\ .</math>
+
+<math>M</math> has similar remarkable properties as <math>K\ .</math> Additionally, the
+predictive distribution
+<math>M(x_{n+1}|x_1...x_n):=M(x_1...x_{n+1})/M(x_1...x_n)</math> converges
+rapidly to 1 on (hence predicts) any computable sequence
+<math>x_1 x_2 x_3 ...\ .</math> This is rather trivial. But, remarkably, it can also be shown that <math>M</math> leads to excellent
+predictions and decisions in general stochastic environments as explained on the AP page [[Algorithmic Probability|Algorithmic "Solomonoff" Probability]]. If
+married with sequential [[decision theory]], it
+leads to an optimal reinforcement learning agent embedded in an
+arbitrary unknown environment (Hutter 2005), and a formal
+definition and test of intelligence.
+
+A formally related quantity is the probability that <math>U</math> halts when
+provided with fair coin flips on the input tape (i.e., that a random
+computer program will eventually halt). This halting probability,
+also known as Chaitin's constant <math>\Omega\ ,</math> or "the number of wisdom"
+has numerous remarkable mathematical properties, and can be used for
+instance to quantify [[Goedel's Incompleteness Theorem]].
+
+==Universal "Levin" Search (US)==
+<span id="secUS"></span>
+
+Consider a problem to solve for which we have two potential
+algorithms <math>A</math> and <math>B\ ,</math> for instance breadth versus depth first
+search in a finite (game) tree. Much has been written about which
+algorithm is better under which circumstances. Consider the
+following alternative very simple solution to the problem: A
+meta-algorithm <math>US</math> runs <math>A</math> and <math>B</math> in parallel and waits for the
+first algorithm to halt with the answer. Since <math>US</math> emulates <math>A</math> and
+<math>B</math> with half-speed, the running time of <math>US</math> is the minimum of
+<math>2\times</math>time<math>(A)</math> and <math>2\times</math>time<math>(B)\ ,</math> 
+i.e., <math>US</math> is as fast as the faster of the two, apart from a factor of 2. Small factors like 2
+are often minor compared to potentially much larger difference in
+running time of <math>A</math> and <math>B\ .</math>
+
+[[Universal Search|Universal "Levin" Search]] (US) extends this idea from two
+algorithms to ''all'' algorithms. First, since there are
+infinitely many algorithms, computation time has to be assigned
+non-uniformly. The optimal way is that <math>US</math> devotes a time fraction of
+<math>2^{-\ell(p)}</math> to each (prefix) program <math>p\ .</math> Second,
+since not all programs solve the problem (some never halt, some just
+print "Hello World", etc.) <math>US</math> has to verify whether the output is
+really a solution, and if not discard it and continue.
+
+How does this fit into AIT?
+A problem of AC <math>K</math> is its incomputability.
+Time-bounded "Levin" complexity penalizes a slow program by adding
+the logarithm of its running time to its length:
+:<math>
+Kt(x) \;=\; \min_p \{\ell(p)+\log(\mbox{time}(p)) : U(p)=x \}
+</math>
+It is easy to see that <math>Kt(x)</math> is just the logarithm of the running
+time (without verification) of <math>US\ ,</math> and is therefore computable.
+
+While universal search is nice in theory, it is not applicable in
+this form due to huge hidden multiplicative constants in the running
+time. Another restriction is that verification needs to be fast.
+Hutter (2005) developed a more general
+asymptotically fastest algorithm, which removes the multiplicative
+constant and necessity of verification, unfortunately at the expense
+of an even larger additive constant. Schmidhuber (2006) developed the first practical variants of
+<math>US</math> by carefully choosing the programming language (<math>U</math>),
+allocating time in <math>US</math> adaptively, designing training sequences of
+increasing complexity, reusing subroutines from earlier simpler
+problems, and various other "tricks". He also defined the Speed
+Prior, which is to <math>Kt</math> what AP is to AC.
+
+
+==Algorithmic "Martin-Loef" Randomness (AR)==
+<span id="secAR"></span>
+
+The mathematical formalization of the concept of probability or
+chance has a long intertwined history. The (now) standard axioms of
+probability, learned by all students, are due to Kolmogorov (1933).
+
+While mathematically convincing, the semantics is far from clear.
+Frequentists interpret probabilities as limits of observed relative
+frequencies, objectivists think of them as real aspects of the world,
+subjectivists regard them as one's degree of belief (often elicited
+from betting ratios), while Cournot only assigns meaning to events
+of high probability, namely as happening for sure in our world.
+
+None of these approaches answers the question of whether
+some ''specific individual'' object or observation, like the binary strings
+above, is random. Kolmogorov's axioms do not allow one to ask such
+questions.
+
+Von Mises (1919), with refinements to his approach by Wald (1937), and
+Church (1940) with various degrees of success attempted to formalize
+the intuitive notion of one string looking more random than another
+(see the example in the introduction). For instance, if the relative
+frequency of 1s in an infinite sequence does not converge to 1/2 it is
+clearly non-random, but the reverse is not true: For instance
+"0101010101..." is not random, since the pair "01" occurs too often.
+Pseudo-random sequences, like the digits of <math>\pi\ ,</math> cause
+the most difficulties. Unfortunately no sequence can satisfy ''all''
+randomness tests. The Mises-Wald-Church approach seemed satisfactory
+until Ville (1939) showed that some sequences are random according to
+their definition and yet lack certain properties that are universally
+agreed to be satisfied by random sequences. For example, the relative
+frequency of `1's in increasingly long initial segments should
+infinitely often switch from above 1/2 to below 1/2 and vice versa.
+
+Martin-Loef (1966), rather than give a definition and check whether it
+satisfied all requirements, took the approach to formalize the notion
+of all effectively testable requirements in the form of [[tests for randomness]].
+The tests are constructive (namely all and only lower
+semi-computable) ones, which are typically all one ever cares about.
+Since the tests are constructed from Turing machines, they can be
+effectively enumerated according to the effective enumeration of the 
+Turing machines they derive from. Since the set of sequences
+satisfying a test (having the randomness property the test verifies) has
+measure one, and there are only countably many  tests, the set of
+sequences satisfying ''all'' such tests also has measure one. These are
+the ones called [[Algorithmic Random|Algorithmically "Martin-Loef" Random]] (AR).
+The theory is developed for both finite strings and
+infinite sequences. In the latter case the notion of test is more
+complicated and we speak of [[sequential tests]].
+
+For infinite sequences one can show that these are exactly the
+sequences which are incompressible in the sense that the
+[[algorithmic prefix complexity]] of every initial segment is at least equal to
+their length. More precisely, the infinite sequence
+:<math>
+x_1 x_2 x_3... \mbox{ is AR}
+\quad \Longleftrightarrow \quad K(x_1...x_n)\geq n
+\mbox{ for all suff. large } n
+</math>
+an important result due to G.J. Chaitin and C. Schnorr. This notion
+makes intuitive sense: A string can be compressed ''iff'' there are 
+some regularities in the string ''iff'' the string is non-random.
+
+* ML-random sequences cannot be effectively constructed. Yet we can give a natural example: The [[halting probability]], <math>\Omega</math> is a real number between 0 and 1, and the sequence of bits in its binary expansion is an infinite ML-random sequence.
+* Randomness of  other objects than strings and sequences can also be defined.
+* Coupling the theory of AR with recursion theory (Downey and Hirschfeldt 2007), we find a hierarchy of notions of randomness, at least if we leave the realm of computability according to Turing. Many variants can be obtained depending on the precise definition of "constructive". In particular "relative randomness" based on (halting) oracle machines leads to a rich field connected to recursion theory.
+* Finally, the crude binary separation of random versus non-random strings can be refined, roughly by considering strings with <math>K(x_1...x_n)=\alpha n</math> for some <math>0<\alpha<1\ .</math> If strings are interpreted as (the expansion of) real numbers, this leads to the notion of constructive or effective Hausdorff (fractal) dimension.
+
+==Applications of AIT==
+<span id="secAPP"></span>
+
+Despite the incomputability of its core concepts, AIT has many,
+often unexpected, applications.
+
+===Philosophy===
+
+AIT helps to tackle many philosophical problems in the sense
+that it allows one to formalize and quantify many intuitive but vague
+concepts of great importance as we have seen above, and hence
+allows one to talk about them in a meaningful and rigorous way, thus
+leading to a deeper understanding than without AIT.
+
+Most importantly, AC formalizes and quantifies the concepts of
+simplicity and complexity in an essentially unique way. A core
+scientific paradigm is Occam's razor, usually interpreted as "among
+two models that describe the data equally well, the simpler one
+should be preferred." Using AC to quantify "simple" allowed
+Solomonoff and others to develop their universal theories of
+induction and action, in the field of [[artificial intelligence]].
+
+AIT is also useful in the foundations of thermodynamics and its
+second theorem about entropy increase, and in particular for solving
+the problem of [[Maxwell's demon]].
+
+===Practice===
+
+By (often crudely) approximating the "ideal" concepts, AIT has
+been applied to various problems of practical interest, e.g., in
+linguistics and genetics. The principle idea is to replace the
+universal Turing machine <math>U</math> by more limited "Turing" machines,
+often adapted to the problem at hand. The major problem is that the
+approximation accuracy is hard to assess and most theorems in AIT
+break down.
+
+The universal similarity metric is probably
+the greatest practical success of AIT: A reasonable definition for
+the similarity between two objects is how difficult it is to
+transform them into each other. More formally one could define the
+similarity between strings <math>x</math> and <math>y</math> as the length of the shortest
+program that computes <math>x</math> from <math>y</math> 
+(which is <math>K(x|y)</math>).
+Symmetrization and normalization leads to the universal similarity
+metric, and approximating <math>K</math> by standard compressors like
+Lempel-Ziv (zip) or bzip2 or PPMZ leads to the normalized compression
+distance, which has been used to fully automatically reconstruct
+language and phylogenetic trees, and many other clustering
+problems. See [[Applications of Algorithmic Information Theory|Applications of AIT]]
+for details and references.
+
+===Science===
+
+In science itself, AIT can constructivize other fields:
+For instance, statements in Shannon information theory and classical
+probability theory necessarily only hold in expectation or with high
+probability. Theorems are typically of the form "there exists a set
+of measure X for which Y holds", i.e., they are useful for (large)
+samples. AR on the other hand can construct the
+sets themselves, and results hold for individual observations/strings.
+Hausdorff dimension and real numbers also have constructive
+counterparts.
+
+Naturally, AIT concepts have also been exploited in mathematics and 
+theoretical computer science itself: AIT, via the incompressibility 
+method, has resolved many open problems in computational complexity 
+theory and mathematics, simplified many proofs, and is 
+important in understanding (dissipationless) reversible computing. It 
+has found applications in Statistics, Cognitive Sciences, Biology, 
+Physics, and Economics.
+
+AIT can also serve as an umbrella theory for other more practical
+fields, e.g., in machine learning, the Minimum Description Length
+(MDL) principle can be regarded as a downscaled practical version of
+AC.
+
+==History, References, Notation, Nomenclature==
+<span id="secHist"></span>
+
+[http://en.wikipedia.org/wiki/Andrey_Kolmogorov Andrei Kolmogorov] 
+(1965) suggested to define the information content of an object as the
+length of the shortest program computing a representation of it.
+[http://en.wikipedia.org/wiki/Ray_Solomonoff Ray Solomonoff] (1964) invented
+the closely related universal a priori probability distribution and
+used it for time series forecasting.
+Gregory Chaitin published in (1966) on a related but not invariant notion,
+and in (1969) in the last section introduced also Kolmogorov complexity.
+Together, this initiated the field of algorithmic information theory in the
+1960s. [http://en.wikipedia.org/wiki/Leonid_Levin Leonid Levin] and
+others significantly contributed to the field in the 1970s
+(see e.g. Zvonkin and Levin 1970). In particular the prefix
+complexity and time-bounded complexity are (mainly) due to him.
+
+Li and Vitanyi (1997) is the standard AIT textbook. The book by Calude 
+(2002) focusses on AC and AR, Hutter (2005) on AP and US, and Downey 
+and Hirschfeldt (2007) on AR. The AIT website at 
+http://www.hutter1.net/ait.htm contains further references, a list of 
+active researchers, a mailing list, a list of AIT events, and more.
+
+There is still no generally agreed upon notation and nomenclature in
+the field. One reason is that researchers of different background
+(mathematicians, logicians, and computer scientists) moved into this
+field. Another is that many definitions are named after their
+inventors, but if there are many inventors or one definition is a
+minor variant of another, things become difficult. This article uses
+descriptive naming with contributors in quotation marks.
+
+Not even the name of the whole field is generally agreed upon.
+''Algorithmic Information Theory'', coined by Gregory Chaitin,
+seems most appropriate, since it is descriptive and impersonal, but
+the field is also often referred to by the
+term ''Kolmogorov complexity''.
+
+==Map of the Field==
+<span id="secMap"></span>
+
+The AIT field may be subdivided into about 4 separate subfields:
+AC, AP, US, and AR. The fifth item below refers to applications.
+
+===[[Algorithmic Complexity|Algorithmic "Kolmogorov" Complexity (AC)]]===
+
+* Philosophical considerations
+* Properties of AC
+* Plain (Kolmogorov) complexity
+* Prefix complexity
+* Resource bounded complexity
+* Other complexity variants
+
+===[[Algorithmic Probability|Algorithmic "Solomonoff" Probability (AP)]]===
+* Occam's razor, Epicurus' principle and Bayes's Rule
+* Discrete algorithmic probability
+* Continuous algorithmic probability = a priori semimeasure
+* Universal sequence prediction
+* The halting probability = Chaitin's Omega = The number of Wisdom
+
+===[[Universal Search|Universal "Levin" Search (US)]]===
+* Levin search
+* Levin complexity and speed prior
+* Adaptive Levin search
+* Fastest algorithms for general problems
+* Optimal ordered problem solver
+* Goedel machines
+
+===[[Algorithmic Randomness|Algorithmic "Martin-Loef" Randomness (AR)]]===
+* [http://en.wikipedia.org/wiki/Recursion_theory Recursion theory]
+* Effective real numbers
+* Randomness of reals
+* von Mises-Wald-Church randomness
+* Martin-Loef randomness
+* More randomness concepts and relative randomness
+* Effective Hausdorff Dimension
+
+===[[Applications of Algorithmic Information Theory|Applications of AIT]]===
+* [http://en.wikipedia.org/wiki/Minimum_description_length Minimum Description/Message Length]
+* [[Machine Learning]]
+* [http://en.wikipedia.org/wiki/Artificial_intelligence Artificial Intelligence]
+* [http://en.wikipedia.org/wiki/Computational_complexity_theory Computational Complexity]
+* [[Applications of Algorithmic Information Theory#Application of Incompressibility|The Incompressibility Method]]
+* [http://en.wikipedia.org/wiki/Information_Theory (Shannon) information theory]
+* [http://en.wikipedia.org/wiki/Reversible_computing Reversible computing]
+* [[Applications of Algorithmic Information Theory#Applications of Differences in Compressibility by Real Compressors|Universal similarity metric]]
+* Thermodynamics
+* [http://en.wikipedia.org/wiki/Entropy Entropy] and [http://en.wikipedia.org/wiki/Maxwell_demon Maxwell daemon]
+* Compression in nature
+
+==References==
+C. S. Calude ''Information and Randomness: An Algorithmic Perspective''. 
+Springer, Berlin, 2nd edition, 2002. http://www.springer.com/chl/home/generic/search/results?SGWID=2-40109-22-2151448-0
+
+G. J. Chaitin On the length of programs for computing finite binary sequences:
+Statistical considerations. ''Journal of the ACM'', 16(1):145--159, 1969. http://www.cs.auckland.ac.nz/CDMTCS/chaitin/acm66.pdf
+
+R. Downey and D. R. Hirschfeldt
+''Algorithmic Randomness and Complexity''.
+Springer, Berlin, 2007. http://www.springer.com/chl/home/generic/search/results?SGWID=2-40109-22-52080531-0
+
+M. Hutter
+''Universal Artificial Intelligence: Sequential Decisions based on Algorithmic Probability''.
+Springer, Berlin, 2005. http://www.springer.com/chl/home/generic/search/results?SGWID=2-40109-22-34425910-0
+
+A. N. Kolmogorov
+Three approaches to the quantitative definition of information.
+''Problems of Information and Transmission'', 1(1):1--7, 1965. http://commonsenseatheism.com/wp-content/uploads/2013/04/Kolmogorov-Three-Approaches-to-the-Quantiative-Definition-of-Information.pdf
+
+M. Li and P. M. B. Vitanyi
+''An Introduction to Kolmogorov Complexity and its  Applications.
+Springer, New York, 2nd edition, 1997, and 3rd edition 2007.
+http://www.springer.com/chl/home/generic/search/results?SGWID=2-40109-22-165245230-0
+
+J. Schmidhuber
+The new AI: General & sound & relevant for physics.
+In ''Real AI: New Approaches to Artificial General Intelligence''.
+Springer, 2006. http://www.idsia.ch/~juergen/newai/
+
+R. J. Solomonoff A formal theory of inductive inference:
+[http://world.std.com/~rjs/1964pt1.ps Parts 1]
+[http://world.std.com/~rjs/1964pt2.ps and 2].
+''Information and Control'', 7:1--22 and 224--254, 1964.
+
+A. K. Zvonkin and L. A. Levin
+The complexity of finite objects and the development of the concepts
+of information and randomness by means of the theory of algorithms.
+''Russian Mathematical Surveys'', 25(6):83--124, 1970.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Marcus Hutter, Shane Legg, Paul M.B. Vitanyi (2007) [[Algorithmic probability]]. Scholarpedia, 2(8):2572.
+* Rodney G. Downey and Jan Reimann (2007) [[Algorithmic randomness]]. Scholarpedia, 2(10):2574.
+* Paul M.B. Vitanyi (2007) [[Andrey Nikolaevich Kolmogorov]]. Scholarpedia, 2(2):2798.
+* Ming Li and Paul M.B. Vitanyi (2007) [[Applications of algorithmic information theory]]. Scholarpedia, 2(5):2658.
+* Olaf Sporns (2007) [[Complexity]]. Scholarpedia, 2(10):1623.
+* Tomasz Downarowicz (2007) [[Entropy]]. Scholarpedia, 2(11):3901.
+* Mark Aronoff (2007) [[Language]]. Scholarpedia, 2(5):3175.
+* Matteo Gagliolo (2007) [[Universal search]]. Scholarpedia, 2(11):2575.
+
+==External Links==
+<span id="secLinks"></span>
+
+* [http://www.hutter1.net/ait.htm Algorithmic Information Theory resource page] (introductions, bibliography, mailing list, researchers, events, ...)
+
+* [http://kolmogorov.com/ Andrei Nikolaevich Kolmogorov] (biography, publications, pictures, interviews, ...)
+
+* Homepages of
+** [http://www.cs.auckland.ac.nz/CDMTCS/chaitin/ Gregory J. Chaitin]
+** [http://www.cs.bu.edu/~lnd/ Leonid A. Levin],
+** [http://world.std.com/~rjs/ Ray Solomonoff]
+** [http://www.cs.auckland.ac.nz/~cristian/ Cristian Calude]
+** [http://www.cs.uwaterloo.ca/~mli/ Ming Li]
+** [http://www.cwi.nl/~paulv/ Paul Vitanyi]
+** [http://www.hutter1.net/ Marcus Hutter]
+
+==See Also==
+
+[[Algorithmic Complexity]], [[Algorithmic Probability]], [[Algorithmic Randomness]], [[Applications of Algorithmic Information Theory|Applications of AIT]], [[Recursion Theory]], [[Universal Search]]
+
+[[Category:Algorithmic Information Theory]]
+[[Category:Artificial Intelligence]]
+[[Category:Computational Intelligence]]
+[[Category:Information Theory]]
+[[Category:Computer Science]]

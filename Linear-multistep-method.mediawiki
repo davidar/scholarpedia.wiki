@@ -1,0 +1,604 @@
+Dr. Ernst Hairer accepted the invitation on 3 October 2008 (self-imposed deadline: 3 April 2009). 
+
+Linear multistep methods constitute an important class of numerical integrators for ordinary differential equations, and particular methods
+are well suited for solving non-stiff and stiff equations as well as Hamiltonian systems over long time intervals. In contrast to one-step
+methods, multistep methods increase efficiency by using the information from ''several'' previous solution approximations.
+
+<!-- The table of content will appear automatically right before the first section. -->
+
+==Methods for nonstiff problems==
+
+Consider an initial value problem
+:<math>\label{eq:diffeq}
+\dot y=f(t,y), \quad y(t_0)=y_0 ,
+</math>
+
+where the solution <math>y(t)</math> can be scalar- or vector-valued. Let
+<math>t_0,t_1,t_2,\ldots</math> be a sequence of grid
+points, which for simplicity is supposed to be equidistant  
+with step size <math>h=t_{n+1}-t_n\ .</math> A numerical method is an algorithm that
+yields approximations <math>y_n</math> to the solution
+<math>y(t_n)</math> at the grid points.
+
+[[Image:adams.gif|thumb|500px|right|Figure 1|Explicit Adams methods]]
+
+====Explicit Adams methods====
+
+These methods are introduced by J.C. Adams (1883) for solving practical problems
+of capillary action.
+They are based on the following idea: 
+suppose that <math>k</math> values
+<math>
+y_{n-k+1},\,y_{n-k+2},\ldots, y_{n}</math> approximating
+<math>y(t_{n-k+1}),\, y(t_{n-k+2}),\ldots,y(t_{n})
+</math>
+are known. Compute the
+derivatives 
+:<math>\label{leq:slopes}
+f_{n+j}=f(t_{n+j},y_{n+j}), \quad j=-k+1,\ldots ,0
+</math>
+
+and replace in the integrated form of \eqref{eq:diffeq}
+:<math>\label{leq:diffeqint}
+y(t_{n+1})=y(t_{n})+\int _{t_{n}}^{t_{n+1}}f(t,y(t))\,dt
+</math>
+
+the integrand <math>f(t,y(t))</math> by the polynomial <math>p(t)</math> interpolating the values \eqref{leq:slopes}.
+Then evaluate the integral analytically and obtain the next approximation to the
+solution, <math>y_{n+1}\ .</math> After advancing the scheme by one step, this procedure can be repeated to obtain
+<math>y_{n+2},\, y_{n+3}\ ,</math> and so on. See Figure 1 for an illustration using the
+logistic growth equation <math>\dot y=a y (1-y)\ .</math>
+
+Newton's formula for
+polynomial interpolation can be written as
+<math>\label{leq:interpol}
+p(t) =f_n + \frac{1}{h}(t-t_n)\nabla f_n +
+\frac{1}{2 h^2}(t-t_n)(t-t_{n-1})\nabla^2f_n + \ldots
+</math>
+
+where <math>\nabla</math> is the backward difference operator
+<math>\nabla f_n = f_n - f_{n-1}\ ,</math> <math>\nabla^2 f_n =
+\nabla f_n - \nabla f_{n-1}  = f_n -2f_{n-1}+f_{n-2}\ ,</math> etc. 
+This
+leads to the following equations (for more details see  Hairer, Nørsett & Wanner (1993), p. 357-358):
+:<math>\label{leq:adamsex}
+\begin{array}{ll}
+ k=1:\quad & y_{n+1}=y_n+hf_n\\
+ k=2: \quad & y_{n+1}=y_n+h\bigl( {3\over 2}f_n-
+{1\over 2}f_{n-1}\bigr)\\[1mm]
+ k=3: \quad & y_{n+1}=y_n+h\bigl( {23\over 12}f_n-{16\over
+12}f_{n-1}+{5\over 12}f_{n-2} \bigr)\\[1mm]
+ k=4: \quad & y_{n+1}=y_n+h\bigl( {55\over 24}f_n-{59\over
+24}f_{n-1}+{37\over 24}f_{n-2} -{9\over 24}f_{n-3}\bigr) .
+\end{array}
+</math>
+
+
+====Implicit Adams methods====
+
+If <math>f_{n+1}=f(t_{n+1},y_{n+1})</math> were known, the interpolation
+polynomial could be stretched over the entire interval <math>t_{n-k+1},\ldots , t_{n+1}</math> and thereby
+an improved precision would be obtained. The corresponding formulas have the form
+:<math>\label{eq:adamsimp}
+\begin{array}{ll}
+ k=0:\quad & y_{n+1}=y_n+hf_{n+1}  \\[1mm]
+ k=1: \quad & y_{n+1}=y_n+h\bigl( {1\over 2}f_{n+1}+
+{1\over 2}f_n\bigr)\\[1mm]
+ k=2: \quad & y_{n+1}=y_n+h\bigl( {5\over 12}f_{n+1}+{8\over
+12}f_n-{1\over 12}f_{n-1} \bigr)\\[1mm]
+ k=3: \quad & y_{n+1}=y_n+h\bigl( {9\over 24}f_{n+1}+{19\over
+24}f_n -{5\over 24}f_{n-1} +{1\over 24}f_{n-2}\bigr) . 
+\end{array}
+</math>
+
+and represent an implicit equation for computing <math>y_{n+1}\ .</math>
+The special cases 
+<math>k=0</math>
+and 
+<math>k=1</math>
+are the implicit Euler
+method and the trapezoidal rule, respectively. They
+are actually one-step methods.
+
+[[Image:precor.gif|thumb|500px|right|Figure 2||Predictor-corrector scheme]]
+
+====Predictor-Corrector schemes====
+
+An elegant way of solving the implicit equations in \eqref{eq:adamsimp} is
+to ''predict'' a value <math>\widehat y_{n+1}</math> by the explicit
+method \eqref{leq:adamsex} with the same value of <math>k\ ,</math> and replace 
+in the ''corrector'' \eqref{eq:adamsimp} the missing value <math>f_{n+1}</math>
+by <math>\widehat f_{n+1}=f(t_{n+1},\widehat y_{n+1})\ .</math> This
+is the commonly used implementation
+of the implicit Adams methods for non-stiff problems.
+The complete algorithm created by this idea is illustrated in Figure 2.
+
+====General formulation and consistency====
+
+For theoretical investigations it is convenient to use a general framework that comprises
+all explicit and implicit Adams methods as well as the BDF schemes considered below.
+Following the seminal work of Dahlquist (1956),
+a linear multistep method (linear <math>k</math>-step method) is written in the form
+:<math>\label{eq:lmm}
+\sum_{j=0}^k \alpha_j \,y_{n+j} =h \sum_{j=0}^k \beta _j \, f_{n+j}
+</math>
+
+(notice that the indices are shifted when compared to the formulas \eqref{leq:adamsex} and \eqref{eq:adamsimp}).
+The generating polynomials for its coefficients,
+:<math>\label{eq:rhosigma}
+\rho (\zeta )=\sum_{j=0}^k \alpha_j \,\zeta^j , \qquad \sigma (\zeta ) = \sum_{j=0}^k \beta _j \,\zeta^j 
+</math>
+
+play an important role in the theory for these methods.
+Adams methods are characterized by the fact that <math>\rho (\zeta ) = (\zeta -1)\,\zeta^{k-1}\ .</math>
+A linear multistep method is called
+''consistent'' if it reproduces the exact solution for the differential equation <math>\dot y =1\ ,</math> when exact
+starting approximations are used.
+This is equivalent to <math>\rho (1)=0</math> and <math>\rho ' (1)=\sigma (1)\ .</math>
+If it is exact for the differential equations <math>\dot y =m x^{m-1}</math> with <math>m=1,2,\ldots ,r\ ,</math>
+the method is said to have ''order'' <math>r\ .</math> In terms of the generating polynomials, this means that
+:<math>
+\rho (e^h ) - h \sigma (e^h ) = C_{r+1} h^{r+1} + O (h^{r+2}) \qquad
+\mbox{for}\quad h\to 0 .
+</math>
+The accuracy of methods having the same order can be distinguished by their ''error constant''
+:<math>
+C = \frac{C_{r+1}}{\sigma (1)}.
+</math>
+
+====Stability and convergence====
+
+The basic theory for linear multistep methods has been developed by Dahlquist (1959) and is
+presented in the classical book of Henrici (1962). The main difference to one-step methods
+is that consistency alone does not guarantee convergence. A linear
+multistep method is called ''stable'' (or "zero-stable"), if for the differential equation <math>\dot y =0</math> all solutions
+of the difference equation \eqref{eq:lmm} remain bounded. This is equivalent to the
+property that all zeros of <math>\rho (\zeta )</math> satisfy
+<math>|\zeta |\le 1</math> with those lying on the unit circle being simple. The highest
+attainable order of linear <math>k</math>-step methods is <math>2k\ .</math> However, for <math>k\ge 3</math> these
+methods are of no practical use because of the following result.
+
+'''First Dahlquist barrier.''' The order <math>r</math> of a stable linear <math>k</math>-step
+method satisfies
+*<math>\quad r\le k+2\quad</math><math>\quad</math> if <math>k</math> is even,
+*<math>\quad r\le k+1</math><math>\quad</math> if <math>k</math> is odd,
+*<math>\quad r\le k</math><math>\qquad</math><math>\qquad</math><math>\qquad</math> if <math>\beta_k/\alpha_k \le 0\ ,</math> in particular if the method is explicit.
+
+'''Convergence theorem.''' If a linear multistep method \eqref{eq:lmm} is stable and of order <math>r\ ,</math> then
+it is convergent of order <math>r\ .</math>
+
+Convergence of order <math>r</math> means that for sufficiently accurate starting approximations
+<math>y_0,\ldots ,y_{k-1}</math> the global error
+satisfies <math>y_{n}-y(t_n) =  O (h^r)</math> on compact intervals <math>[0,nh]\ ,</math> where
+<math>nh \le T\ .</math> The constant symbolized by the <math>O (h^r)</math> notation is bounded by
+<math>\exp (TL)\ ,</math> where <math>L</math> is a Lipschitz constant of the vector field <math>f(t,y)\ .</math>
+
+==Methods for stiff problems==
+
+[[Image:sta1.gif|right|thumb|280px|Figure |Explicit Adams method for stiff problem]]
+
+Continuing the computation of the above logistic growth equation
+<math>\dot y=a y (1-y)\ ,</math> using <math>ha= 5/7\ ,</math> with the explicit Adams process
+of order 3 leads to a bad surprise.
+Instead of approaching the steady-state solution <math>y\approx 1\ ,</math> the numerical solution exhibits
+a violent instability phenomenon (see Figure 3).
+
+[[Stiff systems|Stiff differential equations]] are characterized by the fact that the use of explicit methods
+requires very small step sizes, and certain implicit methods (like the
+implicit Euler method) perform much better. Stiff differential equations arise frequently as singularly perturbed problems in
+chemical reaction systems and in electrical circuitry, and as space discretizations of parabolic partial
+differential equations.
+
+====Stiff stability analysis====
+
+The foregoing stability analysis for nonstiff problems, which is uniquely based on the polynomial
+<math>\rho(\zeta)\ ,</math> is not sufficient for stiff differential equations. There are many
+attempts for studying the stability of methods for stiff problems. The most popular approach,
+initiated by Dahlquist (1963), is motivated by linearization of <math>\dot y = f(y)</math> in the neighborhood
+of a stationary solution,
+translation and, in the case of systems, diagonalization. It is based on
+:<math>\label{eq:testeq}
+\dot y=\lambda y ,
+</math>
+
+where <math>\lambda</math> represents an eigenvalue of the Jacobian of <math>f(y)</math> and
+can be a complex number. In the above case, we have <math>\lambda =-a=-5/7\ .</math>
+Method \eqref{eq:lmm} applied to this equation gives
+<math>\sum_{j=0}^k (\alpha_j-h\lambda\beta _j) y_{n+j} =0\ ,</math>
+whose stability depends on the roots of 
+[[Image:ps-adams-rootlocus.jpeg|thumb|500px|right|Figure ??|Root-locus curve for explicit Adams method ]]
+:<math>\label{eq:lintesteq}
+\rho(\zeta) -\mu\sigma(\zeta)=0 ,\qquad \mu=h\lambda .
+</math>
+
+The ''stability domain'' <math>S</math> is the set of complex numbers
+<math>\mu\ ,</math> for which all roots of \eqref{eq:lintesteq}
+satisfy <math>|\zeta |\le 1</math> with those lying on the unit circle being simple.
+For the explicit Adams method with <math>k=3\ ,</math> equation \eqref{eq:lintesteq} becomes
+:<math>\label{eq-left}
+{ \zeta ^3-\zeta ^2-\mu\Bigl( \frac{23}{12}\zeta ^2-\frac{16}{12}\zeta+\frac{5}{12}\Bigr) =0},
+</math>
+
+or
+:<math>\label{eq-right}
+\mu=\frac{\zeta ^3-\zeta ^2}{\frac{23}{12}\zeta ^2-\frac{16}{12}\zeta +\frac{5}{12}} .
+</math>
+
+[[Image:ps-adams-pc-rootlocus.jpeg|thumb|160px|right|Figure ??|Root-locus curve for predictor-corrector ]]
+An elegant way of avoiding the high degree equation in \eqref{eq-left}
+is to insert the limiting values <math>\zeta=e^{i\phi}\ ,</math> for
+<math>0\le\phi\le 2\pi</math> real, into \eqref{eq-right}. 
+This leads to the ''root locus curve'' for <math>\mu\ ,</math> parts of which must 
+form the boundary
+of the stability domain <math>S\ .</math> These domains
+are drawn for four explicit Adams methods in Figure 4 and shrink rapidly with increasing <math>k\ .</math>
+In the example from the beginning of this section, the value of <math>\mu</math> was 
+<math>h\lambda=-5/7\ ,</math> far beyond
+the stability bound <math>-6/11\ .</math>
+ 
+Implicit Adams methods for <math>k\ge 2</math> have finite stability domains as well,ƒ
+but they are considerably larger than those for explicit Adams methods. However, if they are solved
+by a predictor-corrector approach, a good deal of the stability is lost, as seen
+in Figure 5 for the case <math>k=3\ .</math>
+
+====Backward differentiation formulas (BDF)====
+
+This class of methods was
+discovered, together with the phenomenon of stiffness, by Curtiss & Hirschfelder (1952) in calculations for chemistry, and  their extreme  importance for stiff problems has been recognized since the work of Gear (1971). In contrast to the
+Adams methods, where polynomial interpolations were used for the slopes <math>f_i\ ,</math>
+we here interpolate the <math>y</math>-values <math>y_{n-k+1},\ldots ,y_n</math> and require for the interpolating 
+polynomial <math>q(t)</math> the ''collocation condition'' <math>\dot q (t_{n+1})=
+f(t_{n+1},q(t_{n+1}))\ .</math> The differentiation of Newton's interpolation formula \eqref{leq:interpol}
+then leads to the methods
+:<math>\label{eq:bdfgen}
+\sum_{j=1} ^k {1 \over j}\nabla^j y_{n+1} = hf_{n+1} , 
+</math>
+
+(<math>\nabla</math> denotes again the backward difference operator)
+or, when expanded,
+:<math>\label{eq:bdfdev}
+\begin{array}{ll}
+ k =1:\quad & y_{n+1} - y_n = hf_{n+1} \\[1mm]
+ k =2:\quad & {3 \over 2}y_{n+1} - 2y_n + {1 \over 2}y_{n-1} = hf_{n+1} \\[1mm]
+ k =3:\quad &  {11 \over 6}y_{n+1} - 3y_n + {3 \over 2}y_{n-1} - {1 \over 3}y_{n-2} = hf_{n+1} \\[1mm]
+ k =4:\quad & {25 \over 12}y_{n+1} - 4y_n + 3y_{n-1} - {4 \over 3}y_{n-2} + {1 \over 4}y_{n-3} = hf_{n+1} \\[1mm]
+ k =5:\quad &  {137 \over 60}y_{n+1} - 5y_n + 5y_{n-1} - {10 \over 3}y_{n-2} + {5 \over 4}y_{n-3} - {1 \over 5}y_{n-4} = hf_{n+1} \\[1mm]
+ k =6:\quad &  {147 \over 60}y_{n+1} - 6y_n + {15 \over 2}y_{n-1} - {20 \over 3}y_{n-2} + {15 \over 4}y_{n-3} - {6 \over 5}y_{n-4} + {1 \over 6}y_{n-5}  = hf_{n+1} .
+\end{array}
+</math>
+
+[[Image:bdf.gif|right|thumb|500px|Figure |BDF method for stiff problem]]
+These are implicit methods and work, for <math>k\le 6\ ,</math> significantly better for stiff
+problems, as illustrated in the movie of Figure 6. For <math>k\ge7</math> they
+become unstable.
+Their stability domains, always the ''outside'' of the root locus curve,
+extend to <math>-\infty </math> and can be seen
+in Figure 7.
+For stiff problems, their implementation requires some [[Numerical methods for nonlinear equations|Newton-like]]
+procedures for the implicit equations, because a predictor-corrector
+approach would destroy this good stability property.
+For more details we refer to the entry on [[Backward differentiation formulas|BDF methods]].
+These methods are furthermore a very important tool for the
+treatment of [[differential-algebraic equations]].
+
+====A-stability====
+
+The analytical solution of Dahlquist's test equation \eqref{eq:testeq} is stable
+if and only if <math>\hbox{Re}\lambda\le 0\ .</math> A very desirable property of a numerical method
+is that, under this condition, the numerical solution remains stable as well,
+i.e., that
+:<math>\label{eq:astable}
+S\supset {\Bbb C}^-  .
+</math>
+
+[[Image:ps-bdf-rootlocus.jpeg|thumb|220px|right|Figure ??|Root-locus curve for BDF ]]
+This property is called A-stability (Dahlquist 1963). Inspecting the
+above stability domains, we observe that the implicit Adams methods for <math>k=1,2</math>
+(which are the implicit Euler and trapezoidal method) as well as the
+BDF methods for <math>k=1,2</math> (the first one is implicit Euler again) have this
+property. A close inspection of the stability domains for the higher order
+BDF methods shows that some parts close to the imaginary axis, which
+correspond to oscillatory problems, do not produce stable solutions.
+This observation is part of the famous second Dahlquist barrier (Dahlquist 1963):
+
+'''Second Dahlquist barrier.''' An A-stable multistep method must be
+of order <math>r\le 2\ .</math> Among all multistep methods of order 2, the trapezoidal rule
+has the smallest error constant.
+
+This severe order bound was the origin of numerous efforts for ''breaking''
+it by generalizing multistep methods in various directions: Enright's second
+derivative methods, second derivative BDF methods, blended
+multistep methods (Skeel & Kong), super future points (Cash 1980),
+multistep collocation methods, multistep methods of Radau type, which all fall into the class of
+[[General linear methods|general linear methods]].
+For more details, consult Section V.3 of  Hairer & Wanner (1996).
+Also these methods, if A-stable, have their order barrier, which was for many
+years an open conjecture (Daniel-Moore 1968): An A-stable generalized
+multistep method, with <math>s</math> implicit stages per step, must be of
+order <math>r\le 2s\ .</math> The smallest error constant for such methods is that of the corresponding Gauss-Runge-Kutta method.
+
+[[Image:bdf3_ostar.gif|right|thumb|250px|Figure 1|Order star for BDF3]]
+
+'''Order stars.'''
+An elegant idea for proving the second Dahlquist barrier and the Daniel-Moore conjecture, together
+with many other stability results, is the consideration of the corresponding
+''order star'' <math>A\ .</math> Instead of the stability domain <math>S\ ,</math>
+where the complex roots <math>\zeta (\mu)</math> of \eqref{eq:lintesteq}
+were compared, in absolute values, to 1, we now compare them to <math>|e^{\mu}|\ ,</math>
+the absolute value of the exact solution, which they tend to approximate, i.e.,
+<math>A=\{ \mu\, ;\, |\zeta (\mu)| >|e^{\mu}| \} \ .</math> Since <math>\zeta (\mu)</math>
+is multi-valued, this set has to be considered on the associated Riemann surface.
+The order star gives much insight into the structure of the function <math>\zeta(\mu)\ ,</math> because
+it transforms ''analytic'' properties into ''geometric''
+properties as follows: the star-shaped structure with <math>r+1</math> sectors at the origin indicates
+that the method is of order <math>r\ ,</math> and A-stability is characterized by the fact that poles
+are in the right half-plane and the intersection of <math>A</math> with the imaginary axis is empty.
+The order star for the BDF3 method is drawn in Figure 8, and explains that such a method of order 3
+cannot be A-stable. Details can be found in Hairer & Wanner (1996). The use of order arrows (Butcher 2008)
+is another way for observing that BDF3 is not A-stable.
+
+'''A<math>(\alpha )</math>-stability.'''
+This is a concept, weaker than A-stability, but nevertheless very useful. It requires that the stability
+domain contains a sector with angle <math>2 \alpha </math> in the negative half plane;
+more precisely, a linear multistep method \eqref{eq:lmm} is called A<math>(\alpha )</math>-stable if
+<math>S\supset \{ z\, ; \, |\arg (-z)|<\alpha, \, z\ne 0\}\ .</math> BDF methods are A<math>(\alpha )</math>-stable
+with angle given by
+:<math>
+\begin{array}{c|cccccc}
+k~&1&2&3&4&5&6\\[3pt]
+\alpha~&~90^\circ~&~~90^\circ&86.03^\circ&73.35^\circ&51.84^\circ&17.84^\circ
+\end{array}
+</math>
+
+====Convergence====
+
+The interest of applying BDF methods (or other A-stable or A<math>(\alpha )</math>-stable multistep methods)
+relies in the fact that they can be applied to stiff differential equations with step sizes that are much larger than the inverse of a Lipschitz
+constant of <math>f(y)\ .</math> In this situation, classical convergence theory (for non-stiff problems) does not provide any information.
+It is nevertheless possible to prove estimates <math>y_n-y(t_n) =O(h^r)</math> of the global error 
+(for sufficiently accurate starting approximations and for A<math>(\alpha )</math>-stable methods of order <math>r</math>) in the following situations:
+*''singularly perturbed problems'' <math>\dot y =f(y,z),\, \varepsilon \dot z = g(y,z)\ :</math> if the eigenvalues of <math>g_z(y,z)</math> are in the negative half plane, then the constant in the error estimation <math>O(h^r)</math> can be chosen independently of <math>\varepsilon >0\ .</math>
+*''discretized parabolic equations'' and stiff differential equations satisfying a one-sided Lipschitz condition.
+Precise statements and proofs can be found, for example, in Sections V.7, V.8, and VI.2 of the monograph Hairer & Wanner (1996).
+
+==Methods for Hamiltonian systems==
+
+For long-time integration of conservative differential equations special
+integrators are usually more appropriate. The study of such integrators
+is the main topic of geometric numerical integration (Hairer, Lubich & Wanner 2006),
+and there are interesting geometric integrators among multistep methods.
+
+====Second order Hamiltonian systems====
+
+An important class of conservative systems are second order differential
+equations 
+:<math>\label{ode2}
+\ddot q = f(q), \qquad f(q)=-M^{-1}\nabla U(q) 
+</math>
+
+with a constant, symmetric, positive definite mass matrix <math>M\ ,</math> and a smooth
+potential <math>U(q)\ .</math>
+This equation is Hamiltonian with energy <math>\textstyle H(p,q)={1\over 2}\, p^{\mathsf T} M^{-1} p +U(q)\ ,</math>
+where <math>p=M\dot q</math> is the momentum. The exact flow is known to be [[Hamiltonian systems|symplectic]],
+and the energy is preserved along solutions.
+Typical examples are <math>N</math>-body
+systems, e.g., planetary motion in astronomy or simulations in molecular
+dynamics.
+
+====Symmetric linear multistep methods====
+
+It is possible to write \eqref{ode2} as a first order system and to apply
+any multistep method considered above. Eliminating the velocity leads
+to a formula
+:<math>\label{lmm2}
+\sum_{j=0}^k \alpha_{j}\,q_{n+j} = h^2 \sum_{j=0}^k \beta_{j}\, f(q_{n+j}) ,
+</math>
+
+with coefficients <math>\alpha_{j},\beta_{j}</math> that are different from those above.
+We again introduce generating polynomials
+:<math>
+\rho (\zeta ) = \sum_{j=0}^k \alpha_{j}\, \zeta^j , \qquad
+\sigma (\zeta ) = \sum_{j=0}^k \beta_{j}\, \zeta^j .
+</math>
+A linear multistep method
+\eqref{lmm2} has ''order'' <math>r</math> for differential equations \eqref{ode2} if
+:<math>
+\rho (e^h ) - h^2 \sigma (e^h ) = O (h^{r+2}) \qquad
+\hbox{for}\quad h\to 0 ,
+</math>
+and it is ''stable'' if all zeros of <math>\rho (\zeta )</math> satisfy
+<math>|\zeta |\le 1</math> with those lying on the unit circle being at most double.
+Order <math>r</math> and stability guarantee ''convergence'', and the global error
+satisfies <math>q_{n}-q(t_{0}+nh) =  O (h^r)</math> on compact intervals
+<math>nh \le T\ .</math>
+
+For the integration of Hamiltonian systems, we are mainly interested
+in long-time integration. For example, the solution of the
+harmonic oscillator <math>\ddot q = -\omega^2 q</math> satisfies
+<math>\textstyle\frac 12 (\dot q(t) ^2 + \omega^2 q(t)^2)= const</math> and remains
+bounded for all times. Can we have
+a similar behavior for the numerical solution, when <math>h</math> is fixed and
+<math>n\to\infty\ ?</math> When applied to the harmonic oscillator, method \eqref{lmm2}
+becomes a linear difference relation with characteristic equation
+<math>\rho (\zeta ) - (h\omega)^2 \sigma (\zeta ) =0\ .</math> It turns out that near
+energy conservation for the harmonic oscillator can be achieved only
+if all roots have modulus one. This in turn implies that
+the method has to be ''symmetric'', i.e.,
+:<math>\label{symm}
+\alpha_{j} = \alpha_{k-j}, \qquad \beta_{j}=\beta_{k-j}.
+</math>
+
+Lambert & Watson (1976) initiated the study of the
+long-time behavior of symmetric multistep methods.
+Quinlan & Tremaine (1990) constructed high order
+methods \eqref{lmm2} and applied them successfully to long-time
+integrations of the outer solar system. One of their methods
+of order <math>8</math> with <math>k=8</math> is given by
+:<math>\label{quinlan}
+\begin{array}{rcl}
+\rho (\zeta ) &\!\! = \!\! & (\zeta -1)^2 (\zeta^6 + 2\zeta^5 +3\zeta^4 + 3.5 \zeta^3
++ 3\zeta^2 +2\zeta +1) ,\\[2mm]
+120960\,\sigma (\zeta ) &\!\! = \!\! & 192481 (\zeta^7 + \zeta ) + 6582 (\zeta^6 +\zeta^2)
++816783 (\zeta^5 + \zeta^3) - 156812 \zeta^4 .
+\end{array}
+</math>
+
+Notice that the method is explicit (i.e., <math>\beta_{k}=0</math>) and therefore
+its implementation with constant steps is straight-forward. Due to possible
+numerical resonances, symmetric multistep methods are recommended
+only for computations with high accuracy.
+
+====Long-time behavior====
+
+For the study of qualitative and quantitative features of
+the numerical solution on intervals that are far beyond the 
+applicability of classical convergence theory, backward error
+analysis is the appropriate tool. It turns out that a symmetric method
+has to be ''<math>s</math>-stable'' (i.e.,  apart 
+from the double root at <math>1\ ,</math>
+all zeros of <math>\rho (\zeta )</math> are simple and of modulus one).
+It has been shown in Hairer & Lubich (2004) that symmetric, <math>s</math>-stable
+multistep methods \eqref{lmm2} of order <math>r</math> have a long-time behavior that it
+very similar to that of symplectic one-step methods. In particular,
+their numerical solutions satisfy:
+*for a Hamiltonian system \eqref{ode2} the total energy <math>\textstyle H(p,q)=\frac 12 p^{\mathsf T} M^{-1} p +U(q)</math> is conserved up to <math>O (h^r)</math> on intervals of length <math>O (h^{-r-2})\ ;</math>
+*quadratic first integrals of the form <math>\dot q^{\mathsf T} A q</math> (such as the angular momentum in <math>N</math>-body problems) are conserved up to <math>O (h^r)</math> on intervals of length <math> O (h^{-r-2})</math> (here, numerical approximations <math>\dot q_{n}</math> for the derivative are computed by symmetric finite differences);
+*for completely integrable Hamiltonian systems, action variables are in general conserved up to <math>O (h^r)</math> and angle variables are bounded by <math>O (t_{n} h^r)</math> on intervals of length <math>O (h^{-r})\ .</math>
+
+==Implementation and software==
+
+The efficient implementation of linear multistep methods is a
+nontrivial task. A code has to be able to automatically
+select the step size (which can be done either by
+formulas with grid-dependent coefficients or by using
+a Nordsieck vector formulation) and to choose
+an optimal order. Among the available software (most of it can be downloaded from http://www.netlib.org/ode/)
+let us mention the following:
+*ODE/STEP is a widely used code for the solution of non-stiff differential equations. It is based on Adams methods and documented in the monograph of Shampine & Gordon (1975).
+*DIVA is an Adams integrator by Fred Krogh. It can directly integrate second order differential equations.
+*LSODE is the ''Livermore Solver'' of A.~Hindmarsh. It solves stiff or nonstiff differential equations of first order.
+*DASSL is a differential-algebraic equation solver, based on BDF schemes (see Brenan, Campbell & Petzold 1989). The most recent version and various modifications can be downloaded from the web page of L.~Petzold at http://www.cs.ucsb.edu/~cse/software.html
+*MEBDF is an implementation of modified extended BDF methods (Cash & Considine 1992). Various modifications can be obtained from http://www2.imperial.ac.uk/~jcash/
+
+==References==
+
+<ul><li>
+Adams J.C. (1883) 
+Appendix in: F. Bashforth (1883)
+''An attempt to test the theories of capillary action by comparing the theoretical and measured forms of drops of fluid. With an explanation of the method of integration employed in constructing the tables which give the theoretical form of such drops".
+Cambridge Univ. Press. 
+</ul></li>
+
+<ul><li>
+Brenan K.E., Campbell S.L. and Petzold L.R. (1989 and 1996) 
+''Numerical solution of initial-value problems in differential-algebraic equations.'' North-Holland, New York, and SIAM, Philadelphia.
+</ul></li>
+
+<ul><li>
+Butcher J.C. (2008) 
+''Numerical Methods for Ordinary Differential Equations.'' John Wiley & Sons Ltd., Chichester, England.
+</ul></li>
+
+<ul><li>
+Cash J.R. and Considine S. (1992) 
+An MEBDF code for stiff initial value problems. ''ACM Trans. Math. Software'' 18:142-158.
+</ul></li>
+
+<ul><li>
+Curtiss C.F. and Hirschfelder J.O. (1952) 
+Integration of stiff equations. ''Proc. Nat. Acad. Sci.'' 38:235-243.
+</ul></li>
+
+<ul><li>
+Dahlquist G. (1956) 
+Convergence and stability in the numerical integration of ordinary differential equations. ''Math. Scand.'' 4:33-53.
+</ul></li>
+
+<ul><li>
+Dahlquist G. (1959) 
+Stability and error bounds in the numerical integration of ordinary differential equations. ''Trans. of the Royal Inst. of Techn.'', Nr. 130, Stockholm, Sweden.
+</ul></li>
+
+<ul><li>
+Dahlquist G. (1963) 
+A special stability problem for linear multistep methods. ''BIT'' 3:27-43.
+</ul></li>
+
+<ul><li>
+Gear C.W. (1971) 
+''Numerical initial value problems in ordinary differential equations.''
+Prentice Hall.
+</ul></li>
+
+<ul><li>
+Hairer E and Lubich C (2004) 
+Symmetric multistep methods over long times. ''Numer. Math.'' 97:699-723.
+</ul></li>
+
+<ul><li>
+Hairer E, Lubich C. and Wanner, G. (2006) 
+''Geometric Numerical Integration. Structure-Preserving Algorithms for Ordinary Differential Equations.''  Second edition.
+Springer-Verlag, Berlin.
+[http://www.springer.com/math/cse/book/978-3-540-30663-4]
+</ul></li>
+
+<ul><li>
+Hairer E, Nørsett S.P. and Wanner, G. (1993) 
+''Solving Ordinary Differential Equations I: Nonstiff Problems.''  Second edition.
+Springer-Verlag, Berlin.
+[http://www.springer.com/math/analysis/book/978-3-540-56670-0]
+</ul></li>
+
+<ul><li>
+Hairer E. and Wanner, G. (1996) 
+S''olving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems.''  Second edition.
+Springer-Verlag, Berlin.
+[http://www.springer.com/east/home/generic/order?SGWID=5-40110-22-1361137-0]
+</ul></li>
+
+<ul><li>
+Henrici P. (1962) 
+''Discrete Variable Methods in Ordinary Differential Equations.'' Volume 1, John Wiley & Sons, New York.
+</ul></li>
+
+<ul><li>
+Lambert J.D. and Watson I.A. (1976) 
+Symmetric multistep methods for periodic initial value problems. ''J. Inst. Maths. Applics.'' 18:189-202.
+</ul></li>
+
+<ul><li>
+Quinlan G.D. and Tremaine S. (1990) 
+Symmetric multistep methods for the numerical integration of planetary orbits. ''Astron. J.'' 100:1694-1700.
+</ul></li>
+
+<ul><li>
+Shampine  L. and Gordon M. (1975) 
+"Computer Solution of Ordinary Differential Equations: The Initial Value Problem."  Freeman.
+</ul></li>
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Bill Gear (2007) [[Backward differentiation formulas]]. Scholarpedia, 2(8):3162.
+
+* Stephen L. Campbell, Vu Hoang Linh, Linda R. Petzold (2008) [[Differential-algebraic equations]]. Scholarpedia, 3(8):2849.
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+
+* Zdzislaw Jackiewicz (2007) [[General linear methods]]. Scholarpedia, 2(4):2852.
+
+* James Meiss (2007) [[Hamiltonian systems]]. Scholarpedia, 2(8):1943.
+
+* Lawrence F. Shampine and Skip Thompson (2007) [[Initial value problems]]. Scholarpedia, 2(3):2861.
+
+* Andrei D. Polyanin, William E. Schiesser, Alexei I. Zhurov (2008) [[Partial differential equation]]. Scholarpedia, 3(10):4605.
+
+* Jeff Moehlis, Kresimir Josic, Eric T. Shea-Brown (2006) [[Periodic orbit]]. Scholarpedia, 1(7):1358.
+
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+* Lawrence F. Shampine and Skip Thompson (2007) [[Stiff systems]]. Scholarpedia, 2(3):2855.
+
+[[Category:Numerical Analysis]]
+[[Category:Applied Mathematics]]
+[[Category:Multiple Curators]]

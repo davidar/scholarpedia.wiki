@@ -1,0 +1,640 @@
+<strong><nowiki>Policy gradient methods</nowiki></strong> are a type
+of [[reinforcement learning]] techniques that rely upon optimizing
+parametrized policies with respect to the expected return (long-term
+cumulative reward) by gradient descent. They do not suffer from 
+many of the problems that have been marring traditional reinforcement
+learning approaches such as the lack of guarantees of a value
+function, the intractability problem resulting from uncertain state
+information and the complexity arising from continuous states &
+actions.
+
+==Introduction==
+
+[[Reinforcement learning]] is probably the most general framework in
+which reward-related learning problems of animals, humans or machine
+can be phrased.  However, most of the methods proposed in the
+reinforcement learning community are not yet applicable to many
+problems such as robotics, motor control, etc.  This inapplicability
+may result from problems with uncertain state information. Thus,
+those systems need to be modeled as partially observable
+[[Markov_decision_processes|Markov decision problems]] which often
+results in excessive computational demands. Most traditional
+[[reinforcement learning]] methods have no convergence guarantees and
+there exist even divergence examples.  Continuous states and actions
+in high dimensional spaces cannot be treated by most off-the-shelf
+[[reinforcement learning]] approaches.
+
+Policy gradient methods differ significantly as they do not suffer
+from these problems in the same way. For example, uncertainty in the
+state might degrade the performance of the policy (if no additional
+state estimator is being used) but the optimization techniques for the
+policy do not need to be changed.  Continuous states and actions can
+be dealt with in exactly the same way as discrete ones while, in addition, the
+learning performance is often increased. Convergence at
+least to a local optimum is guaranteed. 
+
+The advantages of policy gradient methods for real world applications
+are numerous.  Among the most important ones are that the policy
+representations can be chosen so that it is meaningful for the task
+and can incorporate domain knowledge, that often fewer
+parameters are needed in the learning process than in value-function
+based approaches and that there is a variety of different algorithms
+for policy gradient estimation in the literature which have a rather
+strong theoretical underpinning. Additionally, policy gradient methods
+can be used either model-free or model-based as they are a generic
+formulation. 
+
+Of course, policy gradients are not the salvation to all problems but
+also have significant problems.  They are by definition on-policy 
+(note that tricks like importance sampling can slightly alleviate this problem)
+and need to forget data very fast in order to avoid the introduction of
+a bias to the gradient estimator. Hence, the use of sampled data is not
+very efficient. In tabular representations, 
+value function methods are guaranteed to converge to a global 
+maximum while policy gradients only converge to a local maximum
+and there may be many maxima in discrete problems.
+Policy gradient methods are often quite demanding to apply, mainly because 
+one has to have considerable knowledge about the system one wants to 
+control to make reasonable policy definitions.
+Finally, policy gradient methods always have an open parameter,
+the learning rate, which may decide over the order of magnitude 
+of the speed of convergence, these have led to new approaches inspired
+by expectation-maximization (see, e.g., Vlassis et al., 2009; Kober & Peters, 2008).
+
+Nevertheless, due to their advantages stated above, policy gradient 
+methods have become particularly interesting for robotics applications
+as these have both continuous actions and states. For example, there
+has been a series of successful applications in robot locomotion, where 
+good policy parametrizations such as CPGs are known. Benbrahim
+& Franklin (1997) already explored 2D dynamic biped walking, 
+Tedrake et al. (2004) extended these results to 3D passive dynamics-based
+walkers and Endo (2005) showed that a full-body gait with sensory
+feedback can be learned with policy gradients. Kohl & Stone (2004) 
+were able to apply policy gradients to optimize quadruped gaits.
+There have also been various applications in skill learning starting 
+with the peg-in-a-hole tasks learned by Gullapalli et al. (1994)
+and ranging to Peters & Schaals' optimizations of discrete movements 
+primitives such as T-Ball swings. 
+
+Note that in most applications, there exist many local maxima; for 
+example, if we were told build a high jumping robot, there is a multitude
+of styles. Current policy gradient methods would be helpful for improving 
+a jumping style of a teacher, let's say the classical straddle jump. However,
+discovering a Fosbery flop when starting with a basic straddle jump policy 
+is probably not possible with policy gradient methods.
+
+== Assumptions and Notation ==
+
+We assume that we can model the control system in a discrete-time
+manner and we will denote the current time step by <math>k\ .</math> In
+order to take possible stochasticity of the plant into account, we
+denote it using a probability distribution <math>\mathbf{x}_{k+1}\sim
+p\left(  \mathbf{x} _{k+1}\left\vert
+\mathbf{x}_{k},\mathbf{u}_{k}\right.  \right)  </math> as model where
+<math>\mathbf{u}_{k}\in\mathbb{R}^{M}</math> denotes the current
+action, and <math>\mathbf{x}_{k}\ ,</math>
+<math>\mathbf{x}_{k+1}\in\mathbb{R}^{N}</math> denote the current and
+next state, respectively. We furthermore assume that actions are
+generated by a policy <math>\mathbf{u}_{k}
+\sim\pi_{\mathbf{\theta}}\left(  \mathbf{u}_{k}\left\vert \mathbf{x}
+_{k}\right.  \right)  </math> which is modeled as a probability
+distribution in order to incorporate exploratory actions; for some
+special problems, the optimal solution to a control problem is
+actually a stochastic controller (Sutton, McAllester, Singh, and
+Mansour, 2000). The policy is assumed to be parameterized by <math> K </math>
+policy parameters <math>\mathbf{\theta} \in\mathbb{R}^{K}\ .</math>The
+sequence of states and actions forms a trajectory denoted by
+<math>\mathbf{\tau}=[\mathbf{x}_{0:H},\mathbf{u}_{0:H}]</math> where
+<math>H</math> denotes the horizon which can be infinite. 
+In this article, we will use the words trajectory, history, trial,
+or roll-out interchangeably. 
+At each
+instant of time, the learning system receives a reward denoted by
+<math>r_{k} = r\left(  \mathbf{x} _{k},\mathbf{u}_{k}\right)
+\in\mathbb{R}\ .</math>
+
+The general goal of policy optimization in reinforcement learning is
+to optimize the policy parameters
+<math>\mathbf{\theta}\in\mathbb{R}^{K}</math> so that the expected
+return
+<center><math>
+J\left(  \mathbf{\theta}\right)  =E\left\{  \sum\nolimits_{k=0}^{H}a_{k}
+r_{k}\right\}
+</math></center>
+is optimized where <math>a_{k}</math> denote time-step dependent
+weighting factors, often set to <math>a_{k}=\gamma^{k}</math> for
+discounted reinforcement learning (where <math>\gamma</math> is in
+<math>[0,1]</math>) or <math>a_{k}=1/H</math> for the average reward
+case.
+
+For real-world applications, we require that any change to the
+policy parameterization has to be smooth as drastic changes can be
+hazardous for the actor as well as useful initializations of the
+policy based on domain knowledge would otherwise vanish after a single
+update step.  For these reasons, policy gradient methods which follow
+the steepest descent on the expected return are the method of choice.
+These methods update the policy parameterization according to the
+gradient update rule
+<center><math>
+\mathbf{\theta}_{h+1}=\mathbf{\theta}_{h}+\alpha_{h}\left.  \mathbf{\nabla
+}_{\mathbf{\theta}}J\right\vert _{\mathbf{\theta}=\mathbf{\theta}_{h}},
+</math></center>
+where <math>\alpha_{h}\in\mathbb{R}^{+}</math> denotes a learning rate
+and <math>h\in\{0,1,2,\ldots\}</math> the current update number. 
+
+The time step <math>k</math> and update number <math>h</math> are
+two different variables. In actor-critic-based policy gradient methods, 
+the frequency of updates of <math>h</math> can be nearly as high as of
+<math>k\ .</math> However, in most episodic methods, the policy update  
+<math>h</math> will be significantly less frequent. Here, cut-off allows 
+updates before the end of the episode (for <math>a_{k}=\gamma^{k}\ ,</math>
+it is obvious that there comes a point where any future reward becomes
+irrelevant; a generically good cut-off point).
+If the gradient estimate is unbiased and learning rates fulfill
+<math>\sum\textstyle_{h=0}^{\infty}\alpha_{h}>0</math> and
+<math>\sum\textstyle_{h=0}^{\infty}\alpha_{h}^{2}=\textrm{const}\ ,</math>
+the learning process is guaranteed to converge at least to a local
+minimum.
+
+The main problem in policy gradient methods is to obtain a good
+estimator of the policy gradient <math>\left.
+\mathbf{\nabla}_{\mathbf{\theta}}J\right\vert
+_{\mathbf{\theta}=\mathbf{\theta}_{h}}\ .</math> In robotics and
+control, people have traditionally used deterministic model-based
+methods for obtaining the gradient  (Jacobson & Mayne, 1970; Dyer &
+McReynolds, 1970; Hasdorff, 1976).  However, in order to become
+autonomous we cannot expect to be able to model every detail of the
+system. Therefore, we need to estimate the policy gradient simply from
+data generated during the execution of a task, i.e., without the need
+for a model. In this section, we will study different approaches and
+discuss their properties.
+
+== Approaches to Policy Gradient Estimation==
+
+The literature on policy gradient methods has yielded a variety of
+estimation methods over the last years. The most prominent approaches,
+which have been applied to robotics are finite-difference and
+likelihood ratio methods, better known as REINFORCE in reinforcement
+learning.
+
+===Finite-difference Methods===
+
+Finite-difference methods are among the oldest policy gradient
+approaches; they originated from the stochastic simulation community
+and are quite straightforward to understand. The policy
+parameterization is varied <math>I</math> times by small increments
+<math>\mathbf{\Delta\theta}_{i}, \, i=1\ldots I</math> and for each policy parameter
+variation <math>\mathbf{\theta}_{h}+\mathbf{\Delta\theta}_{i}</math>
+roll-outs (or trajectories) are performed which generate estimates
+<math>\Delta\hat{J}_{i}\approx J(\mathbf{\theta
+}_{h}+\mathbf{\Delta\theta}_{i})-J_{\text{ref}}</math> of the expected
+return. There are different ways of choosing the reference value
+<math>J_{\text{ref}}\ ,</math> e.g.  forward-difference estimators with
+<math>J_{\text{ref}}=J(\mathbf{\theta}_{h})</math> and
+central-difference estimators with
+<math>J_{\text{ref}}=J(\mathbf{\theta}_{h}-\mathbf{\Delta\theta}_{i})\ .</math>
+The policy gradient estimate <math>\mathbf{g}_{\text{FD}}\approx\left.
+\mathbf{\nabla}_{\mathbf{\theta}}J\right\vert_{\mathbf{\theta} 
+=\mathbf{\theta}_{h}}</math> can be estimated by regression yielding
+<center><math>
+\mathbf{g}_{\text{FD}}=\left(  \mathbf{\Delta\Theta}^{T}\mathbf{\Delta\Theta
+}\right)  ^{-1}\mathbf{\Delta\Theta}^{T}\mathbf{\Delta\hat{J}},
+</math></center>
+where <math>\mathbf{\Delta\Theta}
+=[\mathbf{\Delta\theta}_{1},\ldots,\mathbf{\Delta\theta}_{I}]^{T}</math> 
+and <math>\mathbf{\Delta\hat{J}}=[\Delta\hat{J}_{1},\ldots
+,\Delta\hat{J}_{I}]^{T}</math> denote the <math>I</math> samples. This
+approach can be highly efficient in simulation optimization of
+deterministic systems (Spall, 2003) or when a common history of random
+numbers (Glynn, 1987) is being used (the latter is known as PEGASUS in
+reinforcement learning  (Ng & Jordan, 2000)), and the error of the 
+gradient estimate can get close to <math>O\left(  I^{-1/2}\right)  </math>  (Glynn,
+1987). However, the uncertainty of real systems will result in stochasticity and
+an artificial common history of random numbers can no longer be applied. 
+Hence, when used on a real system,
+the performance degrades in a gradient estimate error ranging between
+<math>O\left(  I^{-1/4}\right)  </math> to <math>O\left(  I^{-2/5}
+\right)  </math> depending on the chosen reference value (Glynn,
+1987). An implementation of this algorithm is shown below.
+
+ '''input''': policy parameterization <math>\mathbf{\theta}_{h}</math>
+ '''for''' <math>i=1</math> '''to'''  <math>I</math> '''do''' 
+     generate policy variation <math>\mathbf{\Delta\theta}_{i}</math>
+     estimate <math>\hat{J}_{i}\approx J(\mathbf{\theta}_{h}+\mathbf{\Delta\theta}_{i})=\left\langle \sum\nolimits_{k=0}^{H} a_{k}r_{k}\right\rangle </math> from roll-out
+     estimate <math>\hat{J}_{\text{ref}}\ ,</math> e.g., <math>\hat{J}_{\text{ref}}=J(\mathbf{\theta}_{h}-\mathbf{\Delta\theta}_{i})</math> from roll-out
+     compute <math>\Delta\hat{J}_{i}\approx J(\mathbf{\theta}_{h}+\mathbf{\Delta\theta}_{i})-J_{\text{ref}}</math>
+ '''end for''' 
+ '''return''' gradient estimate <math>\mathbf{g}_{\text{FD}} = \left(
+\mathbf{\Delta\Theta}^{T}\mathbf{\Delta\Theta}\right)  ^{-1}\mathbf{\Delta
+\Theta}^{T}\mathbf{\Delta\hat{J}}</math>
+Note that an alternative implementation would keep increasing <math>I</math> until the gradient estimate converges. The choice of <math>I</math>
+can be essential; empirically it can be observed that taking <math>I</math> as twice the number of parameters yields very accurate gradient estimates. 
+
+Due to the simplicity of this approach, such methods have been
+successfully applied to numerous applications.  However, the
+straightforward application is not without peril as the
+generation of the <math>\mathbf{\Delta\theta}_{i}</math> requires
+proper knowledge of the system, as badly chosen
+<math>\mathbf{\Delta\theta}_{i}</math> can destabilize the policy so
+that the system becomes instable and the gradient estimation process
+is prone to fail. If the parameters differ highly in scale,
+significant difficulties could be the consequences. 
+
+'''Advantages of this approach''': Finite-difference methods require very little 
+skill and can usually be implemented out of the box. They work both with 
+stochastic and deterministic policies without any change. It is highly efficient
+in simulation with a set of common histories of random numbers and on
+totally deterministic systems.
+
+'''Disadvantages of this approach''': The perturbation of the parameters is
+a very difficult problem often with disastrous impact on the learning process
+when the system goes unstable. In the presence of noise on a real system, 
+the gradient estimate error decreases much slower than for the following methods.
+Performance depends highly on the chosen policy parametrization.
+
+Sehnke et al. (2010) show several interesting newer methods developed in this domain. 
+
+===Likelihood Ratio Methods and REINFORCE===
+
+Likelihood ratio methods are driven by a different important insight.
+Assume that trajectories <math>\mathbf{\tau}</math> are generated from
+a system by roll-outs, i.e., <math>\mathbf{\tau}\sim
+p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right) =p\left(  \left.
+\mathbf{\tau}\right\vert \mathbf{\theta}\right)  </math> with return
+<math>r(\mathbf{\tau})=\sum\textstyle_{k=0}^{H}a_{k}r_{k}</math> which
+leads to <math>J(\theta) = E\left\{ r(\tau) \right\} =
+\int_{\mathbb{T}} p_{\mathbf{\theta}}\left(
+\mathbf{\tau}\right)  r(\mathbf{\tau})d\mathbf{\tau} \ .</math> In
+this case, the policy gradient can be estimated using the likelihood
+ratio (see e.g. Glynn, 1987; Aleksandrov, Sysoyev, and Shemeneva,
+1968) better known as REINFORCE (Williams, 1992) trick, i.e., by using
+<center><math>
+\mathbf{\nabla}_{\mathbf{\theta}}p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right) =
+p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right)  \mathbf{\nabla
+}_{\mathbf{\theta}}\log p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right)
+</math></center> 
+from standard differential calculus (<math>
+ \mathbf{\nabla
+}_{\mathbf{\theta}}\log p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right)
+=\mathbf{\nabla}_{\mathbf{\theta}}p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right)/p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right) 
+</math>), we obtain
+<center><math>
+\mathbf{\nabla}_{\mathbf{\theta}}J\left(  \mathbf{\theta}\right)
+= \int_{\mathbb{T}}\mathbf{\nabla}_{\mathbf{\theta}}p_{\mathbf{\theta}}\left(
+\mathbf{\tau}\right)  r(\mathbf{\tau})d\mathbf{\tau}
+= \int_{\mathbb{T}}
+p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right)  \mathbf{\nabla
+}_{\mathbf{\theta}}\log p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right)
+r(\mathbf{\tau})d\mathbf{\tau}
+= E\left\{  \mathbf{\nabla
+}_{\mathbf{\theta}}\log p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right)
+r(\mathbf{\tau})\right\}. 
+</math></center>
+As the expectation <math>E\{\cdot\}</math> can be replaced by sample averages, 
+denoted by <math>\langle\cdot\rangle\ ,</math> only the derivative
+<math>\mathbf{\nabla}_{\mathbf{\theta}}\log p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right) </math>
+is needed for the estimator. Importantly, this derivative can
+be computed without knowledge of the generating distribution
+<math>p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right)  </math> as 
+<center><math>
+p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right)=p(\mathbf{x}_{0})\prod\nolimits_{k=0}
+^{H}p\left(  \mathbf{x}_{k+1}\left\vert \mathbf{x}_{k},\mathbf{u}_{k}\right.
+\right)  \pi_{\mathbf{\theta}}\left(  \mathbf{u}_{k}\left\vert \mathbf{x}
+_{k}\right.  \right)  </math> </center>
+implies that
+<center><math>
+\mathbf{\nabla}_{\mathbf{\theta}}\log p_{\mathbf{\theta}}\left(  \mathbf{\tau
+}\right)  =\sum\nolimits_{k=0}^{H}\mathbf{\nabla}_{\mathbf{\theta}}\log
+\pi_{\mathbf{\theta}}\left(  \mathbf{u}_{k}\left\vert \mathbf{x}_{k}\right.
+\right)
+</math></center>
+as only the policy depends on <math>\mathbf{\theta}\ .</math>
+
+Thus, the derivatives of <math>p\left(  \mathbf{x}_{k+1}\left\vert \mathbf{x}_{k},\mathbf{u}_{k}\right.
+\right)</math> do not have to be computed and no model needs to be
+maintained. However, if we had a deterministic policy <math>\mathbf{u}=\pi(\mathbf{x})</math> 
+instead of a stochastic policy <math>\mathbf{u}\sim\pi(\mathbf{u}|\mathbf{x})\ ,</math>
+computing such a derivative would require the derivative 
+<math>\mathbf{\nabla}_{\mathbf{\theta}}\log p\left(
+\mathbf{x}_{k+1}\left\vert \mathbf{x}_{k},\mathbf{u}_{k}\right.
+\right) =
+\mathbf{\nabla}_{\mathbf{u}_k}\log p\left(  \mathbf{x}_{k+1}\left\vert
+\mathbf{x}_{k},\mathbf{u}_{k}\right.\right)
+\mathbf{\nabla}_{\mathbf{\theta}}
+\pi_{\mathbf{\theta}}\left(\mathbf{x}_{k}\right)
+</math> to compute
+<math>
+\mathbf{\nabla}_{\mathbf{\theta}}\log p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right)  
+</math>
+and, hence, it would require a system model. 
+
+In order to reduce the variance of the gradient estimator, a constant baseline can be subtracted 
+from the gradient, i.e., 
+<center><math>
+\mathbf{\nabla}_{\mathbf{\theta}}J\left(  \mathbf{\theta}\right)  =E\left\{
+\mathbf{\nabla}_{\mathbf{\theta}}\log p_{\mathbf{\theta}}\left(  \mathbf{\tau
+}\right)  \left(  r(\mathbf{\tau})-b\right)  \right\}  ,
+</math></center>
+where the baseline <math>b\in\mathbb{R}</math> can be chosen
+arbitrarily  (Williams, 1992). It is straightforward to show that this baseline
+does not introduce bias in the gradient as differentiating 
+<math>
+\int_{\mathbb{T}} 
+p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right)  d\mathbf{\tau}=1
+</math>
+implies that 
+<center><math>
+\int_{\mathbb{T}}\mathbf{\nabla}_{\mathbf{\theta}
+}p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right)  d\mathbf{\tau}=0
+\ ,</math></center>
+and, hence, the constant baseline 
+will vanish for infinite data while reducing
+the variance of the gradient estimator for finite data. See Peters & Schaal, 2008
+for an overview of how to choose the baseline optimally.  Therefore,
+the general path likelihood ratio estimator or episodic REINFORCE
+gradient estimator is given by
+<center><math>
+\mathbf{g}_{\text{RF}}=\left\langle \left(  \sum\nolimits_{k=0}^{H}
+\mathbf{\nabla}_{\mathbf{\theta}}\log\pi_{\mathbf{\theta}}\left(
+\mathbf{u}_{k}\left\vert \mathbf{x}_{k}\right.  \right)  \right)  \left(
+\sum\nolimits_{l=0}^{H}a_{l}r_{l}-b\right)  \right\rangle,
+</math></center>
+where <math>\left\langle \cdot\right\rangle </math> denotes the average over trajectories. 
+This type of method is guaranteed to converge to the
+true gradient at the fastest theoretically possible error decrease of <math>O\left(
+I^{-1/2}\right) </math>  where <math>I</math> denotes the number of roll-outs  (Glynn, 1987)
+even if the data is generated from a highly stochastic system. An
+implementation of this algorithm will be shown below together with the estimator for
+the optimal baseline.
+
+ '''input''': policy parameterization <math>\mathbf{\theta}_{h}</math>
+ '''repeat'''
+     perform a trial and obtain <math>\mathbf{x}_{0:H},\mathbf{u}_{0:H},r_{0:H}</math>
+     '''for each'''  gradient element <math>g_{k}</math>
+          estimate optimal baseline
+               <math>b=\frac{\left\langle \left(  \sum\nolimits_{h=0}^{H} \mathbf{\nabla}_{\theta_{k}}\log\pi_{\mathbf{\theta}}\left(  \mathbf{u}_{h}\left\vert \mathbf{x}_{h}\right.  \right)  \right)  ^{2}\sum\nolimits_{l=0}^{H}a_{l}r_{l}\right\rangle }{\left\langle \left(
+\sum\nolimits_{h=0}^{H}\mathbf{\nabla}_{\theta_{k}}\log\pi_{\mathbf{\theta}
+}\left(  \mathbf{u}_{h}\left\vert \mathbf{x}_{h}\right.  \right)  \right)
+^{2}\right\rangle }</math>
+          estimate the gradient element
+               <math>g_{k}=\left\langle \left(  \sum\nolimits_{h=0}^{H}\mathbf{\nabla
+}_{\theta_{k}}\log\pi_{\mathbf{\theta}}\left(  \mathbf{u}_{h}\left\vert
+\mathbf{x}_{h}\right.  \right)  \right)  \left(  \sum\nolimits_{l=0}^{H}
+a_{l}r_{l}-b\right)  \right\rangle </math>
+     '''end for''' 
+ '''until ''' gradient estimate <math>\mathbf{g}_{\text{RF}}=[g_{1},\ldots,g_{K}]</math> converged
+ '''return''' gradient estimate <math>\mathbf{g}_{\text{RF}}=[g_{1},\ldots,g_{K}]</math>
+
+'''Advantages of this approach''': Besides the theoretically faster convergence rate, likelihood ratio
+gradient methods have a variety of advantages in comparison to finite
+difference methods when applied to robotics. As the generation of
+policy parameter variations is no longer needed, the complicated
+control of these variables can no longer endanger the gradient
+estimation process. Furthermore, in practice, already a single
+roll-out can suffice for an unbiased gradient estimate viable for a
+good policy update step, thus reducing the amount of roll-outs needed.
+Finally, this approach has yielded the most real-world robotics
+results (Peters & Schaal, 2008) and the likelihood ratio gradient is
+guaranteed to achieve the fastest convergence of the error for a stochastic
+system.
+
+'''Disadvantages of this approach''': When used with a deterministic policy, 
+likelihood ratio gradients have to maintain a system model. Such a model
+can be very hard to obtain for continuous states and actions, hence, the
+simpler finite difference gradients are often superior in this scenario.
+Similarly, finite difference gradients can still be more useful than likelihood
+ratio gradients if the system is deterministic and very repetitive. 
+Also, the practical implementation of a likelihood ratio gradient method
+is much more demanding than the one of a finite difference method.
+
+===Natural Policy Gradients===
+
+One of the main reasons for using policy gradient methods is that we
+intend to do just a small change <math>\mathbf{\Delta\theta}</math> to
+the policy <math>\pi_{\mathbf{\theta}}</math> while improving the
+policy. However, the meaning of small is ambiguous. When using the
+Euclidian metric of <math>\sqrt{\mathbf{\Delta
+\theta}^{T}\mathbf{\Delta\theta}}\ ,</math> then the gradient is
+different for every parameterization <math>\mathbf{\theta}</math> of
+the policy <math>\pi_{\mathbf{\theta}}</math> even if these
+parameterization are related to each other by a linear transformation
+(Kakade, 2002). This problem poses the question of how we can measure
+the closeness between the current policy and the updated policy based
+upon the distribution of the paths generated by each of these. In
+statistics, a variety of distance measures for the closeness of two
+distributions (e.g., <math>p_{\mathbf{\theta}}\left(
+\mathbf{\tau}\right) </math> and
+<math>p_{\mathbf{\theta}+\mathbf{\Delta\theta}}\left(
+\mathbf{\tau}\right) </math>) have been suggested, e.g., the
+Kullback-Leibler divergence <math>d_{\text{KL}}\left(
+p_{\mathbf{\theta}},p_{\mathbf{\theta}+\mathbf{\Delta\theta}}\right)\ ,</math>
+the Hellinger distance <math>d_{\text{HD}}</math> and others (Su &
+Gibbs, 2002). Many of these distances (e.g., the previously mentioned
+ones) can be approximated by its second order Taylor expansion,
+i.e., by
+<center><math>
+d_{\text{KL}}\left(  p_{\mathbf{\theta}},p_{\mathbf{\theta}+\mathbf{\Delta
+\theta}}\right)  \approx\mathbf{\Delta\theta}^{T}\mathbf{F}_{\mathbf{\theta}
+}\text{ }\mathbf{\Delta\theta},
+</math></center>
+where 
+<center><math>
+\mathbf{F}_{\mathbf{\theta}}=\int_{\mathbb{T}}p_{\mathbf{\theta}
+}\left(  \mathbf{\tau}\right)  \nabla\log p_{\mathbf{\theta}}\left(
+\mathbf{\tau}\right)  \nabla\log p_{\mathbf{\theta}}\left(  \mathbf{\tau
+}\right)  ^{T}d\mathbf{\tau}=\left\langle \nabla\log p_{\mathbf{\theta}
+}\left(  \mathbf{\tau}\right)  \nabla\log p_{\mathbf{\theta}}\left(
+\mathbf{\tau}\right)  ^{T}\right\rangle 
+</math></center> 
+is known as the Fisher-information matrix. Let us now assume that we
+restrict the change of our policy to 
+<math>
+d_{\text{KL}}\left(  p_{\mathbf{\theta}},p_{\mathbf{\theta}+\mathbf{\Delta
+\theta}}\right)  \approx\mathbf{\Delta\theta}^{T}\mathbf{F}_{\mathbf{\theta}
+}\text{ }\mathbf{\Delta\theta} = \varepsilon,
+</math> where <math>\varepsilon</math> needs to be a very small number
+(i.e., close to zero). 
+
+In that case, the natural gradient is defined by Amari (1998)
+as the update <math>\mathbf{\Delta\tilde{\theta}}</math> that is most similar 
+to the true gradient <math>\mathbf{\nabla}_{\mathbf{\theta}}J</math>
+while the change in our path distribution is limited to <math>\varepsilon\ .</math> Hence, it is 
+given by the program
+<center><math> 
+\operatorname{argmax}_{\mathbf{\Delta{\theta}}}\mathbf{\Delta{\theta}}^{T}\mathbf{\nabla
+}_{\mathbf{\theta}}J \quad \mathbf{s.t.} \quad \mathbf{\Delta{\theta}}^{T}\mathbf{F}
+_{\mathbf{\theta}}\text{ }\mathbf{\Delta{\theta}} = \varepsilon.
+</math> </center>
+The solution to this program is given by <center><math>
+\mathbf{\Delta\theta} \propto \mathbf{F}_{\mathbf{\theta}}^{-1}\mathbf{\nabla}_{\mathbf{\theta}}J,
+</math></center>
+where <math>\mathbf{\nabla}_{\mathbf{\theta}}J</math> denotes the
+regular likelihood ratio policy gradient from the previous section. The update step is unique up 
+to a scaling factor, which is often subsumed into the learning rate. It can be
+interpreted as follows: determine the maximal improvement
+<math>\mathbf{\Delta{\theta}}</math> of the policy for a
+constant fixed change of the policy
+<math>\mathbf{\Delta{\theta}}^{T}\mathbf{F}_{\mathbf{\theta}}\mathbf{\Delta{\theta}}\ .</math>
+
+As illustrated in Figure 1, the natural gradient update in Figure 1 (b) corresponds to a slightly rotated regular policy gradient update in Figure 1 (a). It can be guaranteed that it is always turned by less than 90 degrees (Amari, 1998), hence
+all convergence properties of the regular policy gradient transfer. 
+
+[[Image:difference.png|thumb|500px|right|f1|When plotting the expected
+return landscape for a simple problem such as an 1d linear quadratic
+regulation, the differences between regular (‘vanilla’) and natural policy
+gradients becomes apparent.]]
+
+This type of approach has its origin in supervised learning  (Amari, 1998).  It was first
+suggested in the context of reinforcement learning by Kakade (2002)
+and has been explored in greater depth in (Bagnell & Schneider, 2003;
+Peters, Vijayakumar & Schaal, 2003, 2005; Peters & Schaal, 2008).  The
+strongest theoretical advantage of this approach is that its
+performance no longer depends on the parameterization of the policy
+and is therefore safe to be used for arbitrary policies. Hence, the regular
+policy gradient is sometimes referred to as a flavored or vanilla gradient,
+as it keeps the `vanilla flavor' of the policy. However, a well-chosen
+policy parametrization can sometimes results in better convergence
+of the policy gradient than the natural policy gradient. Nevertheless,
+in practice, a learning process based on natural policy gradients 
+often converges significantly faster for most practical cases. Figure 1
+gives an impression of the differences in the learning process: while
+the regular policy gradient often points to plateaus with little exploration,
+the natural gradient points to the optimal solution.  
+
+One of the fastest general algorithms for estimating natural policy gradients
+which does not need complex parameterized baselines is the episodic natural
+actor critic. This algorithm, originally derived in (Peters, Vijayakumar & Schaal, 2003), 
+can be considered the `natural' version of REINFORCE with a baseline optimal for
+this gradient estimator. However, for steepest descent with respect to a metric, 
+the baseline also needs to minimize the variance with respect
+to the same metric. In this case, we can minimize the whole covariance matrix of
+the natural gradient estimate <math>\mathbf{\Delta\hat{\theta}}</math> given by
+<center><math>
+\mathbf{\Sigma} =\operatorname{Cov}\left\{  \mathbf{\Delta\hat{\theta}
+}\right\}  _{\mathbf{F}_{\mathbf{\theta}}}=E\left\{  \left(  \mathbf{\Delta\hat{\theta}-F}_{\mathbf{\theta}}
+^{-1}\mathbf{g}_{\text{RF}}\left(  b\right)  \right)  ^{T}\mathbf{F}
+_{\mathbf{\theta}}\left(  \mathbf{\Delta\hat{\theta}-F}_{\mathbf{\theta}}
+^{-1}\mathbf{g}_{\text{RF}}\left(  b\right)  \right)  \right\}  ,
+</math></center>
+with <center><math>\mathbf{g}_{\text{RF}}\left(  b\right)  =\left\langle
+\nabla\log p_{\mathbf{\theta}}\left(  \mathbf{\tau}\right)  \left(  r\left(
+\mathbf{\tau}\right)  -b\right)  \right\rangle </math></center>
+being the REINFORCE gradient with baseline <math>b\ .</math> 
+The re-weighting with the Fisher information ensures that the best identifiable
+gradient components get the highest weight. As outlined in
+(Peters & Schaal, 2008), it can be shown that the minimum-variance
+unbiased natural gradient estimator can be determined as shown below.
+
+ '''input''': policy parameterization <math>\mathbf{\theta}_{h}</math>
+ '''repeat'''
+     perform <math>M</math> trials and obtain <math>\mathbf{x}_{0:H},\mathbf{u}_{0:H},r_{0:H}</math> for each trial
+     Obtain the sufficient statistics
+          Policy derivatives <math>\mathbf{\psi}_{k}=\mathbf{\nabla}_{\theta}\log\pi_{\mathbf{\theta}}\left(  \mathbf{u}_{k}\left\vert \mathbf{x}_{k}\right.  \right)  </math>
+          Fisher matrix <math>\mathbf{F}_{\mathbf{\theta}}=\left\langle \left( \sum\nolimits_{k=0}^{H}\mathbf{\psi}_{k}\right)\left(  \sum\nolimits_{l=0}^{H}\mathbf{\psi}_{l}\right)  ^{T}\right\rangle</math>
+          Vanilla gradient <math>\mathbf{g}=\left\langle\left(\sum\nolimits_{k=0}^{H}\mathbf{\psi}_{k}\right)  \left(\sum\nolimits_{l=0}^{H}a_{l}r_{l}\right)  \right\rangle </math>
+          Eligibility <math>\mathbf{\phi}=\left\langle \left(\sum\nolimits_{k=0}^{H}\mathbf{\psi}_{k}\right)  \right\rangle </math>
+          Average reward <math>\bar{r}=\left\langle\sum\nolimits_{l=0}^{H}a_{l}r_{l}\right\rangle </math>
+     Obtain natural gradient by computing
+          Baseline <math>b=\mathbf{Q}\left(  \bar {r}-\mathbf{\phi}^{T}\mathbf{F}_{\mathbf{\theta}}^{-1}\mathbf{g}\right)  </math>
+               with <math>\mathbf{Q}=M^{-1}\left(  1+\mathbf{\phi}^{T}\left( M\mathbf{F}_{\mathbf{\theta}}-\mathbf{\phi\phi}^{T}\right)^{-1}\mathbf{\phi}\right)  </math>
+          Natural gradient <math>\mathbf{g}_{\text{NG}}=\mathbf{F}_{\mathbf{\theta}}^{-1}\left(  \mathbf{g}-\mathbf{\phi}b\right) </math>
+ '''until ''' gradient estimate <math>\mathbf{g}_{\text{NG}}=[g_{1},\ldots,g_{h}]</math> converged
+ '''return''' gradient estimate <math>\mathbf{g}_{\text{NG}}=[g_{1},\ldots,g_{h}]</math>
+
+For the derivation, see (Peters & Schaal, 2008).
+
+'''Advantages of this approach''': Natural policy gradients differ in a deciding aspect from both 
+finite difference gradients and regular likelihood ratio gradients, i.e., they are independent from the
+choice of policy parametrization if the choices have the same representational power. As a result, 
+they can be an order of magnitude faster than the regular gradient. They also profit from most other 
+advantages of the regular policy gradients. 
+
+'''Disadvantages of this approach''': In comparison to the regular policy gradient, there are three 
+disadvantages: first, the matrix inversion in the gradient estimators may be numerically brittle 
+and may scale worse (note that there are tricks to alleviate this problem).
+Second, if we can find a special policy parametrization that trivializes a problem, the natural policy
+gradient may not make use of it. Third, the natural policy gradient estimators are often much
+harder to implement.
+
+==Conclusion==
+
+We have presented an quick overview on policy gradient methods. While
+many details needed to be omitted and may be found in (Peters &
+Schaal, 2008), this entry roughly represents the state of the art in
+policy gradient methods.  All three major ways of estimating first
+order gradients, i.e., finite-difference gradients, vanilla policy
+gradients and natural policy gradients are discussed in this article and
+practical algorithms are given.
+
+==References==
+
+* V. Aleksandrov, V. Sysoyev, and V. Shemeneva, ''Stochastic optimization,'' Engineering Cybernetics, vol. 5, pp. 11-16, 1968.
+
+* S. Amari, ''Natural gradient works efficiently in learning,'' Neural Computation, vol. 10, 1998.
+
+* J. Bagnell and J. Schneider, ''Covariant policy search,'' International Joint article on Artificial Intelligence, 2003.
+
+* J. Baxter and P. Bartlett, ''Direct gradient-based reinforcement learning,'' Journal of Artificial Intelligence Research, 1999.
+
+* H. Benbrahim and J. Franklin, ''Biped dynamic walking using reinforcement learning,'' Robotics and Autonomous Systems, vol. 22, pp. 283–302, 1997.
+
+* A. Berny, ''Statistical machine learning and combinatorial optimization,'' In L. Kallel, B. Naudts, and A. Rogers, editors, Theoretical Aspects of Evolutionary Computing, Lecture Notes in Natural Computing, 2000.
+
+* P. Dyer and S. R. McReynolds, ''The Computation and Theory of Optimal Control.'' New York: Academic Press, 1970.
+
+* G. Endo, J. Morimoto, T. Matsubara, J. Nakanishi, and G. Cheng, ''Learning CPG sensory feedback with policy gradient for biped locomotion for a full-body humanoid,'' in AAAI 2005, 2005.
+
+* R. Fletcher and R. Fletcher, ''Practical Methods of Optimization''. John Wiley & Sons, 2000.
+
+* P. Glynn, ''Likelihood ratio gradient estimation for stochastic systems'', Communications of the ACM, vol. 33, no. 10, pp. 75-84, October 1990.
+
+* P. Glynn, ''Likelihood ratio gradient estimation: an overview,'' in Proceedings of the 1987 Winter Simulation Conference, Atlanta, GA, 1987, pp. 366--375.
+
+* E. Greensmith, P. Bartlett, and J. Baxter, ''Variance reduction techniques for gradient estimates in reinforcement learning,'' Advances in Neural Information Processing Systems, 2001.
+
+* V. Gullapalli, ''Associative reinforcement learning of real-value functions'', SMC, 1991.
+
+* V. Gullapalli, J. Franklin, and H. Benbrahim, ''Acquiring robot skills via reinforcement learning,'' IEEE Control Systems, vol. 14, no. 39, 1994.
+
+* L. Hasdorff, ''Gradient optimization and nonlinear control''. John Wiley & Sons, 1976.
+
+* D. H. Jacobson and D. Q. Mayne, ''Differential Dynamic Programming.'' New York: American Elsevier Publishing Company, Inc., 1970.
+
+* J. Kober and J. Peters, ''Policy Search for Motor Primitives in Robotics'', Advances in Neural Information Processing Systems 22 (NIPS), Cambridge, MA: MIT Press,  2008.
+
+* N. Kohl and P. Stone, ''Policy gradient reinforcement learning for fast quadrupedal locomotion'', in Proceedings of the IEEE International Conference on Robotics and Automation, New Orleans, LA, May 2004.
+
+* G. Lawrence, N. Cowan, and S. Russell, ''Efficient gradient estimation for motor control learning,'' in Proc. UAI-03, Acapulco, Mexico, 2003.
+
+* A. Y. Ng and M. Jordan, ''PEGASUS: A policy search method for large MPDs and POMDPs,'' in ''Proceedings of the Sixteenth Conference on Uncertainty in Artificial Intelligence'', 2000.
+
+* J. Peters and S. Schaal, (2008). "Natural actor critic," Neurocomputing, 71, 7-9, pp.1180-1190. 
+
+* J. Peters and S. Schaal, (2008). "Reinforcement learning of motor skills with policy gradients," Neural Networks, 21, 4, pp.682-97. 
+
+* J. Peters, S. Vijayakumar, and S. Schaal, ''Reinforcement learning for humanoid robotics,'' in IEEE/RSJ International Conference on Humanoid Robotics, 2003.
+
+* J. Peters, S. Vijayakumar, and S. Schaal, ''Natural actor-critic,'' in Proceedings of the European Machine Learning Conference (ECML)}, 2005.
+
+* F. Sehnke, C. Osendorfer, T. Rückstiess, A. Graves, J. Peters, J. Schmidhuber. ''Parameter-exploring policy gradients''. Neural Networks 23(2), 2010.
+
+* J. C. Spall, ''Introduction to Stochastic Search and Optimization: Estimation, Simulation, and Control''. Hoboken, NJ: Wiley, 2003.
+
+* F. Su and A. Gibbs, ''On choosing and bounding probability metrics'', International Statistical Review, vol. 70, no. 3, pp. 419-435, 2002.
+
+* R. Sutton, D. McAllester, S. Singh, and Y. Mansour, ''Policy gradient methods for reinforcement learning with function approximation,'' Advances in Neural Information Processing Systems, 2000.
+
+* R. Tedrake, T. W. Zhang, and H. S. Seung. ''Stochastic policy gradient reinforcement learning on a simple 3D biped''. In Proceedings of the IEEE International Conference on Intelligent Robots and Systems (IROS), vol. 3, pages 2849-2854, Sendai, Japan, September 2004.
+
+* R. J. Williams, ''Simple statistical gradient-following algorithms for connectionist reinforcement learning,'' Machine Learning, vol. 8, no. 23, 1992.
+
+* N. Vlassis, M. Toussaint, G. Kontes, and S. Piperidis. ''Learning Model-free Robot Control by a Monte Carlo EM Algorithm''. Autonomous Robots, 27(2):123-130, 2009.
+
+==See also==
+
+[[Reinforcement learning]]
+
+[[Category:Computational Intelligence]]
+[[Category:Machine learning]]
+[[Category:Pattern Recognition]]
+[[Category:Reinforcement learning]]

@@ -1,0 +1,301 @@
+<!-- Prof. Vincenzo Manca accepted the invitation on 16 March 2009 (self-imposed deadline: 16 September 2009). -->
+Metabolism is one of the basic phenomenon on which life is based. Any living organism has to maintain processes which: i) introduce matter of some kinds from the external environment, ii) transform internal matter by changing the ''molecule distribution'' of a number of biochemical species ('''substances''', '''metabolites'''), and iii) expel outside matter which is not useful or dangerous for the organism. Molecule distribution identifies the ''metabolic state'' of the system in question, and can be represented as ''multiset'' of type <math>n_A A + n_B B + \ldots n_Z Z</math> giving the numbers <math>n_A, n_B, \ldots , n_Z</math>  of molecules for each of molecular species <math>A, B, \ldots , Z\ .</math>  Of course, life cannot be reduced to metabolism, but no life can exist without such a kind of basic mechanism. [[Metabolic P systems]] or P metabolic systems (shortly MP systems) represent metabolic processes in a discrete mathematical framework. A metabolic P system is essentially a multiset grammar where multiset transformations  are regulated by functions. Namely, a multiset rule like <math>A+B \to C</math> means that a number <math>u</math> of molecules of kind <math>A</math> and the same number <math>u</math> of molecules <math>B</math> are replaced by <math>u</math> molecules of type <math>C\ .</math> The value of <math>u</math> is the ''flux'' of the rule application.
+Assume to consider a system at some time steps <math>0, 1,2, \ldots, i\ ,</math> and consider a substance <math>x</math> that is produced by rules <math>r_1, r_3</math> and is consumed by rule <math>r_2\ .</math> If <math>u_1[i], u_2[i], u_3[i]</math> are the fluxes of the rules <math>r_1, r_2, r_3</math> respectively, in the passage from step <math>i</math> to step <math>i+1\ ,</math> then the variation of substance <math>x</math> is given by:
+
+<math>x[i+1] - x[i] = u_1[i] - u_2[i] + u_3[i]\ .</math>
+
+Applying this method of '''mass partition''' among rules, for all the substances, we can compute the dynamics of a system from the fluxes of rules at every step.
+In an MP system, it is assumed that, in any state, the flux of each rule is provided by a function, called ''regulator'' of the rule. 
+The letter P of MP systems comes from the theoretical framework of ''P systems'' introduced by [[#References| Gheorghe Paun (2002)]], in the context of [[membrane computing]]. In fact, MP systems are a special class of P systems introduced in 2004 (see [[#References| V. Manca, L. Bianco, F. Fontana (2005)]]) for expressing metabolism in a discrete mathematical setting.
+
+
+== Multiset rewriting: vector notation and molar perspective ==
+P systems, which provide the right conceptual framework for MP systems development, were introduced in the context of Formal Language Theory for defining a computation model inspired by biological cells (in the same research line of Lindenmayer's L systems and Head's H systems). A crucial aspect of P systems is the passage from the classical notion of string rewriting rule, to that one of multiset rewriting rule. This new perspective changes completely the typical mathematical setting of languages, grammars and automata, based on strings, and opens a new perspective where rewriting rules become a natural representation of (bio)chemical reactions ('rule' and 'reaction' will be used synonymously in the following). If a rule transforms a multiset of symbols/molecules, then when a conventional order, for example the alphabetic order, is fixed over a set <math>S</math> of  <math>n</math> ''substances'' (molecule types), then a rule such as <math>2A+B \to C</math> is easily represented by two vectors of <math>N^n\ ,</math> that is, a left vector <math>(2, 1, 0, \ldots , 0)\ ,</math> and a right vector <math>(0, 0, 1, \ldots , 0)\ .</math> In general for a rule <math>r</math> its left vector is denoted by <math>r^- </math> and its right vector is denoted by <math>r^+ \ .</math> The vector difference <math>r^\# = r^+ - r^- </math> is the '''stoichiometry balance''' of rule <math>r\ .</math> This vector reading of rules is only a notational change and does not alter, in any way, the notion of rule of P systems (that we will continue to use), nevertheless it is very useful for applying basic concept of linear algebra to the analysis of MP systems. Another important aspect of multiset rewriting is its natural reading according to the usual chemistry use. In fact, if we fix a number of ''population size'', called ''conventional mole'', for example of <math>10000</math> units, then a rule <math>2A+B \to C\ ,</math> when it is applied with a '''reaction flux''' of <math>3.2</math> moles, it transforms  <math>64000</math> molecules <math>A</math> and <math>32000</math> molecules <math>B</math> into <math>32000</math> molecules <math>C\ .</math>
+
+
+[[Image:mizar.png|thumb|500px|right|An MP graph. Nodes: triangles represent matter introduction and expulsion, big circles stand for substances, small full circles for reactions labeled by mathematical expressions denoting regulators. Edges: transformation edges go from substances to reactions (consumption) and from reactions to substances (production), regulation red edges go from substances to reactions and represent the substances on which each regulator depends (also called tuners of that regulator).]]
+
+== MP systems: a formal definition ==
+'''Substances''', '''reactions''', and '''regulators''' are essential components of an MP system. '''Parameters''' are added to these components, when magnitudes different from substances are essential in regulating reactions (the term ''magnitude'' will refer to a substance or to a parameter). Moreover, a  '''temporal interval''' <math>\tau</math> and a conventional '''mole size''' <math>\nu</math> are considered, which specify the time and population (discrete) granularities respectively. Finally, for each substance, its '''mole mass''' is specified. 
+
+An MP system is a discrete dynamical system where dynamics is considered at ''steps'' indexed in the set <math>N</math> of natural numbers. The  temporal interval, the mole size, and  substance mole masses belong to the set <math>R</math> of real numbers. They are '''scale factors''' and do not enter directly in defining the dynamics of a system, but are essential for interpreting it at a specific physical level of mass and time  granularity.
+
+From a mathematical point of view, an MP system <math>M</math> of type <math>(n,m,k)\ ,</math> that is, of <math>n</math> substances, <math>m</math> reactions and <math>k</math> parameters (this type will be implicitly assumed), is specified by (see also [[#References| V. Manca (2010)]]):
+
+* a set <math>S</math> of ''substances'', considered in a conventional order, determining, for any metabolic state of the system, a vector <math>X</math> of <math>R^n</math> with components expressing substance quantities in conventional mole units;
+
+* a set <math>R</math> of ''reactions'', which are given by <math>m</math> pairs <math>(r^-_1,r^+_1)  \ldots , (r^-_m, r^+_m)</math> <math>\in N^n \times N^n \ ,</math> composed by the left and right vectors of the reactions (relative to the reactants and to the products respectively). The matrix <math>A = (r^\#_1,  \ldots , r^\#_m)</math> is the ''stoichiometric matrix'' associated to the reactions having as columns the stoichiometry balances of the rules;
+
+*  a function <math>H: N \to R^k</math> providing, at each step <math>i \in N\ ,</math> the vector <math>H[i]</math> of ''parameters''; 
+
+* a vector of ''regulators'' (or ''flux regulation functions'') <math>\Phi = (\varphi_1,  \ldots , \varphi_m)\ ,</math> where <math>\Phi : R^{n} \times  R^{k}  \to R^m</math>  provides the fluxes of reactions corresponding to any global state of the system, that is, a pair in <math>R^n \times R^k</math> constituted by the metabolic state and by the parameter vector. However, given a reaction <math>r\ ,</math> only some of the substances or parameters, which are called the ''tuners'' of the reaction, may occur as arguments of the corresponding regulator <math>\varphi_r\ .</math> Some constraints may be imposed to the fluxes provided by regulators, which may be of general nature, or may be specific to some classes of systems (for example, fluxes should not be negative, and the sum of fluxes of all reactions consuming a substance <math>x</math> cannot exceed the quantity of  <math>x</math>). 
+
+* a ''time interval'' <math>\tau \in R</math> between two consecutive steps;
+ 
+* a ''conventional mole'' <math>\nu  \in R\ ;</math>
+
+* a vector <math> \mu  \in R^n</math> of the ''mole masses'' of substances.
+
+Given a vector <math>X[0] \in R^n</math> relative to an initial state of a given system, the dynamics of <math>M</math> is specified by the following vector recurrent equation, called <math>EMA[i]</math> ('''Equational Metabolic Algorithm'''), where <math>\times</math> is the usual matrix product, and, in dependence on the context, <math>+</math> is the usual sum or the component-wise vector sum:
+
+<math>\label{ema}
+X[i+1] = A \times U[i] + X[i]</math>
+
+
+providing the state of the system <math>X[i+1]\ ,</math> for each step <math> i \in N\ ,</math> by means of the vector of fluxes  <math>U[i]= (u_r[i] \;|\; r \in R)</math> where <math>(u_r[i] = \varphi_r(a[i], b[i], \ldots )</math> and 
+<math>a[i], b[i], \ldots</math> are components of <math>X[i], H[i]</math> which are the tuners of reaction <math>r\ .</math>
+
+MP dynamics, computed by EMA, is nothing else than the difference equation method, suitably devised in the context of discrete metabolic transformations.
+
+== MP graphs and MP grammars ==
+The intuitive meaning of an MP system can be represented by an MP graph (see [[#mp-graph| figure 1]], [[#References| V. Manca, L. Bianco (2008)]]) expressing a hydrodynamic analogy: substance nodes are vessels of different liquids and transformation edges are pipes connected by means of reaction nodes (liquid passages imply also liquid transformations) where regulators act as taps which regulate the flux of liquids passing through the pipes, in dependence on the values assumed by their tuners. Apart the scale factors, all the elements specifying an MP system are represented in its MP graph (parameter evolution functions can be add as labels of parameter nodes). Moreover, the whole information inside an MP graph can be also expressed by an MP grammar, that is, a set of multiset rewriting rules, each of them equipped by a corresponding regulator (and parameters equipped by their evolution functions). The following is an example of MP grammar, where <math>\emptyset</math> denotes an empty multiset (<math>\emptyset</math>-rules correspond to introduction or expulsion of matter) and substance symbols occurring in regulators denote the corresponding substance quantities.
+
+* <math>r_1 : \emptyset \to A       	\;\;\;\; \varphi_1 = 0.5 p</math>
+* <math>r_2 : \emptyset \to B       	\;\;\;\; \varphi_2 = 0.2 C</math>
+* <math>r_3 : B \to \emptyset     	\;\;\;\; \varphi_3 = 0.1</math>
+* <math>r_4 : A \to C     	        \;\;\;\; \varphi_4 = 0.6  A/C</math>
+* <math>r_5 : C \to\emptyset     	\;\;\;\; \varphi_5 = 0.4</math>
+* <math>p[0]= 0.2               	\;\;\;\; p[i+1]= p[i]+ 0.2</math>
+
+MP graph notation, is similar to typical graphical notations adopted in many biochemical and biological contexts. Nevertheless, in MP graphs, function labels for regulators can express, in a uniform and rigorous way, very general relations of dependence among reactions, substances and parameters.
+Beside their direct reading as graphs and grammars, MP systems have be shown to be equivalent to a class of continuous Petri nets (see [[#References| A. Castellini, G. Franco, V. Manca (2009)]]). However, the main specific interest of MP systems, with respect to other related formalisms, is their natural possibility of developing theories and tools for deducing MP models from time series of given metabolic systems, as it will be shown in the next section.
+
+In the given definition of MP system, the classical compartmentalization of P systems is missing, but it could be easily added, in many ways, with a further complication of the structure. A simple way for dealing with a (static) membrane structure is that of considering the same substance <math>x\ ,</math> possibly occurring in two different membranes <math>L, M\ ,</math> as two distinct substances <math>x_L\ ,</math> and  <math>x_M\ .</math> In this way, the passage of <math>x</math> from <math>L</math> to <math>M</math> is modeled as a transformation of <math>x_L</math> into <math>x_M</math> (see [[#References| V. Manca (2010)]] for more details on this membrane representation). In this perspective, the local character of a reaction inside a membrane is naturally translated by the dependence of its regulator only from substances and parameters which are internal to the membrane. According to this representation, the theory of log-gain, which will be outlined in the next section, can be entirely applied even when a membrane structure is relevant in the metabolic system under investigation.
+
+Here, rather than on substance localizations, we focus on the specific aspect of quantitative dynamics. However, at a deeper analysis, a particular notion of membrane turns to be crucial in the MP systems too. In fact, in an MP graph nodes can be seen as compartments where matter flows by changing its ''biochemical localization'' instead of its ''spatial localization''. In this sense MP systems resemble another model, defined in the context of membrane computing, where spikes move between neurons, interconnected as nodes of a graph, and the role of objects is played by the signals of communicating neurons (especially in the non-synchronized neural spiking systems, see [[#References| M. Cavaliere, O. Ibarra, G. Paun, O. Egecioglu, M. Ionescu, S. Woodworth (2009)]]). 
+
+
+
+== Inverse dynamical problems and log-gain theory ==
+Given an MP system, the [[#ema| recurrent equation system]] <math>EMA</math> generates the evolution of substances, according to the MP grammar of the system (starting from an initial metabolic state, and with the knowledge of parameter evolution). In other words, as it is illustrated by [[#mp-graph| figure 1]], when regulators <math>\Phi</math> are given, then fluxes can be computed and then the substance variations follow easily from the stoichiometry. The inverse dynamical problem is the opposite verse of this process. In fact, let us assume to 'observe' a metabolic system for a number of steps (separated by some temporal interval). How can we discover an MP system which provides the dynamics which we observe? The substance and the reactions in question are given by the particular phenomenon we want to describe. Moreover, the stoichiometry can be deduced by a basic knowledge of the phenomenon, but how to know the fluxes of matter transformation which are responsible of the observed evolution? This is the problem of '''flux discovery'''.
+
+===Flux discovery===
+If we know the temporal series of substance quantities, that is the vector sequence <math>(X[i] | i\in N)\ ,</math> then
+we can read the systems <math>(EMA[i] | i \in N)</math> by reversing the known values with the unknown ones. In fact, by denoting the difference <math>X[i+1] - X[i]</math> by <math>\Delta X[i]</math> and assuming <math>n</math> substances and <math>m</math> reactions, then we get the following system <math>ADA[i]</math> ('''Avogadro and Dalton Action''') of <math>n</math> equations and <math>m</math> unknowns (the <math>m</math> components of the flux vector <math>U[i]</math>): 
+
+<math>\label{ada}
+A \times U[i] = \Delta X[i]\ .</math>
+
+
+The acronym <math>ADA</math> is used because, following the Avogadro principle of chemistry, in any reaction the same flux of matter involves all the substance of the reaction according to the stoichiometric coefficients of the reaction; moreover the variation of any substance is obtained by means of the algebraic sum all the fluxes of reactions consuming and producing that substance, that is according a law recalling Dalton principle in chemistry (see also [[#References| V. Manca (2008a)]]).
+
+However, the equations \eqref{ada} above are not enough for solving the flux discovery problem. In fact, usually the number of reactions is greater than the number of substances, therefore the <math>ADA</math> systems are not univocally solvable. For obtaining such a solvability we need to add more equations to <math>ADA\ .</math>  The log-gain principle satisfies this  necessity by postulating, in terms of equations, that ''the relative variation of a (strictly positive) reaction flux has to be a linear combination of the relative variations of the tuners of the reaction.'' This statement corresponds to a special formulation of the general biological principle of '''allometry''' (see [[#References| L. Bertanlaffy (1967)]]), which claims a harmonic form in biological changes. In technical terms, given a time series <math>(Z[i] \;|\; i \in N)\ ,</math> its (discrete) log-gain <math>\Gamma(Z(i))</math> is given by: 
+
+<math>\Gamma(Z(i)) = \frac{Z(i+1) - Z(i)}{Z(i)}</math> 
+
+(if <math>Z(i)</math> is a vector, difference and division operations are intended to be applied in component-wise manner). 
+
+Therefore, the log-gain equations can be written in the following manner, where now <math> (Z[i]\;|\; i \in N)</math> is the time series of magnitudes of a given MP system (of type <math>(n, m, k)</math>),  <math>U[i] = (u_r[i] \; |\; r \in R)\ ,</math> and for each <math>r \in R\ ,</math> row vector <math>B_r[i]</math> is given by the tuner log-gain coefficients of  <math>r</math> (coefficients of <math>B_r[i]</math> are null for magnitudes which are not tuners of <math>r</math>):
+
+<math>\label{lg}
+\Gamma(u_r[i]) = B_r\times \Gamma(Z[i])</math>
+
+
+of course, if <math>B</math> is the matrix <math>m  \times n+k</math> of vectors <math> B_r \ ,</math> then:
+
+<math>\label{}
+\Gamma(U[i]) = B \times \Gamma(Z[i])\ .</math>
+
+
+The term 'log-gain' is used because, in differential context, the infinitesimal relative variation of a magnitude corresponds to the derivative of its logarithm. Elaborating on this principle it can be shown (see [[#References| V. Manca (2007)]], [[#References| V. Manca (2008)]], [[#References| V. Manca (2009)]], [[#References| V. Manca (2009a)]]) that a system of equations, can be obtained by adding ''log-gain equations'' to <math>ADA[i]\ .</math> Under very wide hypotheses, the resulting system turns out to be univocally solvable (the main hypothesis involves the rank of 
+the stoichiometric matrix). An essential aspect of the resulting system is a kind of ''step displacement'' of the log-gain equations with respect to the <math>ADA</math> equations. In fact, the latter are the equations of <math>ADA[i+1]\ ,</math> while the former relate to equations \eqref{lg}. This displacement implies an inductive solution but avoids nonlinearity. We only mention here three essential sub-problems related to the flux discovery problem, which were solved in all the specific cases we considered, but for which general resolution strategies are under investigation: i) the determination of the initial flux vector <math>U[0]\ ,</math> ii) the determination of the tuners of each reaction, and iii) the determination of suitable linearly independent vectors among the stoichiometric balances of the <math>m</math> reactions (see [[#References| G. Franco, V. Manca, R. Pagliarini (2009)]], [[#References| R. Pagliarini, G. Franco, V. Manca (2009)]]).
+
+===Regulator discovery===
+Now, let us assume that we discovered the reaction fluxes at each step, that is, for each <math>i >0</math> we got the flux vector <math>U[i]\ .</math> We have to solve a final problem in order to complete the determination of an MP system underlying the observed dynamics, that is, an MP system able to generate the substance time series we observed. This last problem is   the '''regulator discovery''', that is, the determination of some functions <math>\Phi</math> providing the fluxes we got from the solution of the flux discovering problem. At this end, we used regression techniques such as ''Least Square Method'', ''Stepwise Regression'', ''Artificial Neural Networks'' (and integrations and specializations of them, see  [[#References| G. Franco, V. Manca, R. Pagliarini (2009)]], [[#References| A. Castellini, V. Manca (2009)]]). For example, assume to fix the forms of functions which could approximate regulators, say as polynomials of a certain type <math>P_r(A, B, \ldots, c_1, c_2, \ldots, c_{kr})</math> (of tuners <math>A, B, \ldots</math> and coefficients <math>c_1, c_2, \ldots, c_{kr}</math>). This means that we need to find <math>k1</math> coefficients for the first regulator, <math>k2</math> coefficients for the second regulator, and so on. Therefore, by using a number <math>T</math> of observation steps greater than <math>k1+k2+ \ldots km\ ,</math> the approximation of the right regulators can be reduced to the least square approximation problem associated to the following system of equation, for <math>1 \leq i \leq T\ </math> and <math>r \in R\: </math>
+
+<math>\label{ls}
+u_r[i] = P_r(A[i], B[i], \ldots, c_1, c_2, \ldots, c_{kr}) . </math>
+ 
+
+
+=== Log-gain validation ===
+The methodology outlined in the previous section was validated in the following way. We started from an MP system  <math>M</math> with regulators <math>\Phi\ ,</math> defined according to the definition of section [[#MP systems: a formal definition| MP systems: a formal definition]], then we generated the time series <math>(X[i] \;|\; i>0 \in N)</math> of <math>M</math> from a chosen initial state <math>X[0]</math> by using the <math>EMA</math> system. At this point, we applied the log-gain method for discovering the flux time series <math>(U[i] \;|\; i>0 \in N)\ ,</math> and then we solved the regulator discovering problem for these fluxes, getting regulators <math>\Psi\ .</math> The discovered regulators <math>\Psi</math> resulted to be a good approximation of <math>\Phi\ .</math> The whole validation process was successful in all the cases we tested, even if with different, but always reasonable, approximations (see [[#References| L. Bianco, F. Fontana, G. Franco, V. Manca (2006)]], [[#References| V. Manca, R. Pagliarini, S. Zorzan (2009)]],  [[#References| A. Castellini, V. Manca (2009)]], [http://mplab.scienze.univr.it Official site of MetaPlab software]), and Log-gain principles resulted to be essential for devising specific regression techniques based on Stepwise Regression, and Artificial Neural Networks. Log-gain method was also applied in the approximation of periodical real functions, by reconstructing, from a number of time series, MP grammars which provided very complex behaviours with a surprising high level of precision (see [[#References| V. Manca, L. Marchetti (2010)]]).
+
+== MP biological modeling ==
+P systems are a natural tool for biological modeling, especially of qualitative nature (see for example [[#References|G. Ciobanu, G. Paun, M.J. Perez-Jimenez  eds. (2006)]] and [[#References| G. Franco, V. Manca (2003)]]). MP systems emphasise a perspective of discrete quantitative modeling. In fact, quantitative dynamical models of important phenomena were reconstructed in terms of MP systems, ''e. g.'', Goldbeter’s mitotic oscillator (see [[#Mitotic| figure 2]]), Belousov-Zhabotinski reaction in the Nicolis and Prigogine’s formulation, Lotka-Volterra’s Prey-Predator model (see [[#References| L. Bianco, F. Fontana, G. Franco, V. Manca (2006)]]), and NPQ (Non-Photochemical Quenching in photosynthesis, see [[#References| V. Manca, R. Pagliarini, S. Zorzan (2009)]]). In all these cases a complete concordance with the classical models was found. Moreover, some synthetic oscillators with interesting behaviors were easily discovered (see section [[#MP dynamics and MP oscillators| MP dynamics and MP oscillators]], and MP models for NonPhotochemical Quenching (where no standard mathematical model is known) was directly deduced, by experimental data, by  using the Log-gain theory (see [[#References| V. Manca, R. Pagliarini, S. Zorzan (2009)]]). 
+Many MP models are available in the [http://mplab.scienze.univr.it Official site of MetaPlab software] (''e.g.'', ''Mitoticus'', ''Sirius'', ''Brusselatus'', ''Volteranus'', ''Photosyntheticus'').
+
+[[Image:Mitotic.gif|thumb|700px|right|Mitotic|An MP representation of Goldbeter's Oscillator.]]
+
+
+== MP systems and ordinary differential equations ==
+In a first approximation MP systems can be viewed as a discrete approximations of metabolic models based on ordinary differential equations (<math>ODE</math>), by means of recurrent difference equations. In fact, if we consider a very small temporal interval <math>\tau</math> of an MP system, then fluxes approximate to differentials and <math>EMA</math> reduces to a numerical integration performed according to the Euler method (see [[#References| F. Fontana, V. Manca (2007)]]).
+However, 
+when the time interval cannot be approximated to an infinitesimal time, MP models introduce a perspective which is radically different from the ODE perspective: it is essentially observational and more related to the transformations of the systems along the observation steps, rather than to the internal kinetic of reactions. Therefore, the MP approach is systemic ''vs'' kinetic, discrete ''vs'' continuous, global ''vs'' local. This different perspective seems to have computational and modeling advantages, and the notion of flux on which it is based plays a completely different role with respect to the other classical approaches of systems biology (see [[#References| E. Klipp, C. Wierling, A. Kowald, H. Lehrach, H. Herwig (2009)]]), by opening the possibility of algorithmic and algebraic procedures for discovering the regulation logic of metabolic systems.
+
+In fact, in ODE models, and in stochastic models (see [[#References| D.T. Gillespie (1977)]], [[#References| D.T. Gillespie (2007)]]), a critical point is constituted by the evaluation of kinetic rates or stochastic parameters. This is a hard and unreliable task, because very often the exact microscopic dynamics of reactions is not completely known, or even when it can be completely studied ''in vitro'', its ''in vivo'' behaviour could significantly differ from its experimental evidence. Moreover, differential laws are based on instantaneous effects (like in gravitational or electromagnetic fields), which, in biochemical contexts, is an implicit assumption that is satisfied when chemicals are supposed to be homogeneously distributed in the volume, or immediately at disposal to react. But, this assumption has no evident correspondence in many cases of biological interactions. On the other side, in MP models, the dynamical perspective is focused on the transformations between observation steps, rather than on reaction kinetics, and  passages, from a state to another one, are considered at macroscopic time scales. 
+Regulators distribute reagents among transformations (reactions), and if they work correctly (with respect to the reality they model)
+the quantities they assign are computed without no direct knowledge or assumption about the physical mechanism underlying the single biochemical processes. In this sense, no specific hypothesis of chemo-physical nature (about homogeneity, or concentration) is required for solving the inverse dynamics problem and for providing, via the log-gain method, the mathematical form of regulators. If they are adequate, then they express matter transformation rules (associated to a stoichiometry) which synthetise the systemic logic of the observed behaviour they model. 
+
+In other words, the MP approach assumes that some species are related by means of some 
+transformations, and that the variations are due to the global action of these transformations. Their execution could be realized in many ways and could involve underlying very complex sub-transformations. However, this is outside the objective of the model. It only tries to explain what is observed in terms of the chosen species and transformations. If the choices are not the right one, this means that the model was not adequately defined, but this is independent from the methodology, it is only a matter of modeling design. In conclusion, MP modeling, is deliberately at a different, more abstract, level with respect to ODE models. This does not means that it is less adherent to the reality, but simply that it is focused on a different level of reality. The [[#Flux discovery| Flux discovery]] shows as the observational macroscopic approach to the inverse dynamical problem circumvents the critical point of kinetic rate evaluation of ODE. Of course, in this way many important dynamical details can be lost, but in many cases what is relevant is the global pattern of a behaviour and the main correlations among the involved magnitudes, and often a higher level of analysis is the only possible for deducing the logic underlying a phenomenon. Some variants of P systems, such as stochastic and probabilistic P systems, used in the modeling of cellular systems, are discrete approaches which may complement the MP perspective with a nondeterministic dynamical perspective (see [[#References| M. Gheorghe, V. Manca, F.J. Romero-Campero (2009)]], [[#References| F.J. Romero-Campero, M. Gheorghe, G. Ciobanu, J.M. Auld, M.J. Perez-Jimenez (2007)]], [[#References| D. Pescini, D. Besozzi, G. Mauri, C. Zandron (2006)]]).
+
+However, an important synergy can be established between ODE and MP models. In fact, let us suppose, to have an ODE model of a metabolic process. According to it, any derivative of substance quantity is the sum of some additive terms coming from the infinitesimal fluxes of the reactions. Now, if we consider a time interval <math>\tau</math> and perform a numerical integration at a discrete time <math>\Delta t\ ,</math> then the integration of the infinitesimal fluxes along <math>\tau/\Delta t</math> steps (<math>\tau</math> multiple of <math>\Delta t</math>), provides the MP fluxes of the reactions involved in the system in the time interval <math>\tau\ .</math> This means that we get exactly what the log-gain theory provides by its flux discovery procedure. In other words, we get the macroscopic fluxes from the ODE microscopic ones. From these fluxes, by approximation techniques (Least Square Method, Stepwise regression, ANN) we can derive the flux regulation functions of an MP system which provides the same dynamics (along the steps at time interval <math>\tau</math>). It would be possible, that at this different temporal grain, some systemic effects emerge which could shed new light on the analysis of the modeled phenomenon.
+
+
+== MetaPlab software ==
+A Java software, called MetaPlab, was developed starting from a prototypal versions (see [[#References| L. Bianco, V. Manca, L. Marchetti, M. Petterlini (2007)]]). MetaPlab is downloadable from the [http://mplab.scienze.univr.it Official site of MetaPlab software]. This platform
+enables the user to design MP models by means of some useful graphical
+tools, to simulate their dynamics, and to automatise the MP flux discovery and regulator discovery procedures. MetaPlab is based on an extensible set of
+plugins, namely Java tools, for solving specific tasks relevant in the framework
+of MP systems. Besides the basic plugins (dynamics computation, log-gain flux discovery, and linear regression) there are other plugins for exporting MP models in different formats (HTML, SBML, see [[#References| V. Manca, L. Marchetti (2009)]]), for dynamics visualizations, for integrating differential equations, for computing from ODE integrations the MP fluxes of MP models, and for finding reaction tuners by means of ANN (see [[#References| A. Castellini, V. Manca (2009)]]). A guide for this software [[#References| V. Manca et. al. (2009)]] is available at [http://mplab.scienze.univr.it Official site of MetaPlab software]. Other plugins are under development: importation of
+biological networks from on-line databases, advanced regression tools, and determination of initial fluxes by specific optimization methods (see [[#References| R. Pagliarini,  G. Franco, V. Manca (2009)]]).
+
+
+== MP dynamics and MP oscillators ==
+MP systems are dynamical systems which seem flexible enough for revisiting in special context of biological relevance many general concepts of dynamical systems. In particular, notions such as of rigid and soft [[attractor]], creods, and bistability can receive a natural description in terms of fluctuations and quasi-dynamics, where parameter driven regulations play an essential role (see [[#References| V. Manca (2009b)]].
+MP systems are a natural framework for studying biological oscillators, which represent a very important class of metabolic dynamics. Many examples of MP oscillators were found (''Sirius'', ''Sirius geminus'', ''Sirius ternarius'', ''Mizar'', ''Vega'', see [[#References| V. Manca (2009b)]],[[#References| V. Manca (2009c)]]). Moreover, several metabolic schemata of biological oscillatory patterns can be easily represented by MP graphs. Recently, the MP system ''Goniometricus'' was found, having 3 rules and only linear regulators, where two parameters provide, by means of their dynamics, the sine and cosine functions with a precision of 14 decimal digits (see [[#References| V. Manca, L. Marchetti (2010)]]).
+
+[[Image:Guaterx.gif|thumb|500px|right|dyn-quater|The dynamics of Sirius quaternarius with initial state: <math>A[0]= 100, B[0]= 70, C[0]= 100, D[0]= 20\ .</math>]]
+
+The following MP grammar identifies an MP system, called ''Sirius quaternarius'', providing a perfect oscillatory pattern depicted in [[#dyn-quater| figure 3]].
+
+* <math>r_1 : A + C \to 2A + D </math>    <math> \;\;\;\; \varphi_1 = 20A/p</math>
+* <math>r_2 : A \to B  </math>        <math>   \;\;\;\; \;\;\;\; \;\;\;\;\;\;\;\; \varphi_2 = 0.14 B/p </math>
+* <math>r_3 : B \to \emptyset </math>     <math>  \;\;\;\; \;\;\;\; \;\;\;\;\;\;\;\; \varphi_3 = B/71 </math>
+* <math>r_4 : C \to \emptyset  </math>     <math>  \;\;\;\; \;\;\;\; \;\;\;\;\;\;\;\; \varphi_3 = 1.5 C/21.5 </math>
+* <math>r_5 : \emptyset \to C  </math>      <math> \;\;\;\; \;\;\;\; \;\;\;\;\;\;\;\; \varphi_4 = 20</math>
+* <math>r_6 : D \to \emptyset  </math>     <math>  \;\;\;\; \;\;\;\; \;\;\;\;\;\;\;\; \varphi_5 = 0.05</math>
+* <math>p= 120 + 0.14 B\ .</math>
+
+
+== Extensions and applications of MP systems ==
+Further research on metabolic P systems ranges from mathematical aspects to applications to themes of '''systems biology''',  '''computational synthetic biology''', and '''complex systems analysis'''. On the mathematical side, we mention the possibility using '''Galois connections''' for a better understanding of substance-reaction interactions.
+In fact, given a substance <math>x\ ,</math> we denote by
+<math>R(x)</math> the set of reactions where <math>x</math> occurs (as product or reactant), but symmetrically,
+given a reaction <math>r\ ,</math> we can define <math>S(r)</math> as the set of substances involved in the
+reaction r. If we extend <math>R</math> and <math>S</math> as functions from set of substances to set of reactions,
+and ''vice versa'', we get a Galois connection, which is a very general and powerful
+algebraic concept. It seems possible that many metabolic concepts,
+are related to properties which can be analyzed in this algebraic setting. On the applicative side, we argue that many problems on '''protocells''' constitution and evolution, and the phenomenon of their '''autopoiesis''' are related to a sort of second-order dynamics which pushes metabolic systems to evolve. This process, and its relationship with the replication process of proto-biomolecular complexes is one of the possible main streams of research lines about MP systems. Finally, any process where some resources transform into other ones, and an income-outcome activity is kept for some internal finalities, falls into a typology which can be read ''sub specie metabolica''. In this sense, applications to economic and financial activities could enlarge the modeling possibility of MP systems.
+
+
+== References ==
+References are given in two sections. The first one lists, in inverse chronological order, specific papers about MP systems which are quoted in the previous sections (a more extensive bibliography is available in them). The second one, in alphabetic order, contains papers or books related in a wider sense to general aspects of metabolic systems.
+
+*  V. Manca, L. Marchetti (2010). Metabolic approximation of real periodical functions, Journal of Logic and Algebraic Programming, to appear, 2010.
+
+* V. Manca (2010). From P to MP Systems. In: Gh. Paun et al. (eds.), Tenth Workshop on Membrane Computing, Curtea de Arges, Aug. 24-27, 37-57, 2009. LNCS 5957, Springer, 2010.
+
+* V. Manca, R. Pagliarini, S. Zorzan (2009). A photosynthetic process modelled by a metabolic P system. Natural Computing, Vol. 8, No. 4, 847-864, December 2009.
+
+* G. Franco, V. Manca, R. Pagliarini (2009). Regulation and Covering Problems in MP Systems. In: Gh. Paun et al. (eds.), Tenth Workshop on Membrane Computing,  Curtea de Arges, Aug. 24-27, 218-227, 2009. LNCS 5957, Springer, 2010.
+
+* A. Castellini, V. Manca, Y. Suzuki (2009). Metabolic P System Flux Regulation by ANN. In: Gh. Paun et al. (eds.), Tenth Workshop on Membrane Computing,  Curtea de Arges, Aug. 24-27, 169-183, 2009.  LNCS 5957, Springer, 2010.
+
+* R. Pagliarini,  G. Franco, V. Manca (2009). An Algorithm for Initial Fluxes of Metabolic P Systems, Int. J. of Computers, Communications & Control, Vol. IV, No. 3, 263-272, 2009.
+
+* V. Manca, L. Marchetti (2009). XML Representation of MP Systems, 2009 IEEE Congress on Evolutionary Computation (CEC 2009), 3103-3110, Trondheim, Norway, 2009.
+
+* A. Castellini, V. Manca (2009). Learning Regulation Functions of Metabolic Systems by Artificial Neural Networks, The Genetic and Evolutionary Computation Conference (GECCO’09), Montréal, 2009.
+
+* V. Manca (2009b). Metabolic P Dynamics. In: Gh. Paun, G. Rozenberg, A. Salomaa (eds.), Handbook of Membrane Computing, Chapter 20, Oxford University Press, 2009.
+
+* V. Manca (2009a). Fundamentals of Metabolic P Systems. In: Gh. Paun, G. Rozenberg, A. Salomaa (eds.), Handbook of Membrane Computing,  Chapter 19, Oxford University Press, 2009.
+
+* A. Castellini, G. Franco, V. Manca (2009). Hybrid Functional Petri Nets as MP Systems. Natural Computing, DOI 10.1007/s11047-009-9121-4
+
+* V. Manca (2009), Log-Gain Principles for Metabolic P Systems, Chapter 28, A. Condon et al. (eds.), Algorithmic Bioprocesses, Natural Computing Series, 585-605, Springer-Verlag, Berlin Heidelberg 2009.
+
+* V. Manca (2008a). The metabolic algorithm: principles and applications.  Theoretical Computer Science, 404, 142-157, 2008.
+
+* V. Manca, L. Bianco (2008). Biological networks in metabolic P systems. Biosystems, 91, 489–498, 2008.
+
+* V. Manca (2008). Discrete Simulations of Biochemical Dynamics. In: M.H. Garzon and H. Yan (Eds.): DNA 13, LNCS 4848, 231–235, Springer, 2008.
+
+* L. Bianco, V. Manca, L. Marchetti, M. Petterlini (2007). Psim: a simulator for biomolecular dynamics based on P systems. In: Congress on Evolutionary Computation. Singapore, IEEE-CEC 2007, 883-887, 2007.
+
+* F. Fontana, V. Manca (2007). Discrete solutions to differential equations by metabolic P systems. Theoretical Computer Science 372, 165–182, 2007.
+
+* V. Manca (2007). Metabolic P systems for biochemical dynamics. Progress in Natural Science, 17(4), 384–391, 2007.
+
+* L. Bianco, F. Fontana, G. Franco, V. Manca (2006). P systems for biological dynamics. In: G. Ciobanu, M.J Perez-Jimenez, G. Paun.. Applications of Membrane Computing. 81-126, Springer, 2006.
+
+* V. Manca, L. Bianco, F. Fontana (2005). Evolutions and Oscillations of P Systems: Theoretical Considerations and Applications to Biochemical Phenomena. WMC2004, LNCS 3365, 63-84, Springer, 2005.
+
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* John W. Milnor (2006) [[Attractor]]. Scholarpedia, 1(11):1815.
+
+* Richard J. Field (2008) [[Chemical reaction kinetics]]. Scholarpedia, 3(10):4051.
+
+* Gregoire Nicolis and Catherine Rouvas-Nicolis (2007) [[Complex systems]]. Scholarpedia, 2(11):1473.
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+
+* Giovanni Gallavotti (2008) [[Fluctuations]]. Scholarpedia, 3(6):5893.
+
+* Gheorghe Paun (2010) [[Membrane Computing]]. Scholarpedia, 5(1):9259.
+
+* Rodolfo Llinas (2008) [[Neuron]]. Scholarpedia, 3(8):1490.
+
+* Jeff Moehlis, Kresimir Josic, Eric T. Shea-Brown (2006) [[Periodic orbit]]. Scholarpedia, 1(7):1358.
+
+* Carl Adam Petri and Wolfgang Reisig (2008) [[Petri net]]. Scholarpedia, 3(4):6477.
+
+
+===Related References===
+* F. Bernardini, V. Manca (2003). Dynamical aspects of P systems. Biosystems 70(2), 85-93, 2003.
+
+* L. von Bertanlaffy (1967). General Systems Theory: Foundations, Developments, Applications. George Braziller Inc., New York, 1967.
+
+* M. Cavaliere, O. Ibarra, G. Paun, O. Egecioglu, M. Ionescu, S. Woodworth (2009. Asynchronous spiking neural P systems. Theoretical Computer Science 410, 2352-2364, 2009.
+
+* G. Ciobanu, G. Paun, M.J. Perez-Jimenez  eds. (2006). Applications of membrane computing. Springer, Berlin, pp 203–214, 2006.
+
+* G. Franco, V.  Manca (2003). A membrane system for selective leukocyte recruitment. In Membrane Computing WMC 2003. LNCS 2933, 181-190, Springer, 2003.
+
+* M. Gheorghe, V. Manca, F.J. Romero-Campero (2009). Deterministic and stochastic P systems for modelling cellular processes. Natural Computing, DOI 10.1007/s11047-009-9158-4, 2009.
+
+* D.T. Gillespie (1977). Exact stochastic simulation of coupled chemical reactions. J Phys Chem, 81(25), 2340–2361, 1977.
+
+* D.T. Gillespie (2007). Stochastic simulation of chemical kinetics. Annual review of physical chemistry. Vol. 58, 35--55 (2007). 
+
+* A. Golbeter (1991). A minimal cascade model for the mitotic oscillator involving cyclin and cdc2 kinase. PNAS, 88, 9107–9111, 1991.
+
+* A. Golbeter (2002). Biochemical Oscillations and Cellular Rhythms. Cambridge University Press, New York, 2004.
+
+* K. Kaneko (2006). Life: An Introduction to Complex Systems Biology. Springer, 2006.
+
+* E. Klipp, C. Wierling, A. Kowald, H. Lehrach, H. Herwig (2009). Systems Biology: A Textbook. Wiley-Blackwell, 2009.
+
+* P. Kurka (2003). Topological and Symbolic Dynamics. Société Mathématique de France, 2003.
+
+* D.G. Luenberger (1969). Optimization by Vector Analysis Methods. John Wiley & Sons Inc., 1969.
+
+* D.G. Luenberger (1979). Introduction to Dynamic Systems: Theory, Models, and Applications. John Wiley & Sons Inc., 1979.
+
+* V. Manca (1998). String Rewriting and Metabolism: A logical perspective. In Computing with Bio-Molecules. 36-60, Singapore: Springer-Verlag, 1998.
+
+* V. Manca, M.D. Martino (1999). From String Rewriting to Logical Metabolic Systems. In Grammatical Models of Multiagent Systems. vol. 8, 297-315, Gordon and Breach Science Publishers, 1999.
+
+* V. Manca, G. Franco, G. Scollo (2005). State Transition Dynamics: basic concepts and molecular computing perspectives. In Molecular Computational Models,  IDEA Group INC., 32-55, 2005. 
+
+* G. Paun (2002). Membrane Computing. An Introduction. Springer, 2002.
+
+* D. Pescini, D. Besozzi, G. Mauri, C. Zandron. Dynamical probabilistic P systems. Intern. J. Found. Computer Sci., 17, 183–204, 2006.
+
+* F.J. Romero-Campero, M. Gheorghe, G. Ciobanu, J.M. Auld, M.J. Perez-Jimenez (2007). Cellular modelling using P systems and process algebra. Progress in Natural Sci, 375-383, 17, 4, 2007.
+
+* G. Rozenberg, A. Salomaa (1997). Handbook of Formal Languages. Springer, (3 Voll.), 1997.
+
+* Y. Suzuki, H. Tanaka (2002). A symbolic chemical system based on an abstract rewriting system and its behavior pattern. J Artif Life Robot 6, 129–132, 2002.
+
+* R. Thom (1977). Stabilité Structurelle et Morphogénèse. InterEditions. Paris, 1977.
+
+* E.O. Voit (2000). Computational analysis of biochemical systems. Cambridge University Press, Cambridge.
+
+
+== External links ==
+[http://profs.sci.univr.it/~manca Vincenzo Manca's home page]
+
+[http://mplab.scienze.univr.it Official site of MetaPlab software]
+
+[http://www.cbmc.it Computational Bio-Medicine Center, University of Verona and Cariverona Foundation]
+
+[http://ppage.psystems.eu P Systems Home Page]
+
+
+[[Category:Molecular Computing]]

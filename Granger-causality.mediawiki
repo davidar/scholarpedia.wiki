@@ -1,0 +1,204 @@
+'''Granger causality''' is a statistical concept of causality that is based on prediction. According to Granger causality, if a signal ''X''<sub>1</sub> "Granger-causes" (or "G-causes") a signal ''X''<sub>2</sub>, then past values of ''X''<sub>1</sub> should contain information that helps predict ''X''<sub>2</sub> above and beyond the information contained in past values of ''X''<sub>2</sub> alone. Its mathematical formulation is based on linear regression modeling of stochastic processes (Granger 1969).  More complex extensions to nonlinear cases exist, however these extensions are often more difficult to apply in practice.
+
+Granger causality (or "G-causality") was developed in 1960s and has been widely used in economics since the 1960s.  However it is only within the last few years that applications in neuroscience have become popular.
+
+== Personal account by Clive Granger ==
+
+[[Image:granger.jpg|thumb|200px|right|F1|Prof. Clive W.J. Granger, recipient of the 2003 Nobel Prize in Economics]]
+
+The following is a personal account of the development of Granger causality kindly provided by Professor Clive Granger (Figure 1).  Please do not edit this section.
+
+The topic of how to define causality has kept philosophers busy for over two thousand years and has yet to be resolved.  It is a deep convoluted question with many possible answers which do not satisfy everyone, and yet it remains of some importance.  Investigators would like to think that they have found a "cause", which is a deep fundamental relationship and possibly potentially useful.
+
+In the early 1960's I was considering a pair of related stochastic processes which were clearly inter-related and I wanted to know if this relationship could be broken down into a pair of one way relationships.  It was suggested to me to look at a definition of causality proposed by a very famous mathematician, Norbert Wiener, so I adapted this definition (Wiener 1956) into a practical form and discussed it.
+
+Applied economists found the definition understandable and useable and applications of it started to appear.  However, several writers stated that "of course, this is not real causality, it is only Granger causality."  Thus, from the beginning, applications used this term to distinguish it from other possible definitions.
+
+The basic "Granger Causality" definition is quite simple. Suppose that we have three terms, <math>X_t\ ,</math> <math>Y_t\ ,</math> and <math>W_t\ ,</math> and that we first attempt to forecast <math>X_{t+1}</math> using past terms of <math>X_t</math> and <math>W_t\ .</math> We then try to forecast <math>X_{t+1}</math> using past terms of <math>X_t\ ,</math> <math>Y_t\ ,</math>  and <math>W_t\ .</math>  If the second forecast is found to be more successful, according to standard cost functions, then the past of <math>Y</math> appears to contain information helping in forecasting <math>X_{t+1}</math> that is not in past <math>X_t</math>  or <math>W_t\ .</math>  In particular, <math>W_t</math> could be a vector of possible explanatory variables.  Thus, <math>Y_t</math> would "Granger cause" <math>X_{t+1}</math> if (a) <math>Y_t</math> occurs before <math>X_{t+1}\ ;</math> and (b) it contains information useful in forecasting <math>X_{t+1}</math> that is not found in a group of other appropriate variables.
+
+Naturally, the larger <math>W_t</math> is, and the more carefully its contents are selected, the more stringent a criterion <math>Y_t</math> is passing.  Eventually, <math>Y_t</math> might seem to contain unique information about <math>X_{t+1}</math> that is not found in other variables which is why the "causality" label is perhaps appropriate.
+
+The definition leans heavily on the idea that the cause occurs before the effect, which is the basis of most, but not all, causality definitions.  Some implications are that it is possible for <math>Y_t</math> to cause <math>X_{t+1}</math> and for <math>X_t</math> to cause <math>Y_{t+1}\ ,</math> a feedback stochastic system.  However, it is not possible for a determinate process, such as an exponential trend, to be a cause or to be caused by another variable.
+
+It is possible to formulate statistical tests for which I now designate as G-causality, and many are available and are described in some econometric textbooks (see also the following section and the [[#references]]).  The definition has been widely cited and applied because it is pragmatic, easy to understand, and to apply.  It is generally agreed that it does not capture all aspects of causality, but enough to be worth considering in an empirical test.
+
+There are now a number of alternative definitions in economics, but they are little used as they are less easy to implement.
+
+Further references for this personal account are (Granger 1980; Granger 2001).
+
+== Mathematical formulation ==
+
+G-causality is normally tested in the context of linear regression models. For illustration, consider a bivariate linear autoregressive model of two variables <math>X_1</math> and <math>X_2\ :</math>
+
+:<math>
+X_1(t) = \sum_{j=1}^p{A_{11,j}X_1(t-j)} +
+\sum_{j=1}^p{A_{12,j}X_2(t-j)+E_1(t)}
+</math>
+:<math>\label{(1)}
+X_2(t) = \sum_{j=1}^p{A_{21,j}X_1(t-j)} +
+\sum_{j=1}^p{A_{22,j}X_2(t-j)+E_2(t)}
+</math>
+
+		 
+where <math>p</math> is the maximum number of lagged observations included in the model (the model order), the matrix <math>A</math> contains the coefficients of the model (i.e., the contributions of each lagged observation to the predicted values of <math>X_1(t)</math> and <math>X_2(t)\ ,</math> and <math>E_1</math> and <math>E_2</math> are residuals (prediction errors) for each time series.  If the variance of <math>E_1</math> (or <math>E_2</math>) is reduced by the inclusion of the <math>X_2</math> (or <math>X_1</math>) terms in the first (or second) equation, then it is said that <math>X_2</math> (or <math>X_1</math>) Granger-(G)-causes <math>X_1</math> (or <math>X_2</math>).  In other words, <math>X_2</math> G-causes <math>X_1</math> if the coefficients in <math>A_{12}</math> are jointly significantly different from zero. This can be tested by performing an F-test of the null hypothesis that <math>A_{12}</math> = 0, given assumptions of covariance stationarity on <math>X_1</math> and <math>X_2\ .</math> The magnitude of a G-causality interaction can be estimated by the logarithm of the corresponding F-statistic (Geweke 1982). Note that model selection criteria, such as the Bayesian Information Criterion (BIC, (Schwartz 1978)) or the Akaike Information Criterion (AIC, (Akaike 1974)), can be used to determine the appropriate model order <math>p\ .</math>
+
+[[Image:condit.jpg|thumb|200px|left|F1|Two possible connectivities that cannot be distinguished by pairwise analysis.  Adapted from Ding et al. (2006).]]
+
+As mentioned in the previous section, G-causality can be readily extended to the <math>n</math> variable case, where <math>n>2\ ,</math> by estimating an <math>n</math> variable autoregressive model. In this case, <math>X_2</math> G-causes <math>X_1</math> if lagged observations of <math>X_2</math> help predict <math>X_1</math> when lagged observations of all other variables <math>X_3 \ldots X_N</math> are also taken into account. (Here, '<math>X_3 \ldots X_N</math> correspond to the variables in the set <math>W</math> in the previous section; see also Boudjellaba et al. (1992) for an interpretation using autoregressive moving average (ARMA) models.)   This multivariate extension, sometimes referred to as ‘conditional’ G-causality (Ding et al. 2006), is extremely useful because repeated pairwise analyses among multiple variables can sometimes give misleading results.  For example, a repeated bivariate analyses would be unable to disambiguate the two connectivity patterns in Figure 2.  By contrast, a conditional/multivariate analysis would infer a causal connection from <math>X</math> to <math>Y</math> only if past information in <math>X</math> helped predict future <math>Y</math> above and beyond those signals mediated by <math>Z\ .</math> Another instance in which conditional G-causality is valuable is when a single source drives two outputs with different time delays.  A bivariate analysis, but not a multivariate analysis, would falsely infer a causal connection from the output with the shorter delay to the output with the longer delay.
+
+Application of the above formulation of G-causality makes two important assumptions about the data: (i) that it is covariance stationary (i.e., the mean and variance of each time series do not change over time), and (ii) that it can be adequately described by a linear model. The [[#Limitations and extensions]] section will describe recent extensions that attempt to overcome these limitations.
+
+== Spectral G-causality ==
+
+By using Fourier methods it is possible to examine G-causality in the spectral domain (Geweke 1982; Kaminski et al. 2001).  This can be very useful for neurophysiological signals, where frequency decompositions are often of interest. Intuitively, spectral G-causality from <math>X_1</math> to <math>X_2</math> measures the fraction of the total power at frequency <math>f</math> of <math>X_1</math> that is contributed by <math>X_2\ .</math>  For examples of the advantages of working in the frequency domain see [[#Application in neuroscience]].
+
+
+For completeness, we give below the mathematical details of spectral G-causality. The Fourier transform of (1) gives
+
+
+:<math>\label{(2)}
+\left( \begin{array}{ll} A_{11}(f) & A_{12}(f)\\ A_{21}(f) & A_{22}(f) \end{array} \right) \left( \begin{array}{l} X_{1}(f)\\ X_{2}(f) \end{array} \right) = \left( \begin{array}{l} E_{1}(f)\\ E_{2}(f) \end{array} \right)
+</math>
+
+	
+in which the components of <math>A</math> are
+
+:<math>A_{lm}(f) = \delta_{lm} - \sum_{j=1}^pA_{lm}(j)e^{(-i2{\pi}fj)}</math>
+:<math>\delta_{lm} = 0 \quad (l = m)</math>
+:<math>\delta_{lm} = 1 \quad (l \neq m)</math>
+
+Rewriting Equation (2) as
+
+:<math>
+\left( \begin{array}{l} X_{1}(f)\\ X_{2}(f) \end{array} \right) = \left( \begin{array}{ll} H_{11}(f) & H_{12}(f)\\ H_{21}(f) & H_{22}(f) \end{array} \right) \left( \begin{array}{l} E_{1}(f)\\ E_{2}(f) \end{array} \right)
+</math>
+
+we have
+
+:<math>
+\left( \begin{array}{ll} H_{11}(f) & H_{12}(f)\\ H_{21}(f) & H_{22}(f) \end{array} \right) = \left( \begin{array}{ll} A_{11}(f) & A_{12}(f)\\ A_{21}(f) & A_{22}(f) \end{array} \right)^{-1} 
+</math>
+ 
+where <math>H</math> is the transfer matrix.  The spectral matrix <math>S</math> can now be derived as
+
+:<math>S(f) = \langle X(f)X^*(f) \rangle = \langle H(f) \Sigma H^*(f) \rangle</math> 
+			
+in which the asterisk denotes matrix transposition and complex conjugation, <math>\Sigma</math> is the covariance matrix of the residuals <math>E(t)\ ,</math>  and <math>H</math> is the transfer matrix. The spectral G-causality from <math>j</math> to <math>i</math> is then 
+
+:<math> I_{j \rightarrow i}(f) = -ln \left( 1 - \frac{ \left( { \Sigma_{jj} - \frac{\Sigma_{ij}^2}{\Sigma_{ii}  }} \right) |H_{ij}(f)|^2}{S_{ii}(f)} \right) </math>
+
+in which <math>S_{ii}(f)</math> is the power spectrum of variable <math>i</math> at frequency <math>f\ .</math> (This analysis was adapted from (Brovelli et al. 2004; Kaminski et al. 2001)).
+
+
+Recent work by Chen et al. (2006) indicates that application of Geweke’s spectral G-causality to multivariate (>2) neurophysiological time series sometimes results in negative causality at certain frequencies, an outcome which evades physical interpretation. They have suggested a revised, conditional version of Geweke's measure which may overcome this problem by using a partition matrix method.  Other variations of spectral G-causality are discussed by Breitung and Candelon (2006) and Hosoya (1991).
+
+Two alternative measures which are closely related to spectral G-causality are [[partial directed coherence]] (Baccala & Sameshima 2001) and the [[directed transfer function]] (Kaminski et al. 2001; note these authors showed an equivalence between the directed transfer function and spectral G-causality).  For comparative results among these methods see Baccala and Sameshima (2001), Gourevitch et al. (2006), and Pereda et al. (2005).  Unlike the original time-domain formulation of G-causality, the statistical properties of these spectral measures have yet to be fully elucidated. This means that significance testing often relies on surrogate data, and the influence of signal pre-processing (e.g., smoothing, filtering) on measured causality remains unclear. 
+
+== Limitations and extensions ==
+
+===Linearity===
+The original formulation of G-causality can only give information about linear features of signals. Extensions to nonlinear cases now exist, however these extensions can be more difficult to use in practice and their statistical properties are less well understood.  In the approach of Freiwald et al. (1999) the globally nonlinear data is divided into a locally linear neighborhoods (see also Chen et al. 2004), whereas Ancona et al. (2004) used a radial basis function method to perform a global nonlinear regression.   
+
+===Stationarity===
+The application of G-causality assumes that the analyzed signals are covariance stationary.  Non-stationary data can be treated by using a windowing technique (Hesse et al. 2003) assuming that sufficiently short windows of a non-stationary signal are locally stationary.  A related approach takes advantage of the trial-by-trial nature of many neurophysiological experiments (Ding et al. 2000).  In this approach, time series from different trials are treated as separate realizations of a non-stationary stochastic process with locally stationary segments. 
+
+===Dependence on observed variables===
+A general comment about all implementations of G-causality is that they depend entirely on the appropriate selection of variables. Obviously, causal factors that are not incorporated into the regression model cannot be represented in the output.  Thus, G-causality should not be interpreted as directly reflecting physical causal chains (see [[#Personal account by Clive Granger|Personal account]]). 
+
+== Application in neuroscience ==
+
+[[Image:sleep.png|thumb|200px|right|F1|Causal interactions among EEG sensors during stage 2 sleep. Adapted from Kaminski et al (2001).]]
+
+Over recent years there has been growing interest in the use of G-causality to identify causal interactions in neural data. For example, Bernasconi and Konig (1999) applied Geweke’s spectral measures to describe causal interactions among different areas in the cat visual cortex, Liang et al. (2000) used a time-varying spectral technique to differentiate feedforward, feedback, and lateral dynamical influences in monkey ventral visual cortex during pattern discrimination, and Kaminski et al. (2001) noted increasing anterior to posterior causal influences during the transition from waking to sleep by analysis of EEG signals (fig 2). More recently, Brovelli et al. (2004) identified causal influences from primary somatosensory cortex to motor cortex in the beta-frequency range (15-30 Hz) during lever pressing by awake monkeys.  In the domain of [[fMRI|functional MRI]], Roebroeck et al. (2005) applied G-causality to data acquired during a complex visuomotor task, and Sato et al. (2006) used a wavelet variation of G-causality to identify time-varying causal influences. G-causality has also been applied to simulated neural systems in order to probe the relationship between neuroanatomy, network dynamics, and behavior (Seth 2005; Seth & Edelman 2007).
+
+A recurring theme in the application of G-causality to empirical data is whether the aim is to recover the underlying structural connectivity, or to supply a description of network dynamics which may differ from the structure.  In the former case, G-causality and its variants are successful to the extent that they can account for indirect interactions (using conditional G-causality) and unobserved variables (an unsolved problem).  In the latter case, while accounting for these factors is still important, network dynamics is seen as a joint product of network structure and the dynamical processes operating on that structure, which may be modulated by environment and context.  Spectral G-causality is a good example of a causal description which goes beyond inferring structural connectivity.  Other examples are provided by modeling work which shows how the same network structure can generate different causal networks depending on context (Seth 2005; Seth & Edelman 2007).
+
+== Alternative techniques ==
+
+=== Information theory ===
+
+Schreiber (2000) introduced the concept of [[transfer entropy]] which is a version of mutual information operating on conditional probabilities.  It is designed to detect the directed exchange of information between two variables, conditioned to common history and inputs. For a comparison of transfer entropy with other causal measures, including various implementations of G-causality, see (Lungarella et al. (in press)). An advantage of information theoretic measures, as compared to standard G-causality, is that they are sensitive to nonlinear signal properties. A limitation of transfer entropy, as compared to G-causality, is that it is currently restricted to bivariate situations. Also, information theoretic measures often require substantially more data than regression methods such as G-causality (Pereda et al., 2005).
+
+=== Maximum likelihood models ===  
+For neural data consisting of spike trains, it is possible to use a combination of point process theory and maximum likelihood modeling to detect causal interactions within an ensemble of neurons (Chornoboy et al. 1988; Okatan et al. 2005).
+
+=== Alternative frameworks === 
+The above techniques (including G-causality) are ''data driven'' inasmuch as causal interactions are inferred directly from simultaneously recorded time series. A different ''model driven'' framework for analyzing causality is given by [[structural equation modeling]] (Kline 2005).  In this approach, a causal model is first hypothesized, free parameters are then estimated, and only then is the fit of the model to the data assessed.  While this method makes more efficient use of data than standard G-causality, it does so at the expense of constraining the repertoire of possible. causal descriptions.
+
+Another alternative framework for determining causality is to measure the effects of selective perturbations or lesions (Keinan et al. 2004; Tononi & Sporns 2003). While this method can in principle deliver unambiguous information about physical causal chains, perturbing or lesioning a system is not always possible or desirable and may disrupt the natural behavior of the system.
+
+== Concluding remarks ==
+
+Time series analysis methods are becoming increasingly prominent in attempts to understand the relationships between network structure and network dynamics in neuroscience settings.  Many linear and nonlinear methods now exist, based on a variety of techniques including regression modeling, information theory, and dynamical systems theory (Gourevitch et al., 2006; Pereda et al. 2005).  G-causality provides one method that, in its most basic form (see [[#Mathematical formulation]]), is easy to implement and rests on a firm statistical foundation.  More complex  extensions to the frequency domain and to nonlinear data now exist and continue to be developed.   However, in the analysis of neurophysiological signals it may be that simple, linear methods should be tried first before moving on to more complicated alternatives.
+
+== Resources ==
+
+A detailed review of the theory and application of G-causality can be found in Ding et al. (2006).
+
+James P. LeSage has provided a toolbox that includes G-causality analysis among a wide selection of econometric routines.  This toolbox, designed for MATLAB (Mathworks, Natick, MA), can be downloaded from www.spatial-econometrics.com.
+
+Anil K. Seth has developed a toolbox that focuses on time-domain G-causality and which includes methods for graph-theoretic analysis of G-causality interactions.  This toolbox, also designed for MATLAB, can be downloaded from [http://www.anilseth.com Anil K Seth's website].  
+
+Links to many other MATLAB resources for a variety of nonlinear time series analysis methods are provided in the Appendix of Pereda et al. (2005).
+
+== See also ==
+[[transfer entropy]],
+[[mutual information]],
+[[structural equation modeling]]
+[[Category:Computational Neuroscience]]
+
+== External links ==
+
+[http://www.anilseth.com Anil K Seth’s website].
+
+== References ==
+
+*Akaike, H. 1974 A new look at the statistical model identification. IEEE Trans. Autom. Control 19, 716-723.
+*Ancona, N., Marinazzo, D. & Stramaglia, S. 2004 Radial basis function approaches to nonlinear Granger causality of time series. Physical Review E 70, 056221.
+*Baccala, L. A. & Sameshima, K. 2001 Partial directed coherence: a new concept in neural structure determination. Biol Cybern 84, 463-74.
+*Bernasconi, C. & Konig, P. 1999 On the directionality of cortical interactions studied by structural analysis of electrophysiological recordings. Biol Cybern 81, 199-210.
+*Boudjellaba, H., Dufour, J. & Roy, R. 1992 Testing causality between two vectors in multivariate autoregressive moving average models. Journal of the American Statistical Association 87, 1082-90.
+*Breitung, J. & Candelon, B. 2006 Testing for short- and long-run causality: A frequency domain approach. Journal of Econometrics 132, 363-378.
+*Brovelli, A., Ding, M., Ledberg, A., Chen, Y., Nakamura, R. & Bressler, S. L. 2004 Beta oscillations in a large-scale sensorimotor cortical network: directional influences revealed by Granger causality. Proc Natl Acad Sci U S A 101, 9849-54.
+*Chen, Y., Bressler, S. L. & Ding, M. 2006 Frequency decomposition of conditional Granger causality and application to multivariate neural field potential data. J Neurosci Methods 150, 228-37.
+*Chen, Y., Rangarajan, G., Feng, J. & Ding, M. 2004 Analyzing multiple nonlinear time series with extended Granger causality. Physics Letters A 324, 26-35.
+*Chornoboy, E. S., Schramm, L. P. & Karr, A. F. 1988 Maximum likelihood identification of neural point process systems. Biol Cybern 59, 265-75.
+*Ding, M., Chen, Y., & Bressler, S.L. 2006 Granger causality: Basic theory and application to neuroscience.  In Schelter. S., Winterhalder, N., & Timmer, J. Handbook of Time Series Analysis.  Wiley, Wienheim.
+*Ding, M., Bressler, S. L., Yang, W. & Liang, H. 2000 Short-window spectral analysis of cortical event-related potentials by adaptive multivariate autoregressive modeling: data preprocessing, model validation, and variability assessment. Biological Cybernetics 83, 35-45.
+*Freiwald, W. A., Valdes, P., Bosch, J., Biscay, R., Jimenez, J. C., Rodriguez, L. M., Rodriguez, V., Kreiter, A. K. & Singer, W. 1999 Testing non-linearity and directedness of interactions between neural groups in the macaque inferotemporal cortex. J Neurosci Methods 94, 105-19.
+*Geweke, J. 1982 Measurement of linear dependence and feedback between multiple time series. Journal of the American Statistical Association 77, 304-313.
+*Gourevitch, B., Bouquin-Jeannes, R. L. & Faucon, G. 2006 Linear and nonlinear causality between signals: methods, examples and neurophysiological applications. Biol Cybern 95, 349-369.
+*Granger, C. W. J. 1969 Investigating causal relations by econometric models and cross-spectral methods. Econometrica 37, 424-438.
+*Granger, C. W. J. 1980 Testing for causality: A personal viewpoint. Journal of Economic Dynamics and Control 2, 329-352.
+*Granger, C. W. J. 2001 Essays in Econometrics: The Collected Papers of Clive W.J. Granger. Cambridge: Cambridge University Press.
+*Hesse, W., Moller, E., Arnold, M. & Schack, B. 2003 The use of time-variant EEG Granger causality for inspecting directed interdependencies of neural assemblies. J Neurosci Methods 124, 27-44.
+*Hosoya, Y. 1991 The decomposition and measurement of the interdependence between second-order stationary processes. Probability theory and related fields 88, 429-444.
+*Kaminski, M., Ding, M., Truccolo, W. A. & Bressler, S. L. 2001 Evaluating causal relations in neural systems: Granger causality, directed transfer function and statistical assessment of significance. Biol Cybern 85, 145-57.
+*Keinan, A., Sandbank, B., Hilgetag, C. C., Meilijson, I. & Ruppin, E. 2004 Fair attribution of functional contribution in artificial and biological networks. Neural Comput 16, 1887-915.
+*Kline, R. B. 2005 Principles and Practices of Structural Equation Modelling: The Guildford Press.
+*Liang, H., Ding, M., Nakamura, R. & Bressler, S. L. 2000 Causal influences in primate cerebral cortex during visual pattern discrimination. Neuroreport 11, 2875-80.
+*Lungarella, M., Ishiguro, K., Kuniyoshi, Y. & Otsu, N. (in press) Methods for quantifying the causal structure of bivariate time series. International journal of bifurcation and chaos.
+*Okatan, M., Wilson, M. A. & Brown, E. N. 2005 Analyzing functional connectivity using a network likelihood model of ensemble neural spiking activity. Neural Comput 17, 1927-61.
+*Pereda, E., Quiroga, R. Q. & Bhattacharya, J. 2005 Nonlinear multivariate analysis of neurophysiological signals. Prog Neurobiol 77, 1-37.
+*Roebroeck, A., Formisano, E. & Goebel, R. 2005 Mapping directed influence over the brain using Granger causality and fMRI. Neuroimage 25, 230-42.
+*Sato, J. R., Junior, E. A., Takahashi, D. Y., de Maria Felix, M., Brammer, M. J. & *Morettin, P. A. 2006 A method to produce evolving functional connectivity maps during the course of an fMRI experiment using wavelet-based time-varying Granger causality. Neuroimage 31, 187-96.
+*Schreiber, T. 2000 Measuring information transfer. Phys Rev Lett 85, 461-4.
+*Schwartz, G. 1978 Estimating the dimension of a model. The Annals of Statistics 5, 461-464.
+*Seth, A. K. 2005 Causal connectivity analysis of evolved neural networks during behavior. Network: Computation in Neural Systems 16, 35-55.
+*Seth, A. K. & Edelman, G. M. 2007 Distinguishing causal interactions in neural populations. Neural Comput. 19(4): 910-933
+*Tononi, G. & Sporns, O. 2003 Measuring information integration. BMC Neurosci 4, 31.
+*Wiener, N. 1956 The theory of prediction. In Modern Mathematics for Engineers, vol. 1 (ed. E. F. Beckenbach). New York: McGraw-Hill.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Yuri A. Kuznetsov (2007) [[Conjugate maps]]. Scholarpedia, 2(12):5420.
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+* Paul L. Nunez and Ramesh Srinivasan (2007) [[Electroencephalogram]]. Scholarpedia, 2(2):1348.
+* Rob Schreiber (2007) [[MATLAB]]. Scholarpedia, 2(7):2929.
+
+==See Also==
+
+
+[[Category:Information Theory]]
+[[Category:Signal Analysis]]

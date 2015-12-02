@@ -1,0 +1,318 @@
+<strong><nowiki>Measures of spike train synchrony</nowiki></strong> (or inversely spike train distances) are estimators of the (dis)similarity between two or sometimes more spike trains. Here [[Spike train and point processes|spike train]] refers to a sequence of neuronal action potentials. Under the assumption that neither the shape of the action potential nor the background activity carry relevant information, neuronal responses are reduced to a spike train where the only information maintained is the timing of the individual spikes. A complementary class of approaches comprises [[measures of neuronal signal synchrony]].
+
+Measures that estimate the degree of synchrony between spike trains are important tools for many applications. Among others, they can be used to quantify the reliability of neuronal responses upon repeated presentations of a stimulus (Mainen and Sejnowski, 1995) or to test the performance of neuronal models (Jolivet et al., 2008).
+
+==Time-scale dependent spike train distances==
+
+Arguably the most prominent task for spike train analysis is to address questions regarding the nature of the neuronal code (for an overview see Victor, 2005). This task is typically addressed by spike train distances which consider spike trains to be points in an abstract metric space and quantify their dissimilarity by non-negative values. Most of these spike train distances depend on a parameter which determines the temporal scale in the spike trains to which the distances are sensitive. While in one limit of the parameter range these distances are sensitive to the difference in spike number, they detect spike coincidences in the other limit. These limits reflect the characteristics of a rate code and a coincidence code, respectively.
+
+In a typical experimental setup, single or multi-unit responses are recorded for repeated presentations of a set of stimuli. Neural coding can be assessed by applying a clustering analysis to the pairwise spike train distance matrices obtained for different sensitivities, e.g., different values of the time scale parameter. The time-scale <math>\tau_d</math> for which the responses to different stimuli are best distinguished (i.e., for which lowest distances are found between responses to the same stimulus and highest distances between responses to any two different stimuli) is assumed to be the discriminative precision of the neural code. The most widely used time-scale dependent measures are the Victor–Purpura distance (Victor and Purpura, 1996, 1997), the van Rossum distance (van Rossum, 2001) and the Schreiber et al. similarity measure (Schreiber et al., 2003). For comparison of these measures on simulated data, refer to Schrauwen and Campenhout, 2007, Paiva et al., 2010, and Chicharro et al., 2011.
+
+===Victor–Purpura distance===
+
+[[Image:Kreuz_SpikeTrainSynchrony_Fig1.jpg|thumb|500px|right|Figlabel1|Victor-Purpura spike train distance. Two spike trains X and Y and a path of basic operations (spike deletion, spike insertion, spike shift) transforming the one spike train into the other. Modified from Victor and Purpura, 1996.]]
+
+The spike train distance introduced in Victor and Purpura (1996, 1997) defines the distance between two spike trains in terms of the minimum cost of transforming one spike train into the other by means of just three basic operations ( <figref>Kreuz_SpikeTrainSynchrony_Fig1.jpg</figref>): spike insertion (cost <math>1</math>), spike deletion (cost <math>1</math>) and shifting a spike by some interval <math>\Delta t</math> (cost <math>q|\Delta t|</math>). The cost per time unit <math>q</math> sets the time scale of the analysis. For <math>q = 0</math> the distance is equal to the difference in spike counts, while for large <math>q</math> the distance approaches the number of non-coincident spikes, as it becomes more favorable to delete and reinsert all non-coincident spikes rather than shifting them. Thus, by increasing the cost, the distance is transformed from a rate distance to a temporal distance. The source code for the Victor-Purpura distance can be downloaded at [http://www-users.med.cornell.edu/~jdvicto/pubalgor.html].
+
+In addition to this distance which is sensitive to the timing of individual spikes, two complementary cost-based distances have been proposed which are sensitive to interspike intervals and to temporal patterns of spikes (‘motifs’) (Victor and Purpura, 1997).
+
+===van Rossum distance===
+
+A second spike train distance was introduced in van Rossum (2001). Here the discrete spike trains <math>X</math> and <math>Y</math> are transformed into continuous functions by convolving each spike <math>t_k</math> with an exponential kernel
+
+:<math>\label{vanRossum_kernel}
+H(t)\exp(-\frac{t}{\tau_R})\ .</math>
+
+ 
+Here <math>\tau_R</math> is the time constant and <math>H</math> is the Heaviside step function with <math>H(t)=0</math> if <math>t<0</math> and <math>H(t)=1</math> if <math>t \geq 0\ .</math> This kernel shape is motivated by its causality and its resemblance to the shape of postsynaptic currents ( <figref>Kreuz_SpikeTrainSynchrony_Fig2.jpg</figref>). From the resulting waveforms <math>\tilde{x}(t)</math> and <math>\tilde{y}(t)\ ,</math> the van Rossum distance <math>D_R</math> can be calculated as
+
+:<math>\label{vanRossum}
+D_R (\tau_R) = \frac{1}{\tau_R} \int_0^\infty [ \tilde{x}(t) - \tilde{y}(t) ]^2 dt\ .</math>
+
+
+For this method, the time constant <math>\tau_R</math> of the exponential acts as the parameter that sets the time scale. It is inversely related to Victor and Purpura’s cost parameter, i.e., the temporal relationship between the spikes is evaluated for low <math>\tau_R\ ,</math> while for high <math>\tau_R</math> the distance is only sensitive to differences in rate. 
+For this latter case the interval containing relevant contributions to the integral generally extends beyond the end of the spike trains which can make the calculation time consuming. However, Paiva et al. (2009) have shown that the distance can be evaluated in terms of a computationally more efficient estimator which only scales with the product of the numbers of spikes in both spike trains. Recently, in Houghton and Kreuz (2012), a markage trick has been presented which reduces the computational cost for the regular van Rossum metric between two spike trains of similar length, <math>M_x\sim M_y</math>, to order <math>M=(M_x+M_y)/2</math> from order <math>M^2</math>.
+
+[[Image:Kreuz_SpikeTrainSynchrony_Fig2.jpg|thumb|500px|right|Figlabel2|Van Rossum spike train distance and Schreiber et al. similarity measure. From top to bottom: Two spike trains X and Y, exponential convolutions, Euclidian difference (van Rossum, 2001), Gaussian convolution and normalized point-wise multiplication (Schreiber et al., 2003).]]
+
+===Schreiber et al. similarity measure===
+
+In this approach (Schreiber et al., 2003) each spike <math>t_k</math> is convolved with a Gaussian filter 
+
+:<math>\label{Schreiber_kernel}
+\frac{1}{\sqrt{2 \pi \sigma_S^2}} \exp(-\frac{t^2}{2 \sigma_S^2})</math>
+
+
+of width <math>\sigma_S</math> to form continuous signals <math>\tilde{x}'(t)</math> and <math>\tilde{y}'(t)</math> which are then normalized and cross correlated ( <figref>Kreuz_SpikeTrainSynchrony_Fig2.jpg</figref>):
+
+:<math>\label{Schreiber}
+C_S(\sigma_S) = \frac{\tilde{x}' \tilde{y}'}{|\tilde{x}'||\tilde{y}'|}</math>
+
+
+As for the van Rossum distance, a computationally efficient estimator has been proposed (Paiva et al., 2009).
+
+In this case the width of the convolving Gaussian filter <math>\sigma_S</math> sets the time scale of interaction between the two spike trains. However, unlike <math>D_V</math>and <math>D_R\ ,</math> the inverted measure <math>D_S = 1 - C_S</math> cannot be used to distinguish between rate and temporal coding since it does not cover the range of time scales sensitivities from a coincidence detector to a rate code distance (Chicharro et al., 2011). Instead, in the limit <math>\sigma_S = \infty</math> it attains values close to zero regardless of the rate difference. Furthermore, even the applicability to estimate reliability is limited because of the individual normalization of the spike trains, which renders the measure sensitive only to similarities in the temporal modulation of the individual rate profiles but neglects differences in the absolute spike count.
+
+===Population extensions===
+
+In order to uncover if and how populations of neurons interact and cooperate to encode a sensory input, the Victor-Purpura and the van Rossum distances have been extended to measures that can estimate the dissimilarity between different responses recorded from a population of neurons (Aronov et al., 2003, and Houghton and Sen, 2008, respectively). Both of these extensions introduce a second parameter which describes the importance of distinguishing spikes fired in different cells by interpolating between the two extreme coding strategies for neuronal populations: the summed population (SP) code where for each response the spike trains from different neurons are superimposed before the distances between different responses are calculated, and the labeled line (LL) code where the distances between different responses are calculated separately for each neuron and then added. For the van Rossum population extension computational expense is an even greater difficulty but the same markage trick as in the bivariate case can be applied (Houghton and Kreuz, 2012).
+
+==Time-scale independent spike train distances==
+
+Complementary to the time-scale dependent approaches, in recent years spike train distances have been proposed which are parameter-free and time-scale-adaptive. While not allowing the functional characterization and precision analysis described above, single-valued methods give an objective and comparable estimate of neuronal variability. They can be preferable in applications to real data for which there is no validated knowledge about the relevant time scales. The computational cost is reduced since there is no need for parameter optimization. In fact, it is not at all guaranteed that there exists an optimal parameter. For example, spike trains that include different time-scales such as regular spiking and bursting might result in misleading conclusions, since any fixed parameter will misrepresent either one of these dynamics. Measures that do not rely on a time scale include event synchronization (Quian Quiroga et al., 2002) and SPIKE synchronization (Kreuz et al., 2015), as well as the ISI-distance (Kreuz et al., 2007a) and the SPIKE-distance (Kreuz et al., 2013).
+
+===Event and SPIKE synchronization===
+
+[[Image:Kreuz_SpikeTrainSynchrony_Fig3.jpg|thumb|500px|right|Figlabel3|Event synchronization. Two spike trains X and Y and the cumulative number of coincidences (top) and the cumulative relative delays (bottom).]]
+
+Event synchronization and SPIKE synchronization act as coincidence detectors and quantify the level of synchrony from the number of quasi-simultaneous appearances of spikes. The calculation of both measures consists of two steps. The first step is coincidence detection and the second step is a combination of normalization and windowing. The two measures share the same coincidence detection method but they differ in both normalization and windowing.
+
+In the coincidence detection method which was first proposed for event synchronization the temporal resolution can be adjusted by means of a coincidence window of fixed size <math>\tau</math>. But the main variant is parameter- and scale-free since the maximum time lag <math>\tau_{ij}</math> up to which two spikes <math>t_i^x</math> and <math>t_j^y</math> are considered to be synchronous is adapted to the local spike rates according to
+
+:<math>\label{adaptive_time_lag}
+\tau_{ij} = \min \{t_{i+1}^x - t_i^x, t_i^x - t_{i-1}^x,t_{j+1}^y - t_j^y, t_j^y - t_{j-1}^y\}/2\ .</math>
+
+
+====Event synchronization====
+
+Denoting the respective number of spikes in the interval <math>[0,t]</math> as <math>S_x (t)</math> and <math>S_y (t)</math>, the number of appearances of a spike in <math>X</math> shortly after a spike in <math>Y</math> is given by
+
+:<math>\label{Lagged_coincidences}
+c^{(x|y)} (t) = \sum_{i=1}^{S_x (t)} \sum_{j=1}^{S_y (t)} J_{ij}</math>
+
+
+with
+
+:<math>\label{Coincidence_counter}
+J_{ij} = \begin{cases}
+                      1     & {\rm if} ~~ 0 < t_i^x - t_j^y \leq \tau_{ij} \\
+                      1/2   & {\rm if} ~~ t^x_i = t^y_j \\
+                      0     & {\rm else}.
+                  \end{cases}</math>
+
+With the opposite value <math>c (y|x)</math> defined accordingly, the normalized event synchronization is obtained as
+
+:<math>\label{Event_sync}
+Q (t)= \frac {c^{(y|x)} (t) + c^{(x|y)} (t)} {\sqrt{S_x (t) S_y (t)}}\ .</math>
+
+
+Additionally, a directed variant 
+
+:<math>\label{Event_delay}
+q (t) = \frac {c^{(y|x)} (t) - c^{(x|y)} (t)} {\sqrt{S_x (t) S_y (t)}}</math>
+
+which is normalized between <math>-1</math> and <math>1</math> is able to characterize the relative delays between the events ( <figref>Kreuz_SpikeTrainSynchrony_Fig3.jpg</figref>). For a renormalization which accounts for simultaneous events expected just by chance refer to Kreuz et al. (2007b). The Matlab source code for calculating and visualizing event synchronization can be downloaded at [http://www.fi.isc.cnr.it/users/thomas.kreuz/Source-Code/Event-Sync.html].
+
+
+====SPIKE synchronization====
+
+SPIKE synchronization (Kreuz et al., 2015) builds on the same bivariate and adaptive coincidence detection that was used for event synchronization. The coincidence criterion can be quantified by means of a coincidence indicator
+
+:<math> \label{SPIKE-Coincidence}
+    C_i^{(1)} = \begin{cases}
+                      1     & {\rm if} ~~ \min_j(|t_i^{(1)} - t_j^{(2)}|) < \tau_{ij}^{(1,2)} \\
+                      0     & {\rm otherwise}
+                  \end{cases}
+</math>
+
+(and analogously for <math>C_j^{(2)}</math>) which assigns to each spike either a one or a zero depending on whether it is part of a coincidence or not. Here the minimum function takes already into account that a spike can at most be coincident with one spike (the nearest one) in the other spike train. In case a spike is right in the middle between two spikes from the other spike train there is no ambiguity since there is no coincidence.
+
+The extension to the case of more than two spike trains (<math>N > 2</math>) is straightforward. First, bivariate coincidence detection is performed for each pair of spike trains <math>(n,m)</math>. Generalizing Eq. \ref{SPIKE-Coincidence} gives the coincidence indicators
+
+:<math> \label{Bi-SPIKE-Coincidence}
+    C_i^{(n,m)} = \begin{cases}
+                      1     & {\rm if} ~~ \min_j(|t_i^{(n)} - t_j^{(m)}|) < \tau_{ij}^{(n,m)} \\
+                      0     & {\rm otherwise}
+                  \end{cases}
+</math>
+
+where <math>\tau_{ij}^{(n,m)}</math> is defined as in Eq. \ref{adaptive_time_lag}, but for arbitrary spike trains <math>n</math> and <math>m</math>. Subsequently, for each spike of every spike train a normalized coincidence counter
+
+:<math> \label{Multi-SPIKE-Coincidence}
+ C_i^{(n)} = \frac1{N-1}\sum_{m\neq n} C_i^{(n,m)}.
+</math>
+
+is obtained by averaging over all <math>N-1</math> bivariate coincidence indicators involving the spike train <math>n</math>.
+
+This way for both the bivariate and the multivariate case we have defined a coincidence counter for each individual spike in every spike train. In order to obtain one combined similarity profile we pool the spikes of all the spike trains as well as their coincidence counters by introducing one overall spike index <math>k</math>. In case there exist exact matches (perfectly coincident spikes) <math>k</math> counts over all of these spikes. From this discrete set of coincidence counters <math>C_k</math> the SPIKE-Synchronization profile <math>C (t_k)</math> is obtained via <math>C (t_k) = C (k)</math>. Finally, SPIKE-Synchronization is defined as the average value of this profile
+
+:<math> \label{Bi-SPIKE-Synchronization}
+   S_C = \frac{1}{M} \sum_{k=1}^M C (t_k)
+</math>
+
+with <math>M = \sum_n^N M_n</math> denoting the total number of spikes in the pooled spike train.
+
+The interpretation is very intuitive: SPIKE-Synchronization quantifies the overall fraction of coincidences. It is zero if and only if the spike trains do not contain any coincidences, and reaches one if and only if each spike in every spike train has one matching spike in all the other spike trains.
+
+
+[[Image:Kreuz_Fig1_SPIKE_Distance_Illustration.jpg|thumb|500px|right|Figlabel4|Illustration of the local quantities (relative to time instant t) needed to calculate the instantaneous dissimilarity values on which the ISI- and the SPIKE-distance (and its real-time variant) are based. Modified from Kreuz et al., 2013.]]
+
+
+===ISI- and SPIKE-distance===
+
+The ISI- and SPIKE-distances <math>D_I</math> and <math>D_S</math> rely on instantaneous values in the sense that in a first step the sequences of discrete spike times are transformed into (quasi-)continuous temporal profiles <math>X (t)</math> with one value for each sampling point. For the ISI-distance these temporal profiles are derived from the interspike intervals, while in the case of the SPIKE-distance they are extracted from differences between the spike times of the two spike trains. Both distances are then defined as the temporal average of the respective time profile
+
+:<math>\label{Temporal average}
+D_X = \frac{1}{T} \int_{t=0}^T X (t) dt\;,\qquad    X = I, S</math>
+
+
+The following equations show how to calculate the two different temporal profiles. For each neuron <math>u = x,y</math> one assigns to each time instant ( <figref>Kreuz_Fig1_SPIKE_Distance_Illustration.jpg</figref>) the time of the previous spike
+
+:<math>\label{Previous_spike}
+t_{\mathrm {P}}^u (t) = \max(t_i^u | t_i^u \leq t) ,</math>
+
+
+and the time of the following spike
+
+:<math>\label{Following_spike}
+t_{\mathrm {F}}^u (t) = \min(t_i^u | t_i^u > t) ,</math>
+
+
+as well as the interspike interval
+
+:<math>\label{Interspike_interval}
+\nu_{\mathrm {ISI}}^u (t) = t_{\mathrm {F}}^u (t) - t_{\mathrm {P}}^u (t)\ .</math>
+
+The ambiguity regarding the definition of the very first and the very last interspike interval is resolved by adding to each spike train an auxiliary leading spikes at time <math>t = 0</math> (the beginning of the recording) and auxiliary trailing spikes at time <math>t = T</math> (the end of the recording).
+
+
+====ISI-distance====
+
+The ISI-distance (Kreuz et al., 2007a) is based on the instantaneous interspike intervals. To define a time-resolved, symmetric, and time-scale-adaptive measure of the relative firing rate pattern, the instantaneous ratio between <math>\nu_{\mathrm {ISI}}^x</math> and <math>\nu_{\mathrm {ISI}}^y</math> is calculated according to:
+
+:<math>\label{ISI-distance}
+I (t) = \begin{cases}
+           \nu_{\mathrm {ISI}}^x (t) / \nu_{\mathrm {ISI}}^y (t) - 1 & {\rm if} ~~ \nu_{\mathrm {ISI}}^x (t) \leq \nu_{\mathrm {ISI}}^y (t) \\
+           - (\nu_{\mathrm {ISI}}^y (t) / \nu_{\mathrm {ISI}}^x (t) -1)     & {\rm otherwise}.
+                  \end{cases}</math>
+
+
+This quantity becomes <math>0</math> for identical ISI in the two spike trains, and approaches <math>-1</math> and <math>1\ ,</math> respectively, if the first or the second spike train is much faster than the other. Since all deviations from identical ISI count equally, the ISI-distance is calculated by temporal averaging over the absolute values <math>|I (t)|\ .</math>
+
+====SPIKE-distance====
+
+:''Main article: [[SPIKE-distance]]''
+
+The ISI-distance is based on the relative length of simultaneous interspike intervals and is thus well-designed to quantify similarities in the neurons’ firing rate profiles. However, it is not optimally suited to track synchrony that is mediated by spike timing and in particular by changes in the fraction of coincident spikes. This particular kind of sensitivity is not only of theoretical importance but also of high practical relevance since coincidences of spikes have been proven to be of high prevalence in many different neuronal circuits. This issue is addressed by the SPIKE-distance which uniquely combines the properties of the ISI-distance with a specific focus on spike timing. The final definition presented here is the one introduced in Kreuz et al., 2013, which improves considerably on the original proposal (Kreuz et al., 2011).
+
+The instantaneous differences of previous and following spike times are denoted as
+
+:<math>\label{DiffPrev}
+\Delta t_{\mathrm {P}} (t) = t_{\mathrm {P}}^x (t) - t_{\mathrm {P}}^y (t)</math>
+
+and
+
+:<math>\label{DiffFoll}
+\Delta t_{\mathrm {F}} (t) = t_{\mathrm {F}}^x (t) - t_{\mathrm {F}}^y (t)\ ,</math>
+
+respectively.
+
+The instantaneous dissimilarity values are calculated in two steps: First for each spike the distance to the nearest spike in the other spike train is calculated, then for each time instant the local spike time differences are selected, weighted, and normalized. Each time instant is uniquely surrounded by four ''corner spikes'': the preceding spike of the first spike train <math>t_{\mathrm {P}}^{(1)}</math>, the following spike of the first spike train <math>t_{\mathrm {F}}^{(1)}</math>, the preceding spike of the second spike train <math>t_{\mathrm {P}}^{(2)}</math>, and, finally, the following spike of the second spike train <math>t_{\mathrm {F}}^{(2)}</math>. Each of these corner spikes can be identified with a spike time difference to the nearest spike in the other spike train, for example, for the previous spike of the first spike train
+
+:<math>
+\Delta t_{\mathrm {P}}^{(1)} (t) = \min_i ( | t_{\mathrm {P}}^{(1)} (t) - t_i^{(2)} | ),</math>
+
+and analogously for <math>t_{\mathrm {F}}^{(1)}</math>, <math>t_{\mathrm {P}}^{(2)}</math>, and <math>t_{\mathrm {F}}^{(2)}</math>.
+
+For each spike train separately a locally weighted average is employed such that the differences for the closer spike dominate; the weighting factors depend on
+
+:<math>
+x_{\mathrm {P}}^{(n)} (t) = t - t_{\mathrm {P}}^{(n)} (t)</math>
+
+and
+
+:<math>
+x_{\mathrm {F}}^{(n)} (t) = t_{\mathrm {F}}^{(n)} (t) - t\ ,</math>
+
+the intervals from the time instant under consideration to the previous and the following spikes for each neuron <math>n = 1, 2</math>. The local weighting for the spike time differences of the first spike train reads
+
+:<math>
+S_1 (t) = \frac{ \Delta t_{\mathrm {P}}^{(1)} (t) x_{\mathrm {F}}^{(1)} (t) + \Delta t_{\mathrm {F}}^{(1)} (t) x_{\mathrm {P}}^{(1)} (t)}{x_{\mathrm {ISI}}^{(1)} (t)}\ .</math>
+
+and analogously <math>S_2 (t)</math> is obtained for the second spike train. Averaging over the two spike train contributions and normalizing by the mean interspike interval yields
+
+:<math>
+S' (t) = \frac{ S_1 (t) + S_2 (t)}{2 \left \langle x_{\mathrm {ISI}}^{(n)} (t) \right \rangle_n}.</math>
+
+This quantity weights the spike time differences for each spike train according to the relative distance of the corner spike from the time instant under investigation. This way relative distances within each spike train are taken care of, while relative distances between spike trains are not yet. In order to get these ratios straight, in a last step the two contributions from the two spike trains are locally weighted by their instantaneous interspike intervals. This yields the dissimilarity profile
+
+:<math>
+S (t) = \frac{ S_1 (t) x_{\mathrm {ISI}}^{(2)} (t) + S_2 (t) x_{\mathrm {ISI}}^{(1)} (t)}{2 \left \langle x_{\mathrm {ISI}}^{(n)} (t) \right \rangle_n^2}.</math>
+
+
+Both the ISI- and the SPIKE-distance are bounded in the interval <math>[0, 1]\ .</math> For the latter the limit value <math>0</math> is obtained only for perfectly identical spike trains while for the former it is also obtained for periodic spike trains with the same period.
+
+The ISI- and the SPIKE-distance are conceptually simple, computationally efficient and easy to visualize in a time-resolved manner. By taking into account only the previous and the following spike in each spike train these distances rely on local information only. They are also time-scale adaptive since the information used is not contained within a window of fixed size but rather within a time frame whose size depends on the local rate of each spike train. 
+
+The Matlab source code for calculating and visualizing both the ISI- and the SPIKE-distance can be downloaded at [http://www.fi.isc.cnr.it/users/thomas.kreuz/Source-Code/Spike-Sync.html].
+
+====Multi-neuron-extensions====
+
+For both the ISI-and the SPIKE-distance, there exists a multivariate extension which estimates the time-resolved level of dissimilarity within a group of spike trains (Kreuz et al., 2009, 2011). It is based on an average over all pairs of spike trains. Such an average can, in principle, be carried out for all measures, but for the ISI-and the SPIKE-distance the averaging can be performed locally, e.g., for the SPIKE-distance:
+
+:<math>
+    S^a (t) = \frac{1}{N(N-1)/2}\sum_{n=1}^{N-1} \sum_{m=n+1}^N S^{mn} (t)  </math>
+
+For the ISI-distance there also exists a second extension which is based on the standard deviation and thus truly multivariate.
+
+==Comparison of measures==
+
+One of the main arguments for the use of time-scale-dependent measures of spike train (dis)similarity is their potential insight into the precision of the neuronal code (Victor and Purpura, 1996). This argument has recently been reevaluated in Chicharro et al. (2011). According to this study the optimal time-scale obtained from the cluster analysis is far from being conclusive. Rather it results in a non-trivial way from the interplay of many different factors such as the distribution of the information contained in different parts of the response and the degree of redundancy between them.
+
+Despite these problems in the interpretation of the optimal timescale, the Victor–Purpura and the van Rossum distance are designed to test for neuronal codes ranging from a rate code to a coincidence detector. This is a level of generality somewhere in between two extremes. While some methods evaluate a very specific coding hypothesis (e.g., the classical correlation coefficient based on binning which focuses purely on coincidences), other methods are more general (e.g., the ISI- and the SPIKE-distances which are time-scale-adaptive and parameter-free). Measures on different ends of this scale are complementary in nature. If a particular coding scheme is assumed, specific measures are needed for a confirmatory analysis, otherwise more general measures are very well suited for an exploratory analysis (Kreuz et al., 2011).
+
+==References==
+
+* Aronov D, Reich DS, Mechler F, Victor JD  (2003).  Neural coding of spatial phase in V1 of the macaque monkey. J Neurophysiol 89:3304–3327.
+* Chicharro D, Kreuz T, Andrzejak RG  (2011).  What can spike train distances tell us about the neural code? J Neurosci Methods 199, 146-65 (2011).
+* Houghton C, Sen K  (2008).  A new multineuron spike train metric. Neural Comput 20:1495–1511.
+* Houghton C, Kreuz T  (2012).  On the efficient calculation of van Rossum distances. Network 23:48-58.
+* Jolivet R, Kobayashi R, Rauch A, Naud R, Shinomoto S, Gerstner W  (2008).  A benchmark test for a quantitative assessment of simple neuron models. J Neurosci Methods 169:417–424.
+* Kreuz T, Haas JS, Morelli A, Abarbanel HDI, Politi A  (2007a).  Measuring spike train synchrony. J Neurosci Methods 165:151–161.
+* Kreuz T, Kraskov A, Andrzejak RG, Mormann F, Lehnertz K, Grassberger P  (2007b)  Measuring synchronization in coupled model systems: a comparison of different approaches. Phys D 225:29–42.
+* Kreuz T, Chicharro D, Andrzejak RG, Haas JS, Abarbanel HDI  (2009).  Measuring multiple spike train synchrony. J Neurosci Methods 183:287–299.
+* Kreuz T, Chicharro D, Greschner M, Andrzejak RG  (2011).  Time-resolved and time-scale adaptive measures of spike train synchrony. J Neurosci Methods 195:92–106.
+* Kreuz T, Chicharro D, Houghton C, Andrzejak RG, Mormann F  (2013).  Monitoring spike train synchrony. JNeurophysiol 109:1457-72.
+* Kreuz T, Mulansky M, Bozanic N  (2015). SPIKY: A graphical user interface for monitoring spike train synchrony. ArXiV 1410.6910v2.
+* Mainen Z, Sejnowski T  (1995).  Reliability of spike timing in neocortical neurons. Science 268:1503–1506.
+* Paiva ARC, Park I, Principe JC  (2009).  A reproducing kernel hilbert space framework for spike train signal processing. Neural Computation 21:424–449.
+* Paiva ARC, Park I, Principe JC  (2010).  A comparison of binless spike train measures. Neural Computing and Applications, 19:405–419.
+* Quian Quiroga R, Kreuz T, Grassberger P  (2002).  Event synchronization: a simple and fast method to measure synchronicity and time delay patterns. Phys Rev E 66:041904.
+* Schrauwen B, Campenhout JV  (2007).  Linking non-binned spike train kernels to several existing spike train metrics. Neurocomputing 70:1247–1253.
+* Schreiber S, Fellous JM, Whitmer JH, Tiesinga PHE, Sejnowski TJ  (2003).  A new correlation based measure of spike timing reliability. Neurocomputing 52:925–931.
+* van Rossum MCW  (2001).  A novel spike distance. Neural Comput 13:751–763.
+* Victor JD, Purpura KP  (1996).  Nature and precision of temporal coding in visual cortex: a metric-space analysis. J Neurophysiol 76:1310–1326.
+* Victor JD, Purpura KP  (1997).  Metric-space analysis of spike trains: theory, algorithms and application. Network 8:127–164.
+* Victor JD  (2005).  Spike train metrics. Current Opinion in Neurobiology 15:585–592.
+
+<b>Internal references</b>
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+
+* Arkady Pikovsky and Michael Rosenblum (2007) [[Synchronization]]. Scholarpedia, 2(12):1459.
+
+* David Golomb (2007) [[Neuronal synchrony measures]]. Scholarpedia, 2(1):1347.
+
+* Jose Pedro Segundo (2010) [[Spike train and point processes]]. Scholarpedia, 5(7):5729.
+
+* Thomas Kreuz (2011) [[Measures of neuronal signal synchrony]]. Scholarpedia, 6(12):11922.
+
+* Thomas Kreuz (2012) [[SPIKE-distance]]. Scholarpedia, 7(12):30652.
+
+* Conor Houghton (2013) [[Population measures of spike train synchrony]]. Scholarpedia, 8(10):30635.
+
+* Nebojsa Bozanic, Mario Mulansky, Thomas Kreuz (2014) [[SPIKY]]. Scholarpedia, 9(12):32344. 
+
+==External Links==
+* [http://www.fi.isc.cnr.it/users/thomas.kreuz/ Author’s website]
+* [http://www.fi.isc.cnr.it/users/thomas.kreuz/sourcecode.html Matlab source codes]
+
+
+[[Category:Computational neuroscience]]
+[[Category:Dynamical Systems]]
+[[Category:Synchronization]]
+[[Category:Spiking Networks]]
+[[Category:Signal_Analysis]]
+[[Category:Network Dynamics]]
+
+__AUTOLINKER{0}

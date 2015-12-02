@@ -1,0 +1,99 @@
+<strong><nowiki>Spectral methods</nowiki></strong> are powerful methods used for the solution of partial differential equations.
+Unlike finite difference methods, spectral methods are global methods, where the computation at any given point 
+depends not only on information at neighboring points,  but on information 
+from the entire domain. Spectral methods converged exponentially, which makes them more accurate than local methods. Global methods are preferable to local methods when the
+solution varies considerably in time or space, when very high spatial resolution is required, and
+also when long time integration is needed.
+
+
+==Finite Differences vs. Spectral Methods:== Finite difference methods are obtained by approximating a function u(x) by a local polynomial interpolant,  and the derivatives of u(x) are then approximated by differentiating this local polynomial.  Here  ''local'' refers to the use of nearby grid points to approximate the function or its derivative at a given point.  For slowly varying functions, the use of local polynomial interpolants based on a small number of interpolating grid points is very reasonable. Indeed, it seems to make little sense to include function values far away from the point of interest in  approximating  the derivative. However, using low-degree local polynomials to approximate solutions  containing very significant spatial or temporal variation requires a very fine grid in order to accurately resolve the function. Clearly, the use of fine grids requires significant computational resources in simulations of interest to science and engineering.  In the face of such limitations we seek alternative schemes that will allow coarser grids, and therefore fewer computational resources. Spectral methods are such methods; they use  '''all''' available function values to construct the necessary approximations.
+
+== Fourier spectral methods for time-dependent PDEs: ==
+Global methods begin with the fact  that if the function <math> u(x,t) </math> is sufficiently smooth (typically we require <math> u </math> and <math> u'</math> to be piecewise continuous) then it has a series expansion <math> u(x,t) = \sum_{j=-\infty}^\infty \hat{u}_j(t) \phi_j(x) ,</math> where <math> \phi_j(x) </math> are some complete set of functions (preferably orthogonal under some inner product).  The coefficients <math> \hat{u}_j(t) </math> are calculated based on the global behavior of the function.
+
+For example, it is well known that if <math> f(x) </math> is a <math> 2 \pi </math> periodic function on <math> (-\pi, \pi) </math> and is square integrable, then it has a Fourier series expansion <math> f(x) = \sum_{j=-\infty}^\infty \hat{f}_j e^{i j x} ,</math> where the Fourier coefficients are calculated by <math> \hat{f}_j = \frac{1}{2 \pi} \int_{-\pi}^\pi f(x) e^{-i j x} dx,</math> and <math> i = \sqrt{-1}\ .</math> This formula tells us that at any point <math> x </math> the function's value has a representation that depends on the entire domain.  This is what we call a ''global'' representation of the function.
+
+Spectral methods use the idea of global representations to find high order approximations.  If we wish to find an approximation <math> u_N(x,t)</math> to a function  <math> u(x,t) </math> which is a solution to a given PDE we have two approaches:
+
+===Galerkin methods:===
+In the Galerkin approach we find the approximation so that the '''residual is orthogonal''' to the space from which <math> u_N(x,t) </math> comes. This is accomplished by ensuring that the residual is orthogonal to each of the basis functions.  Consider the simple PDE  <math> \frac{\partial u(x,t)}{\partial t} = \frac{\partial u(x,t)}{\partial x} \ .</math>  We wish to find an approximate solution  <math> u_N(x,t) = \sum_{j=-N}^N a_j(t) e^{ijx}\ .</math> 
+
+We define the residual <math> R_N = \frac{\partial u_N(x,t)}{\partial t} - \frac{\partial u_N(x,t)}{\partial x} </math> and require that <math> \int_{-\pi}^\pi  R_N e^{-i j x} dx = \int_{-\pi}^\pi  \left(\frac{\partial u_N(x,t)}{\partial t} - \frac{\partial u_N(x,t)}{\partial x} \right) e^{-ijx} dx =0 </math> for all <math> -N \leq j \leq N \ .</math> 
+
+Since <math> \frac{\partial u_N(x,t)}{\partial t}  = \sum_{j=-N}^N a_j'(t) e^{ijx} </math> and <math> \frac{\partial u_N(x,t)}{\partial x}  = \sum_{j=-N}^N ij a_j(t) e^{ijx}  ,</math> the coefficients are defined by 
+<math>   \int_{-\pi}^\pi  \left(\frac{\partial u_N(x,t)}{\partial t} - \frac{\partial u_N(x,t)}{\partial x} \right) e^{-ijx} dx =  \int_{-\pi}^\pi   \sum_{k=-N}^N \left( a_k'(t) e^{-ikx}  - ik a_k(t) e^{ikx}  \right) e^{ijx} dx = \left(a_j'(t)   - ij a_j(t) \right) = 0 </math> for <math> -N \leq j \leq N \ .</math> Here <math>a_j'(t)</math> denotes the derivative of <math>a_j(t)</math> with respect to time <math>t\ .</math> This means that to obtain the Galerkin approximation <math> u_N(x,t) </math> we need to solve the ODEs <math> \frac{da_j(t)}{dt} = i j a_j(t) </math> for the coefficients <math> a_j(t) \ .</math>  In this case we can do this analytically, of course, but in general we do this using some ODE solver.
+
+This simple approach becomes complicated when the PDE is highly nonlinear.  For example, if we want to solve the PDE <math> \frac{\partial u(x,t)}{\partial t} = e^{u(x,t)} \frac{\partial u(x,t)}{\partial x} \ ,</math> we have the residual <math> R_N = \frac{\partial u_N(x,t)}{\partial t} - e^{u_N(x,t)} \frac{\partial u_N(x,t)}{\partial x}</math> and we want it to be orthogonal to the Fourier basis functions: <math> \int_{-\pi}^\pi  \left( \frac{\partial u_N(x,t)}{\partial t} - e^{u_N(x,t)} \frac{\partial u_N(x,t)}{\partial x} \right) e^{-ijx} dx \ .</math>  This is not easy to do.  It is not clear if this is possible!  
+
+For such complicated problems, we'd like to avoid the need for inner products.  This leads us to the second approach.
+
+
+===Collocation methods:=== In this approach, we require the residual to '''vanish at a given set of points'''. For example, consider the hyperbolic PDE <math> \frac{\partial u(x,t)}{\partial t} = \frac{\partial f( u(x,t))}{\partial x} \ ,</math> for which we wish to find an approximate solution  <math> u_N(x,t) = \sum_{j=-N}^N a_j(t) e^{ijx}\ .</math>  We define the residual <math> R_N = \frac{\partial u_N(x,t)}{\partial t} - \frac{\partial f(u_N(x,t))}{\partial x} </math> and require that <math> \left. \left( \frac{\partial u_N(x,t)}{\partial t} -  \frac{\partial f(u_N(x,t))}{\partial x}\right) \right|_{x=x_j} =0 </math> at a specified set of points <math> \{x_j \}_{j=-N}^N \ .</math>  This describes an ODE which can be evolved in time.
+
+To see how this works, it's convenient to consider the fully discrete case. Assume that we have the initial condition <math>u(x,t)=g(x)\ ,</math> so that we assign <math> u_N(x_k,0)=g(x_k)\ .</math>  We define a sequence of vectors which contain the approximations <math> U^n_k =u_N(x_k, t^n)\ ,</math> where  <math> t^n = n \Delta t\ ,</math> <math> n = 0, 1, \cdots,</math> and so <math> U^0_k</math> is known. Our goal is to step forward from <math> U^n_k</math> to <math> U^{n+1}_k \ .</math>
+
+We start with the values of <math> U^n_k</math> and use this to compute <math> f(U^n_k)\ .</math>  For each time-level <math>n</math> we can compute the discrete Fourier coefficients  <math>\lambda_j</math> such that <math> f(U^n_k) =  \sum_{j=-N}^N \lambda_j(t) e^{ijx_k} </math> for the set of points <math> \{ x_k \}\ .</math>  This is accomplished by solving the linear system <math> \Phi \lambda = \mathbf{f}^n \ ,</math> where the matrix <math>\Phi</math> contains the basis functions at the collocation points, the vector <math> \mathbf{f}^n </math> contains the function values to be interpolated, and the vector <math> \lambda</math> contains the coefficients.  Once we know the Fourier coefficients of the function, we can easily differentiate it, because <math> \left. \frac{\partial f}{\partial x} \right|_{x=x_k}=  \sum_{j=-N}^N \lambda_j(t) i j e^{ijx_k} \ .</math> In matrix form, we can write <math> \mathbf{f}^n_x =  \Phi' \lambda = \Phi' \Phi^{-1} \mathbf{f}^n = D \mathbf{f}^n</math> where we refer to the matrix <math> D </math> as the differentiation matrix.  Now to step forward in time we use an ODE solver, -- for simplicity, let's use Euler's method here (but never in real life!): <math> U^{n+1}_k=U^{n}_k + \Delta t D f(U^n_k)\ .</math>
+
+To summarize this procedure, <math> U^n \rightarrow \mathbf{f}^n = f(U^n) \rightarrow \mathbf{f}^n _x = D \mathbf{f}^n \rightarrow U^{n+1}\ .</math>
+
+For the collocation method, a nonlinearity does not complicate matters.  For example, the PDE <math> \frac{\partial u(x,t)}{\partial t} = e^{u(x,t)} \frac{\partial u(x,t)}{\partial x} </math> becomes <math> \frac{\partial u_N(x_k,t)}{\partial t} = e^{u_N(x_k,t)} D u_N(x_k,t)</math> which can be solved numerically by any ODE solver.
+
+==Stability of spectral methods==
+The Fourier Galerkin method is stable for the linear problem <math> \frac{\partial u}{\partial t} = L u</math> where the linear operator <math>L</math> is semi-bounded in the <math> L^2</math> norm.  This is harder to show for the Fourier collocation method for the hyperbolic problems -- the presence of aliasing error complicates the stability of the method.  To counteract the aliasing term, we must add a viscosity term or filter to stabilize the method.  
+
+A good review of the research on the stability of the Fourier collocation methods for linear  problems is 
+given by Tadmor in his paper ''Stability Analysis of finite-difference, pseudospectral, and Fourier-Galerkin approximations
+for time dependent problems'' which appeared in SIAM Review '''29'''  (1987) pp. 525-555. 
+The stabilization of these methods using the vanishing viscosity methods was developed in 
+the series of papers by Maday and Tadmor and Tadmor (1989, 1990, 1993):
+* Maday and Tadmor, ''Analysis of the spectral vanishing viscosity method for periodic conservation laws.'' SIAM Journal on Numerical Analysis '''26''' (1989) pp. 854-870.
+* Tadmor, ''Convergence of spectral methods for nonlinear conservation laws.'' SIAM Journal of Numerical Analysis, '''26''' (1989) pp. 30--44.
+* Tadmor, ''Shock capturing by the spectral viscosity method.'' Computer Methods in Applied Mechanics and Engineering  '''80''' (1990) pp. 197--208.
+* Schochet, ''The rate of convergence of spectral viscosity methods for periodic scalar conservation laws.''  SIAM Journal on Numerical Analysis '''27''' (1990) pp.1142-1159.
+
+The alternative (equivalent) use of  filters stabilization can be found in Gottlieb and Hesthaven, ''Spectral methods for hyperbolic problems.'' in Journal of Computational and Applied Mathematics '''128''' (2001) pp. .
+
+The situation for nonlinear problems is much more difficult, and some results can be found in Tadmor's paper, ''Superviscosity and spectral approximations of nonlinear conservation laws.'' in  Numerical Methods for Fluid Dynamics IV (edited by M. J. Baines and K. W. Morton) Oxford University Press, London, 1993  pp. 69--82.
+
+==Spectral methods with other basis functions==
+Spectral methods can be constructed with other orthogonal polynomials rather than the Fourier basis functions. If the 
+problem considered is periodic, the Fourier basis functions are usually used. If the problem is defined in the bounded 
+domain but is not periodic, then the usual choice of basis functions are the Chebyshev or Legendre polynomials which are 
+defined in the interval <math> x = [-1,1] \ .</math> If the domain is semi-bounded, <math> x\in [0, \infty)\ ,</math> the Laguerre 
+polynomials are used and if the domain is unbounded <math> x \in (-\infty, \infty) \ ,</math> the Hermite polynomials are used. The 
+last two polynomials are used in particular in kinetic theory. The Galerkin and collocation methods are defined in the same way 
+as described above with the Fourier spectral methods. 
+
+==References==
+
+There are many wonderful books on spectral methods. We list a few of them here:
+  
+* C. Bernadi and Y. Maday
+* J.P. Boyd, Chebyshev and Fourier Spectral Methods, Dover Press (2000)
+* C. Canuto  A. Quarteroni  T. A. Zang  M. Y. Hussaini, Spectral Methods in Fluid Dynamics
+* M. Deville, P Fischer, and E. Mund High-Order Methods in Incompressible Fluid Flows
+* B. Fornberg A Practical Guide to Pseudospectral Methods, Cambridge University Press (1998)
+* D. Funaro, Spectral Elements for Transport-Dominated Equations 
+* D. Funaro Polynomial Approximation of Differential Equations
+* D. Gottlieb and S. Orszag, The Numerical Analysis of Spectral Methods, SIAM (1987)
+* B.-Y. Guo, Spectral Methods and Their Applications
+* J. S. Hesthaven, S. Gottlieb, D. Gottlieb, Spectral Methods for Time-Dependent Problems,  Cambridge University Press (2006) 
+* G. Karniadakis and S. Sherwin, Spectral/hp Methods in Computational Fluid Dynamics
+* L.N. Trefethen, Spectral Methods in Matlab, SIAM (2001)
+* R. Peyret Spectral Methods for Incompressible Viscous Flow
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Kendall E. Atkinson (2007) [[Numerical analysis]]. Scholarpedia, 2(8):3163.
+
+* Andrei D. Polyanin, William E. Schiesser, Alexei I. Zhurov (2008) [[Partial differential equation]]. Scholarpedia, 3(10):4605.
+
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+
+==See also==
+
+[[Numerical analysis]], [[Partial differential equations]]
+
+[[Category:Numerical Analysis]]

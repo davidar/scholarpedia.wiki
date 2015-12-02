@@ -1,0 +1,95 @@
+[[Image:Viterbi_Algorithm_fig1.jpg|thumb|450px|right|fig1|Finite-State Machine and Channel]]
+
+The <strong><nowiki>Viterbi Algorithm</nowiki></strong> produces the maximum likelihood estimates of the successive states of a finite-state machine (FSM) from the sequence of its outputs which have been corrupted by successively independent interference terms.
+
+== General Problem and Solution ==
+[[Image:Viterbi_Algorithm_fig2.jpg|thumb|250px|right|fig2|4-State Markov Graph]]
+<figref>Viterbi_Algorithm_fig1.jpg</figref> illustrates a generic FSM consisting of an <math>L</math>-stage shift register driven by a <math>Q</math>-ary input sequence <math>u\ .</math> Consequently, after each shift the FSM dwells in one of <math>Q^L</math> states. Corresponding to each state the signal generator produces an output <math>x\ ,</math> which is generally a real vector. The corrupting effect, called a ''channel'' in communication applications, transforms <math>x</math> into <math>y\ ,</math> the observables, which by the nature of their formation constitute a random ''Markov sequence''. Note that the terms of <math>x</math> constitute a Markov sequence as well whenever the input sequence <math>u</math> to the FSM is random, thus inducing a probability distribution on the state transitions.
+<figref>Viterbi_Algorithm_fig2.jpg</figref> is the state diagram for an FSM with parameters <math>Q=2</math> (binary) and <math>L=2\ .</math> The states then correspond to their register contents: <math>S_0=00\ ;</math> <math>S_1=01\ ;</math> <math>S_2=10\ ;</math> <math>S_3=11\ .</math> Clearly only a subset of transitions is permissible. From the sequence of observables <math>y\ ,</math> we seek the most likely path of transitions through the states of the diagram. In  <figref>Viterbi_Algorithm_fig2.jpg</figref>, we also designate the FSM outputs on each branch. Thus the branch from <math>S_0</math> to <math>S_1</math> is labeled with its output <math>x_{01}\ .</math> It is also convenient for the description of the algorithm to view the multi-step evolution of the path through the graph by means of a multi-stage replication of the state diagram, which is known as a ''trellis diagram''.  <figref>Viterbi_Algorithm_fig3.jpg</figref> is the trellis diagram corresponding to the example of  <figref>Viterbi_Algorithm_fig2.jpg</figref>. At the top of  <figref>Viterbi_Algorithm_fig3.jpg</figref> are shown the successive branch observables <math>y(1)\ ,</math> <math>y(2)</math>,<math>{\ldots}y(k)</math>,<math>\ldots\ .</math> Henceforth we use the notation <math>y(k)</math> to denote the observable(s) for the <math>k</math>th successive branch. Similarly <math>S(k)</math> will denote any state at the <math>k</math>th successive node level (and we shall dispense with subscripts until necessary).
+
+The goal then is to find the most probable path through the trellis diagram. Provided the successive terms <math>u</math> of the input sequence are independent, the state transition probabilities <math>Pr[S(k-1){\rightarrow}S(k)]</math> are mutually independent for all <math>k</math> as are the conditional output probabilities <math>p[y(k)|S(k-1){\rightarrow}S(k)]\ .</math> For any given path from the origin (<math>k=0</math>) to an arbitrary node <math>n\ ,</math> <math>S(0), S(1),{\ldots}S(n)\ ,</math> the relative path probability (likelihood function) is given by
+
+:<math>
+L = \prod_{k=1}^n Pr[S(k-1){\rightarrow}S(k)] p[y(k)|S(k-1){\rightarrow}S(k)].
+</math>
+
+For computational purposes it is more convenient to consider its logarithm, which is given by the sum,
+
+:<math>
+ln( L)= \sum_{k=1}^n m[y(k); S(k-1),S(k)]
+</math>
+
+where
+
+:<math>
+m[y(k); S(k-1),S(k)] = ln \{Pr[S(k-1){\rightarrow}S(k)]\} + ln \{p[y(k)|S(k-1){\rightarrow}S(k)]\},
+</math>
+
+which is denoted the ''Branch Metric'' between any two states at the <math>(k-1)</math>th and <math>k</math>th node levels. (Note that the unallowable transitions have zero probability and hence their logarithms will be negative infinity taking them out of competition.) We next define the ''State Metric'', <math>M_K (S_i)\ ,</math> of the state <math>S_i (K) </math> to be the maximum over all paths leading from the origin to the <math>i</math>th state at the <math>K</math>th node level. Thus, again inserting subscripts where necessary,
+
+:<math>
+\begin{array}{lcl}
+M_K (S_i) &=& Max \{ \sum_{k=1}^{K-1} m[y(k);S(k-1),S(k)] + m[y(K); S(K-1), S_i(K)] \} \\
+& &\scriptstyle{All~paths~S(0),S(1){\ldots}S(K-1)}
+\end{array}
+</math>
+
+It then follows that to maximize the above sum over <math>K</math> terms, it suffices to maximize the sum over the first <math>K-1</math> terms for each state <math>S_j (K-1)</math> at the <math>(K-1)</math>th node and then maximize the sum of this and the <math>K</math>th term over all states <math>S (K-1)\ .</math> Thus,
+
+:<math>
+\begin{array}{lcl}
+M_K (S_i) &=& Max \{ M_{K-1} (S_j) + m[y(K); S_j (K-1), S_i(K)]\} \\
+& &\scriptstyle{S_j (K-1)}
+\end{array}
+</math>
+ 
+This recursion is known as the ''Viterbi Algorithm''. It is most easily described in connection with the trellis diagram. If we label each branch (allowable transition between states) by its Branch Metric <math>m[]</math> and each state at each node level by its State Metric <math>M[]\ ,</math> the State Metrics at node level <math>K</math> are obtained from the State Metrics at the level <math>K-1</math> by adding to each State Metric at level <math>K-1</math> the Branch Metrics which connect it to states at the <math>K</math>th level, and for each state at level <math>K</math> preserving only the largest sum which arrives to it. If additionally at each level we delete all branches other than the one which produces this maximum, there will remain only one path through the trellis leading from the origin to each state at the <math>K</math>th level, which is the most probable path reaching it from the origin. In typical (though not all) applications, both the initial state (origin) and the final state are fixed to be<math>S_0</math> and thus the algorithm produces the most probable path through the trellis both initiating and ending at<math>S_0\ .</math>
+[[Image:Viterbi_Algorithm_fig3.jpg|thumb|400px|right|fig3|Trellis Diagram for Markov Graph of  <figref>Viterbi_Algorithm_fig2.jpg</figref>]]
+
+==Direct Applications==
+
+Numerous applications of this algorithm have appeared over the past several decades. We begin with three applications for which the basic FSM structure of  <figref>Viterbi_Algorithm_fig1.jpg</figref> is well defined.
+
+===Convolutional Codes===
+The earliest application, for which the algorithm was originally proposed in 1967, was for the maximum likelihood decoding of convolutionally coded digital sequences transmitted over a noisy channel. Currently the algorithm forms an integral part of the majority of wireless telecommunication systems, both involving satellite and terrestrial mobile transmission. For the convolutional encoder, the signal generator of  <figref>Viterbi_Algorithm_fig1.jpg</figref> is a linear matrix of <math>s</math> modulo-2 adders, each of which adds together the contents of some subset of the <math>L</math> shift register stages, thus forming s binary symbols. This addition operation may be performed after each shift of the register, thus producing a rate <math>1/s</math> code, or only once every <math>r<s</math> shifts to produce a rate r/s code. These may be serially transmitted, for example, as binary amplitude modulation (<math>x=+1</math> or <math>-1</math>) of a carrier signal. At the receiver, the demodulator generates an output y, which is either a real number or the result of quantizing the latter to one of a finite set of values. The conditional densities <math>p(y|x)</math> of the channel outputs are assumed to be mutually independent, corresponding to a ''memoryless channel''. The most commonly treated example is the additive white gaussian noise (AWGN) channel for which each <math>y</math> is the sum of the encoded symbol <math>x</math> and a gaussian random noise variable, with all noise variables mutually independent. This channel model is closely approximated by satellite and space communication applications and, with appropriate caution, it can also be applied to terrestrial communication design.
+
+Thus the 4-state (<math>L=2</math>) state diagram of  <figref>Viterbi_Algorithm_fig2.jpg</figref> applies to a convolutional code of rate <math>1/s\ .</math> Since only one input bit changes each time, each state has only two branches both exiting and entering it, each from and to two other states. For the exiting branches, one corresponds to a zero entering the register and the other to a one. It is generally assumed that all input bits are equally likely to be a zero or a one, so the state transition probabilities, <math>P(S_j{\rightarrow}S_i) =1/2</math> for each branch. Hence the first term of the branch metric <math>m( )</math> can be omitted since it is the same for each branch. As for the second term of <math>m( )\ ,</math> the conditional probability density <math>p(y|S_j{\rightarrow}S_i) = p(y|x)\ ,</math> where <math>x</math> is an s-dimensional binary vector generated by the <math>s</math> modulo-2 adders for each new input bit, which corresponds to a state transition, while <math>y</math> is the random vector corresponding to the s noise-corrupted channel outputs corresponding to <math>x\ .</math> For the AWGN, ln <math>p(y|x)</math> is proportional to the inner product of the two vectors <math>x</math> and <math>y\ .</math>
+
+To generalize to any rational rate <math>r/s<1\ ,</math> <math>r</math> input bits enter each time and the register shifts in blocks of <math>r\ .</math> The Markov graph changes only in having each state connected to <math>2^r</math> other states. Note that if <math>r=L</math> any state can be reached from any other state and the Markov graph becomes fully connected. Another generalization is to map each binary vector <math>x\ ,</math> not into a vector of <math>s</math> binary values, +1 or –1, but into a constellation of points in 2 or more dimensions. An often employed case is quadrature amplitude modulation (QAM). For example, for <math>s=4\ ,</math> sixteen points may be mapped into a two-dimensional grid, and the value in each dimension modulates the amplitude of one of the two quadrature components of the sinusoidal carrier. Here <math>x</math> is the 2-dimensional vector representing one of the sixteen modulating values and <math>y</math> is the corresponding demodulated channel output. Multiple generalizations of this approach abound in the literature and in real applications. In most cases this multidimensional approach is used to conserve bandwidth at the cost of a higher channel signal-to-noise requirement.
+
+An interesting footnote on this first application is that the Viterbi Algorithm was proposed not so much to develop an efficient maximum likelihood decoder for a convolutional code, but primarily to establish bounds on its error correcting performance.
+
+===MLSE Demodulators for Intersymbol Interference and Multipath-Fading Channels===
+
+In the previous application, the convolution operation is employed in order to introduce redundancy for the purpose of increasing transmission reliability. But convolution also occurs naturally in physical channels whose bandwidth constraints linearly distort the transmitted digital signal. Treating the channel as a linear filter, it is well known that the output signal is the convolution of the input signal and the filter’s impulse response. A discrete model of the combination of signal waveform, channel effects and receiver filtering is shown in  <figref>Viterbi_Algorithm_fig4.jpg</figref>. This combination produces, after sampling at the symbol rate, the discrete convolution <math>x_k=\sum_{j=0}^m h_j u_{k-j}\ ,</math> where the <math>h_i</math> are real numbers and the random variables <math>u_k</math> are the input bits, generally taken to be binary (+A or –A). The <math>h_j</math> terms are called the “Intersymbol Interference” coefficients, since except for <math>h_0\ ,</math> all the other terms of the sum represent interference by preceding symbols on the given symbol. To the output of the discrete filter <math>x_k</math> must be added noise variables <math>n_k</math> to account for the channel noise. While generally these noise variables are not mutually independent, they can be made so by employing at the receiver a so-called “whitened matched filter” prior to sampling.
+
+A related application with a very similar model is that of multipath-fading channels. Here the taps represent multiple delays in a multipath channel. Their relative spacing may be less than one symbol period, in which case each symbol of the input sequence must be repeated several times. Most important, because of random variations in propagation, the multipath coefficients <math>h</math> are now random variables, so the conditional densities of <math>y</math> depend on the statistics of both the additive noise and the multiplicative random coefficients.
+
+[[Image:Viterbi_Algorithm_fig4.jpg|thumb|450px|right|fig4|Intersymbol Interference/Multipath Fading Model]]
+
+Comparing this application with the previous one of convolutional codes, we note that the principal difference is that modulo-2 addition is replaced by real addition and there is one rather than s outputs for each branch. Otherwise, the same Markov graph applies, with two branches emanating from each state when the input sequence is binary (+A or –A). Generation of the branch metrics, <math>ln~p(y|S_j{\rightarrow}S_i)\ ,</math> for multi-path fading is slightly more complex because besides depending on the noise, the <math>y</math> variables depend on a linear combination of the <math>h</math> random variables, with their signs determined by the register contents involved in the branch transition.
+
+===Partial Reponse Maximum Likelihood Decoders for Recorded Data===
+A filter model for the magnetic recording medium and reading process is very similar to the Intersymbol Interference model. The simplest version, known as the '' Partial Response'' channel results, when sampled at the symbol rate, in an output depending on just the difference between two input symbols, <math>x_k= u_k-u_{k-2}\ ,</math> with additive noise samples also being mutually independent. Note that since inputs <math>u</math> are +1 or –1, the outputs <math>x</math> (prior to adding noise) are ternary, +2, 0, or –2. This then reduces to the model of  <figref>Viterbi_Algorithm_fig4.jpg</figref> with just two non-zero taps, <math>h_0= +1</math> and <math>h_2= -1\ .</math> Often this is described by the polynomial whose coefficients are the tap values; in this case <math>h(D) = 1-D^2)\ ,</math> which can be modeled by a 2-stage shift register which gives rise to a 4-state Markov graph, as in  <figref>Viterbi_Algorithm_fig2.jpg</figref>. But actually, a simpler model can be used based on the fact that all outputs for which <math>k</math> is odd depend only on odd indexed inputs, and similarly for even. Thus a 2-state Markov graph suffices for each of the odd and even subsets. When the recording density is increased, the simple Partial Response channel model is replaced by a longer shift register. A generally accepted model has tap coefficients represented by the polynomial <math>h(D)= (1-D)(1+D)^N\ ,</math> where <math>N\ge1\ .</math> For example, for the case of <math>N=2\ ,</math> known as “Extended Partial Response”, an eight-state Markov graph applies.
+
+==Other Applications: Hidden Markov Models==
+The Markov nature of the preceding three applications is obvious from the system model. Many more applications of the algorithm appear in the literature of numerous fields ranging from signal processing to genetics. In such cases the term ''Hidden Markov Model (HMM)'' is used. Such models are often empirically derived based on experience in the given discipline. The best known and most effective results were obtained for ''Speech Recognition'' and for ''DNA Sequence Alignment''. Since background in each field is a prerequisite for full understanding, we only comment briefly on the common requirements for establishing the Markov models by a procedure known as ''Baum-Welch estimation''. Initially a Markov model is postulated along with estimated state transition probabilities and the probabilities of observables conditioned on state transitions. Then given a sequence of observations, the likelihood of the observation sequence is computed for the postulated model. At the same time new estimates of the state transition probabilities and the observable conditional probabilities are developed and from these a new likelihood function is derived. If this exceeds the previous one, the procedure is repeated for as many times as the likelihood increases. When it ceases to increase, the model is accepted and the most likely state sequence is obtained by using the Viterbi Algorithm.
+
+==References==
+* A. Viterbi. Error Bounds for Convolutional Codes and an Asymptotically Optimum Decoding Algorithm. IEEE Transactions on Information Theory, Vol. IT-13, No. 2, pp. 260-269, April 1967.
+
+* A. Viterbi. Convolutional Codes and Their Performance in Communication Systems, IEEE Transactions on Communication Technology, Vol. COM-19, No. 5, Part II, pp. 751-772, October 1971.
+
+* G.D. Forney Jr. The viterbi algorithm. Proceedings of the IEEE, 1973,  Vol. 61, No. 3, March 1973
+
+* G.D. Forney Jr. Maximum-likelihood sequence estimation of digital sequences in the presence of intersymbol interference. IEEE Transactions on Information Theory, Vol. IT-18, No. 3, pp.363-378, May 1972.
+
+==Recommended reading==
+* A. J. Viterbi and J.K. Omura. Principles of Digital Communication and Coding.  McGraw-Hill, 1979
+
+==External links==
+[http://www.ece.ucsd.edu/~aviterbi/ Andrew Viterbi's website]
+
+==See also==
+[[Category:Telecommunications]]
+[[Category:Eponymous]]

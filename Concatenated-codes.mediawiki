@@ -1,0 +1,184 @@
+[[Image:Concatenated codes figure 1.gif|500px|thumb|fig1|Original concatenated coding system.]]
+<strong><nowiki>Concatenated codes</nowiki></strong> are error-correcting codes that are constructed  
+from two or more simpler codes in order to achieve good performance  
+with reasonable complexity.  Originally introduced by Forney in 1965  
+to address a theoretical issue, they became widely used in space  
+communications in the 1970s.  Turbo codes and other modern capacity- 
+approaching codes may be regarded as elaborations of this approach. 
+
+==Origins==
+
+The field of channel coding is concerned with sending a stream of data  
+at as high a rate as possible over a given communications channel, and  
+then decoding the original data reliably at the receiver, using  
+encoding and decoding algorithms that are feasible to implement in a  
+given technology.  For an overview of the history of channel coding,  
+see [[#CF07|(Costello and Forney, 2007)]].
+
+Shannon's channel coding theorem [[#S48|(Shannon, 1948)]] shows that over many  
+common channels there exist channel coding schemes that are able to  
+transmit data reliably at all rates <math>R</math> less than a certain threshold  
+<math>C\ ,</math> called the channel capacity of the given channel.  In fact, the  
+probability of decoding error can be made to decrease exponentially as  
+the block length <math>N</math> of the coding scheme goes to infinity.  However,  
+the complexity of a naive optimum decoding scheme that simply computes  
+the likelihood of every possible transmitted codeword increases  
+exponentially with <math>N\ ,</math> so such an optimum decoder rapidly becomes  
+infeasible.
+
+In his doctoral thesis, Forney [[#F66|(Forney, 1966)]] showed that concatenated  
+codes could be used to achieve exponentially decreasing error  
+probabilities at all data rates less than capacity, with decoding  
+complexity that increases only polynomially with the code block length  
+<math>N\ .</math>
+
+The basic concatenated coding scheme considered by Forney is shown in  <figref>Concatenated_codes_figure_1.gif</figref>. The inner code is a short block code like that envisioned by Shannon, with rate <math>r</math> close  
+to <math>C\ ,</math> block length <math>n\ ,</math> and therefore <math>2^{nr}</math> codewords.  The inner decoder decodes optimally, so its complexity increases exponentially  
+with <math>n\ ;</math> for large enough <math>n</math> it achieves a moderately low decoding  
+error probability.
+
+The outer code is an algebraic Reed-Solomon (RS) code [[#RS60|(Reed and Solomon, 1960)]] of  
+length <math>2^{nr}</math> over the finite field with <math>2^{nr}</math> elements, each  
+element corresponding to an inner codeword. (The overall block length  
+of the concatenated code is therefore <math>N = n2^{nr}\ ,</math> which is  
+exponential in <math>n\ ,</math> so the complexity of the inner decoder is only  
+linear in <math>N\ .</math>)  The outer decoder uses an algebraic error-correction  
+algorithm whose complexity is only polynomial in the RS code length  
+<math>2^{nr}\ ;</math>  it can drive the ultimate probability of decoding  
+error as low as desired.
+
+While concatenated codes showed that the performance-complexity  
+tradeoff problem of channel coding could be solved in principle, they  
+were hardly practical in the technology of the 1960s.  The author  
+recalls much eye-rolling when he presented concatenated codes to a  
+Bell Labs research group in 1965, and discussed code lengths up into  
+the thousands.
+
+==Space applications==
+
+
+However, by the 1970s, technology had advanced sufficiently that  
+concatenated codes became standardized by NASA for space applications.
+
+The NASA standard concatenated coding system is shown in  <figref>Concatenated_codes_figure_2.gif</figref>.
+
+[[Image:Concatenated codes figure 2.gif|600px|thumb|fig2|NASA standard concatenated coding system.]]
+
+In comparison to  <figref>Concatenated_codes_figure_1.gif</figref>, the NASA system had two significant  
+improvements.  Rather than a block code, the NASA standard used a  
+short-constraint-length (64-state) convolutional code as an inner  
+code, decoded by the optimal Viterbi algorithm (see the article on  
+``[[Viterbi algorithm]]" in Scholarpedia),  
+because by this time it had been realized that convolutional codes are  
+superior to block codes from the point of view of performance ''vs.   &nbsp;''complexity.  Secondly, the NASA standard incorporated an  
+interleaver to spread out bursts of errors,  because the errors out of  
+a Viterbi decoder are somewhat bursty, and also because real space  
+channels can suffer other kinds of burst errors.  The outer code was  
+chosen to be a powerful 16-error-correcting Reed-Solomon code of  
+length 255 over the finite field with 256 elements.
+
+The NASA standard concatenated code achieved an impressive coding gain  
+of more than 7 dB on an additive white Gaussian noise channel  at  
+decoding error probabilities of the order of <math>10^{-5}\ ,</math> and became a  
+workhorse for space applications during the 1970s and 1980s.
+
+When the primary antenna failed to deploy on the Galileo mission to  
+Jupiter in 1992, heroic engineering efforts were undertaken to design  
+the most powerful concatenated code conceived up to that time, and to  
+program it into the spacecraft computers.  The inner code was a  
+<math>2^{14}</math>-state convolutional code, decoded by the Viterbi algorithm.  The outer code actually consisted  
+of multiple Reed-Solomon codes of varying strengths.  Iterative  
+decoding was used as follows:  if one of the outer decoders succeeded  
+in decoding on the basis of partial decoding by the inner decoder,  
+then the outer decoder's decisions were fed back to the inner decoder  
+to help it make further progress, and so forth.  This elaborate system  
+achieved a coding gain of more than 10 dB at decoding error  
+probabilities of the order of <math>10^{-7}\ .</math>
+
+==Capacity-approaching codes==
+
+The field of channel coding was revolutionized by the invention of  
+turbo codes by Berrou ''et al.&nbsp;''in 1993 [[#BGT93|(Berrou et al. 1993)]]
+.  Turbo  
+codes use multiple carefully chosen codes, a pseudo-random interleaver, and iterative decoding to  
+approach the Shannon limit within 1 dB (see the article on  
+``[[Turbo codes]]" in Scholarpedia).  
+
+The original turbo codes of Berrou ''et al.&nbsp;''are regarded as  
+``parallel concatenated codes,"  whereas the systems described above  
+are now called ``serial concatenated codes."   With iterative decoding,  
+concatenation of even very simple codes can yield superb performance.   
+For example,  <figref>Concatenated_codes_figure_3.gif</figref> illustrates a ``repeat-accumulate" (RA) code of  
+Divsalar, Jin, and McEliece [[#DJM98|(Divsalar et al. 1998)]], which serially concatenates  
+a trivial repetition code of length 3 (''i.e., '' the code with the two  
+codewords 000 and 111) with an ultra-simple 2-state, rate-1  
+convolutional ``accumulate" code via an interleaver.  Compared to the  
+elaborate Galileo system described above, this simple RA system is  much easier to decode, and, quite amazingly, performs better!
+
+[[Image:Concatenated codes figure 3.gif|600px|thumb|fig3|Simple repeat-accumulate code with iterative decoding.]]
+
+All capacity-approaching codes are now regarded as ``codes on graphs,"  
+in which a (possibly large) number of simple codes are interconnected  
+according to some graph topology.  Any such code may be regarded as a  
+(possibly elaborate) concatenated code.
+
+==References==
+
+*{{Bibitem article 2|Channel coding: The road to channel capacity.| Proceedings of the IEEE |95|2007|1150-1177|Costello, Jr|D J|Forney, Jr|G D|label=CF07}}
+
+*{{Bibitem article 1|A mathematical theory of communication.| Bell Syst. Tech. J. |27|1948|379–423 and 623–656|Shannon|C E|label=S48}}
+
+*{{Bibitem book 1|Concatenated Codes.|MIT Press|Cambridge, MA|1966|Forney, Jr|G D|label=F66}}
+
+*{{Bibitem article 2|Polynomial codes over certain finite fields.|J. SIAM|8|1960|300-304|Reed|I S|Solomon|G|label=RS60}}
+
+*{{Bibitem article 3|Near Shannon limit error-correcting coding and decoding: Turbo codes.|Proc. 1993 Int. Conf. Commun., Geneva, Switzerland| |1993|1064-1070|Berrou|C|Glavieux|A|Thitimajshima|P|label=BGT93}}
+
+*{{Bibitem article 3|Coding theorems for `turbo-like' codes.|Proc. 1998 Allerton Conf., Allerton, IL| |1998|201–210|Divsalar|D|Jin|H|McEliece|R J|label=DJM98}}
+
+<!-- 
+\bibitem{CF07}
+D. J. Costello, Jr. and G. D. Forney, Jr.,
+``Channel coding: The road to channel capacity,"
+''Proc.&nbsp;IEEE'', vol.&nbsp;95, pp.&nbsp;1150–1177, Jun.&nbsp;2007. 
+
+\bibitem{S48}
+C. E. Shannon,
+``A mathematical theory of communication,"
+''Bell Syst.&nbsp;Tech.&nbsp;J.'',  vol.&nbsp;27,
+pp.&nbsp;379–423 and 623–656, 1948.
+
+\bibitem{F66}
+G. D. Forney, Jr.,
+''Concatenated Codes''.
+Cambridge, MA: MIT Press, 1966.
+
+\bibitem{RS60}
+I. S. Reed and G. Solomon,
+``Polynomial codes over certain finite fields,"
+''J. SIAM'', vol.&nbsp;8, pp.&nbsp;300–304, Jun.&nbsp;1960.
+
+\bibitem{BGT93}
+C. Berrou, A. Glavieux, and P. Thitimajshima,
+``Near Shannon limit error-correcting coding and decoding:
+Turbo codes,"
+in ''Proc.&nbsp;1993 Int.&nbsp;Conf.&nbsp;Commun.'', Geneva, Switzerland,
+May 1993, pp.&nbsp;1064–1070.
+
+\bibitem{DJM98}
+D. Divsalar, H. Jin, and R. J. McEliece,
+``Coding theorems for `turbo-like' codes,"
+in  ''Proc.&nbsp;1998 Allerton Conf.'', Allerton, IL,
+Sep.&nbsp;1998, pp.&nbsp;201–210.
+-->
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Andrew J. Viterbi (2009) [[Viterbi algorithm]]. Scholarpedia, 4(1):6246.
+
+==See also==
+[[Turbo codes]], [[Viterbi algorithm]]  
+  
+__AUTOLINKER{bursting}
+[[Category:Telecommunications]]

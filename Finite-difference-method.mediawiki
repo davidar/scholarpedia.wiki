@@ -1,0 +1,427 @@
+[[Image:fd_figure_1.png|thumb|400px|right|F1|Illustration of the approximation <math>f^\prime (x)\approx \dfrac{\text{rise}}{\text{run}}=\frac{f(x+h)-f(x)}h\ ,</math> increasingly accurate as <math>h\rightarrow 0\ .</math>]]
+
+<strong><nowiki>Finite Differences</nowiki></strong> (FD) approximate derivatives by combining nearby function values using a set of ''weights''. Several different algorithms are available for calculating such weights. Important applications (beyond merely approximating derivatives of given functions) include ''linear multistep methods'' (LMM) for solving ''ordinary differential equations'' (ODEs) and ''finite difference methods'' for solving ''partial differential equations'' (PDEs).
+
+== Introduction ==
+
+The first derivative is mathematically defined as
+:<math>\label{eq1}
+f^{\prime }(x)=\lim\limits_{h\rightarrow 0}\dfrac{f(x+h)-f(x)}h</math>
+
+cf.  <figref>Fd_figure_1.png</figref>. Taylor expansion of <math>f(x+h)</math> shows that
+:<math>\label{eq2}
+\dfrac{f(x+h)-f(x)}h=f^\prime (x)+\dfrac{hf^{\prime \prime}(x)}{2!}+\dfrac{h^2f^{\prime \prime \prime}(x)}{3!}+\ldots \,\,\,=f^\prime (x)+O(h^1)</math>
+
+i.e. the approximation 
+:<math>\label{eq3}
+f^\prime (x)\approx \dfrac{f(x+h)-f(x)}h</math>
+
+is accurate to ''first order''. The FD ''weights'' at the ''nodes'' <math>x</math> and <math>x+h</math> are in this case <nowiki>[-1  1]</nowiki><math>/h\ .</math> The FD ''stencil'' can graphically be illustrated as
+{| 
+| <math>\bigcirc</math> || 
+|| <math>\leftarrow</math>
+|| entry for <math>f^\prime </math> value <math>\label{eq4}
+\{1\}</math>
+
+|-
+| <math>\blacksquare</math> || <math>\blacksquare</math>
+|| <math>\leftarrow</math>
+|| entries for <math>f </math> value <math>\left\{-\frac{1}{h}, \frac{1}{h}\right\}</math>
+|-
+| <math>\uparrow</math>  || <math>\uparrow</math> || ||
+|-
+| <math>x</math> || <math>x + h</math>
+|| <math>\leftarrow</math>
+|| spatial locations
+|}
+The open circle indicates a typically unknown derivative value, and the filled squares typically known function values. 
+
+== FD formulas in 1-D ==
+=== Algorithms for computing FD weights ===
+==== Direct solution of a linear system ====
+
+The most natural way to obtain FD weights is to require that the resulting formula becomes exact for as high degree polynomials as possible. For example, the weights <math>w_1, w_2, \ldots, w_n</math> to use at locations <math> x_1, x_2, \ldots, x_n </math> for approximating <math>\frac{d}{dx}</math> at <math>x = x_c</math> can be found by solving
+:<math>\label{eq5}
+\begin{bmatrix}
+1 & 1 & \cdots & 1 \\
+x_1 & x_2 & \cdots & x_n \\
+\vdots & \vdots & \ddots & \vdots \\
+x_1^{n-1} & x_2^{n-1} & \cdots & x_n^{n-1}
+\end{bmatrix}
+\begin{bmatrix}
+w_1 \\ w_2 \\ \vdots \\ w_n
+\end{bmatrix}
+=
+\begin{bmatrix}
+\frac{d}{dx} 1 \vert_{x = x_c}
+\\
+\frac{d}{dx} x \vert_{x = x_c}
+\\
+\vdots
+\\
+\frac{d}{dx} x^{n-1} \vert_{x = x_c}
+\end{bmatrix}
+</math>
+
+The successive lines of this system enforce that the weight set leads to the correct result for the functions <math>1, x, x^2, \ldots, x^{n-1}</math> and thus, by linearity, for all polynomials up through degree <math>n-1\ .</math> This direct approach is very flexible, but not computationally fast (<math>O(n^3)</math> operations).
+
+==== Numerically fast and stable algorithms ====
+
+The following Matlab code (Fornberg 1998) calculates FD weights on arbitrarily spaced 1-D node sets
+
+<pre>
+function c = weights(z,x,m)
+% Calculates FD weights. The parameters are:
+%  z   location where approximations are to be accurate,
+%  x   vector with x-coordinates for grid points,
+%  m   highest derivative that we want to find weights for
+%  c   array size m+1,lentgh(x) containing (as output) in 
+%      successive rows the weights for derivatives 0,1,...,m.
+
+n=length(x); c=zeros(m+1,n); c1=1; c4=x(1)-z; c(1,1)=1;
+for i=2:n
+   mn=min(i,m+1); c2=1; c5=c4; c4=x(i)-z;
+   for j=1:i-1
+      c3=x(i)-x(j);  c2=c2*c3;
+      if j==i-1 
+         c(2:mn,i)=c1*((1:mn-1)'.*c(1:mn-1,i-1)-c5*c(2:mn,i-1))/c2;
+         c(1,i)=-c1*c5*c(1,i-1)/c2;
+      end
+      c(2:mn,j)=(c4*c(2:mn,j)-(1:mn-1)'.*c(1:mn-1,j))/c3;
+      c(1,j)=c4*c(1,j)/c3;
+   end
+   c1=c2;
+end
+</pre>
+
+For example, the statement '''weights(0,-2:2,6)''' returns the output
+<pre>
+         0         0    1.0000         0         0
+    0.0833   -0.6667         0    0.6667   -0.0833
+   -0.0833    1.3333   -2.5000    1.3333   -0.0833
+   -0.5000    1.0000         0   -1.0000    0.5000
+    1.0000   -4.0000    6.0000   -4.0000    1.0000
+         0         0         0         0         0
+         0         0         0         0         0
+</pre>
+
+This shows the optimal weights to be applied to function values at <math> x = -2,-1, 0, 1, 2\ ,</math> for approximating the 0th up through the 6th  derivative at <math>x = 0\ .</math> The last two lines are all zero, since there exist no formulas for the 5th and the 6th derivative that extend over only  5 node points.
+
+==== Differentiation matrices ====
+On non-uniform grids of finite width, the derivative approximation at each node point requires a separate set of weights. If every stencil extends over all the node points, algorithms to calculate them can save operations by utilizing the fact that all the stencils are based on the same node set (Weideman and Reddy 2000).
+
+==== Exact weights by means of symbolic algebra calculation ====
+In the case of equispaced nodes (with separation <math>h</math>), a very short and general symbolic algebra algorithm was first given in (Fornberg 1998), where a brief derivation can be found.
+We can ask what the optimal weights are in a FD formula that relates values of <math>f^{(m)}(x)</math> at some locations with values of <math>f(x)</math> at other locations, as illustrated below in  <figref>Fd_stencil_eq6.png</figref>.
+[[Image:fd_stencil_eq6.png|thumb|600px|center|F2|Stencil]]
+<!--{| border="0"
+|- align=center
+| colspan="3" | <math>\vert\!\!\!\leftarrow\!\! s \!\!\rightarrow\!\!\!\vert\!\!\!\leftarrow</math>
+| colspan="3" | <math>d</math> <math>\rightarrow\!\!\!\vert</math>
+||
+|align=left| <math>s</math> (real), <math>d</math> (integer <math>\geq 0</math>); in illustration taking the values 3/2 and 3 resp.
+|- align=center
+|| 
+| colspan="5" |
+{|
+|-align=center
+|| <math>\bigcirc</math> || <math>\bigcirc</math>
+|| <math>\bigcirc</math> || <math>\bigcirc</math>
+|}
+||
+|align=left| entries for <math>\label{eq6}
+f^{(m)}</math>
+
+|-align=center
+| <math>\blacksquare</math> || <math>\blacksquare</math>
+| <math>\blacksquare</math> || <math>\blacksquare</math>
+| <math>\blacksquare</math> || <math>\blacksquare</math>
+| <math>\blacksquare</math>
+|align=left| entries for <math>f</math>
+|-align=center
+|| <math>\vert\!\!\!\leftarrow</math>
+| colspan="5" | <math>n</math>
+|| <math>\rightarrow\!\!\!\vert</math>
+|align=left| <math>n</math> (integer <math> > 0</math>), in illustration taking the value 6.
+|}
+-->
+
+Here, the three numbers <math>s\ ,</math> <math>d\ ,</math> and <math>n</math> completely describe the stencil shape. The optimal FD weights can be calculated in just two lines of symbolic algebra code. In Mathematica 7, these two lines are:
+
+<pre>
+t = PadeApproximant[x^s*(Log[x]/h)^m,{x,1,{n,d}}];
+CoefficientList[{Denominator[t],Numerator[t]},x]
+</pre>
+
+The two examples below illustrate typical applications of this algorithm:
+
+'''Example 1'''. The choice <math>s=0, d=2, n=2, m=2</math> describes a stencil of the shape
+:{| 
+| <math>\bigcirc</math>
+|| <math>\bigcirc</math>
+|| <math>\bigcirc</math>
+|-
+| <math>\blacksquare</math>
+|| <math>\blacksquare</math>
+|| <math>\blacksquare</math>
+|}
+:for approximating the second derivative (since <math>m = 2</math>). The algorithm produces the output
+::<math>\left\{\left\{ \frac{h^2}{12}, \frac{5h^2}{6}, \frac{h^2}{12}\right\},\left\{ 1, -2, 1 \right\}\right\}\ :</math>
+corresponding to the implicit 4th order accurate formula for the second derivative:
+::<math> \frac{1}{12} f^{\prime \prime}(x-h) +\frac{5}{6} f^{\prime \prime}(x) + \frac{1}{12} f^{\prime \prime}(x+h) \approx \frac{1}{h^2}\left\{ f(x-h) - 2f(x) + f(x+h) \right\} </math>
+
+'''Example 2'''. The choice <math>s=-2, d=2, n=1, m=1</math> describes a stencil of the shape
+:{| 
+| <math>\bigcirc</math>
+|| <math>\bigcirc</math>
+|| <math>\bigcirc</math>
+||
+|-
+|
+||
+|| <math>\blacksquare</math>
+|| <math>\blacksquare</math>
+|}
+:for approximating the first derivative. The output
+::<math>\left\{\left\{ \frac{5h}{12}, -\frac{4h}{3}, \frac{23h}{12}\right\},\left\{ -1, 1 \right\}\right\}\ :</math>
+is readily rearranged as
+::<math> f(x+h) = f(x) + \frac{h}{12}\left(23 f^\prime (x) - 16 f^\prime (x-h) + 5 f^\prime (x-2h)\right)\ :</math>
+which we later on this article (and in somewhat different notation) will encounter as the third order Adams-Bashforth method for solving ODEs.
+
+==== Errors when applying FD formulas to given functions ====
+
+The application of FD formulas gives rise to two different types of errors:
+
+<u>Truncation errors</u>:   The approximation \eqref{eq3} is first order accurate; its error is <math>O(h^1)\ .</math>  In most applications, higher orders (especially above second order) are preferable. One way to introduce ''pseudospectral'' (PS) methods is to consider the limit of increasing orders.
+
+<u>Rounding errors</u>:   The entries in the numerator of \eqref{eq3} can in standard arithmetic be evaluated to an accuracy of <math>10^{-16}\ ,</math> i.e. after the division with <math>h\ ,</math> the rounding error becomes <math>O(10^{-16}/h)\ .</math>
+
+<u>Total error</u>:  The best accuracy is usually obtained when these different error types match. In the present example, <math>O(h)</math> matches <math>O(10^{-16}/h)</math> when <math>h \approx 10^{-8}\ ,</math> producing a total error around <math>10^{-8}\ .</math>  Higher order FD methods fare better in this type of analysis, but higher derivatives make the situation much worse since, for the <math>p</math>th derivative, the rounding error typically becomes <math>O(10^{-16}/h^p)\ .</math> FD formulas are for this reason only rarely used for derivatives beyond the third or fourth.
+
+<u>FD formulas for analytic functions</u>:   If a function is known to be analytic, and it can be computed also for complex arguments, Cauchy's integral formula leads to FD approximations that do not use values near the point along the real axis but instead on a circle in the complex plane around the point of approximation. In this case, high accuracy does not require h to be very small, and also high order derivatives (say, 50th, or 100th) become numerically available to full machine precision. 
+
+== FD formulas in higher-D ==
+
+=== On Cartesian lattices ===
+
+On a <math>(x,y)</math>-grid, any mixed derivative, such as <math>\frac{\partial^3}{\partial x \partial y^2}\ ,</math> is most easily approximated by a stencil that amounts to approximating in the two directions in sequence, for example first <math>\frac{\partial}{\partial x}</math> and then, on that result, approximate <math>\frac{\partial^2}{\partial y^2}\ .</math>    Just like in the case of analytic differentiation, the result will not depend on the order in which the partial derivatives were carried out.  
+
+=== In meshfree settings ===
+
+With scattered nodes, one might try to generalize \eqref{eq5} to require the exact result for multivariate polynomials of increasing degrees. This approach fails because many perfectly reasonable node configurations will result in singular linear systems.  A much more robust approach is to replace polynomials with ''radial basis functions'' (RBFs), for example of Gaussian type. In 1-D and in a certain limit (flat basis functions), this approach reproduces all previous 1-D results, but it generalizes reliably to scattered nodes in any number of dimensions. Applications of this emerging RBF-FD methodology not only include FD methods on irregularly shaped domains, but also on simpler ones such as the surface of a sphere. Without the need for a surface-bound coordinate system, complications such as ''pole singularities'' will not arise.
+
+With the approach just outlined (often denoted RBF-FD in the literature), the stencil for approximating a derivative at a node will include a certain number of nearby nodes. The ''kd-tree'' algorithm can very quickly identify sets of neighbors for each node from arbitrarily ordered (or entirely unordered) node lists. In particular, there is no need with RBF-FD implementations to create any ''unstructured grid'' that connects adjacent nodes to each other, nor to decompose the space into a collection of small separate elements. As a result, RBF-FD codes can be very simple also in highly irregular 3-D geometries.
+
+== Applications of FD formulas ==
+
+The following are three important applications of FD approximations
+
+# ODE solution by ''linear multistep methods'' (LMM)
+# PDE solutions; lattice-based	
+# PDE solutions; in meshfree settings.
+
+The last area is under rapid development, and will be described at a later time. The other two are summarized below.
+
+Other Scholarpedia articles provide surveys of a wide range of ODE (ordinary differential equation) solution techniques, both for initial value and for boundary value problems. In our present context, we limit our short ODE comments to LMM, since any one of these methods - of any order of accuracy - in principle only amounts to a quite immediate application of a single FD formula.
+
+=== LMM for solving ODEs ===
+
+All the main types of numerical methods for ODE initial value problems generalize immediately from a single scalar first order ODE to systems of any number of coupled such equation. Furthermore, ODEs of higher order can always be rewritten as such first order systems. Hence, we focus here only on solving
+
+:<math>\label{eq7}
+y^\prime = F(t, y(t)),</math>
+
+with ''initial condition'' (IC) <math>y(t_0) = y_0\ .</math>
+
+Since ODE initial value problems often describe how some function evolves with time, we have changed notation somewhat, letting the independent variable be <math>t</math> instead of <math>x\ ,</math> and our unknown function be denoted by <math>y(t)\ .</math> 
+
+The simplest numerical ODE scheme is Forward Euler (FE). With <math>k</math> denoting the time step, \eqref{eq3} leads to the approximate scheme:
+
+:<math>\label{eq8}
+y(t+k) = y(t) + k y^\prime(t),</math>
+
+
+When applied to the task of time stepping, <math>y^\prime(t)</math> is then replaced by <math>F(t,y(t))\ ,</math>  and \eqref{eq8} therefore gives a numerical approximation <math>y(t+k)</math> in terms of <math>y(t)</math> and <math>F(t,y(t))\ .</math> The ''local error'' (committed each time step) is <math>O(k^2)</math> and the ''global error'' (accumulated when advancing the ODE over a fixed time, with  <math>k \rightarrow 0\ ,</math>  i.e. when using <math>O(1/k)</math> time steps) becomes <math>O(k^1)</math> — thus FE is described as a ''first order'' method.
+
+The three main numerical ODE solution methods (LMM, Runge-Kutta methods, and Taylor methods) all have FE as their simplest case, but then extend in different directions in order to achieve higher orders of accuracy and/or better stability properties. Of the three approaches, only LMM amount to an immediate application of FD approximations.
+
+A LMM is essentially nothing but calling the independent variable t instead of x, and then replacing the FD approximations shown in \eqref{eq4} by the more general case in ( <figref>Fd_stencil_eq6.png</figref>). The main classes of LMM methods (Adams–Bashforth, Adams–Moulton, and Backward Differentiation) arise all as special cases of ( <figref>Fd_stencil_eq6.png</figref>), with <math>m = 1</math> and for different choices for <math>s\ ,</math> <math>d\ ,</math> and <math>n\ .</math>  This algorithm provides the weights for all these cases. With <math>m = 1</math> and accuracy of order <math>p \geq 1\ :</math>  
+
+{| border="0"
+|- align=left
+|| Adams–Bashforth
+|| <math>s = 1 - p,</math>
+|| <math>d = p - 1,</math>
+|| <math>n = 1.</math>
+|- align=left
+|| Adams–Moulton
+|| <math>s = 2 - p,</math>
+|| <math>d = p - 1,</math>
+|| <math>n = 1.</math>
+|- align=left
+|| Backward Differentiation
+|| <math>s = p,</math>
+|| <math>d = 0,</math>
+|| <math>n = p.</math>
+|}
+
+We have already illustrated the FD stencil shape associated with the AB3 scheme (and written down its coefficients explicitly). Thinking again of the <math>t</math>-axis as going to the right, the stencil shapes for the fourth order accurate  AB4, AM4 and BD4 schemes become as follows: 
+{| cellpadding="2"
+|- align="center"
+| style="border: 1px solid darkgray;" |
+AB4
+{| 
+| <math>\bigcirc</math>
+|| <math>\bigcirc</math>
+|| <math>\bigcirc</math>
+|| <math>\bigcirc</math>
+||
+|-
+|
+||
+||
+|| <math>\blacksquare</math>
+|| <math>\blacksquare</math>
+|}
+| style="border: 1px solid darkgray;" |
+AM4
+{| 
+| <math>\bigcirc</math>
+|| <math>\bigcirc</math>
+|| <math>\bigcirc</math>
+|| <math>\bigcirc</math>
+||
+|-
+|
+||
+|| <math>\blacksquare</math>
+|| <math>\blacksquare</math>
+|}
+| style="border: 1px solid darkgray;" |
+BD4
+{| 
+|
+||
+||
+||
+|| <math>\bigcirc</math>
+|-
+| <math>\blacksquare</math>
+|| <math>\blacksquare</math>
+|| <math>\blacksquare</math>
+|| <math>\blacksquare</math>
+|| <math>\blacksquare</math>
+|}
+|}
+=== PDE solutions; lattice-based ===
+
+The idea of using FD for approximating PDEs was first proposed by L.F. Richardson (Richardson 1911). In a revolutionary paper, he notes that  "Step-by-step arithmetical methods of solving ordinary differential equations have long been employed..." and he then proceeds with generalizing this concept to 2-D.  After a flawless equilibrium calculation of the stresses in a cross-section of the first Aswan Dam over the Nile, he looks to the future: "The extension to three variables is, however, perfectly obvious. One has only to let the third variable be represented by the number of the page of a book of tracing paper." Although our computational hardware is now far more powerful than pencil and paper, the basic concept of FD approximations for PDEs remains the same. 
+
+==== Time dependent PDEs ====
+
+If a PDE is time dependent, 
+:<math> \frac{\partial u}{\partial t} = F(u, u_x, u_y, \ldots, \{\mbox{maybe higher derivatives}\})</math>
+
+the most straightforward FD approach is to place a Cartesian grid over the spatial domain. Given an approximation for <math>u</math> at time <math>t\ ,</math>  <math>F</math> is approximated at all interior nodes (with boundary information incorporated as needed), and an ODE solver is invoked to advance in time the resulting coupled ODE system (featuring a separate ODE for each node point). This general approach is known as the ''Method of Lines'' (MOL). Its main advantages include:
+
+* Easy to reach high accuracy (and thereby high computational efficiency) in both space and time,
+* Easy to interchange ODE solvers (such as explicit, implicit, different orders, etc.)
+* Very reduced need for user input with regard to time step selection, error control, etc.
+
+Below are two illustrations of this type of approximations for the 1-D heat equation
+ 
+: PDE: <math>\frac{\partial u}{\partial t} = \frac{\partial^2 u}{\partial x^2}\ ,</math> 
+: Initial condition (IC): <math>u(x,t) =u_0(x)\ ,</math> Boundary condition (BC): <math>u(0,t) = f(t), y(1,t) = g(t)\ .</math>
+
+
+'''Example 3''': Simplest FD scheme:
+
+:FD approximation: <math>\label{eq9}
+\frac{u(x,t+k) - u(x,t)}{k} = \frac{u(x-h,t) - 2 u(x,t) + u(x+h,t)}{h^2}\ :</math>
+
+Stencil in <math>(x,t)</math>-plane:
+:{| border="0"
+|- align=center
+|| || || <math>\Box</math> || || 
+|- align=center
+|| || || <math>\vert</math> || || 
+|- align=center
+|| <math>\blacksquare</math> || — || <math>\blacksquare</math> || — || <math>\blacksquare</math>
+|}
+: This amounts to a MOL approximation using <math>\frac{\partial^2 u}{\partial x^2} \approx \frac{u(x-h,t) - 2u(x,t) + u(x+h,t)}{h^2}</math> and then time stepping with FE. The accuracy becomes <math>O(k) + O(h^2)\ .</math>
+
+Stability analysis (von Neumann analysis; strictly applicable only on periodic or infinite domains):
+At time level <math>t\ ,</math> let the solution be a combination of modes <math>u(x,t) = \sigma^{t/k}e^{i\omega x}\ ,</math>  where <math>\sigma</math> is the factor by which this mode grows in amplitude for each time step. Substitution into the difference scheme gives, after some simplifications, <math>\sigma=1-4\frac{k}{h^2}\sin^2\left(\frac{\omega h}{2}\right)\ .</math> For the solution to stay bounded for all <math>\omega</math> as <math>k, h \rightarrow 0\ ,</math> we need <math>\vert\sigma\vert \leq 1\ ,</math> i.e. the stability condition for \eqref{eq9} thus becomes <math>\frac{k}{h^2} \leq \frac{1}{2}\ .</math>
+
+Stability analysis via ''energy methods'' may also allow boundary conditions and influence of variable coefficients to be incorporated. Still another very powerful (and particularly easy to apply) approach for stability analysis in MOL contexts is to compare the ''numerical spectrum'' of a spatial discretization against the ''stability domain'' of an ODE solver (a certain fixed region in the complex plane, specific for each ODE solver). 
+
+'''Example 4''': Crank-Nicolson approximation:
+
+:FD approximation: <math>\frac{u(x,t+k)-u(x,t)}{k} = \frac{1}{2} \left[ \frac{u(x-h,t+k)-2u(x,t+k)+u(x+h,t+k)}{h^2} + \frac{u(x-h,t)-2u(x,t)+u(x+h,t)}{h^2}\right]\ :</math>
+Stencil in <math>(x,t)</math>-plane:
+:{| border="0"
+|- align=center
+|| <math>\Box</math> || — || <math>\Box</math> || — || <math>\Box</math>
+|- align=center
+|| || || <math>\vert</math> || || 
+|- align=center valign=center
+|| <math>\blacksquare</math> || — || <math>\blacksquare</math> || — || <math>\blacksquare</math>
+|}
+
+:Again, this can be viewed (and implemented) as a MOL approximation using <math>\frac{\partial^2 u}{\partial x^2} \approx \frac{u(x-h,t)-2u(x,t)+u(x+h,t)}{h^2}</math>   and time stepping with the second order Adams-Moulton scheme. The accuracy becomes <math>O(k^2)+O(h^2)\ ,</math>  and the scheme is unconditionally stable. With all <math>u</math>-values unknown on the new time level, the scheme requires for each time step the solution of a tridiagonal linear system.
+
+For a PDE with so much dissipation as the heat equation, small numerical errors often get smoothed out quickly, and it may be less critical to use schemes of very high orders of accuracy. This situation is quite different for purely convective PDEs, for which <math>\frac{\partial u}{\partial t} + \frac{\partial u}{\partial x} = 0</math> is the simplest model equation. Any small errors that are committed (and which are not damped out with dissipation) will persist for all times, and ''dispersive'' errors (numerical approximations that cause high Fourier modes to travel with incorrect velocities) often become a serious issue. A common manifestation is that pulses that should travel unchanged instead leave behind trailing wave trains. The use of very high orders of accuracy can be a good remedy in the case of linear PDEs (even for solutions that  are not very smooth, since high orders helps to keep also sharp solution features intact over long times, as discussed in Fornberg (1996), Section 4.2). However, in the presence of strong nonlinearities (such as shocks), entirely different dynamics arise, usually requiring completely different methods, such as essentially non-oscillatory (ENO), weighted ENO (WENO), or flux limiter schemes. These are usually based on finite difference or finite volume type approximations; for details, see specialized articles.
+
+==== Time independent PDEs ====
+
+We will here consider only the 2-D Poisson equation
+
+:PDE: <math>\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = f(x,y)\ ,</math>
+:BC: <math>u(x,y)</math> specified along a closed boundary in the <math>(x,y)</math>-plane. 
+
+'''Example 5''':	Centered second order finite differences in <math>x</math> and <math>y\ ;</math> use same step <math>h</math> in both directions.
+
+:The FD scheme with the smallest possible stencil becomes:
+:FD approximation: <math>\frac{u(x-h,y)-2u(x,y)+u(x+h,y)}{h^2}+\frac{u(x,y-h)-2u(x,y)+u(x,y+h)}{h^2} = f(x,y)\ :</math>
+Stencil in <math>(x,y)</math>-plane:
+:{| border="0"
+|- align=center
+|| || || <math>\Box</math> || ||
+|- align=center
+|| || || <math>\vert</math> || || 
+|- align=center
+|| <math>\Box</math> || — || <math>\Box</math> || — || <math>\Box</math>
+|- align=center
+|| || || <math>\vert</math> || || 
+|- align=center
+|| || || <math>\Box</math> || ||
+|}
+
+:Once the boundary condition is incorporated, the numerical solution will amount to solving a usually large coupled sparse linear systems of equations.  Although direct (non-iterative) sparse linear solvers can be very efficient (for ex. as implemented in Matlab and available through the "\" operator when the system matrix is declared "sparse"), iterative solvers are often preferred.  A wide range of such choices is available, such as Jacobi, Gauss-Seidel, successive overrelaxation (SOR), alternate direction implicit (ADI), multigrid (MG), etc. For more detailed information on these, see specialized Scholarpedia entries.
+
+Both speed and reliability of elliptic solvers generally benefit if the FD approximation is diagonally dominant (which is the case above; the magnitude of coefficient for <math>u(x,y)</math> is greater or equal to the sum of the magnitudes of the remaining coefficients). This poses somewhat of a problem for immediately applying higher order FD approximations to the second derivatives in the Poisson equation. Various enhancements are available to get around this, such as  Collatz' Mehrstellenverfahren, Richardson extrapolation, and deferred correction.  
+
+== References ==
+* Fornberg, B., Calculation of weights in finite difference formulas, SIAM Rev. 40:685-691, 1998.
+* Richardson, L.F., The approximate arithmetical solution by finite differences of physical problems involving differential equations, with an application to the stresses in a masonry dam, Phil. Trans. Royal Soc., London 210:307-357, 1911.
+* Weideman, J.A.C. and Reddy, S.C., A Matlab differentiation matrix suite, ACM Trans. Math. Software 26:465-519, 2000. [http://dip.sun.ac.za/~weideman/research/differ.html]
+* Fornberg, B., A practical guide to pseudospectral methods, Cambridge University Press, 1996.
+
+== Further reading ==
+* Iserles, A., A first course in the numerical analysis of differential equations, Cambridge Texts in Applied Mathematics, Cambridge University Press, 1996.
+* LeVeque, R.J., Finite difference methods for ordinary and partial differential equations: Steady-state and time-dependent problems, SIAM, Philadelphia, 2007.
+* Morton, K.W. and Mayers, D.F., Numerical solution of partial differential equations, Cambridge University Press, 1994.
+
+== External links ==
+* [http://amath.colorado.edu/faculty/fornberg/ Bengt Fornberg's website]
+
+== See also ==
+[[Linear multistep methods]],
+[[Ordinary differential equations]],
+[[Partial differential equations]],
+[[Radial basis functions]],
+[[Initial value problems]],
+[[Runge-Kutta methods]],
+[[Method of Lines]]
+
+[[Category:Numerical Analysis]]

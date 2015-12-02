@@ -1,0 +1,43 @@
+This section is a brief look at current work in RLfD.  For each program of research, we provide a reference and succinctly describe the choices for <math>M, \mathcal{Z}, \phi_{\mathsf{x}}, \phi_{\mathsf{y}}</math> and <math>\mathcal{L}\ .</math>  We further provide some notes on the model used for <math>\Omega^\mathsf{x}</math> and the method if inferring it.  This section is by no means complete, and we invite other researchers to submit synopses of their own (or others') work.
+
+* Dogged Learning - [http://citeseer.ist.psu.edu/viewdoc/summary?doi=10.1.1.179.3109]
+** <math>M\ :</math> Minimizing mean-squared error on actions (equivalent to one-step trajectories).
+** <math>\mathcal{Z}\ :</math> Robot motor pose, color-blob vision, walk direction and speed, predefined motions
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math>  Immersive teleoperation
+** <math>\mathcal{L}\ :</math>  Interactive learning, where the human observes task performance and may provide additional demonstration as desired.
+** <math>\Omega^\mathsf{x}\ :</math>  The robot controller is viewed as a mapping from robot states to actions (or desired next states).  Different incremental, sparse regression techniques (LWPR - Locally Weighted Projection Regression, and SOGP - Sparse Online Gaussian Processes) are used to directly estimate a uni-valued map, but [http://citeseer.ist.psu.edu/viewdoc/summary?doi=10.1.1.169.4242 later work] applies an infinite mixture of Gaussian process experts (ROGER - Realtime Overlapping Gaussian Expert Regression) to learn multi-valued maps.
+
+* Inverse Reinforcement learning - [http://ijr.sagepub.com/content/early/2010/06/16/0278364910371999.abstract]
+** <math>M\ :</math> Maximizing a reward function linear in state features, equivalent to matching feature counts.
+** <math>\mathcal{Z}\ :</math> Robot position, orientation, velocity and angular velocity.
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Teleoperation
+** <math>\mathcal{L}\ :</math>  Self-improvement/ Interactive: The learnt system is incrementally improved to convergence, and additional data provided if still unsatisfactory.
+** <math>\Omega^\mathsf{x}\ :</math> The controller is a continuous Markov Decision Process (MDP), solved with Differential dynamic programming (DDP).  Weights on the features (squared state error, square state, squared state velocity, squared integral of error) are adapted incrementally to equalize expected feature values in the demonstrated and learned trajectories.
+
+* Advice Operators - [http://ieeexplore.ieee.org/xpls/abs_all.jsp?arnumber=4651020]
+** <math>M\ :</math> Task performance metrics and teacher evaluation
+** <math>\mathcal{Z}\ :</math> Features computed from robot position and orientation, goal position and orientation, robot translational and rotational speeds.
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Teleoperation
+** <math>\mathcal{L}\ :</math>  Incremental / Interactive: The teacher observes and corrects multiple learner executions, a batch update is performed, and the process repeats. 
+** <math>\Omega^\mathsf{x}\ :</math> The learned controller is a continuous state-action mapping from computed state features to robot actions (wheel speeds), learned by Locally Weighted Learning. Teacher correction generates new data (not via teleoperation), which is added to the demonstration set. Lazy learning techniques mean that the policy is re-derived only locally, as visited during new learner executions. 
+
+* PoWER - [http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.148.7472]
+** <math>M\ :</math> External reward
+** <math>\mathcal{Z}\ :</math> Robot joint angles and velocities, Cartesian coordinates of object
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Kinesthetic demonstration
+** <math>\mathcal{L}\ :</math>  Self-improvement starting from a single demonstration
+** <math>\Omega^\mathsf{x}\ :</math>  Each joint of the robot has a parameterized motor primitive, current parameters are weighted by generating rollouts and collecting reward.  Parameters are then updated based on the weights to maximize the expected reward of the policy.
+
+* Stable Estimator of Dynamical Systems (SEDS) - [http://infoscience.epfl.ch/record/149355/]
+** <math>M\ :</math> Global Asymptotic Stability, Likelihood or Mean Square Error
+** <math>\mathcal{Z}\ :</math> 3D position/Orientation/Joint angles
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Teleoperation / Kinesthetic / Handwriting
+** <math>\mathcal{L}\ :</math>   Batch
+** <math>\Omega^\mathsf{x}\ :</math>  GMM fit with gradient ascent to maximize cost function under global stability constraints.
+
+*  Motor skill coordination through imitation and reinforcement learning- [http://kormushev.com/papers/Kormushev-IROS2010.pdf][http://programming-by-demonstration.org/showPubli.php?publi=3019]
+** <math>M\ :</math> Similarity estimation based on the residuals of weighted least squares regression combined with manually defined episodic reward function.
+** <math>\mathcal{Z}\ :</math> Cartesian position and orientation of the end-effector.
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Kinesthetic teaching or motion capture.
+** <math>\mathcal{L}\ :</math>  Batch or incremental.
+** <math>\Omega^\mathsf{x}\ :</math> Mixture of proportional-derivative systems described by a set of virtual attractors and their respective impedance parameters (full stiffness matrices).  The policy is initialized by imitation and refined by EM-based reinforcement learning, guided by a manually defined reward function and the residuals of weighted least-squares estimation.

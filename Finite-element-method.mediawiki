@@ -1,0 +1,265 @@
+<strong><nowiki>The Finite Element Method</nowiki></strong> (FEM) is arguably the most powerful method known for the numerical solution of boundary- and initial-value problems characterized by partial differential equations.
+Consequently, it has had a monumental impact on virtually all areas of engineering and applied science.
+
+There are two fundamental attributes of the method that are at the heart of its great utility and success.
+Firstly, it is based on the idea of partitioning bounded domains <math>\Omega</math> in <math>\mathbb{R}^n</math> into a number <math>N</math> of small, non-overlapping subdomains, the finite elements, over which functions are approximated by local functions, generally polynomials.
+Secondly, the boundary- and initial-value problems, to which the method is applied, are formulated in a so-called weak, or integral form, so that the contributions of each subdomain to the global integrals sum up to produce an integral characterizing the problem over the whole domain.
+
+Some point to the first attribute of FEMs as its most important: the systemic representation of approximations of function spaces. From the viewpoint of approximation theory, the method provides a systematic approach to piecewise approximation over subdomains that produces sequences of functions that can approximate arbitrary members of, say, Sobolev spaces, arbitrarily closely in appropriate norms (e.g. Sobolev norms). This attribute is referred to as a property of "interpolation" for FEMs. It basically lifts the idea of approximate function representation from the classical notion of interpolation across values of functions or values of derivatives to a general approach for approximating functions with generalized derivatives in spaces such as <math>L^p\left(\Omega\right)</math> or <math>W^{m,p}\left(\Omega\right)\ ,</math> <math>(1\leq p \leq \infty,\ m \geq 0)\ .</math>
+
+But, were it only its ability to represent functions on quite general domains in <math>\mathbb{R}^n\ ,</math> the FEM would not have attained its popularity in science and engineering.
+It is the powerful notion of weak formulations of boundary- and initial-value problems that
+enables the summation of element contributions to integrals over the whole domain, a property
+that allows one to conceptualize a formulation of the problem at hand over a simple domain,
+the finite element, so as to approximate it locally. Then, these local subdomain approximations,
+as noted earlier, are summed up to determine the contributions from the full domain. This is the
+essence of the FEM.
+
+The basic idea can be demonstrated by a simple model problem. Consider the Poisson problem on a two-dimensional domain which involves seeking a real-valued function <math>u=u(x,y)</math> such that
+
+:<math>\label{strong_form}
+\left\{
+\begin{array}{rll}
+-\Delta u = f & \;\; \text{in}\ \Omega \\ 
+u = g & \;\; \text{on}\ \partial \Omega
+\end{array}
+\right.
+</math>
+
+
+where <math>\Delta =\text{div}\left(\text{grad}\right) = \nabla^2</math> is the Laplacian, <math>f=f(x,y)</math> is given source data, and <math>\Omega</math> is an open bounded domain in <math>\mathbb R^2</math> with boundary <math>\partial \Omega\ .</math> Formally, the differential equation in \eqref{strong_form} is multiplied by a test function <math>v=v(x,y)\ ,</math> integrated by parts via Green's theorem, to obtain
+
+:<math>
+\int_\Omega (- \Delta u - f ) v\ dxdy 
+= \int_\Omega \nabla u \cdot \nabla v\ dxdy - \int_\Omega fv\ dxdy - \oint_{\partial \Omega} \mathbf{n} \cdot \nabla u\ v\ ds = 0
+</math>
+
+where <math>\mathbf{n}</math> is the outward unit vector normal to the boundary <math>\partial\Omega\ .</math> If now one demands that <math>v=0</math> on <math>\partial\Omega\ ,</math> \eqref{strong_form} is formally equivalent to the following weak or integral form of the boundary-value problem:
+
+Find <math>u\in U</math> such that
+
+:<math>\label{weak_form}
+\int_\Omega \nabla u \cdot \nabla v \ dxdy = \int_{\Omega} f v\ dxdy, \qquad \forall v\in V.
+</math>
+
+
+Here <math>U</math> is called the space of trial functions and <math>V</math> the space of test functions. Conceptually, the formulation \eqref{weak_form} is "weaker" than \eqref{strong_form} as it imposes weaker conditions on the smoothness of the solutions <math>u</math> and test functions <math>v\ .</math> In fact 
+
+:<math>
+U=\left\{w = w(x,y):\ w,\ \frac{\partial w}{\partial x},\ \frac{\partial w}{\partial y} \in L^2(\Omega),\ w = 0\ \text{on}\ \partial \Omega\right\}
+</math> 
+and, in this case, <math>V=U\ .</math> The space <math>U</math> is usually denoted
+
+:<math>
+U= H^1_0(\Omega) = \left\{w \in H^1(\Omega),\ w = 0\ \text{on}\ \partial \Omega\right\}
+</math> 
+
+where <math>H^1(\Omega)</math> is the Sobolev space of functions on <math>\Omega</math> with generalized derivatives <math>L^2(\Omega)\ ,</math>  a special case of the <math>W^{m,p}(\Omega)</math> of functions with derivatives of orders <math>m\geq 0</math> in <math>L^p(\Omega)\ ,</math> <math>1 \leq p \leq \infty\ .</math>
+
+Problem \eqref{weak_form} is a simple example of a broad class of linear boundary- and initial-value problems of the form
+
+:<math>\label{bilinear}
+\text{Find}\ u \in U\ \text{such that} \quad B(u,v) = F(v), \qquad \forall v \in V,
+</math>
+
+
+where <math>B(\cdot,\cdot)</math> is a bilinear form mapping (reflexive Banach spaces) <math>U\times V</math> into <math>\mathbb R</math> and <math>F</math> is a continuous linear functional defined on <math>V\ .</math>
+
+The standard finite element approximation of \eqref{weak_form} amounts to the construction of Galerkin or weighted residual approximations of \eqref{strong_form} over finite dimensional subspaces <math>U^h</math>
+and <math>V^h</math> of <math>U</math> and <math>V\ ,</math> respectively. That is, one seeks
+
+:<math>\label{discrete_problem}
+u^h \in U^h\subset U\ \text{such that} \quad B(u^h,v^h) = F(v^h), \qquad \forall v^h \in V^h, 
+</math>
+
+
+with <math>V^h \subset V\ ,</math> <math>h</math> being a discretization parameter generally chosen as a measure of the mesh size. The great utility of FEM's arises from its approach to constructing the approximation spaces <math>U^h</math> and <math>V^h</math> for functions defined on quite general domains <math>\Omega\ .</math>
+
+Returning to the example \eqref{strong_form} (or \eqref{weak_form}), consider the case in which <math>\Omega</math> is the domain shown in <figref>Mesh.jpg</figref>, partitioned with a mesh of triangular elements, as shown. This mesh is viewed as one generated by a sequence of maps <math>F_k</math> of a master triangle into the triangles so that, when connected along their edges and at their vertices, cover <math>\Omega</math> or produce a close approximation <math>\Omega^h</math> of <math>\Omega\ .</math> Suppose there are <math>N</math> elements in the mesh. Over a typical isolated triangle <math>\Omega_k\ ,</math> assume, for example, that the restriction <math>v_k^h</math> of the test function <math>v^h \in V^h</math> varies linearly. Then,
+
+:<math>
+v_k^h (x,y) = v^h|_{\Omega_k} (x,y) = a_1 + a_2 x + a_3 y, \quad (x,y) \in \overline{\Omega}_k.
+</math>
+
+[[Image:mesh.jpg|thumb|700px|center|Fig1|A triangular finite element partition of a domain <math>\Omega</math> into elements overwhich test functions are piecewise linear functions of the coordinates <math>(x,y)\ .</math>]]
+
+The constants <math>a_1\ ,</math> <math>a_2\ ,</math> and <math>a_3</math> are determined so that <math>v^h</math> is completely determined by its values at the vertices of <math>\Omega_k\ ,</math> called the element '''nodes'''. If <math>v_1\ ,</math> <math>v_2\ ,</math> and <math>v_3</math> denote the values of <math>V^h</math> at nodes numbered 1, 2, and 3, then one easily determines that <math>v^h</math> can be written,
+
+:<math>
+v_k^h (x,y) = v_1 \psi_1^k(x,y) + v_2 \psi_2^k(x,y) + v_3 \psi_3^k(x,y), \quad k=1,2,\ldots,N,
+</math>
+
+where the <math>\psi_i^k</math> are the element shape functions, 
+
+:<math>
+\begin{cases}
+\displaystyle
+\psi_1^k (x,y) = \frac{1}{2A_k} \left[ (x_2 y_3 - x_3 y_2) + (y_2-y_3) x + (x_3-x_2)y \right] \\
+\displaystyle
+\psi_2^k (x,y) = \frac{1}{2A_k} \left[ (x_3 y_1 - x_1 y_3) + (y_3-y_1) x + (x_1-x_3)y \right] \\
+\displaystyle
+\psi_3^k (x,y) = \frac{1}{2A_k} \left[ (x_1 y_2 - x_2 y_1) + (y_1-y_2) x + (x_2-x_1)y \right]
+\end{cases}
+</math>
+
+<math>(x_i,y_i)</math> are the coordinates of node <math>i\ ,</math> and <math>A_k</math> is the area of <math>\Omega_k\ .</math> These linear functions have the property that
+
+:<math>
+\psi_i^k (x_j,y_j) = 
+\begin{cases}
+1 \quad \text{if}\ i=j \\
+0 \quad \text{if}\ i\neq j \\
+\end{cases}
+\qquad 1 \leq i,j \leq 3.
+</math>
+
+All the elements are then connected together to form the full computational domain <math>\Omega</math> (or an approximation <math>\Omega^h</math> of it), and in so doing create global piecewise linear basis functions <math>\phi_i\ ,</math> corresponding to each node <math>i</math> in the connected mesh. These "pyramid" or "hat" functions result from patching the element shape functions together, as indicated in <figref>Shape.jpg</figref>. Now the (global) test functions are linear combinations of these basis functions: For a mesh with <math>M</math> interior nodes (boundary nodes are excluded since <math>u=0</math> on the boundary), 
+
+:<math>
+v^h(x,y) = \sum_{i=1}^{M} v^h(x_i,y_i) \phi_i(x,y)
+</math>
+:<math>
+V^h = \text{span} \left\{ \phi_i(x,y) \right\}_{i=1}^M
+</math>
+
+[[Image:shape.jpg|thumb|300px|right|Fig2|A global basis function <math>\phi_i</math> for the spaces <math>U^h</math> and <math>V^h</math> made up by piecing together element shape functions. Note that the basis function is defined everywhere in <math>\Omega</math> but is nonzero only over the patch of elements surrounding node <math>i\ .</math>]]
+
+In the finite element approximation of \eqref{weak_form}, one seeks
+
+:<math>
+u^h \in U^h = V^h: \quad u^h(x,y) = \sum_{i=1}^{M} u_i \phi_i(x,y)
+</math>
+
+that satisfies the weak problem \eqref{discrete_problem} where
+
+:<math>
+\begin{cases}
+& \displaystyle 
+B(u^h,v^h) = \int_\Omega \nabla u^h \cdot \nabla v^h\ dxdy = \sum_{i,j=1}^M v_i K_{ij} u_j\\
+& \displaystyle 
+F(v^h) = \sum_{i=1}^M f_i v_i
+\end{cases}
+</math>
+
+for arbitrary coefficients <math>v_i\ .</math> Here <math>K_{ij}</math> are the elements of the global stiffness matrix:
+
+:<math>
+K_{ij} = \int_\Omega \nabla \phi_j \cdot \nabla \phi_i\ dxdy
+</math>
+
+and <math>f_{i}</math> are the components of the load vector,
+
+:<math>
+f_{i} = \int_\Omega f \phi_i\ dxdy.
+</math>
+
+This leads to a system of linear equations for the coefficients <math>u_j\ ,</math> called the degrees of freedom:
+
+:<math>\label{global_system}
+\sum_{j=1}^M K_{ij} u_j = f_i, \qquad 1 \leq i \leq M.
+</math>
+
+
+The final solution is then,
+
+:<math>
+u^h(x,y) = \sum_{i=1}^M \left( \sum_{j=1}^M \left\{K^{-1}\right\}_{ij} f_j \right) \phi_i(x,y)
+</math>
+
+A property of fundamental importance is that this entire process can essentially be done at the local element level, and then summed up to apply to the global version of the problem. Thus, on element <math>\Omega_k\ ,</math> the local equalities for element <math>k</math> are
+
+:<math>
+\sum_{j=1}^3 K_{ij}^k u_j^k = f_i^k + g_i^k(u), \qquad 1 \leq i \leq 3.
+</math>
+
+where <math>K_{ij}^k</math> and <math>f_i^k</math> are the elements of the local stiffness matrix and of the local load vector for element <math>k\ ,</math> respectively, and <math>g_i^k(u)</math> are element interface flux terms:
+
+:<math>\label{local_matrices}
+\begin{cases}
+\displaystyle
+K_{ij}^k = \int_{\Omega_k} \nabla \psi_j^k \cdot \nabla \psi_i^k\ dxdy \\
+\displaystyle f_{i}^k = \int_{\Omega_k} f \psi_i^k\ dxdy \\
+\displaystyle g_i^k(u) = \oint_{\partial \Omega_k} \mathbf{n} \cdot \nabla u\ \psi_i^k\ ds
+\end{cases}
+</math>
+
+
+In the expression for <math>g_i^k(u)\ ,</math> <math>u</math> is the exact solution of the boundary-value problem \eqref{weak_form}; while it is unknown, it does not enter the discrete global problem because 
+
+:<math>
+\sum_{k=1}^M g_i^k(u) = 0.
+</math>
+
+In practice, the local element matrices \eqref{local_matrices} are integrated using numerical quadrature methods when higher-order shape functions are used. In general, FEM computer programs are written so that element matrices such as those in \eqref{local_matrices} are calculated from a family of element types, and these are used to generate the global matrices of \eqref{global_system} when the elements are connected together to form the global element mesh. Of course, there are many other possible choices for finite elements, including for instance, quadratic approximations on triangles with 6 nodes, cubic with 10 nodes, quadrilateral elements, etc., and generalizations to tetrahedral and hexahedral elements for three-dimensional elements are commonly used. 
+
+The mathematical properties of FEM's and the fact that convergent and accurate approximations of solutions to problems defined on domains of quite general geometry are worth noting. Returning to the general weak boundary-value problem \eqref{bilinear}, one observes that <math>B\left(\cdot,\cdot\right)</math> is typically assumed to be continuous on <math>U\times V</math> into <math>\mathbb{R}</math> with continuity constant <math>M\ ,</math> and to satisfy an "inf-sup" condition
+
+:<math>\label{inf_sup}
+\inf_{u}\sup_{v}\frac{\left|B\left(u,v\right)\right|}{\left\|u\right\|_U\left\|v\right\|_V} \ge \gamma > 0,
+</math>
+
+
+where <math>\gamma</math> is a constant. Under the conditions that <math>B\left(\cdot,\cdot\right)</math> and <math>F\left(\cdot\right)</math> are continuous (on <math>U\times V</math> and <math>V\ ,</math> respectively), that <math>\sup_u \left|B\left(u,v\right)\right| > 0</math> for all <math>v\in V\ ,</math> and that \eqref{inf_sup} holds, it can be shown that \eqref{bilinear} possesses a unique solution.
+
+To determine the FE approximation, the domain <math>\Omega</math> is partitioned into <math>N</math> subdomains <math>\Omega_k</math> such that
+
+:<math>
+\overline{\Omega} = \text{closure of}\ \Omega = \cup_{k} \overline{\Omega}_k, \;\; \Omega_k\cap\Omega_j = \empty, \;\; k \ne j.
+</math>
+
+As noted earlier, each element <math>\Omega_k</math> is regarded as the image of a master subdomain (a master element) <math>\hat{\Omega}</math> under an invertible element map <math>F_k:\hat{\Omega}\rightarrow\Omega_k\ ,</math> <math>1\le k\le N\ .</math> In this way, a sequence of subspaces <math>\left\{V^h\right\}</math> is constructed such that
+
+:<math>
+V^h = \left\{v^h \in C^0(\overline{\Omega}):\left.v^h\right|_{\Omega_k} \circ F^{-1}_k = \hat{v} \in \mathbb{P}_k\right\},
+</math>
+
+where <math>\mathbb{P}_k</math> is the space of local FEM approximations, e.g.
+
+:<math>\label{approx_space}
+\mathbb{P}_k 
+= \mathcal{P}_p (\hat{\Omega}) 
+= \text{space of polynomials of degree}\ \le p\ \text{on}\ \hat{\Omega}, 
+</math>
+
+or
+:<math>
+\mathbb{P}_k 
+= \mathcal{P}_p(\hat{I})\otimes \mathcal{P}_p (\hat{I}) 
+= \text{space of tensor products of polynomials on}\ \hat{\Omega} = \hat{I} \otimes \hat{I}, 
+</math>
+
+Then the FEM approximation of \eqref{bilinear} reduces to the sequence of discrete problems \eqref{discrete_problem}. From \eqref{bilinear} and \eqref{discrete_problem}, one can derive the standard "orthogonality condition"
+
+:<math>
+B\left(u-u^h,v^h\right) = 0, \qquad \forall \;v^h \in V^h.
+</math>
+
+So, in this sense, the FEM (Galerkin) approximation of \eqref{discrete_problem} is
+optimal: the error <math>e^h = u-u^h</math> is "orthogonal" to the space <math>V^h</math> of approximations with respect to the bilinear form <math>B\left(u,v\right)\ .</math>
+
+Under reasonable assumptions on the sequence of meshes producing the subspaces <math>\{V^h\}\ ,</math> one can approximate functions in <math>W^{r,s}\left(\Omega\right)</math> with interpolation error satisfying
+
+:<math>
+\|u-\Pi_h u \|_{r,s,\Omega_k} \le C h_k^{\min(p+1-r,t-r)} \|u\|_{W^{t,s}(\Omega)}
+</math>
+
+where <math>p</math> is the highest order of complete polynomials contained in the space of local FEM approximations (as in \eqref{approx_space}), <math>\Pi_h</math> is a projection operator of <math>V^h</math> into <math>W^{r,s}(\Omega)</math> that preserves polynomials of degree <math>\leq p</math> for triangular elements, <math>h_k = \text{diam}(\Omega_k)\ ,</math> <math>1 \le s \le \infty\ ,</math> <math>t \ge 0\ ,</math> and  <math>C</math> is a constant.
+
+When interpolation properties such as this hold, one can typically obtain a priori error estimates for elliptic boundary-value problems of the form
+:<math>
+\|u-u_h \|_{H^m (\Omega)} \le C h^{\min(p+1-m,q-m)} \|u\|_{H^q(\Omega)}
+</math>
+
+where now <math>s=2\ ,</math> <math>r=m\ ,</math> <math>t=q\ ,</math> and <math>h=\max_{1\le h\le N}\left(h_k\right)\ .</math> Thus, the rate of convergence of such methods in the <math>H^m(\Omega)</math>-norm is 
+<math>\min(p+1-m,q-m) > 0\ .</math> The constant <math>C</math> is independent of <math>u</math> and <math>h</math> but depends upon the continuity constant <math>M</math> of <math>B(\cdot,\cdot)</math> and the constant <math>\gamma</math> of \eqref{inf_sup}.
+
+Many variations of such results can be obtained. Among them are cases in which the local spectral order <math>p=p_k</math> is an approximation parameter. These characterize the "<math>p</math>-versions" of the FEM. Likewise, both <math>h_k</math> and <math>p_k</math> can be varied, resulting in <math>h</math>-<math>p</math> FEMs. The "<math>h</math>-versions" of the FEM commonly refers to the case where <math>p</math> is uniform over all elements.
+
+The field of FEM's, both as a tool for solving problems of science and engineering
+and as an area of research in numerical mathematics, is large and expanding and
+continues to be a vital area of study and practical application.
+
+==References==
+
+
+[[Category:Numerical Analysis]]

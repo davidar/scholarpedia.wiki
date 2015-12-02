@@ -1,0 +1,199 @@
+[[Image:Sensitivity.jpg|thumb|500px|right|Figlabel| MEG can estimate electrical activity in the brain from sensors outside the head (dots). The red/blue regions show areas of the cortex to which MEG is most/least sensitive.]]
+
+The <strong>magnetoencephalogram</strong> (MEG) is a record of magnetic fields, measured outside the head, produced by electrical activity within the brain. Typically MEG sensors are housed in a helmet shaped container (or dewar) in which the subject places their head during the measurement process. The magnetic fields are produced by the same underlying electrical changes that give rise to the electroencephalogram (EEG), that is they are due mainly to post-synaptic currents flowing across pyramidal neurons. Unlike the electroencephalogram however the magnetic fields outside the head are hardly affected by the conductivity of the tissues within the head. Accurate reconstruction of the neuronal activity that produced the external magnetic fields therefore requires simpler models than with EEG. The high spatial and temporal resolution with which brain activity can be measured can be used to reveal how groups of neurons communicate and has important clinical applications.
+
+
+<!-- The table of content will appear automatically right before the first section. -->
+
+==Instrumentation==
+
+The magnetic fields outside the head due to electrical activity within the brain are in the hundreds of femto (10<sup>-15</sup>) Tesla, that is approximately 100 million time smaller than the earth's magnetic field. Although the first Magnetoencephalogram was based on a million turn coil (Cohen et al. 1968), modern systems rely on the superconducting quantum interference device or SQUID (Clarke 1994) for sensitivity. These devices convert the sub-quanta changes in magnetic flux into voltage changes. Typically the SQUIDs are coupled to superconducting coils or flux transformers which are situated as close as possible to the subject's head (within 2cm typically). Magnetic field changes in the flux transformers cause a change in superconducting current in the transformer coils that is passed via an input coil to the SQUID itself. The ability to measure such small fields also makes the devices very sensitive to other magnetic field changes in the environment. For example a car at 2km distance would cause a similar change in magnetic flux to that due to brain activity (Weinstock 1996). The next major problem is to separate the brain signal from the external noise.
+=== Magnetically shielded rooms ===
+Typically MEG systems are housed in magnetically shielded rooms. These rooms are often composed of a number of layers of materials with different magnetic properties. For example aluminium shielding is relatively inexpensive and attenuates high (>1Hz) frequency magnetic interference, whereas mu metal shielding ([http://en.wikipedia.org/wiki/Mu-metal]) is used to attenuate very low frequency (0.01Hz) interference. Passive shielding factors of 1630 and 240.000 at 0.1 and 1Hz respectively have been reported (Cohen et al. 2002).
+
+=== Flux transformers ===
+[[Image:gradiomet2.jpg|500px|thumb|Electrical currents flowing in the cortex produce tiny (~10<sup>&minus;12</sup> Tesla) changes in magnetic field outside the head. These changes in magnetic flux will cause current to flow in the superconducting sensor coil or flux transformer. The flux transformer is connected to an input coil which is in turn inductively coupled to the SQUID. In this case the flux transformer is a first order gradiometer and consists of two coils (one ~1cm from the head) wound in opposite directions. As magnetic flux density falls off very sharply with distance, more magnetic flux will pass through the gradiometer coil closest to the head.  This causes a net current flow which passes through the input coil causing the voltage across the SQUID to change because of the change in magnetic flux (through the SQUID). By contrast, a car passing some distance away will induce equal and opposite voltages within the two gradiometer coils, meaning that no net current will flow through the input coil and there will be no change in output of the SQUID.]]
+The simplest type of flux transformer is the magnetometer. This is a single superconducting coil (radius typically 1cm) situated as close as possible to the subject's head. Such devices are extremely sensitive but also pick up all environmental changes in magnetic field. Most MEG systems therefore contain gradiometers, or a combination of magnetometers and gradiometers, as flux-transformers. A gradiometer comprises two or more oppositely wound coils separated by a certain distance or baseline (typically 5cm), with the coils separated in the direction perpendicular to the coils (radial gradiometer, see Figure), or the coils placed in the plane formed by the coils itself (planar gradiometer). Magnetic interference from distant sources will be relatively uniform across the two coils giving an overall net current flow of zero (as they are oppositely wound). Conversely  nearby electrical sources (such as those in the head) will differentially effect the coils leading to a net current flow to the SQUID. In practice it is very difficult (even using thin-film fabrication technology) to create two coils of exactly the same dimensions and orientation to better than 0.1% tolerance or balance (Nurminen et al. 2008), which means that 0.1% of a perfectly homogeneous field is measured instead of the required zero output of the gradiometer in this case. Consequently, this imbalance will lead to a small percentage of external noise arriving at the SQUID.
+
+=== Software noise cancellation ===
+An array of reference channels can be used to compensate for the effects of imbalance, and to noise signals, by subtracting a weighted sum of the reference sensor signals from each signal sensor. The reference sensors are placed in such way that they are least sensitive to the signals of interest, and so contain mostly a record of external noise sources. These weightings can be determined at the factory and effectively create a higher order gradiometer (Vrba et al 1995). 
+Another elegant method is the decomposition of the measured magnetic field into a spherical harmonic set (Taulu and Kajola 2005). Using the assumption that there are no magnetic sources in between the sensors and the outside of the brain, one can then show that this set can be split in two part: certain members of this set must have arisen from within the sphere surrounding the head, whilst other harmonics must have arisen at a distance. The removal of these external harmonics means that a large proportion of interference can be rejected. 
+For both these approaches to work effectively, the dynamic range of the MEG electronics should be sufficient to measure the interferences precisely.
+
+==The forward problem==
+
+This is the problem of computing what the output of the MEG sensors would be if a certain region of cortex were active. To do this, it is necessary to make some assumptions and simplifications: 
+
+===Dipolar source models===
+Most measurable MEG signals arise from intracellular longitudinal currents (due to post-dynaptic potentials) within the dendrites of pyramidal cells that are orientated perpendicular to the cortical surface. The electrical current due to a group of adjacent, aligned pyramidal cells can be modelled as an equivalent current dipole. A current dipole is an abstraction that has the dimensions of current times length, though the length is defined as being infinitesimally small. A patch of active cortex may be considered as a set of current dipoles distributed in a palisade. This forms a current dipole layer, which can be considered as a single current dipole when observed from a distance much larger than the dimensions of the area of active cortex. Modelling brain activity with current dipoles has been quite successful, mainly because at a typical measurement distance (at least 2 cm from the source) many current configurations seem dipolar. For larger areas of active cortex, the higher order terms in a multipolar expansion may need to be included in the model (Jerbi et al. 2002).
+Action potentials are brief and travel in two directions along an axon, which is best modelled as two opposing current dipoles in close proximity, which in turn causes a rapid decay of the produced magnetic field with distance. Temporal and spatial summation, required for a measurable MEG signal, therefore seems unlikely. However, recent work has shown that action potentials may also contribute to the MEG signal (Murakami and Okada 2006), suggesting that alternative models may be required (e.g. a starting or arriving action potential could be modelled as a single stationary dipole).
+
+===Volume Conductor Models===
+The advantage of MEG over EEG lies in the relative simplicity of the volume conductor model required. For example, approximating the outer skull surface by local spheres seems to perform as well as computationally intensive boundary element methods (Huang et al. 1999). This simplicity is due to the fact that MEG is relatively (but not completely) insensitive to secondary currents that flow through the head volume to balance the current flow at the neuronal source (the primary current flow). The price paid for this simplicity is two-fold. Firstly, a substantial loss in sensitivity with distance (proportional to distance squared between source and sensor). That is, MEG is relatively insensitive to sources deep within the brain.
+Secondly, relative insensitivity to radial sources which theoretically give rise to no external magnetic field (Sarvas 1987) in a perfect spherically symmetric volume conductor (but do produce volume currents, the effect of which are measurable with EEG). Simulation studies have shown that, even if one takes the head to be perfectly spherical, the regions of cortex that are most radial (the crests of the gyri) are also closest to the sensors and surrounded by off-radial cortex to which the MEG system is extremely sensitive. Given that the MEG signal is due to the spatial summation of neuronal currents over at least a few square millimeters, at least part of such gyral sources remain highly visible (Hillebrand and Barnes 2002). The main empirical barrier to MEG is therefore its depth resolution. That said, recent studies have shown that the thalamus (Timmerman et al. 2003), amygdala (Cornwell et al., 2008), and hippocampus (Riggs et al. 2009), can all be reconstructed with MEG.
+
+==The inverse problem==
+For a given magnetic field outside the head, there are an infinite number of electrical current distributions that could have created it. This means that the MEG inverse problem is theoretically ill-posed, having many solutions to a single problem. Such ill-posed problems are however commonly encountered in everyday life. For example, watching television involves the recreation of a three dimensional scene from a two dimensional picture. This is easy for us to do as knowledge of the world, such as the size of people, helps us to mentally place the characters in their correct locations. The MEG inverse problem is therefore certainly soluble, it is simply necessary to understand more about the brain in order to do this. All source localization methods make assumptions about how the brain might work. For example one might assume that no two parts of the brain have exactly the same electrical activity (beamforming). The appropriateness of a certain approach depends on the validity of these assumptions for a particular MEG recording. Source reconstruction is comprehensively addressed elsewhere (see source localization), but it is worth mentioning the two main most popular classes of algorithm. 
+
+{|
+|+ |-
+| [[Media:Retmovie.AVI]] 
+| Movie shows MEG beamformer images of electrical changes in the 18-22Hz band in response to a flickering 10Hz rotating checkerboard wedge in a single recording session from one subject (data from Brookes et al. 2010). As the stimulus moves from left to right, upper to lower, visual field the evoked electrical activity in primary visual cortex traverses from right to left and inferior to superior, respectively, consistent with known human retinotopy. That is, although the inverse problem is theoretically impossible to solve, the set of assumption used here produce empirically plausible results.
+|}
+
+
+
+
+
+
+
+===Dipole fitting===
+Often the underlying assumption is that only one region of cortex is strongly time-locked to an external stimulus. By averaging the brain responses across many presentations of that stimulus the signals due to all other non time-locked sources are attenuated. One can model the electrical activity using a simple dipole model and, in order to estimate the exact location of the active piece of cortex, move it around the brain until the magnetic field it produces matches the measured magnetic field. One can do this for a number of time points or time ranges and for more complex dipole models. Such methods have been used to show basic somatotopy (Baumgartner et al 1991) and even retinotopy  (Supek et al. 1999)  in MEG. The disadvantages are that the methods are generally poorly suited to characterising responses that do not average very well, such as responses related to higher cognitive functions. Moreover, the more dipoles one incorporates the less stable the fits become (Supek et al. 1993).
+
+===Minimum norm based approaches===
+If one assumes that many electrical sources are active across the cortical sheet at any one time then the number of parameters that need to be estimated are larger than the number of measurements. Additional constraints are therefore needed to obtain a unique solution. With the traditional minimum norm method this is achieved by assuming that out of all source configurations that can explain the measured data, the one that has the minimum overall source power is the optimum one. Or in other words, it assumes that the brain is efficient in terms of its energy use. However using this single assumption results in electrical source estimates that are entirely superficial (as deeper sources would need to have larger amplitude to have the same impact on the sensors), although this can be overcome by depth/noise weighting. Modifications of this approach add additional assumptions, for example that the distribution of source activity across the brain is spatially smooth (Pasqual-Marqui et al. 1994), the use of Bayesian approaches to determine the optimum source parameters (Baillet and Garnero 1997;Sato et al. 2004; Mattout et al. 2006), or the assumption that there is no perfect correlation between any two spatially distinct active brain regions (Hillebrand et al. 2005).
+
+===Statistics for MEG images===
+At the sensor level random field theory has been used to produce statistical images that naturally account for the comparison of multiple channels and the smoothness of the time-frequency changes (Kilner et al. 2005). Several methods have been developed to test the significance of the reconstructed source activity. At the individual level, Monte Carlo approaches are in use for dipole fitting (Mosher et. 1993) and random field and permutation/randomisation approaches for imaging methods (Pantazis et al. 2005). The latter approaches can also be used to assess the significance of results across or between different groups (Singh et al. 2003). Note that these approaches test the significance of the reconstructed activity, but not the correctness of the assumptions that were made by the source reconstruction approach. However, anatomical information may be used to test these assumptions (Barnes et al. 2006).
+
+==Clinical Applications==
+MEG has many inherent advantages in a clinical setting. The passive nature of the recordings means that scans can be carried out in a safe and silent environment even allowing for a patient’s companion to be present within the shielded room. In many clinical cases the relative insensitivity of MEG localization to tissue inhomogeneities (such as holes in the skull) is a considerable advantage (Flemming et al. 2005).
+To provide critical functional information pre-surgically MEG is regularly used to map out sensory/motor cortex (Ganslandt et al. 1996; Pang et al. 2008; Nagarajan S 2008). In situations where the dominant site for language needs to be established MEG methods have been shown to compare favourably with invasive surgical procedures such as the WADA test for language (Hirata et al. 2004; Fisher et al. 2008 ). 
+The brain’s resting electrical state provides clear markers of certain pathologies. The localization of ictal and inter-ictal spike complexes with MEG is now widely used to identify epileptic foci for the surgical treatment of intractable epilepsy (Knowlton and Shih 2004; Tanaka et al. 2008; Stufflebeam et al. 2009). In turn focal slow wave activity is characteristic of unhealthy brain tissue. The localization of this very slow wave activity has been shown to arise from tumors or tumor boundaries (Baayen et al. 2003; Oshino et al 2006) and its amplitude has been shown to correlate with cognitive deficit in low-grade glioma patients (Bosma et al. 2008). Indeed in mild head trauma patients with cognitive complaints such low frequency oscillations seem to be diagnostically useful even though no anatomical changes are visible (Lewine et al. 2007) .  
+More recently, graph analysis has been applied to the estimated networks of interacting neurons in order to establish the characteristics of functional networks. One particular type of functional network, the small-world network, seems to meet the dualistic requirements of the modular brain, namely that of simultaneous functional integration and segregation in neurocognitive networks. Clinically, such analysis has been shown to differentiate patient and control groups in Alzheimers (Stam et al. 2008) and Parkinsons  disease (Stoffers et al. 2008), and has demonstrated disturbed functional connectivity in brain tumor patients (Bartolomei et al. 2006).
+
+==References==
+Baayen JC, de Jongh A, Stam CJ, de Munck JC, Jonkman JJ, Trenité DG, Berendse HW, van Walsum AM, Heimans JJ, Puligheddu M, Castelijns JA, Vandertop WP (2003) Localization of slow wave activity in patients with tumor-associated epilepsy. Brain Topogr. 16(2):85-93. 
+
+Baillet, S Garnero L (1997) A Bayesian Approach to Introducing Anatomo-Functional Priors in the EEG/MEG Inverse Problem. IEEE Trans. Biomed. Eng. 44:374-385.
+
+Barnes GR, Furlong PL, Singh KD, Hillebrand A (2006) A verifiable solution to the MEG inverse problem. Neuroimage 31(2):623-626.
+
+Bartolomei F, Bosma I, Klein M, Baayen JC, Reijneveld JC, Postma TJ, Heimans JJ, van Dijk BW, de Munck JC, de Jongh A, Cover KS, Stam CJ (2006) Disturbed functional connectivity in brain tumour patients: evaluation by graph analysis of synchronization matrices. Clin Neurophysiol. 117(9):2039-2049.
+
+Baumgartner C, Doppelbauer A, Sutherling WW, Zeitlhofer J, Lindinger G, Lind C, Deecke L (1991) Human somatosensory cortical finger representation as studied by combined neuromagnetic and neuroelectric measurements. Neurosci Lett. 134(1):103-108.
+
+Bosma I, Stam CJ, Douw L, Bartolomei F, Heimans JJ, van Dijk BW, Postma TJ, Klein M, Reijneveld JC (2008) The influence of low-grade glioma on resting state oscillatory brain activity: a magnetoencephalography study. J Neurooncol. 88(1):77-85.
+
+Brookes MJ, Zumer JM, Stevenson CM, Hale JR, Barnes GR, Vrba J, Morris PG (2010) Investigating spatial specificity and data averaging in MEG. Neuroimage 49(1):525-38.
+
+Clarke J (1994) SQUIDs. Scientific American 271(2):46-53.
+
+Cohen D (1968) Magnetoencephalography: evidence of magnetic fields produced by alpha-rhythm currents. Science 161:784–786.
+
+Cohen D, Schläpfer U, Ahlfors S, Hämäläinen S, Halgren E (2002) New Six-Layer Magnetically-Shielded Room for MEG. Proceedings of Biomag 2002.[http://www.martinos.org/meg/pdfs/2002BiomagProceed(ourMSR).pdf]
+
+Cornwell BR, Carver FW, Coppola R, Johnson L, Alvarez R, Grillon C (2008) Evoked amygdala responses to negative faces revealed by adaptive MEG beamformers. Brain Res. 1244:103-112.
+
+Fisher AE, Furlong PL, Seri S, Adjamian P, Witton C, Baldeweg T, Phillips S, Walsh R, Houghton JM, Thai NJ (2008) Interhemispheric differences of spectral power in expressive language: a MEG study with clinical applications. Int J Psychophysiol. 68(2):111-22. 
+
+Flemming L, Wang Y, Caprihan A, Eiselt M, Haueisen J, Okada Y (2005) Evaluation of the distortion of EEG signals caused by a hole in the skull mimicking the fontanel in the skull of human neonates. Clin Neurophysiol. 116(5):1141-52.
+
+Ganslandt O, Ulbricht D, Kober H, Vieth J, Strauss C, Fahlbusch R (1996) SEF-MEG localization of somatosensory cortex as a method for presurgical assessment of functional brain area. Electroencephalography and Clinical Neurophysiology. Supplement 1996; 46:209-13.
+
+
+Hillebrand A, Barnes GR (2002) A quantitative assessment of the sensitivity of whole-head MEG to activity in the adult human cortex. Neuroimage 16(3 Pt1):638-50.
+
+Hillebrand, A, Singh KD, Holliday IE, Furlong PL, Barnes GR (2005) A new approach to neuroimaging with magnetoencephalography. Hum. Brain Mapp. 25:199-211.
+
+Hirata M, Kato A, Taniguchi M, Saitoh Y, Ninomiya H, Ihara A, et al. (2004) Determination of language dominance with synthetic aperture magnetometry: comparison with the Wada test. Neuroimage 23:46-53.
+
+Huang MX, Mosher JC, Leahy RM(1999) A sensor-weighted overlapping-sphere head model and exhaustive head model comparison for MEG. Phys Med Biol. 44(2):423-40.
+
+Jerbi K, Mosher JC, Baillet S, Leahy RM (2002) On MEG forward modelling using multipolar expansions. Phys Med Biol. 47(4):523-55. 
+
+Kilner JM, Kiebel SJ, Friston KJ (2005) Applications of random field theory to electrophysiology. Neuroscience Letters 374:174–178. 
+
+Knowlton R, Shih J (2004) Magnetoencephalography in epilepsy. Epilepsia 45 Suppl 4:61-71.
+
+Lewine JD, Davis JT, Bigler ED, Thoma R, Hill D, Funke M, Sloan JH, Hall S, Orrison WW (2007) Objective documentation of traumatic brain injury subsequent to mild head trauma: multimodal brain imaging with MEG, SPECT, and MRI. J Head Trauma Rehabil. 22(3):141-155.
+
+Mattout, J, Phillips C, Penny WD, Rugg MD, Friston, KJ (2006) MEG source localization under multiple constraints: an extended Bayesian framework. Neuroimage 30:753-767.
+
+Mosher JC, Spencer ME, Leahy RM, Lewis PS (1993) Error bounds for EEG and MEG dipole source localization. Electroencephalogr Clin Neurophysiol. 86(5):303-21.
+
+Murakami S, Okada Y (2006) Contributions of principal neocortical neurons to magnetoencephalography and electroencephalography signals. J. Physiol. 575:925-936.
+
+Nagarajan S, Kirsch H, Lin P, Findlay A, Honma S, Berger MS (2008) Preoperative localization of hand motor cortex by adaptive spatial filtering of magnetoencephalography data. J Neurosurg. 109(2):228-237.
+
+Nurminen J, Taulu S, Okada Y (2008) Effects of sensor calibration, balancing and parametrization on the signal space separation method. Phys Med Biol. 53(7):1975-87. 
+
+Oshino S, Kato A, Wakayama A, Taniguchi M, Hirata M, Yoshimine T (2007) Magnetoencephalographic analysis of cortical oscillatory activity in patients with brain tumors: Synthetic aperture magnetometry (SAM) functional imaging of delta band activity. Neuroimage 34(3):957-964.
+
+Pang EW, Drake JM, Otsubo H, Martineau A, Strantzas S, Cheyne D, Gaetz W (2008) Intraoperative confirmation of hand motor area identified preoperatively by magnetoencephalography. Pediatr Neurosurg. 44(4):313-317
+
+Pantazis D, Nichols TE, Baillet S, Leahy RM (2005) A comparison of random field theory and permutation methods for the statistical analysis of MEG data. Neuroimage 25(2):383-94.
+
+Pasqual-Marqui, RD, Michel CM, Lehmann D (1994) Low Resolution Electromagnetic Tomography: A New Method for Localizing Electrical Activity in the Brain. Int. J Psychophysiol. 18:49-65.
+
+
+Riggs L, Moses SN, Bardouille T, Herdman AT, Ross B, Ryan JD (2009) A complementary analytic approach to examining medial temporal lobe sources using magnetoencephalography. Neuroimage 45(2):627-42.
+
+Sarvas J (1987) Basic mathematical and electromagnetic concepts of the biomagnetic inverse problem. Phys Med Biol. 32(1):11-22.
+
+Sato MA, Yoshioka T, Kajihara S, Toyama K, Goda N, Doya K, Kawato M (2004) Hierarchical Bayesian estimation for MEG inverse problem.  Neuroimage 23(3):806-826.
+
+Singh KD, Barnes GR, Hillebrand A (2003) Group imaging of task-related changes in cortical synchronisation using nonparametric permutation testing. Neuroimage 19(4):1589-1601.
+
+Stam CJ, de Haan W, Daffertshofer A, Jones BF, Manshanden I, van Cappellen van Walsum AM, Montez T, Verbunt JP, de Munck JC, van Dijk BW, Berendse HW, Scheltens P (2009) Graph theoretical analysis of magnetoencephalographic functional connectivity in Alzheimer's disease. Brain 132(Pt1):213-224.
+
+Stoffers D, Bosboom JL, Deijen JB, Wolters ECh, Stam CJ, Berendse HW (2008) Increased cortico-cortical functional connectivity in early-stage Parkinson's disease: an MEG study. Neuroimage 41(2):212-222.
+
+Stufflebeam SM, Tanaka N, Ahlfors SP (2009) Clinical applications of magnetoencephalography. Hum Brain Mapp. 30(6):1813-1823.
+ 
+Supek S, Aine CJ, Ranken D, Best E, Flynn ER, Wood CC (1999) Single vs. paired visual stimulation: superposition of early neuromagnetic responses and retinotopy in extrastriate cortex in humans. Brain Res. 830(1):43-55.
+
+Supek S, Aine CJ (1993) Simulation studies of multiple dipole neuromagnetic source localization: model order and limits of source resolution. IEEE Trans Biomed Eng. 40(6):529-540
+
+Tanaka N, Cole AJ, von Pechmann D, Wakeman DG, Hämäläinen MS, Liu H, Madsen JR, Bourgeois BF, Stufflebeam SM (2009) Dynamic statistical parametric mapping for analyzing ictal magnetoencephalographic spikes in patients with intractable frontal lobe epilepsy. Epilepsy Res. 85(2-3):279-286.
+
+Taulu S and Kajola M (2005) Presentation of electromagnetic multichannel data: the signal space separation method. J. Appl. Phys. 97(12):124905.
+
+Timmermann L, Gross J, Dirks M, Volkmann J, Freund HJ, Schnitzler A (2003) The cerebral oscillatory network of parkinsonian resting tremor. Brain 126(Pt 1):199-212.
+
+Vrba J, Taylor B, Cheung T, Fife AA, Haid G, Kubik PR, Lee S, McCubbin J, Burbank MD (1995) noise cancellation by a whole-Cortex SQUID MEG System. IEEE Transactions on Applied Superconductivity 5(2 Pt3):2118-2123. 
+
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Joseph E. LeDoux (2008) [[Amygdala]]. Scholarpedia, 3(4):2698.
+
+* Jan A. Sanders (2006) [[Averaging]]. Scholarpedia, 1(11):1760.
+
+* David Spiegelhalter and Kenneth Rice (2009) [[Bayesian statistics]]. Scholarpedia, 4(8):5230.
+
+* Valentino Braitenberg (2007) [[Brain]]. Scholarpedia, 2(11):2918.
+
+* Paul L. Nunez and Ramesh Srinivasan (2007) [[Electroencephalogram]]. Scholarpedia, 2(2):1348.
+
+* Steven L Bressler (2008) [[Neurocognitive networks]]. Scholarpedia, 3(2):1567.
+
+* Rodolfo Llinas (2008) [[Neuron]]. Scholarpedia, 3(8):1490.
+
+* Jeff Moehlis, Kresimir Josic, Eric T. Shea-Brown (2006) [[Periodic orbit]]. Scholarpedia, 1(7):1358.
+
+* Nelson Spruston (2009) [[Pyramidal neuron]]. Scholarpedia, 4(5):6130.
+
+* Rey R. Ramírez (2008) [[Source localization]]. Scholarpedia, 3(11):1733.
+
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+* S. Murray Sherman (2006) [[Thalamus]]. Scholarpedia, 1(9):1583.
+
+* Carsten Wolters and Jan C de Munck (2007) [[Volume conduction]]. Scholarpedia, 2(3):1738.
+
+
+== Further reading== 
+<!-- Provide a list of recent books that you recommend to read to learn more about your topic. This section may contain less formatted bibliography. It is a good place to cite introductory books, tutorials, and reviews. -->
+
+[http://books.google.co.uk/books?id=cFJ7eQGS_FEC&dq=weinstock+squid+sensors&printsec=frontcover&source=bl&ots=4fOFMjUWrk&sig=aQ2NirTgSTZhjnTOHTyp7qj1ddk&hl=en&ei=xOHZSbTPJc3OjAeWqN2WDQ&sa=X&oi=book_result&ct=result&resnum=1#PPP1,M1]
+SQUID Sensors: Fundamentals, Fabrication and Applications. Edited by Harold Weinstock. NATO ASI Series. Series E: Applied Sciences-Vol 329. 1996.
+
+==See also==
+
+[[Brain]], [[Electroencephalogram]], [[fMRI]], [[Neuroimaging]], [[Volume conduction]]
+
+
+[[Category:Neuroscience]]
+[[Category:Neuroimaging]]

@@ -1,0 +1,829 @@
+[[Image:1954turing.jpg|thumb|150px|left|F1|Alan M. Turing in 1954]]
+A <strong>Turing machine</strong>   refers to a hypothetical machine proposed by [http://www.thocp.net/biographies/papers/turing_oncomputablenumbers_1936.pdf  Alan M. Turing] (1912--1954) in 1936 whose computations are intended to give an operational and formal definition of the intuitive notion of computability in the discrete domain. It is a digital device and sufficiently simple to be amenable to theoretical analysis and sufficiently powerful to embrace everything in the discrete domain that is intuitively computable. As if that were not enough, in the theory of computation many major complexity classes can be easily characterized by an appropriately restricted Turing machine; notably the important classes P and NP and consequently the major question whether P equals NP.
+
+Turing gave a brilliant demonstration that everything
+that can be reasonably said to be computed by a human computer using
+a fixed procedure can be computed by such a machine.
+As Turing claimed,
+any process that can be naturally called an effective procedure
+is realized by a Turing machine.
+This is known as <strong> Turing's thesis</strong>. Enter [[Alonzo Church]] (1903--1995).
+Over the years, all serious attempts to give precise yet intuitively satisfactory definitions of a notion of [[effective procedure]] (what Church called
+[[effectively calculable]] function) in the widest possible sense have turned
+out to be equivalent---to define essentially the same class of processes. In
+his original paper, Turing established the equivalence of his notion of effective procedure with his automatic machine (a-machine) now called a Turing
+machine. Turing then showed the formal equivalence of Turing machines
+with λ-definable functions, the formalism in which Church and Kleene first
+worked from 1931–1934, and the formalism in which Church first stated his
+thesis in 1934 privately and informally to Gödel. 
+The <strong> Church-Turing thesis</strong>
+states that a function on the positive
+integers is effectively calculable if and only if it is computable. An informal accumulation of the tradition in [http://projecteuclid.org/DPubS?service=UI&version=1.0&verb=Display&handle=euclid.jsl/1183738658 S. C. Kleene  (1952)] has transformed it to
+the <strong> Computability thesis</strong>: there is an objective notion
+of effective computability
+independent of a particular formalization. 
+The informal arguments Turing sets forth in his 1936 paper
+are as lucid and convincing now as they were then.
+To us it seems that it is the best introduction to the subject, and
+we refer the reader to this superior piece of expository writing.
+
+==Formal definition of Turing machine==
+
+We formalize Turing's description as follows:
+A
+'''''Turing machine'''''
+consists of a finite program,
+called the 
+'''''finite control''''',
+capable
+of manipulating a linear list of '''''cells''''',
+called the 
+'''''tape''''',
+using one access
+pointer, called the 
+'''''head'''''.
+We refer to the two directions on the tape as
+`right'
+and 
+`left.'
+The finite
+control can be in any one of a finite set of
+states <math>Q\ ,</math> and each tape cell can contain
+a 0, a 1, or a 
+`blank'
+<math>B\ .</math>
+Time is discrete
+and the time instants are ordered <math>0,1,2, \ldots ,</math>  with
+0 the time at which the machine starts its computation.
+At any time, the head is positioned over a particular cell,
+which it is said to
+`scan.'
+At time 0 the head is situated on a distinguished cell
+on the tape called the
+`start cell,' and
+the finite control is in a distinguished state <math>q_0\ .</math> At time 0
+all cells contain <math>B</math>'s,
+except for a contiguous finite sequence of cells, extending
+from the start cell to the right, which contain 0's and 1's.
+This binary sequence is called the `input.'
+The device can perform the following basic operations:
+#it can write an element from <math>A= \{ 0,1,B \}</math> in the cell it scans; and
+#it can shift the head one cell left or right.
+When the device is active it executes these operations
+at the rate of one operation per time unit (a 
+`step').
+At the conclusion of each step, the finite control
+takes on a state from <math>Q\ .</math> The device
+is constructed so that it behaves according to a finite
+list of
+rules.
+These rules determine, from the current state of the finite
+control and the symbol contained in the cell under scan,
+the operation to be performed next and the state to enter
+at the end of the next operation execution.
+
+[[Image:Turingm.jpeg|thumb|400px|left|F1|Turing machine]]
+
+
+The rules have format <math>(p,s,a,q)\ :</math> <math>p</math> is the
+current state of the finite control; <math>s</math> is the symbol
+under scan; <math>a</math> is the next operation to be executed
+of type (1) or (2)
+designated in the obvious sense by an element from
+<math>S =  \{ 0,1,B,L,R \}\ ;</math> and <math>q</math> is the state of the finite control
+to be entered at the end of this step.
+
+For now, we assume that
+there are no two distinct quadruples that have their first
+two elements identical, the device is
+'''''deterministic'''''.
+Not every possible combination of the first two elements has to be
+in the set; in this way we permit the device
+to perform `no' operation. In this case we say that the device
+'''''halts'''''.
+Hence, we can define a  Turing machine
+by a mapping from a finite subset of <math>Q \times A</math>
+into <math>S \times Q\ .</math>
+Given a Turing machine and an input, the Turing machine carries
+out a uniquely determined succession of operations,
+which may or may not terminate in a finite number of steps.
+
+Strings and natural numbers are occasionally identified according to the pairing
+:<math>
+(\epsilon,0), (0,1), (1,2), (00,3), (01,4), (10,5), (11,6), \ldots ,
+</math>
+where <math>\epsilon</math> denotes the empty string (with no bits).
+In the following we need the notion of a 'self-delimiting' code of a binary string. If <math>x=x_1 \ldots x_n</math> is a string of
+<math>n</math> bits, then its '''''self-delimiting code''''' is <math>\bar{x}=1^n0x\ .</math> Clearly, the length  <math>|\bar{x}| = 2|x|+1\ .</math>  Encoding a binary string self-delimitingly enables a machine to determine where the string ends reading it from left to right in a single pass and without reading past the last bit of the code.
+
+===Computable functions===
+We can associate a partial function with each Turing
+machine in the following way: The input to the Turing
+machine is presented as an <math>n</math>-tuple <math>(x_1 , \ldots , x_n )</math>
+consisting of self-delimiting versions of the <math>x_i</math>'s.
+The integer represented by the
+maximal binary string (bordered by blanks) of which some bit is scanned,
+or 0 if a blank is scanned,
+by the time the machine halts,
+is called the `output' of the computation.
+Under this convention for inputs and outputs,
+each Turing machine defines a partial function
+from <math>n</math>-tuples of integers onto the integers, <math>n \geq 1\ .</math>
+We call such a function
+<strong>partial computable</strong>.
+If
+the Turing machine halts for all inputs,
+then the function computed is defined
+for all arguments and
+we call it 
+<strong>total computable</strong>. (Instead of `computable' the more ambiguous
+`recursive' has also been used.)
+We call a function
+with range <math> \{ 0,1 \} </math> a 
+`predicate',
+with the interpretation that the predicate of an
+<math>n</math>-tuple of values is `true' if the corresponding
+function assumes value 1 for that <math>n</math>-tuple of
+values for its arguments and is `false' or `undefined' otherwise.
+Hence, we can talk about `partial
+(total) computable predicates'.
+
+===Examples of computable functions===
+Consider <math>x</math> as a binary string.
+It is easy to see that the functions <math>|x|\ ,</math> <math>f(x)= \bar x\ ,</math>
+<math>g( \bar x y)=x\ ,</math> and <math>h( \bar x y)=y</math> are partial
+computable. Functions <math>g</math> and <math>h</math> are not total since the value
+for input <math>1111</math> is not defined. The function
+<math>g'( \bar x y)</math> defined as 1 if <math>x = y</math> and
+as 0 if <math>x  \neq  y</math> is a computable predicate.
+Consider <math>x</math> as an integer.
+The following functions are basic <math>n</math>-place total
+computable functions: the
+`successor'
+function
+<math>\gamma^{(1)} (x) = x+1\ ,</math>
+the `zero' function
+<math>\zeta^{(n)} (x_1 , \ldots , x_n ) = 0\ ,</math> and
+the 
+`projection'
+function
+<math>\pi_m^{(n)} (x_1 , \ldots , x_n ) = x_m</math>
+(<math>1  \leq  m  \leq  n</math>).
+The function <math>\langle x, y\rangle  = \bar x y</math> is a total computable
+one-to-one mapping from pairs of natural numbers into the natural numbers.
+We can easily extend this scheme to
+obtain a total computable one-to-one mapping from <math>k</math>-tuples of integers
+into the integers, for each fixed <math>k\ .</math>
+Define
+<math>\langle n_1 , n_2 , \ldots ,n_k \rangle </math>
+<math>= \langle n_1 , \langle n_2 , \ldots , n_k \rangle \rangle\ .</math>
+Another total recursive one-to-one mapping from <math>k</math>-tuples of integers
+into
+the integers is
+<math>\langle n_1 , n_2 , \ldots ,n_k \rangle = \bar n_1   \ldots
+\bar n_{k-1}  \bar n_k\ .</math>
+
+===Computability thesis===
+The class of algorithmically computable numerical functions
+(in the intuitive sense) coincides with the class
+of partial computable functions.
+Originally intended as
+a proposal
+to henceforth supply intuitive terms
+such as `computable' and `effective procedure' with a precise
+meaning,
+the Computability thesis has come into use as shorthand for a claim that
+from a given description of a procedure in terms of an informal
+set of instructions we can derive a formal one in terms
+of Turing machines.
+
+==Universal Turing machine==
+
+It is possible to give an effective (computable) one-to-one pairing
+between natural numbers and Turing machines. This is
+called an 
+'''''effective enumeration'''''.
+One way
+to do this is to encode the table of rules of
+each Turing machine in binary, in a canonical way.
+
+The only thing we have to do for every Turing
+machine is to encode the
+defining mapping <math>T</math> from <math>Q \times A</math> into <math>S \times Q\ .</math>
+Giving each element of <math>Q \bigcup S</math> a unique binary code
+requires <math>s</math> bits for each such element,
+with <math>s  =  \lceil \log (|Q|+5) \rceil\ .</math> Denote the encoding function
+by <math>e\ .</math> Then the quadruple <math>(p,0,B,q)</math> is encoded as
+<math>e(p)e(0)e(B)e(q)\ .</math>
+If the number of rules is <math>r\ ,</math> then <math>r \leq 3|Q|\ .</math> We agree to
+consider the state of the first rule as the start state.
+The entire list of quadruples,
+:<math>
+T = ( p_1 ,t_1 ,s_1, q_1 ) ,
+(p_2 , t_2 ,s_2 , q_2 ), \ldots ,
+(p_r , t_r , s_r , q_r ),
+</math>
+is encoded as
+:<math>
+E(T) = \bar s \bar r e( p_1 ) e( t_1 ) e( s_1 ) e( q_1 )
+\ldots
+e(p_r ) e( t_r ) e( s_r ) e ( q_r ) .
+</math>
+Note that <math>l(E(T))  \leq  4rs + 2 \log rs + 4\ .</math> (Moreover,
+<math>E</math> is self-delimiting, which is convenient
+in situations in which we want to recognize the
+substring <math>E(T)</math> as prefix of a larger string.)
+
+We order the resulting
+binary strings lexicographically
+(according to increasing length).
+We assign an index,
+or Gödel number, <math>n(T)</math> to each
+Turing machine <math>T</math> by defining <math>n(T)=i</math>
+if <math>E(T)</math> is the
+<math>i</math>th element in the lexicographic order of Turing machine
+codes. This
+yields a sequence of Turing machines
+<math>T_1 ,T_2 , \ldots </math> that constitutes the
+effective enumeration.
+One can construct a Turing machine
+to decide whether a given binary string <math>x</math>
+encodes a Turing machine, by checking whether it
+can be decoded according
+to the scheme above, that the tuple elements belong to
+<math>Q \times A \times S \times Q\ ,</math>
+followed by a check whether any
+two different rules start with the same two elements.
+This observation enables us to construct
+`universal' Turing machines.
+
+A 
+'''''universal'''''
+Turing machine <math>U</math> is a Turing machine that
+can imitate the behavior of any other Turing machine
+<math>T\ .</math> It is a fundamental result that such machines exist
+and can be constructed effectively.
+Only a suitable description of <math>T</math>'s finite
+program and input
+needs to be entered on <math>U</math>'s tape initially.
+To execute the consecutive actions that <math>T</math> would
+perform on its
+own 
+tape,
+<math>U</math> uses <math>T</math>'s description
+to simulate <math>T</math>'s actions
+on a representation of <math>T</math>'s tape contents.
+Such a machine <math>U</math> is also called `computation universal.'
+In fact, there are infinitely many such <math>U</math>'s.
+
+We focus on a universal Turing machine <math>U</math>
+that uses the encoding above.
+It is not difficult, but tedious,
+to define a Turing machine in quadruple format
+that expects inputs of the format <math>E(T)p</math> and is undefined for inputs not of that form.
+The machine <math>U</math>
+starts to execute the successive operations of <math>T</math>
+using <math>p</math> as input and the description <math>E(T)</math>
+of <math>T</math> it has found so that <math>U(E(T)p)=T(p)</math> for every <math>T</math> and <math>p\ .</math> We omit the explicit construction of <math>U\ .</math>
+
+For the contemporary reader there should be nothing
+mysterious in the concept of a general-purpose computer which can
+perform any computation when supplied with an appropriate program.
+The surprising thing is that a general-purpose computer can
+be 
+very simple:
+[http://portal.acm.org/citation.cfm?id=1095587 Marvin Minsky] has been shown
+that four tape symbols and
+seven states suffice easily in the above scheme.
+This machine can be changed to,
+in the sense of being simulated by, our
+format using tape symbols <math> \{ 0, 1, B \}</math> at the cost
+of an increase in the number 
+of states. The last reference contains an excellent discussion of Turing machines, their computations, and related machines.
+The effective enumeration of Turing machines <math>T_1 ,T_2 , \ldots </math>
+determines an effective enumeration of partial computable
+functions <math>\phi_1 , \phi_2 , \ldots </math> such that
+<math>\phi_i</math> is the function computed by <math>T_i\ ,</math> for all <math>i\ .</math>
+It is important to distinguish between a 
+function 
+<math>\psi</math>
+and a 
+name 
+for <math>\psi\ .</math> A name for <math>\psi</math> can be
+an 
+algorithm
+that computes <math>\psi\ ,</math> in the form
+of a Turing machine <math>T\ .</math> It can also be a natural
+number <math>i</math> such that <math>\psi</math> equals <math>\phi_i</math>
+in the above list. We call <math>i</math> an 
+index 
+for <math>\psi\ .</math> Thus, each partial computable <math>\psi</math>
+occurs many times in the given effective enumeration,
+that is, it has many indices.
+
+===Universal partial computable function===
+
+The partial computable function <math>\nu^{(2)} (i, x)</math> computed
+by the universal Turing machine <math>U</math> is called the
+'''''universal partial computable function'''''.
+The generalization to <math>n</math>-place functions is straightforward.
+A partial computable function <math>\nu^{(n+1)} (i, x_1 , \ldots ,x_n )</math>
+is
+'''''universal'''''
+for all <math>n</math>-place partial computable
+functions if for each partial computable function
+<math>\phi^{(n)} (x_1 , \ldots ,x_n )</math> there exists
+an <math>i</math> such that the mapping <math>\nu^{(n+1)}</math> with
+the first argument fixed to <math>i</math>
+is identical to the mapping <math>\phi^{(n)}\ .</math>
+Here <math>i</math> is an index of <math>\phi^{(n)}</math>
+with respect to <math>\nu^{(n+1)}\ .</math>
+For each <math>n\ ,</math> we fix a partial computable
+<math>(n+1)</math>-place function that is universal for all <math>n</math>-place
+partial computable functions.
+
+<strong>Enumeration theorem
+for <math>n</math>-place partial
+computable functions.</strong> Here <math>z</math> is the index of the universal
+function.
+For each <math>n</math> there exists an index <math>z</math> such that for all <math>i</math> and
+<math> x_1 , \ldots ,x_n\ ,</math>
+if
+<math>\phi_i^{(n)} (x_1 , \ldots  ,x_n )</math> is defined, then
+<math>\phi_z^{(n+1)} (i, x_1 , \ldots ,x_n ) = </math>
+<math>\phi_i^{(n)} (x_1 , \ldots ,x_n )\ ,</math>
+and <math>\phi_z^{(n+1)}  (i, x_1 , \ldots ,x_n )</math> is undefined otherwise.
+(<math>\phi_z^{(n+1)}</math> is a universal partial computable function
+that enumerates the partial computable functions of <math>n</math>
+variables.)
+
+===Computably enumerable sets===
+A set <math>A</math> is
+'''''computably enumerable'''''
+if it is empty or the range
+of some total computable function <math>f\ .</math>
+We say that <math>f</math>
+`enumerates'
+<math>A\ .</math>
+The intuition behind this definition is that there
+is a Turing machine for listing
+the elements of <math>A</math> in some arbitrary order with
+repetitions allowed. An equivalent definition is that <math>A</math> is computably
+enumerable if it is accepted by a Turing machine. That is,
+for each element in <math>A\ ,</math> the Turing machine halts
+in a distinguished accepting state, and for each element not in <math>A</math>
+the machine either halts in a nonaccepting state or computes forever.
+
+A set <math>A</math> is
+'''''computable'''''
+if it possesses a computable
+characteristic function.
+That is, <math>A</math> is computable iff
+there exists a computable function <math>f</math> such that
+for all <math>x\ ,</math> if <math>x  \in  A\ ,</math> then <math>f(x) = 1\ ,</math> and
+if <math>x  \in   \bar A\ ,</math> then <math>f(x) = 0</math> (<math>\bar A</math> is the
+complement of <math>A</math>). An equivalent definition is that
+<math>A</math> is computable if <math>A</math> is accepted by a Turing machine
+that always halts.
+Obviously, all computable sets are computably enumerable.
+
+The following sets are computable: (i) the set of odd
+integers; (ii) the set of natural numbers; (iii) the empty set;
+(iv) the set of primes; (v) every finite set; (vi)
+every set with a finite complement. The following
+sets are computably enumerable: (i) every computable set;
+(ii) the set of indices <math>i</math> such that the range
+of <math>\phi_i</math> is nonempty; (iii)
+the set <math>\{ x:</math> a run of at least <math>x</math> consecutive 0's
+occurs in <math>\pi  \}\ ,</math>
+where <math>\pi = 3.1415 \ldots .</math>
+
+'''''Theorem''''' 
+* A set <math>A</math> is computable iff both <math>A</math> and its complement <math>\bar A</math> are computably enumerable.
+* An infinite set <math>A</math> is computable iff it is computably enumerable in increasing order. (Here we have postulated a total order on the elements of <math>A\ .</math> For instance, if <math>A </math> (a subset of the natural numbers) with the usual order, then <math>\phi</math> enumerates <math>A</math> in increasing order if <math>\phi (i) < \phi (i+1)\ ,</math> for all <math>i\ .</math>)
+* Every infinite computably enumerable set contains an infinite computable subset.
+
+The equivalent statements hold for computable and computably
+enumerable sets of <math>n</math>-tuples.
+
+===Undecidability of the Halting Problem===
+
+Turing's paper,
+and more so [http://www.ucalgary.ca/~rzach/static/godel1931.pdf Kurt Gödel]'s paper, where such a result
+first appeared, are celebrated for showing that certain
+well-defined questions in the mathematical domain
+cannot be settled by
+'''any'''
+effective procedure for answering questions.
+The following 'machine form' of this [[undecidability]] result 
+is due to Turing and Church: `which machine computations
+eventually terminate with a definite result, and which
+machine computations go on forever without a definite conclusion?'
+This is sometimes called the
+'''''halting problem'''''.
+
+Since all machines can be simulated by the universal Turing machine <math>U\ ,</math>
+this question cannot be decided in the case of the single machine <math>U\ ,</math>
+or more generally for
+any other
+individual universal machine.
+The following theorem
+due to Turing in 1936,
+formalizes this discussion.
+Let <math>\phi_1 , \phi_2 , \ldots</math> be the standard enumeration of
+partial computable
+functions and write <math>\phi(x) < \infty</math> if <math>\phi(x)</math> is defined and write <math>\phi(x) = \infty</math> otherwise. 
+Define
+<math>K_0 = \{ \langle x, y\rangle  : \phi_x (y) < \infty \}</math> as the
+'''''halting set'''''.
+
+'''Theorem'''. 
+The halting set <math>K_0</math> is
+not computable.
+
+The trick used in the proof is called
+'''''diagonalization''''' to show that
+there is no computable function <math>g</math> such that for all <math>x,y\ ,</math> we have
+<math>g(x,y)  = 1</math> if <math>\phi_x (y)</math> is defined,
+and <math>g(x,y) = 0</math> otherwise.
+
+It is easy to see that <math>K_0</math>
+is computably enumerable. The halting set is so ubiquitous
+that it merits the standard notation <math>K_0\ .</math>
+We shall also use
+the
+'''''diagonal halting set'''''
+<math>K = \{ x: \phi_x (x) < \infty \}\ .</math>
+Just like <math>K_0\ ,</math> the diagonal halting set is computably enumerable;
+and  <math>K</math> is also not a computable set.
+
+The theorem of Turing on the incomputability of the halting set was preceded by (and was intended as an alternative way to show) 
+the famous (first) incompleteness
+theorem of
+[http://www.ucalgary.ca/~rzach/static/godel1931.pdf Kurt Gödel] in 1931. Recall that a
+formal theory <math>T</math> consists of a set of well-formed formulas,
+formulas
+for short. For convenience these
+formulas are taken to be finite binary strings.
+Invariably, the formulas are specified in such
+a way that an effective procedure exists that
+decides which strings are formulas and which strings are
+not.
+
+The formulas are the objects of interest of the
+theory and constitute the meaningful
+statements. With each theory we associate a set
+of 
+'''''true'''''
+formulas and a set of
+'''''provable'''''
+formulas. The set of true formulas is `true' according
+to some (often nonconstructive) criterion of truth.
+The set of provable formulas is `provable'
+according to some (usually effective) syntactic
+notion of proof.
+
+A theory
+<math>T</math> is simply any set of
+formulas. A theory is
+'''''axiomatizable'''''
+if
+it can be effectively enumerated. For instance,
+its axioms (initial formulas) can be effectively enumerated and
+there is an effective procedure that enumerates all proofs
+for formulas in <math>T</math> from the axioms. A theory is
+'''''decidable'''''
+if it is a recursive set.
+A theory <math>T</math> is
+'''''consistent'''''
+if not
+both formula <math>x</math> and and its negation <math> \neg  x</math> are in <math>T\ .</math>
+A theory <math>T</math> is 
+'''''sound'''''
+if each formula <math>x</math> in <math>T</math> is true (with respect to the
+standard model of the natural numbers).
+
+Hence, soundness implies consistency.
+A particularly important example of an axiomatizable theory
+is '''''Peano arithmetic''''', which
+axiomatizes the standard elementary theory of
+the natural numbers.
+
+'''''Theorem'''''
+There is a computably enumerable set, say the set <math>K_0</math> defined above,
+such that for every axiomatizable
+theory <math>T</math> that is sound and extends
+Peano arithmetic,
+there is a number <math>n</math>
+such that the formula `<math>n \not\in K_0</math>' is true but not provable
+in <math>T\ .</math>
+
+In his original proof, Gödel uses diagonalization
+to prove the incompleteness of
+any sufficiently rich logical theory <math>T</math> with
+a computably enumerable axiom system,
+such as Peano arithmetic. By his
+technique he exhibits for such a theory
+an explicit construction of an undecidable
+statement <math>y</math> that says of itself `I am
+unprovable in <math>T\ .</math>'
+The formulation in terms of computable function
+theory is due to A. Church and S.C. Kleene.
+
+Turing's idea was to give a formal meaning to the notion of `giving a proof.' Intuitively, a proof is a sort of computation where every step follows (and follows logically) from the previous one, starting from the input. To put everything as broad as possible, Turing analyses the notion of `computation' from an `input' to an `output' and uses this to give an alternative proof of Gödel's theorem.
+
+===Semicomputable functions===
+
+The notion of computable functions can be extended from integer functions to real valued functions of rational arguments, and to weaker types of computability, using the framework explained above.
+We consider partial computable functions <math>g( \langle \langle y, z  \rangle,k \rangle )
+=  \langle p, q  \rangle</math>
+and write <math>g(y/z,k) = p/q\ ,</math> with <math>y,z,p,q,k</math> nonnegative integers.
+The extension to negative arguments and values
+is straightforward.
+The interpretation is that
+<math>g</math> is a
+rational-valued
+function of a rational argument and a nonnegative integer argument.
+
+A partial function <math>f</math> from the rational numbers to the real numbers is
+'''''upper semicomputable'''''
+if it is defined by a rational-valued partial computable
+function  <math>\phi (x,k)</math> with <math>x</math> a rational number
+and <math>k</math> a nonnegative integer
+such that <math>\phi(x,k+1) \leq \phi(x,k)</math> for every <math>k</math> and
+<math>\lim_{k \rightarrow \infty} \phi (x,k)=f(x)\ .</math>
+This means
+that <math>f</math> can be computably approximated from above.
+A function <math>f</math> is
+'''''lower semicomputable'''''
+if <math>-f</math> is upper semicomputable.
+A function is called
+'''''semicomputable'''''
+if it is either upper semicomputable or lower semicomputable or both.
+If a function <math>f</math> is both upper semicomputable and
+lower semicomputable on its domain,
+then we call
+<math>f</math> '''''computable'''''
+(equivalent to computable
+if the domain
+is integer or rational). The total function  versions are
+defined similarly.
+
+
+Thus, a total real function <math>f</math> is
+computable
+iff
+there is a total computable function <math>g(x, k)</math> such that
+<math>|f(x) - g(x, k)| < 1/k\ .</math>
+In this way, we extend the
+notion of integer
+computable functions to real-valued computable functions
+with rational arguments, and to real-valued semicomputable functions
+with rational arguments.
+The idea is that a semicomputable function can be approximated
+from one side by a computable function with rational values,
+but we may never know how close we are
+to the real value. A computable real function
+can be approximated
+to any degree of precision by a computable function with rational values.
+
+A function <math>f</math> is
+lower semicomputable
+iff the
+set <math>\{ (x, r): r  \leq  f(x), \; r \;\; {\rm rational} \}</math>
+is computably enumerable. Therefore, a lower semicomputable
+function is `computably enumerable from below,'
+and an upper semicomputable function is
+`computably enumerable from above.'
+
+An example of a  lower semicomputable function
+that is not computable.
+Let <math>K = \{ x: \phi_x (x) <  \infty \}</math>
+be the diagonal halting
+set. Define <math>f(x) = 1</math>
+if <math>x  \in  K\ ,</math> and <math>f(x) = 0</math> otherwise. We first show that
+<math>f(x)</math> is lower semicomputable.
+Define <math>g(x, k) = 1</math> if the Turing machine computing
+<math>\phi_x</math> halts in at most <math>k</math> steps on input <math>x\ ,</math>
+and <math>g(x, k) = 0</math> otherwise. Obviously, <math>g</math> is
+a rational-valued computable function. Moreover, for all <math>x</math> and <math>k</math>
+we have <math>g(x, k + 1)  \geq  g(x, k)\ ,</math>
+and <math>\lim_{{k} \to \infty} g(x, k) = f(x)\ .</math> Hence, <math>f</math> is
+lower semicomputable. However,
+if <math>f(x)</math> were computable, then the set <math>\{ x: f(x) = 1 \} \ ,</math>
+that is, the diagonal halting set <math>K\ ,</math>
+would be computable. But we have seen above that it is not.
+
+Prominent examples are the [[Kolmogorov complexity]] function that is upper semicomputable but not computable (and hence not lower semicomputable), and the universal [[algorithmic probability]] function that is lower semicomputable but not computable (and hence not upper semicomputable). These are the fundamental notions in [http://www.springer.com/chl/home/generic/search/results?SGWID=2-40109-22-1519244-0 M. Li and P. Vitanyi (2008)]
+and, among others, [http://www.amazon.com/Computability-Randomness-Andre-Nies/dp/0199230765/ref=sr_1_4?ie=UTF8&s=books&qid=1237396376&sr=1-4 A. Nies (2009)].
+
+==Theory of computation==
+
+Theoretically, every  intuitively computable (effectively calculable) function is computable by a personal computer or by a
+Turing machine.
+But a computation that takes <math>2^n</math> steps
+on an input of length <math>n</math> would not be regarded as practical
+or feasible. No computer would ever finish
+such a computation in the lifetime of the universe
+even with <math>n</math> merely <math>1000\ .</math>
+For example,
+if we have <math>10^9</math> processors each taking <math>10^9</math> steps/second,
+then we can execute <math>3.1 \times 10^{25} < 2^{100}</math> steps/year. Computational complexity theory tries to identify
+problems that are feasibly computable.
+
+In computational complexity theory, we are often concerned with languages. A
+'''''language''''' over a finite
+alphabet <math>\Sigma</math> is simply a subset of <math>\Sigma^*\ .</math>
+We say that a Turing machine
+'''''accepts''''' a language <math>L</math> if it outputs 1
+when the input is a member of <math>L</math> and outputs 0 otherwise. That is,
+the Turing machine computes a predicate.
+
+Let <math>T</math> be a Turing machine.
+For each input of length <math>n\ ,</math> if <math>T</math> makes at most <math>t(n)</math> moves
+before it stops, then we say that <math>T</math> runs in time <math>t(n)\ ,</math> or has
+'''''time complexity''''' <math>t(n)\ .</math>
+If <math>T</math> uses at most <math>s(n)</math> tape cells in the above computation,
+then we say that <math>T</math> uses <math>s(n)</math> space, or has
+'''''space complexity''''' <math>s(n)\ .</math>
+
+For convenience, we often give the Turing machine in
+the figure above
+a few more work tapes and designate one tape as a read-only input tape.
+Thus, each transition rule will be of the form <math>(p,{\bar s},a,q)\ ,</math> where
+<math>\bar s</math> contains the scanned
+symbols on all the tapes, and <math>p,a,q</math> are as above,
+except that an operation now involves
+moving maybe more than one head.
+
+We sometimes also make a Turing machine
+'''''nondeterministic'''''
+by allowing two distinct transition rules to have identical
+first two components. That is, a nondeterministic Turing machine
+may have different alternative moves at each step. Such a machine '''''accepts''''' if one accepting path leads to acceptance.
+Turing machines are deterministic unless it is explicitly
+stated otherwise.
+
+===Complexity classes===
+
+It is a fundamental and easy result that any
+<math>k</math>-tape Turing machine running in
+<math>t(n)</math> time can be simulated by a Turing machine with just one work
+tape running in <math>t^2(n)</math> time. 
+(As an aside, it is more difficult to show that some multitape Turing machines require <math>t^2(n)</math> time when they are simulated by a one-work-tape Turing machine, which is a result by M. Li, W. Maass, and P.M.B. Vitanyi (1985, 1988). Every multitape Turing machine can be simulated by a Turing machine with two work tapes in time <math>O(t(n) \log t(n))</math> by a result of F.C. Hennie and R.E. Stearns (1966) and this is optimal. It is also possible to put multiple heads on the same work tape. By a result of T. Jiang, J. Seiferas and P.M.B. Vitanyi, two heads on the same work tape are more powerful than two work tapes with one head per tape.)
+Every Turing machine using
+<math>s(n)</math> space can be simulated by a Turing machine with just one work
+tape using <math>s(n)</math> space. For each <math>k\ ,</math> if a language is
+accepted by a <math>k</math>-tape Turing machine running in
+time <math>t(n)</math> (space <math>s(n)</math>), then it can also be accepted
+by another <math>k</math>-tape Turing machine running in time <math>ct(n)</math> 
+(space <math>cs(n)</math>), for every constant <math>c>0</math> (by just increasing the number of tape symbols, so this is not a `deep' theorem but a trivial one).
+This leads to the following definitions
+of '''''complexity classes''''', see [http://www.amazon.com/Computers-Intractability-NP-Completeness-Mathematical-Sciences/dp/0716710455[ M.R. Garey and D.S. Johnson]:
+* <math>{\rm DTIME}[t(n)]</math> is the set
+of languages accepted by multitape
+deterministic Turing machines in time <math>O(t(n))\ ;</math>
+* <math>{\rm NTIME}[t(n)]</math> is the set of languages accepted by multitape
+nondeterministic Turing machines in time <math>O(t(n))\ ;</math>
+* <math>{\rm DSPACE}[s(n)]</math> is the set of languages accepted by multitape
+deterministic Turing machines
+in <math>O(s(n))</math> space;
+* <math>{\rm NSPACE}[s(n)]</math> is the set of languages accepted by multitape
+nondeterministic Turing machines in
+<math>O(s(n))</math> space. With <math>c</math> running through the natural numbers:
+* P is the complexity class  <math>\bigcup_{c } {\rm DTIME}[n^c]\ ;</math>
+* NP is the complexity class  <math>\bigcup_{c } {\rm NTIME}[n^c]\ ;</math>
+*PSPACE is the complexity class <math> \bigcup_{c } {\rm DSPACE}[n^c]\ .</math>
+Languages in P, that is, languages acceptable in polynomial
+time, are considered feasibly computable.
+The nondeterministic version for PSPACE
+turns out to be identical to PSPACE by Savitch's Theorem (due to W.J. Savitch in 1970) which states that
+<math>{\rm NSPACE}[s(n)]={\rm DSPACE}[(s(n))^2]\ .</math>
+The following relationships hold trivially,
+<math>:
+{\rm P} \subseteq {\rm NP} \subseteq {\rm PSPACE}.
+</math>
+It is one of the most fundamental open questions in
+computer science and
+mathematics to prove whether either of the above inclusions is proper.
+Research in computational complexity theory
+focuses on these questions. In order to solve these problems,
+one can identify the hardest problems in NP or PSPACE.
+
+===P versus NP===
+
+A Turing machine <math>T</math> with an '''''oracle'''''
+<math>A\ ,</math> where <math>A</math> is a language over <math>T</math>'s work tape
+alphabet, is denoted by <math>T^A\ .</math>
+Such a machine operates as a
+normal Turing machine with the exception that after it has
+computed a finite string <math>x</math> it can
+enter a special oracle state and ask whether <math>x \in A\ .</math>
+The machine <math>T^A</math> gets the correct `yes/no' answer in one step.
+An oracle machine can use this feature one or more times during
+each computation.
+
+A language <math>A</math> is called '''''polynomial-time Turing-reducible''''' to a
+language
+<math>B\ ,</math> denoted by <math>A \leq_T^P B\ ,</math>
+if given <math>B</math> as an oracle, there is a
+deterministic Turing machine that
+accepts <math>A</math> in polynomial time. That is, we can accept <math>A</math> in
+polynomial time given answers to membership in <math>B</math> for free.
+
+A language <math>A</math> is called '''''polynomial-time many-to-one reducible''''' to a
+language
+<math>B\ ,</math> denoted by <math>A {\leq}_m^P B\ ,</math> if there is a function <math>r</math> that is
+polynomial-time computable, and for every <math>a\ ,</math> <math>a \in A</math> iff <math>r(a) \in B\ .</math>
+In both cases, if <math>B \in {\rm P}\ ,</math> then so is <math>A\ .</math>
+
+A language <math>A</math> is '''''NP-hard''''' if all languages in NP
+are Turing polynomial-time (equivalently, many-to-one
+polynomial-time) reducible to <math>A\ .</math>
+Consequently, if any NP-hard language is in P, then <math>{\rm P = NP}\ .</math>
+If <math>A</math> is NP-hard and
+<math>A \in {\rm NP}\ ,</math> then we say that <math>A</math> is '''''NP-complete'''''.
+
+"NP is the set of problems for which it is easy to
+show (give a certificate) that the answer is `yes,' and P is the set
+of `yes/no' problems for which it is easy to find the
+answer. The technical sense of `easy' is `doable
+by a deterministic Turing machine in polynomial time.'
+The `P versus NP' question can be understood
+as whether problems for which it is easy to certify
+the answer are the same problems for which it is easy
+to find the answer. The relevance is this:
+
+Normally, we do not ask questions unless we can recognize
+easily in a certain sense when we have been handed the correct answer.
+We are not normally interested in questions for which it
+would take a lifetime
+of work to check whether you got the answer
+you wanted. NP is about those questions that we are likely
+to want answers to."
+
+This excellent explanation was given by one of the inventors
+of the notions P and NP, J.E. Edmonds in an
+interview in FAUW Forum, University of Waterloo, January 1993.
+
+===SAT===
+The most famous example of an NP-complete problem is the following.
+A Boolean formula is in conjunctive normal form
+if it is a conjunction of disjunctions. For example,
+:<math>
+f(x_1, x_2, x_3) = (x_1 + {\bar x}_2 + x_3)({\bar x}_2 + x_3)(x_1 + x_3 )
+</math>
+is in conjunctive normal form, and <math>x_1 x_2 + x_2 {\bar x}_3</math> is
+not in conjunctive normal form. A Boolean formula
+<math>f(x_1, \ldots , x_n)</math> is '''''satisfiable''''' if
+there is a Boolean-valued truth assignment <math>a_1, \ldots , a_n</math>
+such that <math>f(a_1, \ldots ,a_n)=1\ .</math>
+Let SAT be the set of satisfiable Boolean formulas in conjunctive
+normal form. The '''''SAT problem''''' is to decide whether
+a given Boolean formula is in SAT.
+
+This problem was the first natural problem shown to be
+NP-complete. Many practical issues seem to depend on fast solutions to
+this problem. Given a Boolean formula, a nondeterministic
+Turing machine can guess a correct truth assignment, and verify it.
+This takes only linear time. However, if we have
+to deterministically search for a satisfying truth assignment,
+there are <math>2^n</math> Boolean vectors to test.
+
+Intuitively, and as far as is known now,
+a deterministic Turing machine cannot do much better
+than simply searching through
+these Boolean vectors one by one, using an exponential amount of time.
+The Bible of this area is [http://www.amazon.com/Computers-Intractability-NP-Completeness-Mathematical-Sciences/dp/0716710455 M.R. Garey and D.S. Johnson].
+
+==Importance of the Turing machine==
+
+In the last three-quarter of a century the Turing machine model has proven to be of priceless value for the development of the science of data processing. All theory development reaches back to this format. The model has become so dominant that new other models that are not polynomial-time reducible to Turing machines are viewed as not realistic (the so-called '''''polynomial-time Computability thesis'''''). Without explaining terms, the `random access machine' (RAM) which is a more precise model for current computers is viewed realistic, while the `parallel random access machine' (PRAM) is not so viewed. New notions, such as randomized computations as in  [http://www.cambridge.org/catalogue/catalogue.asp?isbn=0521474655 R. Motwani and P. Raghavan] (like the fast primality tests used in Internet cryptographical protocols) are analysed using `probabilistic' Turing machines. In 1980 the Nobelist Richard Feynman proposed a `quantum computer', in effect an `analogous' version of a quantum system. Contrary to digital computers (classical, quantum, or otherwise), an analogue computer works with continuous variables and simulates the system we want to solve directly: for example, a wind tunnel with a model aircraft simulates the aeroflow and in particular nonlaminar turbulence of the aimed-for actual aircraft. In practice, analogue computers have worked only for special problems. In contrast, the digital computer, where everything is expressed in bits, has proven to  be universally applicable. Feynman's innovative idea was without issue until [http://calculemus.org/MathUniversalis/NS/09/deutsch85.pdf D. Deutsch] put the proposal in the form of a quantum Turing machine, that is, a '''''digital''''' quantum computer. This digital development exploded the area both theoretically and applied to the great area of `quantum computing'.
+
+==References==
+
+* [http://calculemus.org/MathUniversalis/NS/09/deutsch85.pdf D. Deutsch], Quantum theory, the Church-Turing principle and the universal quantum computer, ''Proceedings of the Royal Society of London A'', 400(1985), 97-117.
+*[http://www.amazon.com/Computers-Intractability-NP-Completeness-Mathematical-Sciences/dp/0716710455  M.R. Garey and D.S. Johnson], ''Computers and Intractability: A Guide to the Theory of NP-Completeness'', W.H. Freeman, 1979.
+* [http://www.ucalgary.ca/~rzach/static/godel1931.pdf  K. Gödel], Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme, I, ''Monatshefte für Mathematik und Physik'', 38(1931), 173-198.
+*[http://projecteuclid.org/DPubS?service=UI&version=1.0&verb=Display&handle=euclid.jsl/1183738658 S. C. Kleene], Introduction to Metamathematics, Van Nostrand, New York, 1952. 
+* [http://www.springer.com/chl/home/generic/search/results?SGWID=2-40109-22-1519244-0   M. Li and P. Vitanyi], ''An Introduction to Kolmogorov Complexity and Its Applications'', Springer-Verlag, New York, Third edition, 2008.
+* [http://portal.acm.org/citation.cfm?id=1095587  M. Minsky], ''Computation: Finite and Infinite Machines'', Prentice-Hall, Inc. Englewood Cliffs, NJ, 1967.
+*[http://www.amazon.com/Computability-Randomness-Andre-Nies/dp/0199230765/ref=sr_1_1?ie=UTF8&s=books&qid=1237395976&sr=1-1  A. Nies], Computability and Randomness, Oxford Univ. Press, USA, 2009.
+* [http://www.cambridge.org/catalogue/catalogue.asp?isbn=0521474655  R. Motwani and P. Raghavan], ''Randomized Algorithms'', Cambridge Univ. Press, 1995.
+* [http://www.thocp.net/biographies/papers/turing_oncomputablenumbers_1936.pdf  A.M. Turing], On Computable Numbers, with an Application to the Entscheidungsproblem, ''Proceedings of the London Mathematical Society, 2,'' 42: 230-265, 1936, "Correction", 43: 544-546, 1937.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Marcus Hutter, Shane Legg, Paul M.B. Vitanyi (2007) [[Algorithmic probability]]. Scholarpedia, 2(8):2572.
+
+* Olaf Sporns (2007) [[Complexity]]. Scholarpedia, 2(10):1623.
+
+* James Murdock (2006) [[Normal forms]]. Scholarpedia, 1(10):1902.
+
+
+==See also==
+
+[[Category: Computational Intelligence]]
+[[Category:Algorithmic Information Theory]]
+[[Category:Artificial Intelligence]]

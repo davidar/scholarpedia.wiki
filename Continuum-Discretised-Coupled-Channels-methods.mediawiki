@@ -1,0 +1,311 @@
+One of the most common methods to study rare isotopes with large proton/neutron asymmetry, is through breakup reactions. These exotic nuclei are so loosely bound they can break up very easily while leaving the target in its ground state. While the first efforts to study breakup assumed the process could be treated perturbatively, it was soon realized that multi-step effects are important. Also, it is not simple to isolate Coulomb effects from nuclear effects. A non perturbative method that treats breakup to all orders, and includes Coulomb and nuclear effects on equal footing is the Continuum discretized coupled channel method (CDCC). Over the last two decades this method has become increasingly popular. Here we present the method as it was originally introduced, address implementation aspects and  provide some applications. We also discuss limitations of the method as well as new developments that allow to solve more complicated problems.
+
+== A brief history ==
+Breakup reactions are an important tool to study rare isotopes. Unstable nuclei have small separation energies and thus break up very easily. Breakup cross sections have been used with aim of extracting structure
+properties but also of providing information relevant to astrophysics. The proximity of the ground state to threshold
+also means that the breakup states of the rare isotope (i.e. its continuum) influences all other reactions
+that can take place. Understanding the breakup is therefore an essential step in the study of reactions
+at the limits of stability.
+
+Already in the seventies, with the experiments using deuteron beams, it became clear
+that often the breakup process could not be well described using Born approximation,
+and required a more careful treatment of the continuum. Pioneering work by Johnson
+and Soper formulated the problem in terms of a two channel coupled equation(Soper, 1970)[[#soper]].
+Later, developments by Rawitscher (Rawitscher, 1974)[[#rawitscher]] and Austern et al.
+(Austern, 1987; Yahiro, 1986; Austern, 1996)[[#Aus87]][[#yahiro]][[#austern]] introduced a more realistic
+representation of the continuum. All these approaches avoided the complications of
+the full Faddeev equations (Faddeev, 1961; Alt, 1967)[[#faddeev]][[#ags]] and described the breakup as a single-particle
+inelastic excitation of the projectile into the continuum.
+
+This work provides a quick review of the method and does not attempt to provide all the details nor a comprehensive list of references. It does however provide the variety of problems that CDCC can address.
+In section II we discuss the method as originally developed for deuteron breakup.
+Next, in section III, we discuss details on implementation and convergence.
+Later we provide some examples (section IV) and conclude by listing some of the important limiting
+factors of the method, as well as a few recent extensions to solve more complicated problems (section V).
+
+== The CDCC method on paper ==
+
+Let us consider the reaction <math>p+t \rightarrow v+c+t\ ,</math> where an initial bound state of the projectile <math>p</math> breaks up into <math>v+c</math> under the influence of the target <math>t\ .</math> The relevant coordinates to describe this process are the Jacobi coordinates <math>(\vec r,\vec R)</math> introduced in  <figref>Fig1_CDCCmethods.jpg</figref>, where <math>\vec r</math> is the vector that connects the centers of mass of <math>c</math> and <math>v\ ,</math> and <math>\vec R</math> connects the centers of mass of the target and the (c+v) system. The starting point for the CDCC method is the three-body Hamiltonian: 
+: <math>\label{h3b}
+H_{\rm 3b}= \hat T_r + \hat T_R + V_{vc} + V_{vt} + V_{ct} ,
+</math>
+ 
+
+where <math>\hat T_{r} + \hat T_{R}</math> are the kinetic-energy operators. In general, the potential <math>V_{vc}</math> describes the bound state spectrum and low energy scattering states of the projectile, and hence is real. However, the potentials <math>V_{vt}</math> and <math>V_{ct}</math> describe the scattering of these fragments off the target, and therefore will in general contain an imaginary part.
+
+[[Image:Fig1_CDCCmethods.jpg|thumb|200px|right|coord|Jacobi coordinates used in the CDCC method.]]
+
+Next we define the internal Hamiltonian of the projectile as 
+: <math>
+H_{proj}=\hat T_r + V_{vc}
+</math>
+
+We denote the eigenstates of the projectile <math>\phi_{(0,\vec k)}</math> satisfying <math>(H_{proj} - \epsilon)\phi =0\ .</math> For simplicity we consider that the projectile has only one bound state <math>\phi_0(\vec{r})</math> and then, for all other solutions, the internal wave function depends on a continuous variable, the momentum <math>\vec k</math> (<math>k=\sqrt{\frac{2\mu_{vc}\epsilon}{\hbar^2}}</math>), representing the scattering states <math>\phi_{\vec k}(\vec r)\ .</math> Here <math>\mu_{vc}</math> is the reduced mass of <math>v+c\ .</math> A generalization for several bound states is trivial.
+
+We use the standard angular momentum decomposition for the eigenstates <math>\phi\ :</math> 
+
+ <math>\label{wf2}
+\phi_{(0, k)}(\vec{r})=
+\frac{u_{(0,k)}(r)}{r}\, \left[\left[Y_\ell(\hat{\vec{r}})\otimes
+\mathcal{X}_s \right]_j \otimes \mathcal{X}_{I_c} \right]_{I_p M} ,
+</math>
+
+
+where <math>\ell</math> is the orbital angular momentum of <math>v</math> relative to <math>c\ ,</math> <math>s</math>(<math>I_c</math>) is the spin of the fragment <math>v</math>(c), and the total angular momentum of the projectile is <math>I_p</math> with projection <math>M\ .</math> Assuming that the effective interaction between the core <math>c</math> and fragment <math>v</math> is central, the radial wave functions <math>u_{(0,k)}(r)</math> are solutions of the radial equation 
+
+: <math>\label{eq2b}
+\left[ -\frac{\hbar^2}{2\mu_{vc}} \left (\frac{d^2}{d r^2} - \frac{\ell(\ell+1)}{r^2} \right) + V_{vc}(r) - \epsilon \right] u_{(0,k)}(r)= 0 ,
+</math>
+
+
+for both the bound state with <math>\epsilon_0<0\ ,</math> which decays exponentially at large distances, and also the continuum states, with energies <math>\epsilon_k>0\ ,</math> which oscillate to infinity according to 
+: <math>
+u_k(r) \to e^{i \delta_{\ell}} (\cos \delta_{\ell} F_{\ell}(\eta,kr)+ \sin \delta_{\ell} G_{\ell}(\eta,kr)).
+</math>
+
+Here <math>F</math> and <math>G</math> are the regular and irregular Coulomb functions.
+
+[[Image:Fig2_CDCCmethods.jpg|thumb|300px|right|cont|Continuum-continuum quadrupole couplings <math>V_{\alpha  \alpha'}(R)</math> for <math>\ell_i=1 \rightarrow \ell_f=1</math> in the p-<sup>7</sup>Be system calculated for the breakup reaction of <sup>8</sup>B on <sup>58</sup>Ni at 26 MeV (Nunes, 2004)[[#cont-coupling]]: R=10 fm, 5 fm, and 1 fm for top, middle and bottom panel respectively. The axis correspond to <math>\tilde \epsilon_{p}</math> and <math>\tilde \epsilon_{p'}\ .</math>]]
+
+The CDCC method assumes that the full three body wave function, which in principle is expressed as a sum of three Faddeev components (Thompson, 2009)[[#book]], can be expanded in a single Jacobi coordinate set <math>(\vec r, \vec R)</math> ( <figref>Fig1_CDCCmethods.jpg</figref>), using the complete set of eigenstates of the internal Hamiltonian <math>H_{proj}\ :</math> 
+
+ <math>\label{cdccwf0}
+\Psi_{\vec{K}_0}^{(1)}(\vec{r},\vec{R})
+= \phi_{0}(\vec{r}) \psi_{0}(\vec{R})+ \int  d \vec{k}\  \phi_{\vec{k}}(\vec{r})
+  \psi_{\vec{K}}(\vec{R}).
+</math>
+ 
+
+The momentum <math>\vec{k}</math> between the internal motion of <math>c+v</math> is related to the momentum <math>\vec{K}</math> between the projectile and the target through energy conservation: 
+: <math>\label{econserv}
+E_{\rm cm} + \epsilon_0 = E= \frac{\hbar^2 k^2}{2 \mu_{vc}} + \frac{\hbar^2 K^2}{2 \mu_{(vc)t}} .
+</math>
+
+
+This <math>E</math> is the center of mass energy of the three-body system consisting of the sum of the <math>p+t</math> relative energy <math>E_{\rm cm} </math> and the (negative) projectile binding energy <math>\epsilon_0\ ;</math> where <math>\mu_{(vc)t}</math> is the <math>p+t</math> reduced mass.
+
+The three-body wave function now involves an integral over a continuous variable to infinity, as well as sums over angular momenta <math> \int_0^\infty d k \sum_{lsjI_cI_p}\ldots\ .</math> Due to the integral in k, when replaced into the three-body Schrödinger equation, the expansion \eqref{cdccwf0} is not practical. There are several discretization techniques for dealing with the continuum of the projectile, the most common being the average method which provides a workable square integrable basis. In the average method, the radial functions for the continuum bins <math>\tilde u_p(r)</math> (with <math>p\geq 1</math>), are a superposition of the scattering eigenstates within a bin [<math>k_{p-1},k_p</math>]
+: <math>\label{eq:bins}
+\tilde u_{p}(r) = \sqrt{\frac{2}{\pi N_p }} \int_{k_{p-1}} ^{k_{p}} w_p(k) u_k(r)\, d k~~
+</math>
+ 
+
+where a weight function <math>w_p(k)</math> has been introduced. The tilde in <math>\tilde u_p(r)</math> represents the averaging over momentum as defined by Eq.(6). The normalization constant is chosen to be <math>N_p = \int_{k_{p-1}} ^{k_{p}} |w_p (k)|^2 \, d k</math> to make <math>\{ \tilde u_{p}(r) \}</math> form an orthonormal set where all the <math>(k_{p-1},k_p)</math> are non-overlapping continuum intervals. The full three-body wave function can now be written in terms of a sum over <math>p\ ,</math> 
+: <math>\label{cdccwf}
+\Psi^{\rm CDCC}(\vec{r},\vec{R}) = \sum_{p=0}^{N}
+\tilde \phi_{p}(\vec{r}) \psi_p(\vec{R}), 
+</math>
+
+
+with the meaning that for <math>p=0\ ,</math> the initial ground state of the projectile is included, with quantum numbers <math>\{ l_0s_0j_0I_{c0} I_{p0}\}\ ,</math> and for <math>p \geq 1</math> the bin wave functions <math>\tilde u_{p}(r) </math> are included for specific partial-wave channels and continuum intervals, <math>p= \{ lsjI_cI_p;</math> <math> (k_{p-1},k_p)\}\ .</math>
+
+Introducing the basis in Eq.\eqref{cdccwf} into the three-body Schrödinger equation 
+:<math>\label{schro3b}
+(H_{\rm 3b}-E) \Psi^{\rm CDCC}(\vec{r},\vec{R})=0
+</math>
+
+
+and multiplying on the left by the conjugate projectile wave functions <math>\tilde \phi^*_{p}(\vec{r})</math> and integrating over <math>\vec r\ ,</math> one can arrive at the coupled channel equations: 
+: <math>\label{cdcc-simple2}
+[\hat{T}_R + V_{pp}(R) -E_{p}] \psi_{p}(\vec{R}) + \sum_{p' \ne p} V_{pp'}(R)
+\psi_{p'}(\vec{R}) = 0,
+</math>
+
+
+where <math>E_{p}= E-\tilde \epsilon_{p}\ ,</math> and <math>V_{pp'}(R)=\langle \tilde\phi_p(r) |
+U_{vt} + U_{ct} | \tilde\phi_{p'}(r) \rangle\ .</math> Here <math>\tilde \epsilon_{p}</math> is the energy corresponding to the midpoint momentum of the bin. These equations couple the projectile ground state to its continuum states by <math>V_{p0}(\vec R)\ ,</math> and also couple projectile states within the continuum, the so-called continuum-continuum couplings.
+
+As in Eq.\eqref{wf2}, we use a multipole decomposition for the basis <math>\tilde \phi_p</math> and a standard multipole decomposition for the relative wavefunction between projectile and target <math>\psi_{p}(\vec{R})</math>
+:<math>
+\psi_{p}(\vec{R})=\sum_{L} i^L  \chi_{pL}(R) Y_L(\hat{\vec{R}}).
+</math>
+
+Here <math>L</math> is the orbital angular momentum of the relative motion between the projectile and the target. The final three-body wave function carries total angular momentum and projection <math>J_{T},M_{T}</math> resulting from the angular momentum coupling <math>L \otimes I_p</math> (for simplicity we ignore the target spin). It is convenient to introduce <math>\alpha = \{p, L\} \equiv \{ lsjI_cI_p; (k_{p-1},k_p), L\}\ .</math> Then the CDCC partial wave coupled equations for each <math>J_T</math> are: 
+: <math>\label{cdcceq}
+\left[   -\frac{\hbar^2 }{2 \mu_{(vc)t}}  \left ( \frac{d^2 }{ d R^2} - \frac{L(L{+}1)} {R^2} \right )
+ + V^{J_{\rm tot}}_{\alpha \alpha}(R)  + \tilde \epsilon_p - E \right ]
+ \chi_ {\alpha}^{J_{T}} (R)  
+ +  \sum _ {\alpha'\ne\alpha}
+ i ^ {L' - L} ~ V^{J_{T}} _{\alpha \alpha'}(R)  \chi_{\alpha'}^{J_{T}}  (R)= 0\ ,
+</math>
+ 
+
+with scattering boundary conditions <math>\chi_{\alpha}(R) \rightarrow i/2 \left[ H_{\alpha}^-(KR) \delta_{\alpha \alpha_i} - H_{\alpha}^+(KR) S_{\alpha \alpha_i}\right]</math> for large <math>R\ .</math> In Eq. \eqref{cdcceq} we introduced the coupling potentials <math>V _{\alpha  \alpha'}(R)</math> defined by 
+:<math>\label{CP}
+V_{\alpha  \alpha'}^{J_{\rm tot}}(R)  = \langle[\phi_p(\vec{r}) Y_L(\hat{\vec{R}})]_{J_T} |
+U _ {ct} (\vec{R}_ c) + U _ {vt} (\vec{R}_v )|
+[\phi_{ p'}(\vec{r}) Y_{L'}(\hat{\vec{R}})]_{J_T}\rangle, 
+</math>
+
+
+where <math>U_{ct} (\vec{R}_c) </math> and <math>U_{vt}(\vec{R}_v)</math> are the total (nuclear and Coulomb) interactions between <math>c,t</math> and <math>v,t</math> respectively. A detailed study on the properties of these couplings can be found in (Nunes, 2004)[[#cont-coupling]]. An example of continuum-continuum coupling potentials is presented in  <figref>Fig2_CDCCmethods.jpg</figref>. These are quadrupole transitions included in the calculations of the breakup of <sup>8</sup>B into <math>p+</math><sup>7</sup>Be on <sup>58</sup>Ni at 26 MeV. Here, <math>V_{\alpha  \alpha'}</math> is evaluated for <math>\ell_i=1 \rightarrow \ell_f=1\ .</math> The contour plots are shown as a function of the relative energy <math>\tilde \epsilon_p</math> of the initial and final bins. The top, middle and bottom panels refer to <math>R=10, 5, 1</math> fm, respectively. The plots demonstrate that indeed these couplings have significant off-diagonal contributions, and these go well beyond the range of the nuclear interaction.
+
+== Convergence ==
+[[Image:Fig3a_CDCCmethods.jpg|thumb|400px|right|convergence|Convergence studies for the angular distribution of <sup>8</sup>B breakup on <sup>58</sup>Ni at 26 MeV:
+(left) as a function of the angle of the c.m. of <sup>8</sup>B in the c.m. system, and testing the model space as a function of <math>\ell_{max}</math> (Nunes, 1999)[[#nunes99]] and (right) as a function of the angle of <sup>7</sup>Be and testing the model space as a function of <math>\epsilon_{max}</math> (Tostevin, 2001)[[#Tos01]].]]
+
+
+The overall procedure in the CDCC methods consists of first calculating the projectile wave functions (bound and scattering states) and the corresponding continuum bins. Next, calculating the coupling potentials <math>V_{\alpha \alpha'}(R)\ ;</math> solving the coupled equations \eqref{cdcceq} to obtain the S matrices; and finally constructing the observables, namely the cross sections. The code <small>FRESCO</small> (Thompson, 1988)[[#fresco]] contains an implementation of the CDCC method and this section pertains primarily to the method in <small>FRESCO</small>.
+
+In any CDCC calculation, of any observable, the model space needs to be carefully checked to ensure the results are meaningful (Piyadasa, 1999)[[#piyadasa]]. There are many parameters that determine the model space. Below are a few aspects to keep in mind:
+
+* Energy discretization: one needs to pay attention to the maximum energy <math>\epsilon_{max}</math> included in the model space and the width of the bins <math>\Delta k=k_p - k_{p-1}\ .</math> Most often, linear spacing in momentum holds better results (momentum bins), although sometimes linear spacing in energy (energy bins) is also used. The agreement between momentum bins and energy bins has been demonstrated (Rubtsova, 2008)[[#rubtsova]].
+* Angular momentum: the CDCC model space includes angular momenta up to <math>\ell_{max}</math> in the relative motion between <math>c+v</math> and up to <math>L_{max}</math> in the relative motion between projectile and target. Most methods also use multipole expansion of the couplings <math>V_{\alpha  \alpha'}\ ,</math> where multipoles up to <math>\lambda_{max}</math> are included. It is usually necessary to increase <math>\lambda_{max}</math> in pair with <math>\ell_{max}\ .</math>
+* Radial grid: in most implementations, the CDCC coupled channel equations are solved by direct integration in a radial grid out to a large radius <math>R_{max}</math> for asymptotic matching to Coulomb functions. Here again, checks need to be performed to guarantee that <math>R_{max}</math> is indeed appropriate and the step size is small enough to capture the details of the coupling potentials in the range of the interactions. For problems with strong Coulomb fields <math>R_{max}</math> can reach several thousand fm due to the existence of long range Coulomb couplings. To avoid having to integrate the equations out to such large radii, coupled channel Coulomb functions can be used in the intermediate range from <math>R_{max} \approx 60</math> fm to <math>R_{asymptotic}\approx 10^3</math> fm. Finally there is also the radial grid associated with the relative motion within the projectile <math>c+v\ ,</math> which will influence the basis functions <math>\phi_i\ .</math> Again here one needs to make sure the maximum value <math>r_{max}</math> is large enough for calculating the bin functions and that the step size <math>r_{step}</math> is small enough to obtain converged results.
+<figref>Fig3a_CDCCmethods.jpg</figref>(left) (FIG 7 from (Nunes, 1999)[[#nunes99]]) shows the convergence of the angular distribution of <sup>8</sup>B breakup on <sup>58</sup>Ni at 26 MeV with respect to the relative angular momentum between <math>p</math> and <sup>7</sup>Be. Results indicate that at least <math>\ell_{max} = 3</math> is needed for convergence.  <figref>Fig3a_CDCCmethods.jpg</figref>(right) (FIG 1 from (Tostevin, 2001)[[#Tos01]]) shows convergence of the angular distribution for the <sup>7</sup>Be fragment following the breakup of <sup>8</sup>B on a <sup>58</sup>Ni target at 26 MeV with respect to the maximum <math>p-</math><sup>7</sup>Be relative energy. For this observable, <math>\epsilon_{max}=8</math> MeV is sufficient.
+
+Other techniques for discretizing the continuum are: i) the mid point method which consists of taking directly a scattering state <math>u_{k_p}(r)</math> for a discrete set of scattering energies and ii) many variants of the pseudostate method in which the eigenstates of the internal Hamiltonian <math>H_{proj}</math> are expanded in terms of some convenient square-integrable basis. Concerning the mid-point method, its main disadvantage is that it is not square integrable, and thus can only be used in a one-step calculation. Concerning the pseudostate methods, some choices for the basis include harmonic oscillator states (as in the shell model), transformed harmonic oscillators (Moro, 2006)[[#tho]], or a large set of Gaussians (Egami, 2004)[[#kyushu]]. The main advantage of the pseudostate method is that the basis wavefunctions decay to zero at large distances. The main disadvantage is that the basis has no simple relation to the <math>v+c</math> scattering solutions <math>u_k(r)\ .</math> Nevertheless in several examples, the pseudostate approach has proven to be very useful and just as accurate as the average bin method (Moro, 2009)[[#moro-tho]].
+
+== Some applications == 
+
+=== Coulomb dissociation ===
+[[Image:Fig4_CDCCmethods.jpg|thumb|400px|right|c15|Capture cross sections, multiplied by the energy factor <math>E^{1/2}\ ,</math> versus neutron energy. The shaded area corresponds to results obtained from Coulomb dissociation and the black circles are the latest direct measurements (see (Summers, 2008b)[[#c15summers]] for details).]]
+
+One of the most important applications of CDCC has been in the analysis of Coulomb dissociation experiments (e.g. (Nunes, 1999; Tostevin, 2001; Davids, 2001; Mortimer, 2002; Summers, 2004; Ogata, 2006; Summers, 2008b; Belyaeva, 2009)  [[#nunes99]][[#Tos01]][[#davids01]][[#mortimer01]][[#summers-be7]][[#ogata06]][[#c15summers]][[#belyaeva]]). The Coulomb dissociation method, originally proposed by Bauer et al. (Baur, 1986)[[#baur]], consists of measuring Coulomb dissociation cross sections with the aim of extracting direct radiative capture rates of relevance to astrophysics. It thus is an experimental method that relies on reaction theory, the idea being that the cross section of <math>c+v \rightarrow p</math> can be related to that  of <math>p + t \rightarrow c+v+t</math> using detailed balance and assuming that the dissociation process is 1-step, Coulomb <math>E1</math> only. Then, first order perturbation provides a factorization of the strength for the dissociation <math>p \rightarrow c+v\ .</math> After many studies, it has become clear that in real life, when looking at loosely bound nuclei whose wave functions have extended tails, these assumptions are difficult to satisfy. A number of complications to the reaction mechanism need to be considered: the nuclear component is often significant and interferes with
+the Coulomb component, high-order multipoles of the Coulomb field can contribute significantly and usually bring in partial waves of the
+<math>c+v</math> system that may not be well constrained by data, and multi-step effects can be so large that a perturbative expansion no longer converges.
+CDCC offers a reliable method to make the required connection between the Coulomb dissociation cross section and the capture reaction of interest. An example of the success
+of CDCC in extracting a neutron capture rate can be found in (Summers, 2008b)[[#c15summers]]. Therein the Coulomb dissociation of<sup>15</sup>C on Pb measured at 68 MeV/u
+is used to constrain the <math>n+</math><sup>14</sup>C parameters, in particular the asymptotic normalization coefficient of the bound state. Finally,
+the <sup>14</sup>C(n,<math>\gamma</math>)<sup>15</sup>C capture rate obtained with these constrained parameters is in complete agreement with the direct measurement (results shown in <figref>Fig4_CDCCmethods.jpg</figref> - FIG 1 of (Summers, 2008b)[[#c15summers]]).
+
+A systematic study of the approximations typically used in the analysis of Coulomb dissociation experiments within the CDCC framework can be found in (Hussein, 2006)[[#hussein]].
+The procedure of scaling and subtracting a nuclear component is proven to be inaccurate and call for an analysis that includes Coulomb and nuclear effects on equal footing and treats them non-perturbatively.
+
+=== Breakup on light targets ===
+[[Image:Fig5a_CDCCmethods.jpg|thumb|400px|right|be7-c12|Study of <sup>7</sup>Be elastic breakup on <sup>12</sup>C at 25 MeV/ nucleon: (left) cross section as a function of angular momentum (with lines for total, nuclear only and Coulomb only); top scale relates the angular momentum to the impact parameter via the semi-classical relation <math>J=Kb\ ,</math> where <math>K=4.8</math> fm<sup>-1</sup>, (right) angular distribution of cross sections.]]
+
+There have also been many applications of CDCC on lighter targets, where the process is mainly mediated by the nuclear interaction. These processes are usually less peripheral than the Coulomb dissociation and large nuclear coupling effects can be present. Nevertheless, if the target has mass <math>A>12\ ,</math> it is likely that angular distributions at forward angles are dominated by the tail of the wavefunctions <math>\phi_i\ .</math> Thus, these measurements are sometimes performed with the aim of extracting an asymptotic normalization coefficient for the bound state <math>\phi_0\ .</math> In such a reaction, it is never the case that
+one can neglect Coulomb and in some specific cases the Coulomb and nuclear contributions may indeed be of equal importance. The breakup of <sup>7</sup>Be off a <sup>12</sup>C target was studied to explore the peripherality
+condition and the importance of Coulomb. In <figref>Fig5a_CDCCmethods.jpg</figref> we show that for this example there is around
+20% contribution from the interior (left) and that Coulomb effects are around 25% (right).
+
+Nuclear knockout reactions are usually measured for extracting
+spectroscopic information. In knockout, the  momentum distribution of the heavy fragment is measured, usually in coincidence
+with the <math>\gamma</math>-ray. The resulting cross section thus contains elastic breakup (diffraction)
+as well as transfer and other inelastic processes (stripping). Although the analysis of
+these reactions is usually performed with eikonal models, CDCC has often been used to
+determine the diffraction part and evaluate the precision of the eikonal approximation
+(e.g. (Tostevin, 2002; Bazin, 2009)[[#tostevin02]][[#bazin09]]).
+
+=== Effects of breakup on elastic scattering ===
+[[Image:Fig6a_CDCCmethods.jpg|thumb|400px|right|elastic|(left) The effects of breakup of the projectile on <sup>6</sup>He elastic scattering on <sup>4</sup>He
+for a c.m. energy of 60.4 MeV (Rusek, 2000)[[#rusek00]]. (right) <sup>10,11</sup>Be elastic scattering on a proton target at 40 MeV/nucleon, using an optical model fit to the <sup>10</sup>Be elastic and various <sup>11</sup>Be reaction models for the <sup>11</sup>Be data (Summers, 2008)[[#be11summers]].]]
+
+When the projectile is loosely bound, not only is the breakup cross section large, but the continuum can influence other processes. The most obvious one is the feedback to the elastic channel. In principle one might expect a reduction of the elastic cross section due to removal of flux into breakup. Such a phenomenon has been observed for example in the scattering of <sup>6</sup>He on <sup>4</sup>He. <figref>Fig5a_CDCCmethods.jpg</figref>(left) illustrates this clearly (FIG 5 of (Rusek, 2000)[[#rusek00]]). However other patterns, dependent on the reaction, may emerge (e.g. (Keeley, 1996)[[#keeley96]]) and there are puzzling cases which have not to date been understood within the CDCC framework. One such case is the elastic scattering of  <sup>11</sup>Be off a proton target (Summers, 2008)[[#be11summers]]. The various attempts to describe the data fail severely at large angles, as shown in <figref>Fig5a_CDCCmethods.jpg</figref>(right)
+(FIG 1 from (Summers, 2008)[[#be11summers]]). The goal in the CDCC method is to obtain a good description of the wave function for all physical regions and thus it should attempt to simultaneously describe all channels, including the elastic.
+
+=== Effects of breakup on transfer reactions ===
+Transfer reactions are an important tool to study exotic nuclei. If the breakup probability is large, it is likely that the transfer cross section will be affected. Here we consider one nucleon transfer only but the method can equally be applied to cluster transfer. Typically, if the projectile is loosely bound, the exact one-nucleon transfer amplitude can be written in such a way that the exact three-body wavefunction appears in the initial channel and is then replaced by the CDCC wavefunction (Moro and Nunes, 2009)[[#moro09]].
+One nucleon transfer reactions induced by deuterons have traditionally been used as a tool for spectroscopy. Since the deuteron is a loosely bound system, the CDCC technique has been broadly applied to describe deuteron breakup effects in (d,p) reactions (e.g. (Masaki, 1994; Hirota, 1998; Huu-tai, 2006; Iijima, 2007) [[#masaki]][[#hirota]][[#chau]][[#iijima]]). Here we provide an example for <sup>118</sup>Sn(d,p)<sup>119</sup>Sn  in  <figref>Fig7_CDCCmethods.jpg</figref>(left) (FIG 4 of (Iijima, 2007)[[#iijima]]). In this comprehensive study, the energy dependence of the cross section is discussed with particular emphasis on the importance of including the Coulomb couplings.
+
+Another application to understand the effects of breakup on transfer angular distributions is presented in (Moro, 2002)[[#moro-tr]]. There the reaction <sup>13</sup>N(<sup>7</sup>Be,<sup>8</sup>B)<sup>12</sup>C at 84 MeV is studied. When refitting the interactions such that the elastic scattering within CDCC produces the same distribution as the single channel calculation, breakup effects on the cross section is found to be small (Moro, 2002)[[#moro-tr]].
+
+[[Image:Fig7_CDCCmethods.jpg|thumb|400px|right|tran-fus|(left) Energy dependence of cross section for <sup>118</sup>Sn(d,p)<sup>119</sup>Sn: comparing zero-range DWBA and CDCC with and without Coulomb couplings (CBU). See (Iijima, 2007)[[#iijima]] for more detail.(right) Energy dependence of the total fusion cross section for the fusion of  <sup>6</sup>He+<sup>59</sup>Co (the dashed and solid lines are with and without continuum-continuum coupling respectively. For more detail see (Beck, 2007)[[#beck07]].]]
+
+=== Effects of breakup on fusion ===
+Finally there have been a few applications of CDCC to fusion. Fusion with loosely bound systems is an unresolved puzzling topic, however here we only introduce the basic method to calculate fusion using the CDCC method and show one example. Original efforts of studying fusion with loosely bound systems used CDCC calculations to obtain a dynamic polarization potential (e.g. (Keeley, 2001)[[#keeley01]]). Subsequently, using the barrier penetration model, fusion cross section could be extracted. An improvement on that method is to solve the CDCC equations using the incoming boundary condition method (Beck, 2007)[[#beck07]]. A practical equivalent of the incoming boundary condition method is to introduce a strong short range imaginary part in the projectile-target interactions to ensure the particles get trapped. Fusion processes are sometime incomplete, meaning that a fraction of the nucleons of the projectile/target were lost in the fusion process. Tracking complete and incomplete fusion require a time-dependent description of the process. Within CDCC it is not possible to separate incomplete fusions from complete fusion and thus only the total fusion is meaningful. In  <figref>Fig7_CDCCmethods.jpg</figref>(right) we show the energy dependence of the total fusion cross section for <sup>6</sup>He on <sup>59</sup>Co obtained through the CDCC method. Also, the effect of continuum-continuum couplings is highlighted. For the sake of comparison, the fusion of <sup>6</sup>Li is also shown. (FIG 8 of (Beck, 2007)[[#beck07]]).
+
+== Limitations and extensions ==
+
+As the method expands and develops, we also begin to better understand some limitations. There are certainly conditions associated with specific implementations and not generally with the method itself. For example, recently it has been pointed out the importance of including a realistic NN interaction in the CDCC couplings when using the CDCC method for reactions of loosely bound projectiles on protons (Cravo, 2010)[[#cravo]]. Such extensions can and should be done at little cost. Another aspect that has been discussed is relativity (Ogata and Bertulani, 2009)[[#bertulani]]. The CDCC method is derived from non-relativistic quantum mechanics and this was considered appropriate for low-energy nuclear physics. However some facilities nowadays have beam energies of the order of GeV. Even for reactions at 100 MeV/u relativistic corrections in the kinematics is important. Relativistic corrections to the dynamics can be effectively introduced in the CDCC method and have been studied in detail (Ogata and Bertulani, 2009)[[#bertulani]].
+
+Other features of the method may require major upgrades or even new theories. Of immediate concern, three limitations have recently become apparent: the first associated with the asymptotic behavior of the CDCC wavefunction for three-charged particles, the second which we would call true three-body dynamics, and the third associated with the non-locality of the nuclear optical potential.
+
+* ''Asymptotics of three charge particles''<br />
+The CDCC method decomposes the wavefunction into <math>c+v</math> and <math>p+t\ ,</math> which means that the asymptotics of the final system is a product of the asymptotics of these two relative motions. Particularly when three-charged particles are involved, the asymptotic behavior written in this form is not correct (Alt, 2005)[[#alt05]]. One should be careful when applying CDCC to problems where all bodies <math>c+v+t</math> are charged (e.g. (Ogata, 2009b)[[#ogata09]]).
+* ''Three-body dynamics''<br />
+The original CDCC method attempts to solve the three-body problem focusing on the expansion on a chosen Jacobi coordinate set. However, if there are bound states in other subsystems, the correct formulation for the problem, introduced by Faddeev (Faddeev, 1961)[[#faddeev]], consists in solving the Faddeev coupled channel set, either in coordinate space (Faddeev, 1961)[[#faddeev]] or in momentum space using the so-called Alt-Grassberger-Sandhas (AGS) equations (Alt, 1967)[[#ags]]. The implicit assumption in the CDCC method is that the coupling between the transfer and breakup channel is small, and therefore breakup can be decoupled from the transfer. In this sense, while transfer can contain breakup contributions, there is not feedback of the transfer channels into the breakup channel. Recently the CDCC method has been benchmarked against the AGS method for a few nuclear reactions (Deltuva, 2009)[[#deltuva]]. Although the CDCC results for deuteron breakup on <sup>12</sup>C and <sup>58</sup>Ni agree well with the AGS results, the results for reactions of <sup>11</sup>Be on protons (elastic, transfer and breakup) demonstrate that the CDCC assumption is not always valid. In this case, there are two subsystems for which we include bound states (the projectile and the final deuteron). It should be noted that in the standard Faddeev formalism one approaches the problem from a single Hamiltonian, whereas when using the CDCC wavefunction in a transfer T-matrix, two Hamiltonians are implicit. For example in (d,p) there deuteron incoming wave is determined from a Hamiltonian where the nucleon-target interaction are evaluated at half the beam energy whereas in the final state the neutron-target interaction has no absorption (to allow for the final bound state) and the proton interaction is determined at the energy of the outgoing proton. This leads to some ambiguity in the choice of the interactions. There have been some efforts to further investigate this problem (Moro and Nunes, 2009)[[#moro09]] but questions remain.
+* ''Non-local interactions''<br />
+It is understood that the effective interactions between the complex bodies <math>c+v+t</math> are in principle non-local. Traditionally, local interactions have been used to reproduce the known observables of the subsystems and therefore non-local correction introduced ''à la'' Perey and Buck (Perey, 1962)[[#perey]] have always carried a certain ambiguity. However, some efforts have been initiated on determining the form of the non-locality from microscopic calculations <nowiki>[</nowiki>[http://www.unedf.org/content/MSU2010_talks/Thursday/Scidac-Reactions3.ppt Thompson (2010)]<nowiki>]</nowiki>.
+. In addition, recent AGS reaction calculations including non-locality show that the effect on many reaction observables can be very large (Deltuva, 2009)[[#deltuva-nl]]. These exploratory works may eventually prove that a local representation of the interactions is not sufficient. Of course, the CDCC method was originally developed to include local interactions only. If time demonstrates that non-local interactions are essential to provide the required level of accuracy, new developments will be needed. The R-matrix method mentioned next is one avenue to achieve this goal.
+
+Regardless of the limitations, the new extensions of the CDCC method hold promise to the field. In the last few years, there have been a number of efforts to expand the CDCC method from its original formulation (Yahiro, 1986)[[#yahiro]] based on a three-body problem with inert cores, to more complex systems. Below we list a few different directions taken by the community.
+
+* ''Core excitation in CDCC''<br />
+In many breakup reactions of <math>p=c+v</math> the core <math>c</math> is left in an excited state. This may be because the wavefunction of the projectile already contained core excited components, but also because dynamic core excitation occurred during the influence of the target. An extension of the CDCC method to address this possibility called XCDCC has been implemented (Summers, 2006a)[[#xcdcc]] and the few available applications prove it is a useful framework.
+
+* ''Four-body CDCC''<br />
+In the standard CDCC method, the projectile is described in terms of a two-body model. However, in many halo nuclei, there are two valence nucleons orbiting the core, and thus a three-body model is the natural choice. The four-body CDCC method has been developed independently by two groups (Matsumoto, 2006; Rodríguez-gallardo, 2008)[[#cdcc4b-1]][[#cdcc4b-2]] and been applied mostly to reactions with <sup>6</sup>He. This method is computationally expensive and some developments will be needed in the future to make this method useful for reactions with other projectiles (e.g. <sup>11</sup>Li, <sup>14</sup>Be, <sup>22</sup>C, etc).
+
+* ''R-matrix CDCC''<br />
+In the most commonly used implementation of the CDCC method (Thompson, 1988)[[#fresco]], the CDCC coupled channels equations are solved by direct integration. There are of course other methods of solving the equations. Recently the R-matrix method has been considered (Druet, 2010)[[#rmatrix]]. This method has the great advantage that it can easily handle non-local interactions.
+
+* ''Transfer to the continuum''<br />
+Transfer reactions can often populate unbound states in the final nucleus. The reactions commonly referred to as ''transfer to the continuum'' are particularly interesting when we wish to explore structures beyond the limits of stability and have large applicability in nuclear astrophysics, in connection to resonant capture reactions. If the reaction transfers to a narrow resonance, the wavefunction is often treated as a bound state. Methods to solve the problem more generally are lacking. The CDCC technique can be used for the non-resonant continuum or for broad non-overlapping resonances. The idea is to use the CDCC expansion in the exact T-matrix but now in the final state (Moro, 2006)[[#moro06]]. An application of the CDCC method to the reaction <sup>9</sup>Li(d,p)<sup>10</sup>Li can be found in (Jeppesen, 2006)[[#li10rex]]. The purpose of this study was to investigate the structure of the unbound nucleus <sup>10</sup>Li.
+
+== Acknowledgements ==
+
+We thank Pierre Capel for useful discussions and detailed comments to the manuscript. This work was partially supported by the National Science Foundation grant PHY-0555893, the Department of Energy under contract DE-FG52-08NA28552 and the topical collaboration TORUS DE-SC0004087.
+
+== References ==
+*{{Bibitem article 3|Reduction of the three-particle collision problem to multi-channel two-particle Lippmann-Schwinger equations.|Nuclear Physics B|2(2)|1967|167 - 180|Alt|E O|Grassberger|P|Sandhas|W|label=ags|doi=10.1016/0550-3213(67)90016-8}}
+*{{Bibitem article 3|Three-body Coulomb interaction effects in the final state of the <sup>208</sup>Pb(<sup>8</sup>B,<sup>7</sup>Bep)<sup>208</sup>Pb Coulomb breakup reaction.|Phys. Rev. C|71(2)|2005|024605|Alt|E O|Irgaziev|B F|Mukhamedzhanov|A M|label=alt05|doi=10.1103/physrevc.71.024605}}
+*{{Bibitem article etal|Continuum-discretized coupled-channels calculations for three-body models of deuteron-nucleus reactions.|Physics Reports|154(3)|1987|125 - 204|Austern|N|Iseri|Y|Kamimura|M|Kawai|M|Rawitscher|G|Yahiro|M|label=Aus87|doi=10.1016/0370-1573(87)90094-9}}
+*{{Bibitem article 3|Three-body reaction theory in a model space.|Phys. Rev. C|53(1)|1996|314--321|Austern|N|Kawai|M|Yahiro|M|label=austern|doi=10.1103/physrevc.53.314}}
+*{{Bibitem article 3|Continuum discretized coupled-channels method as a truncation of a connected-kernel formulation of three-body problems.|Phys. Rev. Lett.|63(24)|1989|2649--2652|Austern|N|Yahiro|M|Kawai|M|label=austern2|doi=10.1103/physrevlett.63.2649}}
+*{{Bibitem article 3|Coulomb dissociation as a source of information on radiative capture processes of astrophysical interest.|Nuclear Physics A|458(1)|1986|188 - 204|Baur|G|Bertulani|C A|Rebel|H|label=baur|doi=10.1016/0375-9474(86)90290-3}}
+*{{Bibitem article etal|Mechanisms in Knockout Reactions.|Phys. Rev. Lett.|102(23)|2009|232501|Bazin|D|Charity|R J|Souza|R T|Famiano|M A|Gade|A|Henzl|V|Henzlova|D|Hudan|S|Lee|J|Lukyanov|S|Lynch|W G|Mcdaniel|S|Mocko|M|Obertelli|A|Rogers|A M|Sobotka|L G|Terry|J R|Tostevin|J A|Tsang|M B|Wallace|M S|label=bazin09|doi=10.1103/physrevlett.102.232501}}
+*{{Bibitem article 3|Coupled-channel effects in elastic scattering and near-barrier fusion induced by weakly bound nuclei and exotic halo nuclei.|Phys. Rev. C|75(5)|2007|054605|Beck|C|Keeley|N|Diaz-torres|A|label=beck07|doi=10.1103/physrevc.75.054605}}
+*{{Bibitem article etal|Astrophysical <math>S_{17}</math>(0) factor extraction from breakup of <sup>8</sup>B on <sup>58</sup>Ni at energies near the Coulomb barrier.|Phys. Rev. C|80(6)|2009|064617|Belyaeva|T L|Aguilera|E F|Martinez-quiroz|E|Moro|A M|Kolata|J J|label=belyaeva}}
+*{{Bibitem article 4|Probing nucleon-nucleon interactions in breakup of the one-neutron halo nucleus <sup>11</sup>Be on a proton target.|Phys. Rev. C|81(3)|2010|031601|Cravo|E|Crespo|R|Moro|A M|Deltuva|A|label=cravo|doi=10.1103/physrevc.81.031601}}
+*{{Bibitem article etal|Electromagnetic dissociation of <sup>8</sup>B and the rate of the <sup>7</sup>Be <math>(p,\gamma)</math><sup>8</sup>B reaction in the Sun.|Phys. Rev. C|63(6)|2001|065806|Davids|B|Austin|S M|Bazin|D|Esbensen|H|Sherrill|B M|Thompson|I J|Tostevin|J A|label=davids01}}
+*{{Bibitem article 1|Three-body direct nuclear reactions: Nonlocal optical potential.|Phys. Rev. C|79(2)|2009|021602|Deltuva|A|label=deltuva-nl|doi=10.1103/physrevc.79.021602}}
+*{{Bibitem article etal|Three-body description of direct nuclear reactions: Comparison with the continuum discretized coupled channels method.|Phys. Rev. C|76(6)|2007|064602|Deltuva|A|Moro|A M|Cravo|E|Nunes|F M|Fonseca|A C|label=deltuva|doi=10.1103/physrevc.76.064602}}
+*{{Bibitem article 4|CDCC calculations with the Lagrange-mesh technique.|Nuclear Physics A|845(1-4)|2010|88 - 105|Druet|T|Baye|D|Descouvemont|P|Sparenberg|J|label=rmatrix|doi=10.1016/j.nuclphysa.2010.05.060}}
+*{{Bibitem article etal|Gaussian expansion approach to nuclear and Coulomb breakup.|Phys. Rev. C|70(4)|2004|047604|Egami|T|Ogata|K|Matsumoto|T|Iseri|Y|Kamimura|M|Yahiro|M|label=kyushu|doi=10.1103/physrevc.70.047604}}
+*{{Bibitem article 1|Scattering theory for a three particle system.|Zh. Eksp. i Teor. Fiz.[Translation:Sov. Phys. JETP]|39 [12]|1960 [1961]|1459 [1014]|Faddeev|L D|label=faddeev}} Faddeev equations could be found in the book of E.W. Schmid and H. Ziegelmann, The Quantum Mechanical Three Body Problem (Pergamon, Oxford, 1974).
+*{{Bibitem article 2|A non-local potential model for the scattering of neutrons by nuclei.|Nuclear Physics|32()|1962|353 - 380|Ferey|F|Buck|B|label=ferey|doi=10.1016/0029-5582(62)90345-0}}
+*{{Bibitem article 4|Deuteron elastic scattering and (d, p) reactions on <sup>208</sup>Pb at 22 MeV and j-dependence of T20 in (d,p) reaction.|Nuclear Physics A|628(4)|1998|547 - 579|Hirota|K|Aoki|Y|Okumura|N|Tagishi|Y|label=hirota|doi=10.1016/s0375-9474(97)00641-6}}
+*{{Bibitem article 4|Scaling and interference in the dissociation of halo nuclei.|Physics Letters B|640(3)|2006|91 - 95|Hussein|M|Lichtenthäler|R|Nunes|F|Thompson|I|label=hussein|doi=10.1016/j.physletb.2006.07.046}}
+*{{Bibitem article 1|Systematic study of elastic and reaction cross sections of deuteron induced reactions within the CDCC approach.|Nuclear Physics A|773(1-2)|2006|56 - 77|Huu-tai|P C|label=chau|doi=10.1016/j.nuclphysa.2006.04.006}}
+*{{Bibitem article 4|CDCC analysis of 118Sn(d, p) reaction below Coulomb barrier.|Nuclear Physics A|793(1-4)|2007|79 - 95|Iijima|M|Aoki|Y|Ozawa|A|Okumura|N|label=iijima|doi=10.1016/j.nuclphysa.2007.06.013}}
+*{{Bibitem article etal|Study of <sup>10</sup>Li via the <sup>9</sup>Li(<sup>2</sup>H,p) reaction at REX-ISOLDE.|Physics Letters B|642(5-6)|2006|449 - 454|Jeppesen|H|Moro|A|Bergmann|U|Borge|M|Cederkäll|J|Fraile|L|Fynbo|H|Gómez-camacho|J|Johansson|H|Jonson|B|Meister|M|Nilsson|T|Nyman|G|Pantea|M|Riisager|K|Richter|A|Schrieder|G|Sieber|T|Tengblad|O|Tengborn|E|Turrión|M|Wenander|F|label=li10rex}}
+*{{Bibitem article 2|Contribution of Deuteron Breakup Channels to Deuteron Stripping and Elastic Scattering.|Phys. Rev. C|1(3)|1970|976--990|Johnson|R C|Soper|P J|label=soper|doi=10.1103/physrevc.1.976}}
+*{{Bibitem article 2|The role of breakup in near-barrier <sup>6</sup>Li+<sup>208</sup>Pb scattering.|Physics Letters B|375(1-4)|1996|9 - 15|Keeley|N|Rusek|K|label=keeley96|doi=10.1016/0370-2693(96)00263-8}}
+*{{Bibitem article 3|Fusion calculations for the <sup>6,7</sup>Li+<sup>16</sup>O systems.|Phys. Rev. C|65(1)|2001|014601|Keeley|N|Kemper|K|Rusek|K|label=keeley01|doi=10.1103/physrevc.65.014601}}
+*{{Bibitem article etal|CDCC analysis of 22 MeV deuteron elastic scattering and (d,p) reactions on 52Cr and 206Pb.|Nuclear Physics A|573(1)|1994|1 - 27|Masaki|M|Aoki|Y|Katoh|K|Nakagawa|S|Nakamoto|N|Tagishi|Y|label=masaki|doi=10.1016/0375-9474(94)90012-4}}
+*{{Bibitem article etal|Coulomb breakup effects on the elastic cross section of <sup>6</sup>He+<sup>209</sup>Bi scattering near Coulomb barrier energies.|Phys. Rev. C|73(5)|2006|051602|Matsumoto|T|Egami|T|Ogata|K|Iseri|Y|Kamimura|M|Yahiro|M|label=cdcc4b-1|doi=10.1103/physrevc.73.051602}}
+*{{Bibitem article 4|Analytical transformed harmonic oscillator basis for continuum discretized coupled channels calculations.|Phys. Rev. C|80(5)|2009|054605|Moro|A M|Arias|J M|Gómez-camacho|J|Pérez-bernal|F|label=moro-tho|doi=10.1103/physrevc.80.054605}}
+*{{Bibitem article 4|<sup>8</sup>B breakup in elastic and transfer reactions.|Phys. Rev. C|66(2)|2002|024612|Moro|A M|Crespo|R|Nunes|F|Thompson|I J|label=moro-tr|doi=10.1103/physrevc.66.024612}}
+*{{Bibitem article 3|Theory of <math>(d,p)</math> and <math>(p,d)</math> reactions including breakup: Comparison of methods.|Phys. Rev. C|80(6)|2009|064606|Moro|A M|Nunes|F M|Johnson|R C|label=moro09|doi=10.1103/physrevc.80.064606}}
+*{{Bibitem article 4|Coulomb breakup in a transformed harmonic oscillator basis.|Phys. Rev. C|73(4)|2006|044612|Moro|A M|Pérez-bernal|F|Arias|J M|Gómez-camacho|J|label=tho|doi=10.1103/physrevc.73.044612}}
+*{{Bibitem article 2|Transfer to the continuum and breakup reactions.|Nuclear Physics A|767()|2006|138 - 154|Moro|A|Nunes|F|label=moro06|doi=10.1016/j.nuclphysa.2005.12.016}}
+*{{Bibitem article 3|Higher-order and <math>E2</math> effects in medium energy <sup>8</sup>B breakup.|Phys. Rev. C|65(6)|2002|064619|Mortimer|J|Thompson|I J|Tostevin|J A|label=mortimer01|doi=10.1103/physrevc.65.064619}}
+*{{Bibitem article 2|Multistep effects in sub-Coulomb breakup.|Phys. Rev. C|59(5)|1999|2652--2659|Nunes|F M|Thompson|I J|label=nunes99|doi=10.1103/physrevc.59.2652}}
+*{{Bibitem article 4|Insight into continuum couplings.|Nuclear Physics A|736(3-4)|2004|255 - 268|Nunes|F M|Mukhamedzhanov|A M|Rosa|C C|Irgaziev|B|label=cont-coupling|doi=10.1016/j.nuclphysa.2004.03.035}}
+*{{Bibitem article 2|Dissociation of Relativistic Projectiles with the Continuum-Discretized Coupled-Channels Method.|Progress of Theoretical Physics|121(6)|2009a|1399-1406|Ogata|K|Bertulani|C A|label=bertulani|doi=10.1143/ptp.121.1399}}
+*{{Bibitem article etal|Determination of <math>S_{17}</math> from <sup>8</sup>B breakup by means of the method of continuum-discretized coupled channels.|Phys. Rev. C|73(2)|2006|024605|Ogata|K|Hashimoto|S|Iseri|Y|Kamimura|M|Yahiro|M|label=ogata06}}
+*{{Bibitem article 3|Quantum Three-Body Calculation of the Nonresonant Triple-<math>\alpha</math> Reaction Rate at Low Temperatures.|Progress of Theoretical Physics|122(4)|2009b|1055-1064|Ogata|K|Kan|M|Kamimura|M|label=ogata09|doi=10.1143/ptp.122.1055}}
+*{{Bibitem article 2|A non-local potential model for the scattering of neutrons by nuclei.|Nuclear Physics|32()|1962|353 - 380|Perey|F|Buck|B|label=perey|doi=10.1016/0029-5582(62)90345-0}}
+*{{Bibitem article 4|Convergence of the solution of the continuum discretized coupled channels method.|Phys. Rev. C|60(4)|1999|044611|Piyadasa|R A|Kawai|M|Kamimura|M|Yahiro|M|label=piyadasa|doi=10.1103/physrevc.60.044611}}
+*{{Bibitem article 1|Effect of deuteron breakup on elastic deuteron - nucleus scattering.|Phys. Rev. C|9(6)|1974|2210--2229|Rawitscher|G H|label=rawitscher|doi=10.1103/physrevc.9.2210}}
+*{{Bibitem article etal|Four-body continuum-discretized coupled-channels calculations using a transformed harmonic oscillator basis.|Phys. Rev. C|77(6)|2008|064609|Rodríguez-gallardo|M|Arias|J M|Gómez-camacho|J|Johnson|R C|Moro|A M|Thompson|I J|Tostevin|J A|label=cdcc4b-2|doi=10.1103/physrevc.77.064609}}
+*{{Bibitem article etal|Four-body continuum-discretized coupled-channels calculations.|Phys. Rev. C|80(5)|2009|051601|Rodríguez-gallardo|M|Arias|J M|Gómez-camacho|J|Moro|A M|Thompson|I J|Tostevin|J A|label=cdcc4b-3|doi=10.1103/physrevc.80.051601}}
+*{{Bibitem article 3|Continuum discretization methods in a composite particle scattering off a nucleus: Benchmark calculations.|Phys. Rev. C|78(3)|2008|034603|Rubtsova|O A|Kukulin|V I|Moro|A M|label=rubtsova|doi=10.1103/physrevc.78.034603}}
+*{{Bibitem article 2|Breakup couplings in <sup>6</sup>He+<sup>4</sup>He elastic scattering.|Phys. Rev. C|61(3)|2000|034608|Rusek|K|Kemper|K W|label=rusek00|doi=10.1103/physrevc.61.034608}}
+*{{Bibitem article 2|<sup>7</sup>Be breakup on heavy and light targets.|Phys. Rev. C|70(1)|2004|011602|Summers|N C|Nunes|F M|label=summers-be7|doi=10.1103/physrevc.70.011602}}
+*{{Bibitem article 2|Erratum: Core excitation in the elastic scattering and breakup of <sup>11</sup>Be on protons [Phys. Rev. C 76, 014611 (2007)].|Phys. Rev. C|77(4)|2008|049901|Summers|N C|Nunes|F M|label=be11summers|doi=10.1103/physrevc.77.049901}}
+*{{Bibitem article 2|Erratum: Extracting <math>(n,\gamma)</math> direct capture cross sections from Coulomb dissociation: Application to <sup>14</sup>C<math>(n, \gamma)</math><sup>15</sup>C.|Phys. Rev. C|78(6)|2008a|069908|Summers|N C|Nunes|F M|label=c15summers1|doi=10.1103/physrevc.78.069908}}
+*{{Bibitem article 2|Extracting <math>(n,\gamma)</math> direct capture cross sections from Coulomb dissociation: Application to <sup>14</sup>C<math>(n,\gamma)</math><sup>15</sup>C.|Phys. Rev. C|78(1)|2008b|011601|Summers|N C|Nunes|F M|label=c15summers}}
+*{{Bibitem article 3|Core transitions in the breakup of exotic nuclei.|Phys. Rev. C|73(3)|2006a|031603|Summers|N C|Nunes|F M|Thompson|I J|label=xcdcc|doi=10.1103/physrevc.73.031603}}
+*{{Bibitem article 3|Extended continuum discretized coupled channels method: Core excitation in the breakup of exotic nuclei.|Phys. Rev. C|74(1)|2006b|014606|Summers|N C|Nunes|F M|Thompson|I J|label=xcdcc1|doi=10.1103/physrevc.74.014606}}
+*{{Bibitem article 1|Coupled reaction channels calculations in nuclear physics.|Computer Physics reports|7(4)|1988|167 - 212|Thompson|I J|label=fresco|doi=10.1016/0167-7977(88)90005-6}}
+*{{Bibitem article etal|Single-neutron removal reactions from <sup>15</sup>C and <sup>11</sup>Be: Deviations from the eikonal approximation.|Phys. Rev. C|66(2)|2002|024607|Tostevin|J A|Bazin|D|Brown|B A|Glasmacher|T|Hansen|P G|Maddalena|V|Navin|A|Sherrill|B M|label=tostevin02|doi=10.1103/physrevc.66.024607}}
+*{{Bibitem article 3|Calculations of three-body observables in <sup>8</sup>B breakup.|Phys. Rev. C|63(2)|2001|024617|Tostevin|J A|Nunes|F M|Thompson|I J|label=Tos01|doi=10.1103/physrevc.63.024617}}
+*{{Bibitem article etal|Chapter III. \ Effects of Deuteron Virtual Breakup on Deuteron Elastic and Inelastic Scattering.|Progress of Theoretical Physics Supplement|89()|1986|32-83|Yahiro|M|Iseri|Y|Kameyama|H|Kamimura|M|Kawai|M|label=yahiro2|doi=10.1143/ptps.89.32}}
+*{{Bibitem article 4|Coupled-Discretized-Continuum-Channels Method for Deuteron Breakup Reactions Based on Three-Body Model.|Progress of Theoretical Physics|67(5)|1982|1467-1482|Yahiro|M|Nakano|M|Iseri|Y|Kamimura|M|label=yahiro|doi=10.1143/ptp.67.1467}}
+== Recommended reading ==
+*  {{Bibitem book 2 |Nuclear reactions for astrophysics: principles, calculation and applications of low-energy reactions.|Cambridge Univ. Press|Cambridge|2009|Thompson|I J|Nunes|F M|label=book|pages=480 Pages.|isbn=ISBN 9780521856355}} [http://www.cambridge.org/gb/knowledge/isbn/item2327315/?site_locale=en_GB Website]
+
+== External links ==
+* [http://www.nscl.msu.edu/~nunes/ Prof. Filomena Nunes webpage].
+* Coulomb wave function at [http://en.wikipedia.org/wiki/Coulomb_wave_function Wikipedia] and [http://mathworld.wolfram.com/CoulombWaveFunction.html MathWorld].
+* [http://www.unedf.org/content/MSU2010_talks/Thursday/Scidac-Reactions3.ppt Presentation at UNEDF collaboration meeting] by I.J. Thompson, East Lansing, June 2010.
+
+== See also ==
+
+
+[[Category:Experimental Nuclear Physics]]
+[[Category:Theoretical Nuclear Physics]]
+[[Category:Nuclear Physics]]

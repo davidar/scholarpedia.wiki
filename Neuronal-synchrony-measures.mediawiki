@@ -1,0 +1,399 @@
+A <strong><nowiki>neuronal synchrony measure</nowiki></strong> is a number that quantifies the level
+of [[synchrony]] of
+a large population of [[neuron]]s within a network. It is usually normalized to
+be between 0 and 1. It is equal to 0 when the neurons in the population fire
+in an asynchronized manner, it is equal to 1 when all those neurons 
+fire in full synchrony, exactly at the same times, and
+it is between 0 and 1 for partially
+synchronized states, i.e., states in which the firing times of the neurons are related (synchronized) but not identical (fully synchronized).
+
+== Networks with spatially-independent coupling ==
+
+=== Asynchronous and synchronous states ===
+
+Synchrony is a property of the activity of large neuronal networks.
+It can be defined here for long-term dynamics under steady-state 
+conditions, i.e., after the state of the system has converged to
+an [[attractor]]. This means that the inputs to the cells in the network
+from cells outside of the network are constant, or at least stationary, in time. 
+A simple case is a network of <math>N</math> neurons where the
+coupling between cells does not depend on the distance between them.
+Such networks can settle into two generic states
+termed '''asynchronous''' and '''synchronous'''. The states differ in 
+the way the temporal fluctuations of a global variable, such as the 
+population-average [[excitability|voltage]] or population-average [[synaptic conductance]],
+change with <math>N\ .</math> '''Asynchronous''' states are defined as
+states where these global variables approach a time-independent limit
+as <math>N \rightarrow \infty\ .</math> This reflects the
+fact that the [[action potential]]s of individual neurons are at most very weakly 
+correlated. Summing <math>N</math> temporally uncorrelated 
+(or weakly correlated) 
+contributions results in a population-average variable whose 
+fluctuations have an amplitude of the order of <math>1/\sqrt{N}\ .</math>
+Such a state can be self-consistent because the weak temporal variation in 
+the inputs to the different neurons may be insufficient to synchronize them.
+
+One way to characterize the level of synchrony in a network
+is by evaluating a global variable, e.g.,
+the population-averaged voltage, Ca<sup>2+</sup> concentration inside cells or instantaneous activity. In
+the asynchronous state, the [[variance]] of such a quantity vanishes
+as <math>N</math> increases, typically as <math>1/N\ .</math> 
+In contrast, in synchronous states, there 
+are temporal fluctuations on a global scale.
+The variance of the global activity, as well as the variance of
+the total synaptic conductance of a neuron, remains of order
+unity even for large <math>N\ .</math>
+
+[[Image:vv1.png|thumb|500px|right|F1|
+Voltage time courses of a [[Conductance-Based Models|conductance-based]] 
+[[Bursting|bursting]] neuronal model 
+(see [[Burst synchronization|burst synchronization]]) 
+for three parameter sets: 
+A-highly synchronized, B-weakly synchronized, C-asynchronized. 
+Simulations of the model of Golomb et al. (2006) with all-to-all
+synaptic connectivity are used in these examples.
+Top two panels in 
+each column: Voltage time courses of two neurons, 
+<math>V_1</math> and <math>V_2\ ,</math> taken from a population of
+<math>N</math>=512 neurons.
+Third, fourth and fifth panels: The time course of <math>V (t)</math>
+for <math>N</math>=512 (black), 2048 (red) and 8192 (green) respectively. 
+The temporal fluctuations in <math>V (t)</math> decay 
+with <math>N</math> in C but not in A or B.
+]]
+
+=== Measure of synchrony in large neuronal networks ===
+
+Since synchrony is related to the fluctuations of global variables, it
+can be defined by averaging these fluctuations over a long
+time (Golomb and Rinzel 1993, 1994, Hansel and Sompolinsky 1992, 
+Ginzburg and Sompolinsky 1994).
+To normalize the synchrony measure, this average is divided by
+the average fluctuations in the variables of single neurons. 
+It is common to do this averaging over the membrane potential <math>V\ ,</math> 
+as presented here, although other variables such as the instantaneous activity 
+of neurons or the synaptic variables can be also used.
+One evaluates at a given time, <math>t\ ,</math> the 
+quantity <math>V(t)</math> (<figref>Vv1.png</figref>):
+:<math>\label{s1}
+V(t) = \frac{1}{N} \sum_{i=1}^{N} V_i(t) ~.
+</math>
+
+The variance of the time fluctuations of <math>V(t)</math> is
+:<math>\label{s2}
+\sigma_V^2 = \left\langle \left[ V(t) \right]^2 \right\rangle_t -
+\left[ \left\langle V(t) \right\rangle_t \right]^2
+</math>
+
+where <math>\left\langle \ldots \right\rangle_t = (1 / T_m) \int_0^{T_m} dt \, \ldots</math> denotes
+time-[[averaging]] over a large time, <math>T_m\ .</math>
+After normalization of <math>\sigma_V</math> to the average over the 
+population of the single cell membrane potentials
+:<math>\label{average}
+\sigma_{V_i}^2 = \left\langle\left[ V_i(t) \right]^2 \right\rangle_t -
+\left[ \left\langle V_i(t) \right\rangle_t \right]^2 ~.
+</math>
+
+one defines a synchrony measure, <math>\chi (N)\ ,</math>
+for the activity of a system of <math>N</math> neurons by:
+:<math>\label{s3}
+\chi^2 \left( N \right) = \frac{\sigma_V^2}{ \frac{1}{N} \sum_{i=1}^N
+\sigma_{V_i}^2} ~.
+</math>
+
+This '''synchrony measure''', <math>\chi(N)\ ,</math> is between 0 and 1.
+The [[central limit theorem]] implies that
+in the limit  <math>N \rightarrow \infty</math>  it behaves as:
+:<math>\label{sig}
+\chi \left( N \right) = \chi \left( \infty \right) +
+\frac{a}{\sqrt{N}} + O(\frac{1}{N})
+</math>
+
+where <math>a > 0</math> is a constant.
+In particular, <math>\chi (N) = 1</math> if the 
+system is fully synchronized (i.e.,
+<math>V_i(t)=V(t)</math> for all <math>i</math>).
+In synchronous, but not fully synchronous, states,
+<math>\chi(\infty) >0</math> (<figref>Chirast1.png</figref>A,B). 
+In the asynchronous state,
+<math>\chi \left( N \right) = O(1/\sqrt{N})\ ,</math> namely
+<math>\chi(\infty)=0</math> (<figref>Chirast1.png</figref>C).
+To determine whether a neuronal network exhibits an asynchronized state, the
+synchrony measure <math>\chi</math> should be 
+computed for various levels of <math>N\ .</math>
+If <math>\chi</math> varies from one realization of 
+the same system to another, one
+has to simulate the system for a large-enough number of realizations
+for each value of <math>N</math> before examining the dependence of the 
+realization-averaged value of <math>\chi</math> on <math>N</math>
+(<figref>Chirast1.png</figref>B).
+
+
+[[Image:Chirast1.png|thumb|500px|right|F2|
+Rastergrams of [[Conductance-Based Models|conductance-based]] 
+[[Bursting|bursting]] neuronal models (upper panels) and 
+the synchrony measure <math>\chi</math> as a function 
+of <math>1/\sqrt{N}</math> (bottom panels).
+In the rastergrams, each spike is denoted by a solid dot, and therefore 
+bursts of spikes are represented by solid lines. Spikes of 16 neurons out of
+the 512 neurons in the network are shown. 
+A. The synchrony measure <math>\chi</math> has a relatively high value.
+The rastergram
+shows that the neuronal firing times are highly, but not fully, synchronized.
+B. The  measure <math>\chi</math> is smaller than in A, but does not approach 
+0 as <math>N \rightarrow \infty\ .</math> The network is weakly synchronized 
+but is not asynchronized.
+C. The measure <math>\chi</math> scales proportionally to
+<math>N^{-1/2}\ ,</math> as denoted by the dotted straight line, 
+and the network is asynchronized.
+The systems A-C here correspond to the systems A-C in <figref>Vv1.png</figref>
+(Golomb et al. 2006).
+]]
+
+In networks with more than one population of neurons, one can define
+a synchrony measure <math>\chi</math> for each population separately.
+
+=== Types of firing patterns ===
+
+In homogeneous fully connected networks,
+an important class of partially synchronous states,
+<math>0 < \chi(\infty) < 1\ ,</math> is the '''cluster state'''
+(Golomb et al. 1992, 1994, Golomb and Rinzel 1993, Hansel et al. 1993, 1995)
+in which the system segregates into several clusters of neurons. 
+The firing patterns of all the neurons within a cluster are identical,
+but neurons that belong to different clusters fire differently and 
+often alternately.
+In noisy networks, sparse networks or networks with heterogeneity 
+in intrinsic neuronal
+properties, the disorder generally smears
+the clustering.  For instance, in a '''smeared 1-cluster state''',
+the population voltage, <math>V(t)</math>
+(equation \eqref{s1}, [[oscillate]]s with time and has one peak as a function
+of time in each time period of the population. More generally, in a 
+'''smeared <math>n</math>-cluster state''',
+<math>V(t)</math> has <math>n</math> peaks as a function of time in each 
+time period ( <figref>Rastrho1.png</figref>) (Golomb and Hansel 2000, Golomb et al. 2001).  Of course, this definition makes sense only when the network activity is sufficiently periodic that a natural time period can be defined.
+
+[[Image:Rastrho1.png|thumb|500px|right|F3|
+Simulations of networks of inhibitory
+[[integrate-and-fire neurons]].
+Rastergram of 400 neurons out of <math>N</math>=800 are shown in
+the upper panels. A bar denoting the time period <math>T_0</math>
+is shown above each rastergram. In each lower panel, <math>\rho\ ,</math>
+the average number of firing neurons within a time bin of 1 ms, is
+displayed as a function of time.
+A. The system is in a smeared one-cluster state.
+B. The system is in a smeared two-cluster state.
+Adapted from Golomb and Hansel (2000).
+]]
+
+=== Cross-correlations and the level of synchrony ===
+
+The level of synchrony affects the cross-correlation (CC) functions 
+between the activities of pairs of neurons, defined by comparing the activity profiles of the two neurons across different time delays
+(Abeles 1991, Ginzburg and Sompolinsky 1994).
+Let us denote by <math>x_i(t)</math> a local observable, e.g., the instantaneous rate
+of the <math>i</math>-th neuron. The CC is defined as
+:<math>\label{CCdef}
+C_{ij} ( \tau ) = \frac{1}{T_m}\int_0^{T_m} dt \,  x_i (t) \, x_j (t + \tau) ~.
+</math>
+
+When the system is asynchronous (<math>\chi(\infty) = 0</math>),
+the magnitude of the typical CCs is small and vanishes for large 
+<math>N</math> and <math>T_m\ .</math> The CC of the activity of a pair of
+neurons is strongly dependent on their direct interaction.
+When the system is synchronous (<math>\chi(\infty) > 0</math>),
+the degree of synchrony between the inputs that
+two cells in the network receive from the rest of the network is 
+itself of order unity. The CC of a pair of neurons is dominated
+by this common input, which may come partially or fully from the network. 
+Therefore, the magnitude of the typical CCs is of the order unity.
+
+=== Detecting the asynchronous state in experiments ===
+
+The criterion for synchrony based on computing the synchrony measure
+<math>\chi</math> for several values of <math>N</math> is difficult to
+check directly in experimental systems since this requires reliable
+measurements from networks with variable sizes.
+An alternative criterion
+is based on the behavior of population averages 
+(Ginzburg and Sompolinsky 1994, Golomb et al. 2001).
+Let us suppose that we can measure the means of
+the local observables <math>x_i(t)</math> over a subpopulation of size <math>K\ ,</math> where <math>K << N\ ,</math>
+yielding
+:<math>\label{popav}
+X_K (t) \equiv \frac{1}{K} \sum_i^K x_i (t) ~.
+</math>
+
+Asynchronous states can be distinguished from synchronous states according
+to the <math>K</math> dependence of the variance of <math>X\ ,</math>
+:<math>\label{var}
+\Delta(K) \equiv \langle ( X_K (t) - \langle X_K \rangle_t )^2 \rangle_t ~.
+</math>
+
+In an asynchronous state the local variables are weakly correlated, hence
+:<math>\label{varN}
+\Delta(K) \propto \frac{1}{K}~~, 1 << K << N ~.
+</math>
+
+On the other hand, in synchronous states
+:<math>\label{delo}
+\Delta(K) = O(1)
+</math>
+
+even for large <math>K\ .</math>
+The advantage of this criterion is that it does
+not rely on the absolute scale of <math>\Delta\ ,</math> but on its dependence on <math>K\ ,</math>
+which, unlike <math>N\ ,</math> can be varied experimentally. The limitation of this
+criterion is that the sampling of the <math>x_i</math>'s and the value of <math>K</math> should
+be such that the sums are not dominated by unusually strongly
+correlated variables.
+
+== Networks with spatially-decaying connectivity ==
+
+The synchrony measure <math>\chi</math> (equation 4) can be defined for an 
+arbitrary architecture of a neuronal network. 
+In general, however, it can describe the local level of
+synchrony only if the length of the system is smaller than or similar to the characteristic
+coupling decay length ("footprint length") <math>\sigma</math> of the network architecture. 
+Suppose that the coupling between neurons decays with space, the length of the
+network is large and the dynamics includes noise, heterogeneity or
+sparseness. In such cases, it is expected that the firing patterns of 
+neighboring neurons,
+but not the firing patterns of neurons that are located far from each other,
+will be coordinated. This behavior characterizes especially networks with
+one-dimensional geometry (see [[Neuronal Fields]]). To quantify the degree of local synchrony,
+one can define a local synchrony measure <math>\chi</math> 
+that may depend on the position <math>x\ .</math>
+A proper way to do this is to consider a network with <math>N</math> neurons at every point <math>x\ ,</math> and to define the 
+measure <math>\chi (x, N)</math> according to equation \eqref{s3}. 
+Since one usually wants to 
+simulate long chains of neurons, using this method is very time consuming.
+Another option to define <math>\chi (x, N)</math> is to consider all 
+the neurons in the
+network within a relatively short distance around the point <math>x\ .</math> 
+This distance
+can be, for example, the coupling decay length 
+<math>\sigma\ .</math> If the synchrony between neurons does not decay
+very strongly with distance, the synchrony measure <math>\chi</math> computed 
+over the neuronal population within a distance <math>\sigma</math> from 
+a neuron located 
+at <math>x</math> is a good approximation for the exact local synchrony measure
+(Golomb et al. 2006).
+
+== Measure of synchrony for phase models ==
+
+Under certain conditions, a model of a network of weakly coupled oscillating neurons 
+can be reduced to a [[phase model]], where each neuron 
+is represented by a phase coordinate <math>\phi</math> 
+(see also [[Pulse Coupled Oscillators]], [[Kuramoto Model]]).
+The state of the network - the 
+level and form of synchrony - is characterized by the global variables
+(order parameters) <math>Z_n</math> 
+(Kuramoto 1984, Golomb and Hansel 2000, Golomb et al. 2001):
+:<math>\label{Zndef}
+Z_n = \frac{1}{T_m} \int_0^{T_m} \left| z_n (t) \right| \, dt 
+</math>
+
+where
+:<math>\label{znsum}
+z_n = \frac{1}{N}\sum_{j=1}^{N} e^{i \, n \, \phi_j } ~.
+</math>
+
+The first-order parameter, <math>Z_1\ ,</math> measures the tendency of 
+the oscillator
+population to evolve in full synchrony: <math>Z_1 = 1</math> if and only if
+<math>\phi_j (t) = \phi (t)</math> for all <math>j</math> and <math>t\ .</math>
+The high-order parameters,
+<math>Z_n\ ,</math> measure the tendency of the population to segregate into
+<math>n</math> clusters, composed of equal numbers of oscillators that take turns becoming active
+(e.g., firing or bursting). For example, if a large
+population segregates into two equally populated clusters that oscillate
+locked in anti-phase, <math>Z_2 = 1</math> while <math>Z_1 = 0\ .</math>
+In the limit of <math>N \rightarrow \infty\ ,</math>
+<math>Z_n = \delta_{n,0}</math> if and only if the system is
+in an asynchronous state.
+
+== Measures of synchrony for two neurons ==
+
+This article is concerned with measures of synchrony in large neuronal networks.
+Synchrony in small networks can also be defined, but it has a different meaning than
+the one described above.
+A variety of other measures for synchrony between two neurons have been developed.
+These include cross-correlations, variance-based measures, measures based on mutual information, phase relationships, and the timing of particular events, such as local maxima within the time course of a particular variable (Kreuz et al. 2007). 
+  
+== References ==
+
+*Abeles M. (1991) Corticonics: Neural Circuits of the Cerebral Cortex, Cambridge University Press, Cambridge. ISBN: 0521376173
+
+*Ginzburg I. and Sompolinsky H. (1994) Theory of correlations in stochastic neuronal networks. Phys. Rev. E 50:3171-3191.
+
+*Golomb D. and Hansel D. (2000) The number of synaptic inputs and the synchrony of large sparse neuronal networks. Neural Comp. 12:1095-1139.
+
+*Golomb D., Hansel D. and Mato G. (2001) Mechanisms of synchrony of neural activity in large networks. In: Moss F. and Gielen S. (editors) Handbook of Biological Physics, Volume 4: Neuro-Informatics and Neural Modelling, Elsevier Science, Amsterdam, p. 887-968.
+
+*Golomb D., Hansel D., Shraiman B. and Sompolinsky H. (1992) Clustering in globally coupled phase oscillators. Phys. Rev. A 45:3516-3530.
+
+*Golomb, D. and Rinzel J. (1993) Dynamics of globally coupled inhibitory neurons with heterogeneity. Phys. Rev. E 48:4810-4814.
+
+*Golomb D. and Rinzel J. (1994) Clustering in globally coupled inhibitory neurons. Physica D 72:259-282.
+
+*Golomb D., Shedmi A., Curtu R. and Ermentrout G.B. (2006) Persistent synchronized bursting activity in cortical tissues with low magnesium concentration: a modeling study. J. Neurophysiol. 95:1049-1067.
+
+*Golomb D., Wang X.-J. and Rinzel J. (1994) Synchronization properties of spindle oscillations in a thalamic reticular nucleus model. J. Neurophysiol. 72:1109-1126.
+
+*Hansel D., Mato G. and Meunier C. (1993) Clustering and slow switching in globally coupled phase oscillators. Phys. Rev. E 48:3470-3477.
+
+*Hansel D., Mato G. and Meunier C. (1995) Synchrony in excitatory neural networks. Neural Comput. 7:307-337.
+
+*Hansel D. and Sompolinsky H. (1992) Synchrony and computation in a chaotic neural network. Phys. Rev. Lett. 68:718-721.
+
+*Kreuz T., Mormann F., Andrezejak R., Kraskov A., Lehnertz K. and Grassberger P. (2007) Measuring synchronization in coupled model systems:  A comparison of different approaches. Physica D 225: 29-42.
+
+*Kuramoto Y. (1984) Chemical Oscillations, Waves and Turbulence, Springer, New York.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* John W. Milnor (2006) [[Attractor]]. Scholarpedia, 1(11):1815.
+* Jan A. Sanders (2006) [[Averaging]]. Scholarpedia, 1(11):1760.
+* Eugene M. Izhikevich (2006) [[Bursting]]. Scholarpedia, 1(3):1300.
+* Jonathan E. Rubin (2007) [[Burst synchronization]]. Scholarpedia, 2(10):1666.
+* Frances K. Skinner (2006) [[Conductance-based models]]. Scholarpedia, 1(11):1408.
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+* Thomas Kreuz (2011) [[Measures of neuronal signal synchrony]]. Scholarpedia, 6(12):11922.
+* Thomas Kreuz (2011) [[Measures of spike train synchrony]]. Scholarpedia, 6(10):11934.
+* Jeff Moehlis, Kresimir Josic, Eric T. Shea-Brown (2006) [[Periodic orbit]]. Scholarpedia, 1(7):1358.
+* Carmen C. Canavier and Srisairam Achuthan (2007) [[Pulse coupled oscillators]]. Scholarpedia, 2(4):1331.
+* Arkady Pikovsky and Michael Rosenblum (2007) [[Synchronization]]. Scholarpedia, 2(12):1459.
+* Hermann Haken (2007) [[Synergetics]]. Scholarpedia, 2(1):1400.
+
+
+==Recommended reading== 
+
+Kuramoto Y. (1984)
+Chemical Oscillations, Waves and Turbulence,
+Springer, New York.
+
+Moss F. and Gielen S. (2001)
+Handbook of Biological Physics, Volume 4: Neuro-Informatics and Neural Modelling.
+Elsevier Science, Amsterdam,
+
+== External links ==
+
+* [http://fohs.bgu.ac.il/people/PDetails.asp?StaffID=11194 David Golomb's website]
+
+== See also ==
+[[Burst synchronization]],
+[[Bursting]],
+[[Conductance-Based Models]],
+[[Integrate-and-Fire Neuron]],
+[[Kuramoto Model]],
+[[Phase Model]],
+[[Pulse Coupled Oscillators]],
+[[Synchronization]].
+
+[[Category:Synchronization]]
+[[Category: Computational Neuroscience]]
+[[Category: Neuroscience]]
+[[Category: Dynamical Systems]]

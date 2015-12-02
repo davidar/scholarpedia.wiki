@@ -1,0 +1,362 @@
+<strong>Decay of correlations</strong> is a property of chaotic dynamical systems.
+This property makes ''deterministic'' systems behave as ''stochastic'' or
+''random'' in many ways.
+
+== Background ==
+
+=== Measure preserving transformations ===
+
+A '''deterministic dynamical system''' with discrete time is a
+transformation <math>f \colon X \to X</math> of its phase space 
+(or state space) <math>X</math> into
+itself. Every point <math>x \in X</math> represents a possible 
+''state'' of the system. If the system is in state <math>x\ ,</math> then 
+it will be in state <math>f(x)</math> in the next moment of time.
+
+Given the current state <math>x=x_0 \in X\ ,</math> the sequence of states
+:<math>
+   x_1 = f(x_0),\ x_2 = f(x_1),\ \ldots\ ,\ x_n = f(x_{n-1}),\ \ldots
+</math>
+represents the entire ''future''; note that <math>x_n = f^n(x_0)</math> is the state at
+time <math>n\ .</math> If the map <math>f</math> is invertible, 
+then the ''past'' states <math>x_{-n} = f^{-n}(x_0)</math> can be determined as well.
+
+It is common to assume that the map <math>f</math> 
+''preserves a probability measure'', 
+<math>m\ ,</math> on <math>X\ ;</math> this precisely
+means that for any measurable subset <math>A \subset X</math>
+one has <math>m(A) = m(f^{-1} (A))\ ,</math> where <math>f^{-1}(A)</math> 
+denotes the set of points mapped into <math>A\ .</math> 
+The ''invariant measure'' <math>m</math> describes the distribution
+of the sequence <math>\{x_n\}</math> for any typical initial state <math>x_0\ .</math>
+
+=== Observables ===
+
+In applications the actual states <math>x_n \in X</math> are often not observable.
+Instead, one usually observes a real-valued function <math>F</math> on 
+<math>X\ ,</math> it is called an '''observable'''. At time <math>n</math>
+one observes the value <math>F(x_n)\ .</math> Thus, instead of dealing with the
+sequence of states <math>\{x_n\}</math> one `sees' a sequence of
+observed values of that function, <math>F_n = F(x_n)\ .</math>
+
+We can regard the function  <math>F</math> on 
+<math>S</math> as a ''random variable'' (with respect to the
+probability measure <math>m</math>); for each <math>n</math> 
+the function <math>F_n = F \circ f^n</math> is
+a random variable, too. Thus one observes a sequence 
+of random variables, <math>\{F_n\}\ .</math>
+
+An important fact is that the sequence <math>\{F_n\}</math> is a 
+''stationary stochastic process'' (with discrete time). Its stationarity follows
+from the invariance of <math>m\ .</math>
+It is usually assumed that the observable <math>F</math> is square integrable, i.e.
+<math>m(F^2)<\infty\ .</math> Thus our random variables <math>F_n</math>
+have finite mean value 
+:<math>
+    \mu_F = m(F)=\int_X F\, dm
+</math>
+and variance 
+:<math>\label{sigma}
+\sigma_F^2 = m(F^2)-[m(F)]^2.
+</math>
+
+
+=== Strong law of large numbers ===
+
+The classical Birkhoff ergodic theorem claims that for 
+<math>m</math>-almost every initial state <math>x_0 \in X</math> 
+the ''time averages'' converge to the ''space average'', i.e.
+:<math>
+   \frac{F_0 + F_1 + \cdots + F_{n-1}}{n} 
+    \rightarrow \mu_F = m(F)
+    \qquad\text{as}\ n\to\infty.
+</math>
+In probability theory this property is known as 
+'''Strong Law of Large Numbers (SLLN)'''.
+
+In terms of the partial sums of the observed sequence <math>F_n</math>
+:<math>
+  S_n = F_0 + F_1 + \cdots + F_{n-1}
+</math>
+the Birkhoff ergodic theorem can be stated as 
+:<math>
+   \frac{S_n-n\mu_F}{n} \to 0,
+  \qquad\text{i.e.}\qquad
+   S_n = n\mu_F + o(n).
+</math>
+In many cases the remainder term <math>o(n)</math> is actually 
+<math>O(\sqrt{n})\ ,</math> and this is where correlations come into play.
+
+== Correlations == 
+
+=== Definition ===
+
+Next consider ''covariances''
+:<math>\label{auto}
+C_F(n) = m(F_0F_n) -\mu_F^2 = m(F_kF_{n+k}) - \mu_F^2\qquad  
+  \text{(for any}\ k\text{)}.
+</math>
+
+If we ''a priori'' normalize the <math>F_n</math>'s to ensure 
+that <math>\sigma_F^2=1\ ,</math> then the
+<math>C_F(n)</math> becomes the ''correlation coefficient'' 
+between random
+variables <math>F_k</math> and <math>F_{n+k}\ ,</math> 
+i.e. between values observed at times that are <math>n</math> 
+(time units) apart. If the system behaves ''[[Chaos|chaotically]]'',
+then for large <math>n</math> those values should be 
+nearly independent, i.e. the correlations should decrease 
+(''decay'') as <math>n</math> grows.
+In the studies of dynamical systems, physics, and other sciences, it
+is common to slightly abuse terminology and call the <math>C_F(n)</math> 's
+'''correlations''' even without normalization assumption 
+<math>\sigma_F^2=1\ .</math>
+
+More generally, for any two square-integrable
+observables <math>F</math> and <math>G</math> 
+the ''correlations'' are defined by
+:<math>
+    C_{F,G}(n) = m(F_0G_n) -\mu_F\,\mu_G = 
+    m(F_kG_{n+k}) - \mu_F\,\mu_G\qquad  
+  \text{(for any}\ k\text{)}.
+</math>
+Accordingly, \eqref{auto} are called '''autocorrelations'''.
+
+=== Correlations and mixing ===
+
+The transformation <math>f \colon X \to X</math> is 
+said to be '''mixing''' if for any two measurable sets 
+<math>A,B \subset X</math> one has
+:<math>
+    m(A\cap f^{-n}(B)) \to m(A)\, m(B)
+   \quad\text{as}\ n\to\infty.
+</math>
+The mixing property is related to correlations: precisely,
+<math>f</math> is mixing if and only if
+''correlations decay'', i.e. 
+:<math>
+   C_{F,G}(n) \to 0 \quad\text{as}\quad n \to \infty,
+</math> 
+for every pair of square integrable functions <math>F</math> and <math>G\ .</math>
+The speed (or rate) of the decay of correlations 
+(also called the '''rate of mixing''') is crucial when one
+deals with particular observables.
+
+=== Correlations and SLLN ===
+
+The first question where the
+decay of correlations comes into play is how fast the time averages
+<math>\tfrac{1}{n} S_n</math> converge to the space average 
+<math>\mu_F</math> (the convergence is guaranteed by the 
+Birkhoff ergodic theorem). 
+
+To determine the order of magnitude of the difference
+<math>S_n-n\mu_F</math> one can estimate its root-mean-square 
+value <math>\sqrt{ m([S_n-n\mu_F]^2)}\ .</math>
+Simple algebra gives
+:<math>
+  m([S_n-n\mu_F]^2) = nC_F(0) + 2(n-1)C_F(1)
+   +2(n-2)C_F(2)+\cdots+2C_F(n-1).
+</math>
+Suppose the correlations decay fast enough so that (at least)
+:<math>\label{cond}
+\sum_{n=0}^{\infty} |C_F(n)| < \infty.
+</math>
+
+Then the following sum is always non-negative:
+:<math>
+   \sigma^2 = \sum_{n=-\infty}^{\infty} C_F(n)
+   =C_F(0) + 2 \sum_{n=1}^{\infty} C_F(n),
+</math>
+and for generic observables <math>F</math> it is positive. 
+Note that this <math>\sigma^2</math> is different 
+from <math>\sigma_F^2</math> in \eqref{sigma}; 
+while <math>\sigma_F^2</math> 
+characterizes one random variable 
+<math>F\ ,</math> this <math>\sigma^2</math>
+characterizes the entire process  <math>\{F_n\}\ .</math>
+
+Under the assumption \eqref{cond} 
+the mean square of <math>S_n-n\mu_F</math> grows as
+:<math>
+     m([S_n-n\mu_F]^2) = n \sigma^2 + o(n).
+</math>
+This means that typical values of <math>S_n-n\mu_F</math> 
+are of order <math>\sqrt{n}\ ;</math> on
+average they grow as <math>\sigma \sqrt{n}\ .</math> One
+can write
+:<math>
+     S_n = n\mu_F + O(\sqrt{n}).
+</math>
+
+=== Correlations and Central Limit Theorem ===
+
+The above fact leads to an adaptation of the probabilistic
+central limit theorem (CLT) to
+chaotic dynamical systems. One says that <math>F</math> 
+satisfies the CLT if the sequence <math>(S_n-n\mu_F)/\sqrt{n}</math> 
+converges in distribution to normal law 
+<math>N(0,\sigma^2)\ .</math> That is, for every real 
+<math>z \in (-\infty, \infty)</math>
+:<math>
+  m\Bigg(\frac{S_n-n\mu_F}{\sqrt{n}} < z\Bigg) \to
+  \frac{1}{\sqrt{2\pi\sigma^2}} \int_{-\infty}^z 
+  \exp\Bigg(-\frac{t^2}{2\sigma^2}\Bigg)\, dt
+   \qquad\text{as}\ n\to\infty.
+</math>
+Usually, the central limit theorem holds whenever the
+correlations <math>C_F(n)</math> decay fast enough; the asymptotics 
+<math>|C_F(n)| = O(n^{-(2+\varepsilon)})</math> for some 
+<math>\varepsilon>0</math> is often sufficient.
+
+== General issues ==
+
+=== Factors affecting the decay of correlations ===
+
+The rate of the decay of correlations, i.e. the speed of 
+convergence <math>C_{F,G}(n) \to 0\ ,</math> depends on two factors:
+* the strength of [[chaos]] in the underlying dynamical system <math>f \colon X \to X\ ;</math>
+* the regularity of the observables <math>F</math> and <math>G\ .</math> 
+Generally, the correlations decay ''rapidly'' if both conditions hold:
+* the system is strongly [[Chaos|chaotic]] ''and''
+* the observables are sufficiently regular. 
+
+Standard examples of strongly [[Chaos|chaotic]] systems are
+* the angle doubling map <math>f(x) = 2x</math> (mod 1) of a circle, which is usually identified with the unit interval <math>X=[0,1)</math>
+* Arnold's cat map <math>(x,y) \mapsto (2x+y,x+y)</math> (mod 1) of the unit torus.
+In both examples, correlations decay exponentially fast, i.e. 
+<math>|C_{F,G}(n)| = O(e^{-an})</math> for some <math>a>0\ ,</math> 
+and Central Limit Theorem holds, 
+whenever the observables  <math>F</math> and <math>G</math>
+are Holder continuous. However for less regular 
+(say, just continuous) observables, correlations may decay 
+arbitrarily slowly and Central Limit Theorem may fail.
+
+In dynamical systems where [[chaos]] is weak (for example,
+where "traps" exist in the phase space), 
+correlations often decay more slowly, i.e. subexponentially. In such 
+cases correlations often decay polynomially, i.e. <math>|C_{F,G}(n)| = O(n^{-b})</math> 
+for some <math>b>0\ ,</math> whose value 
+then reflects the degree of chaos in the system.
+
+=== Applications ===
+
+The decay of correlations plays a crucial role
+in nonequilibrium statistical mechanics. It is 
+essential in the studies of relaxation
+to equilibrium. The autocorrelation function <math>C_F(n)</math>
+is explicitly involved in the formulas for 
+''transport coefficients'', such as ''heat conductivity'', 
+''electrical resistance'', ''viscosity'', 
+and the ''diffusion coefficient''. 
+
+== Systems with continuous time ==
+
+The above theory easily extends to dynamical systems with 
+(perhaps, physically more realistic) ''continuous time''. 
+We only indicate its main elements. 
+
+Let <math>\Phi^t \colon X\to X</math> be a one-parameter family (a flow) 
+of transformations on the phase space <math>X</math> that preserve a probability
+measure <math>m\ .</math> Let again <math>F</math> denote an observable. 
+Then the <math>F_t=F\circ\Phi^t</math> is a stationary stochastic process 
+with continuous time <math>t\ .</math> Instead of partial sums 
+<math>S_n</math> one considers time integrals
+:<math>
+   S_T = \int_{0}^T F_t\, dt= \int_{0}^T F\circ\Phi^t\, dt.
+</math>
+The Birkhoff ergodic theorem claims that 
+<math> S_T/T \to \mu_F</math> as <math>T \to \infty</math> for almost
+every initial state. 
+
+The '''correlation function''' is defined by 
+:<math>
+   C_{F,G}(t)= m(F_0G_t) -\mu_F\,\mu_G= m(F_sG_{s+t})-\mu_F\,\mu_G 
+   \qquad   \text{(for any}\ s\text{)}.
+</math>
+Note that now it not a sequence but a function of a real 
+argument. 
+
+The flow <math>\Phi^t</math> is ''mixing'' if and only if
+''correlations decay'', i.e. 
+:<math>
+   C_{F,G}(t) \to 0 \quad\text{as}\quad t \to \infty
+</math> 
+for every pair of square integrable function <math>F</math> and <math>G\ .</math>
+Suppose the correlations decay fast enough so that the integral
+:<math>
+   \sigma^2 = \int_{-\infty}^{\infty} C_{F,F}(t)\,dt
+</math>
+converges absolutely. Now we say that <math>F</math> satisfies the Central Limit Theorem (CLT) for flows if <math>(S_T-T\mu_F)/\sqrt{T}</math> 
+converges in distribution to normal law 
+<math>N(0,\sigma^2)\ .</math>
+
+== History ==
+
+*Ruelle (1968, 1976) and Sinai (1972), see also Bowen (1975), have proved that correlations decay exponentially fast and the central limit theorem holds for two (closely related) classes of systems and Holder continuous observables: 
+**Axiom A diffeomorphisms with Gibbs invariant measures;
+**Topological Markov chains (also known as subshifts of finite type). 
+
+*Hofbauer and Keller (1982) and Rychlik (1983) extended these results to expanding interval maps with smooth invariant measures.
+
+*In the 1990s the same results (exponential decay of correlations and Central Limit Theorem) were proved for systems with somewhat weaker chaotic behavior (characterized by nonuniform hyperbolicity), such as quadratic interval maps (Young, 1992, Keller and Nowicki, 1992) and the [[Nonuniform hyperbolicity|Henon map]] (Benediks and Young, 2000)
+
+*In the 1990s these results were extended to chaotic systems with singularities by Liverani (1995) and (specifically to [[Sinai billiards]] in a torus) by Young (1998) and Chernov (1999). 
+
+*Young (1999) developed a powerful method to study correlations in systems with weak [[chaos]] where correlations decay at a polynomial rate. 
+
+*Young's method was applied to billiards with slow mixing rates, such as [[Sinai billiards]] in a square and [[Dynamical billiards|Bunimovich billiards]]. Most notably, the correlations in the [[Dynamical billiards|stadium]] were proven to decay as <math>O(1/n)\ ;</math> the upper bound was derived by Markarian (2004) and the lower bound by Balint and Gouezel (2006).
+
+== References ==
+
+* Balint P. and Gouezel S. (2006) ''Limit theorems in the stadium billiard''. Comm. Math. Phys.  263:461-512.
+
+* Benedicks M. and Young L.-S. (2000) ''Markov extensions and decay of correlations for certain Henon maps''. Asterisque 261:13-56.
+
+* Bowen R. (1975) ''Equilibrium states and the ergodic theory of Anosov diffeomorphisms''. Lect. Notes Math. '''470''', Springer-Verlag, Berlin, 1975.
+
+* Chernov N. (1999) ''Decay of correlations and dispersing billiards''. J. Stat. Phys. 94:513-56.
+
+* Hofbauer F. and Keller G. (1982) ''Ergodic properties of invariant measures for piecewise monotonic transformations''. Math. Z. 180:119-140.
+
+* Keller G. and Nowicki T. (1992) ''Spectral theory, zeta functions and the distribution of periodic points for Collet-Eckmann maps''. Commun. Math. Phys. 149:31-69.
+
+* Liverani C. (1995) ''Decay of correlations''. Annals Math. 142:239-301.
+
+* Markarian R. (2004) ''Billiards with polynomial decay of correlations''. Ergod. Th. Dynam. Syst. 24:177-197.
+
+* Ruelle D. (1968) ''Statistical mechanics of a one-dimensional lattice gas''. Commun. Math. Phys. 9:267-278.
+
+* Ruelle D. (1976) ''A measure associated with Axiom A attractors''. Amer. J. Math. 98:619-654.
+
+* Rychlik M. (1983) ''Bounded variation and invariant measures''. Studia Math. LXXVI:69-80.
+
+* Sinai Ya. G. (1972) ''Gibbs measures in ergodic theory''. Russ. Math. Surveys 27:21-69.
+
+* Young L.-S. (1998) ''Statistical properties of dynamical systems with some hyperbolicity''. Annals Math. 147:585-650.
+
+* Young L.-S. (1999) ''Recurrence times and rates of mixing''. Israel J. Math. 110:153-188.
+
+* Denker M. (1989) ''The central limit theorem for dynamical systems''. Dyn. Syst. Ergod. Th. Banach Center Publ. '''23''', Warsaw: PWN--Polish Sci. Publ.
+
+* Hard Ball Systems and the Lorentz Gas, Ed. by D. Szasz (2000) Encycl. Math. Sciences, Vol. 101.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Leonid Bunimovich (2007) [[Dynamical billiards]]. Scholarpedia, 2(8):1813.
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+
+* Eugene M. Izhikevich (2007) [[Equilibrium]]. Scholarpedia, 2(10):2014.
+
+* Yakov Pesin and Boris Hasselblatt (2008) [[Nonuniform hyperbolicity]]. Scholarpedia, 3(1):4842.
+
+* David H. Terman and Eugene M. Izhikevich (2008) [[State space]]. Scholarpedia, 3(3):1924.
+
+
+== See also ==
+
+[[Chaos]], [[Dynamical systems]], [[Ergodic theory]]
+
+[[Category:Dynamical Systems]]

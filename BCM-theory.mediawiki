@@ -1,0 +1,320 @@
+[[Image:BCM Main figure.png|thumb|300px|right|BCM_Main|The BCM Synaptic Modification Rule. <math>y</math> denotes the output activity of the neuron, <math>\theta_M</math> is the modification threshold.]]
+
+<strong><nowiki>BCM theory</nowiki></strong> ('''B'''ienenstock, '''C'''ooper, and '''M'''unro 1982) refers to the theory of synaptic modification first proposed by Elie Bienenstock, Leon Cooper, and Paul Munro in 1982 to account for experiments measuring the selectivity of neurons in primary sensory cortex and its dependency on neuronal input. It is characterized by a rule expressing synaptic change as a Hebb-like product of the presynaptic activity and a nonlinear function, <math>\phi(y;\theta_M)\ ,</math> of postsynatic activity, <math>y</math> (see  <figref>BCM_Main_figure.png</figref> ). For low values of the postsynaptic activity (<math>y<\theta_M</math>), <math>\phi</math> is negative; for <math>y>\theta_M\ ,</math> <math>\phi</math> is positive. The rule stabilizes by allowing the modification threshold, <math>\theta_M\ ,</math> to vary as a super-linear function of the previous activity of the cell. Unlike traditional methods of stabilizing Hebbian learning, this "sliding threshold" provides a mechanism for incoming patterns, as opposed to converging afferents, to compete.
+
+A detailed exploration can be found in the book ''Theory of Cortical Plasticity'' (Cooper et al., 2004). For an open-source implementation of the BCM, amongst other synaptic modification rules, see the [http://plasticity.googlecode.com Plasticity package].
+
+<!-- The table of contents will appear automatically right before the first section. -->
+==Introduction==
+
+The notation used in this article is in the following table.
+
+{| class="wikitable"
+|-
+! Symbol
+! Description
+|-
+|<math>x_i</math> 
+|<math>i^{\rm th}</math> presynaptic activity (input)
+|-
+|<math>w_i</math> 
+|<math>i^{\rm th}</math> synaptic weight
+|-
+|<math>y</math> 
+| postsynaptic activity (output)
+|-
+|<math>\theta_M</math>  
+| modification threshold
+|-
+|<math>E[\cdot]</math>  
+| spatial or temporal average
+|-
+|<math>\sigma</math>  
+| sigmoidal activation function
+|-
+|<math>\phi()</math>  
+| part of the modification function dependent only on the output, <math>y</math>
+|-
+|<math>\epsilon</math>  
+| constant for uniform weight decay
+|}
+
+In the mid 1970s there had already been years of experimentation in visual cortex that led to two (sometimes controversial) conclusions.
+
+# In normal animals, visual cortical neurons are selective and binocular.
+# These properties depend on the visual experience of the animal.
+
+In order to account for these two experimental conclusions, Bienenstock et al. proposed three postulates. The BCM theory of synaptic plasticity, as described briefly in the previous section, and in more detail in the sections below, is based on these three postulates.
+
+<ol>
+<li>The change in synaptic weights (<math>d w_i/dt</math>) is proportional to presynaptic activity (<math>x_i</math>).</li>
+<li>The change in synaptic weights is proportional to a non-monotonic function (denoted by <math>\phi</math>) of the postsynaptic activity (<math>y</math>):
+    <ul><li>for low <math>y\ ,</math> the synaptic weight decreases (<math>dw_i/dt <0</math>)</li>
+    <li>for larger <math>y\ ,</math> it increases (<math>dw_i/dt>0</math>)</li></ul>
+The cross over point between <math>dw_i/dt <0</math> and <math>dw_i/dt >0</math> is called the modification threshold, and is denoted by <math>\theta_M\ .</math></li>
+<li>The modification threshold (<math>\theta_M</math>) is itself a super-linear function of the history of postsynaptic activity <math>y\ .</math></li>
+</ol>
+
+==Mathematical forms of BCM==
+
+BCM as specified by the three postulates in the [[#Introduction|introduction]] is under-determined: there are many mathematical forms which satisfy them. Traditionally, it has been the approach of researchers to use the ''simplest form'' that is still consistent with the experiments. Some of the common forms are below.
+
+===Original BCM (Bienenstock et al. 1982)===
+
+:<math>\begin{matrix}
+ y&=&\sum_i w_i x_i \\
+\frac{dw_i}{dt}&=&y(y-\theta_M)x_i -\epsilon w_i\\
+ \theta_M &=& E^p[\left(y/y_o\right)]
+\end{matrix}</math>
+
+In the original form, the neuron is assumed to be linear, a uniform weight decay (<math>-\epsilon w_i</math>) is present, and the modification threshold is calculated as the power of the mean of the neuron output (possibly scaled by a constant, <math>y_o</math>). The average used for the threshold is assumed to be an average over all input patterns, although a temporal average will usually be equivalent.
+
+===Intrator and Cooper (Intrator and Cooper, 1992)===
+
+:<math>\begin{matrix}
+ y&=&\sigma\left(\sum_i w_i x_i\right) \\
+\frac{dw_i}{dt}&=&y(y-\theta_M)x_i \sigma'(y) \\
+ \theta_M &=& E[y^2]
+\end{matrix}</math>
+
+This form of BCM can be derived by minimizing the following loss function:
+:<math>
+R=-\frac{1}{3}E[y^3] + \frac{1}{4}E^2[y^2]
+</math>
+which measures the sparseness or bi-modality of the output distribution. Similar rules can be derived from objective functions based on kurtosis and skewness, although not all of them have the stability properties of this one. (Blais et al., 1999, Cooper et al., 2004)
+
+In order to have stable fixed points, the average used for the modification threshold is calculated with the ''square'' of the output, as opposed to the original form which squared the average of the output itself. If the mean of the output is zero, then the original form would have only trivial stable fixed points.
+
+The Intrator and Cooper form, also called the IBCM rule, has some nice mathematical properties (see Intrator and Cooper, 1992, Cooper et al. 2004):
+
+# It is an exploratory projection index that emphasizes deviation from a Gaussian distribution at the center of the distribution, in the form of multi-modality.
+# The formulation naturally extends to a lateral inhibition network (with a non-linear saturation transfer function), which can find several projections at once.
+# The number of calculations of the gradient grows linearly with the number of projections sought, thus it is very efficient in high dimensional feature extraction. 
+# The search is constrained by seeking projections that are orthogonal to all but one of the clusters (in the original space). Thus, there are at most <math>K</math> optimal projections and not <math>K(K-1)/2</math> separating hyper-planes as in discriminant analysis methods. This property is very important as it suggests why the "curse of dimensionality" is less problematic with this learning rule -- every minima is an optimal one.
+# Most importantly, the neuronal output (or the projection) of an input <math>x</math> (or a cluster of inputs) is proportional to <math>1/P(x)\ ,</math> where <math>P(x)</math> is the a-priori probability of the input <math>x\ .</math> This property, which directly results from the analysis (see Intrator, 1996) is essential for creating coincidence detectors, and it also indicates the optimality of the learning rule in terms of energy (or code) conservation. If a biologically plausible log saturation transfer function is used as the neuronal non-linearity, it follows that the amplitude or code length associated with the input <math>x</math> is proportional to <math>-log(P(x))\ ,</math> which is optimal from information theoretic considerations.
+
+The IBCM rule has been used in many applications. In speech, it was used to provide discrimination between phonetic features (Intrator, 1992, Seebach et al., 1994). In vision, it was used to model 3D object recognition and produce a model that compared favorably with experimental results. The experiment was constructed to enable distinction between different 3D model representations (Intrator and Gold, 1993, Intrator et al., 1995). The IBCM was also proposed in a general framework of combining unsupervised learning with supervised learning (Intrator, 1993) and in many other pattern classification tasks (Dotan and Intrator, 1998, Huynh et al, 1998).
+
+===Law and Cooper (Law and Cooper, 1994)===
+
+:<math>\begin{matrix}
+ y&=&\sigma\left(\sum_i w_i x_i\right) \\
+\frac{dw_i}{dt}&=&y(y-\theta_M)x_i/\theta_M \\
+ \theta_M &=& E[y^2]
+\end{matrix}</math>
+
+The Law and Cooper form has all of the same fixed points as the Intrator and Cooper form, but speed of synaptic modification increases when the threshold is small, and decreases as the threshold increases. The practical result is that the simulation can be run with artificially high learning rates, and wild oscillations are reduced. This form has been used primarily when running simulations of networks, where the run-time of the simulation can be prohibitive.
+
+==Experimental verification==
+
+In order to make comparison between theory and experiment, various simplifying assumptions must be made. In general these involve
+* the synaptic modification postulate
+* the network architecture
+* the nature of the visual environment.
+
+Results at all levels of complexity that have been examined are in good agreement with experiment. Highly selective oriented receptive fields evolve for natural image environments (Law and Cooper, 1994, Shouval et al., 1996).
+
+[[Image:BCM Selective Natural Image Example.png|thumb|400px|right|BCM_Selective_Natural_Image|The BCM Rule develops orientation selectivity in a natural image environment. Shown are the responses to an oriented stimulus versus time, for the left and right eye (bottom) and the final synaptic weight configuration (top).]]
+
+When a two eye visual environment is used, receptive fields with varying degrees of ocular dominance evolve (Shouval et al., 1996, Shouval et al., 1997). The effect of network interactions has been analyzed (Cooper and Scofield, 1988) and simulated (Shouval et al., 1997). Simulations reveal the same type of receptive fields as in the single cell case but with ocular dominance patches and slowly varying orientation selectivity. Deprivation experiments have been simulated as well (Clothiaux et al., 1991, Blais et al., 1996, Blais et al., 1999) and the development of direction selectivity has been shown (Blais et al., 2000). All types of experimental results can be replicated by BCM neurons for the same set of parameters.
+
+===Deprivation dynamics and noise===
+
+Throughout these simulations it is assumed that the input channel (or channels) originating from the closed eye (or eyes) provides an input of uncorrelated noise to the cortical cell. The results obtained are critically dependent on the level of this noise. The time it takes oriented receptive fields to decay in deprivation experiments such as MD, RS and BD all depend on the level of noise -- the higher the noise level the faster the decay time. This happens because noise from the deprived eye seldom create activities that are higher than the threshold <math>\theta_M</math> and thus mostly contribute to the decay; the stronger they are the faster the decay. Such results are contrary to what would be obtained using models that employ explicit competition between the eyes (Blais et al., 1999) where the decay time, typically, increases as the level of noise increases.
+
+[[Image:BCM MD Example1.png|thumb|400px|right|BCM_MD_Example1|Dynamics of monocular deprivation using the BCM Rule. Shown are the responses to oriented stimuli versus time for the left and right (deprived) eyes.  Above is deprivation with high noise in the deprived channel, analogous to lid suture, and below is deprivation with low noise in the deprived channel, analogous to TTX injection in the deprived eye. BCM predicts that deprivation effects occur faster in the presence of larger, uncorrelated, deprived-eye activity.]]
+
+The level of noise might be experimentally manipulated in deprivation experiments by using different methods of deprivation. It was thought that retinal activity in lid sutured animals should be higher than in those with a dark patch placed on the eyes and should be reduced close to zero in animals that have TTX (a sodium channel blocker) injected to the eye. The relevant parameter, for the models, is LGN activity. If the level of LGN activity indeed depends on the retinal activity we could use these different protocols to manipulate the noise level in the LGN and thus to determine experimentally which of the different proposed models agrees better with experimental results.
+
+A set of experiments performed by Rittenhouse et al. (1999) seem to show that the level of the noise in the deprived eye could be manipulated by comparing normal MD with lid suture to MD in which TTX was injected into the eye. TTX abolishes action potentials in the retina and was thought to significantly reduce the spontaneous rate in LGN.
+
+The interpretation of Rittenhouse was based on the assumption that TTX reduces the noise level in LGN. Recent experimental results may question this assumption. This has led to an ongoing reexamination of both experiment and theory. Whatever the outcome, this is an excellent illustration of the fruitfulness of intersection between theory and experiment.
+
+===Cellular basis===
+
+Postulate 1 states that plasticity will occur only in synapses that are stimulated presynaptically. This is what biologists refer to as synapse specificity. Synapse specificity has strong support for both LTP and LTD (Dudek and Bear, 1992). In addition this assumption is consistent with the observation that more presynaptic activity results in a higher degree of plasticity, although this might not be linear.
+
+There is now substantial evidence both in hippocampus and neocortex (Dudek and Bear, 1992, Mulkey and Malenka, 1992, Artola and Singer, 1992, Kirkwood and Bear, 1994, Mayford et al., 1995) in support of postulate 2. There is significant evidence that active synapses undergo LTD or LTP depending on the level of postsynaptic spiking or depolarization in a manner that is consistent with the BCM theory, as shown in  <figref>BCM_Kirkwood.png</figref>.
+
+A direct test of the postulate of the moving threshold -- that after a period of increased activity <math>\theta_M</math> increases, promoting synaptic depression, while after a period of decreased activity <math>\theta_M</math> decreases, promoting synaptic potentiation -- has been tested by studying LTD and LTP of layer III synaptic responses in slices of visual cortex prepared from 4-6 week-old light-deprived and control rats (Kirkwood et al., 1996). This experiment shows that in deprived animals <math>\theta_M</math> is lower than in normal animals. In control slices from the hippocampus no change in <math>\theta_M</math> is observed.
+
+[[Image:BCM Kirkwood.png|thumb|400px|right|BCM_Kirkwood1|Experimental verification of the BCM rule from Kirkwood et al., 1996.]] 
+
+An additional experiment by Wang and Wagner in 1999 has produced similar results in hippocampal slices in which the postsynaptic activity was controlled directly by different stimulation protocols (that did not induce plasticity) directly in the slice. Here too they observed that the threshold in highly stimulated slices is higher than in control slices.
+
+===From rates to spikes===
+
+BCM, as originally formulated, is a phenomenological ''rate-based'' model (see [[models of synaptic plasticity]]). As such, the concept of spike-timing plays no role in the theory. A more detailed treatment of the biological mechanisms should be able to account for both spike-timing dependent plasticity (STDP) and BCM. Under certain assumptions the qualitative features of the BCM rule can be seen as a consequence of a spiking model (Izhikevich and Desai, 2003, Pfister and Gerstner, 2006) or as a consequence of a more complete biophysical model (Castellani et al., 2001, Shouval et al., 2002, Yeung et al., 2004)). These more biophysical models have not been formally shown to be equivalent to BCM, but they do capture some of the features of BCM.
+
+===Biophysics of BCM theory===
+
+The BCM theory can be formulated by a matrix equation on synaptic weights or neuronal activities (Castellani et al., 1999):
+:<math>\dot W= X^T\Phi</math> <math>\dot Y= XX^T\Phi</math>
+where the matrices <math>W\ ,</math> <math>Y\ ,</math> <math>\Phi</math> and <math>X</math> contain the weights, the output, the activation functions, and the input, respectively. This formalism allows for studying stability properties in the case of networks of connected non-linear neurons. The stability properties are highly influenced by the connectivity schema. It has been proposed that one of the elementary mechanisms governing the induction of LTP and LTD is the conductance change of the AMPA ion channel as a result of a bidirectional phosphorylation or dephosphorylation in an activity dependent way (Kameyama et al., 2000).
+
+[[Image:PhosphoDephosphoCycle.png|thumb|400px|right|BCM_Kirkwood2|Phosphorylation cycle of AMPAr adapted from (Kameyama et al., 2000).]] 
+
+This cycle can be described by the following kinetic equation (Castellani et al., 2001):
+:<math>\dot A= R\Phi</math>
+where the <math>R</math> matrix is a function of the dynamical variables and <math>A</math> indicates the four state of the AMPA receptor <math>A=(A, A^P, A_P, A^P_P)\ .</math>
+
+The stability properties, as well as the equivalence with the BCM model, strongly depends on the type and number of involved enzymes, and ultimately on the structure of the <math>R</math> matrix (Castellani et al., 2005).
+
+===BCM and scaling===
+
+One very interesting consequence of BCM is a possible explanation of what is called synaptic scaling. Recently, homeostatic forms of synaptic modification, called synaptic scaling, have been observed (Turrigiano and Nelson, 2004). In scaling, chronic increases (decreases) in the global levels of cellular activity weaken (strengthen) the synaptic weights. At first sight, scaling seems to contradict previous results on experience-dependent synaptic modifications, such as LTD and LTP, where synaptic strengths increase with high, and decrease with low levels of neural excitation. But scaling is reminiscent of metaplasticity (the sliding modification threshold). The key to the BCM explanation of homeostasis and scaling is that modifications that lead to LTD and LTP take place in seconds, while those that yield the sliding modification threshold or scaling require a much longer time period (hours) as shown in  <figref>BCM_Yeung.png</figref> (Yeung et al. 2004). This time difference plays an important role in understanding the genetic basis of these events.
+
+[[Image:BCM Yeung.png|thumb|400px|right|BCM_Yeung|Homeostatic property of BCM reproduced in a biophysical model detailed in Yeung et al., 2004.]]
+
+==How does BCM work?==
+
+This section is devoted to a few practical examples which highlight the main properties of BCM, and how it compares to Hebbian learning.
+
+===Selectivity===
+
+The easiest way to see how BCM works is by using it yourself. The following interactive animation lets you use BCM in a simple 5-pattern example.
+
+*[http://web.bryant.edu/~bblais/projects/plasticity/anim_improved.swf Interactive BCM animation]
+
+The outputs to the 5 patterns are shown with colored vertical lines, and the modification <math>\phi(\cdot)</math> function is drawn with the modification threshold labeled. If the activities start below the threshold, the modification threshold decreases and "picks up" some of the patterns. Likewise, if the responses are above the threshold, the threshold increases and stabilizes the output. The result, in this case with independent patterns, is that the neuron becomes responsive to just one of the patterns, and is highly selective.
+
+In a natural image environment, the neurons become selective to orientation.
+
+[[Image:BCM Deprivation Natural Image Example.png|thumb|400px|right|BCM_Deprivation_Natural_Image|Examples of deprivation protocols in the natural image environment, using the BCM Rule.]]
+
+===Competition: monocular versus binocular deprivation===
+
+The experimental result that the speed of the response reduction to the closed eye in monocular deprivation (MD) is faster than the speed of the response reduction in binocular deprivation (BD) has led researchers to suggest that a ''competitive mechanism'' is present in the visual cortex. BCM contains such competition as a natural consequence, without imposing another competitive constraint on the synaptic modification. In essence, with binocular deprivation, the neuron's modification threshold drops, making reductions in the synapses more difficult to obtain. In contrast, the open eye in monocular deprivation keeps the activity high, and thus the threshold does not drop significantly, making the reduction of synapses easier to obtain.
+
+[[Image:BCM MD Versus BD Example.png|thumb|400px|right|BCM_MD_Versus_BD|Monocular deprivation (MD) versus Binocular deprivation (BD). The structured presynaptic input into the open eye in monocular deprivation keeps the activity high, and thus keeps the modification threshold higher than in the case of binocular deprivation. As a result, the negative part of the <math>\phi</math> function is larger in MD, and deprivation occurs much more rapidly than in BD.]]
+
+One consequence of this is the noise-dependence discussed in the previous section.
+
+==Hebbian learning and BCM==
+
+BCM differs significantly from Hebbian modification in its consequences. These differences are briefly summarized here, but a more thorough comparison can be found in (Cooper et al., 2004) and the software package [http://code.google.com/p/plasticity/ ''Plasticity''].
+
+{| class="wikitable" border="1"
+|-
+!
+! Hebbian learning
+! BCM
+|-
+|''Statistics''
+|Depends only on 2nd-order statistics. Fails to converge in whitened (sphered) environments.
+|Depends on higher-order statistics, and can find structure in nearly any environment.
+|-
+|''Noise dependence of deprivation''
+|More input of uncorrelated noise into the closed eye for deprivation ''slows'' the deprivation effect.
+|More input into the closed eye for deprivation ''increases'' the deprivation effect.
+|-
+|''Orientation and direction selectivity''
+| Requires an asymmetry, either in the neural architecture or the temporal structure, to achieve direction selectivity. Both strong orientation and direction selectivity cannot be achieved simultaneously (Blais, 1999).
+| Spatio-temporal correlations on the order of the receptive field size are required to achieve both strong orientation and direction selectivity, such as a movie environment.
+|}
+
+==References==
+
+* Artola, A. and Singer, W. (1992). Long-term potentiation and NMDA receptors in rat visual cortex. Nature, 330:649–652. 
+
+* Bienenstock, E. L., Cooper, L. N, and Munro, P. W. (1982). Theory for the development of neuron selectivity: orientation specificity and binocular interaction in visual cortex. Journal of Neuroscience, 2:32–48. 
+
+* Blais, B., Cooper, L. N, and Shouval, H. (2000). Formation of direction selectivity in natural scene environments. Proceedings of the National Academy of Sciences, 12(5). 
+
+* Blais, B., Shouval, H., and Cooper, L. N (1996). Dynamics of synaptic plasticity: A comparison between models and experimental results in visual cortex. In The Neurobiology of Computation: Proceedings of the fifth annual Computation and Neural Systems conference. Plenum Publishing Corporation. 
+
+* Blais, B., Shouval, H., and Cooper, L. N (1999). The role of presynaptic activity in monocular deprivation: Comparison of homosynaptic and heterosynaptic mechanisms. Proc. Natl. Acad. Sci., 96:1083–1087. 
+
+* Castellani, G. C., Quinlan, E. M., Cooper, L. N, and Shouval, H. Z. (2001). A biophysical model of bidirectional synaptic plasticity: dependence on AMPA and NMDA receptors. Proc Natl Acad Sci U S A, 98(22):12772–12777. 
+
+* Castellani GC, Intrator N, Shouval H, Cooper LN. Solutions of the BCM learning rule in a network of lateral interacting nonlinear neurons. Network. 1999 May;10(2):111-21.
+
+* Castellani GC, Quinlan EM, Bersani F, Cooper LN, Shouval HZ.A model of bidirectional synaptic plasticity: from signaling network to channel conductance. Learn Mem. 2005 Jul-Aug;12(4):423-32.
+
+* Clothiaux, E. E., N Cooper, L., and Bear, M. F. (1991). Synaptic plasticity in visual cortex: Comparison of theory with experiment. Journal of Neurophysiology, 66:1785–1804. 
+
+* Cooper, L. N, Intrator, N., Blais, B. S., and Shouval, H. Z. (2004). Theory of cortical plasticity. World Scientific, New Jersey. 
+
+* Cooper, L. N and Scofield, C. L. (1988). Mean-field theory of a neural network. Neural Computation, 85:1973–1977. 
+
+* Dotan, Y. and Intrator, N. (1988).  Multimodality Exploration in Training an Unsupervised Projection Pursuit Neural Network.  IEEE Neural Networks 9(3):464-472. 
+
+* Dudek, S. M. and Bear, M. F. (1992). Homosynaptic long-term depression in area CA1 of hippocampus and the effects on NMDA receptor blockade. Proc. Natl. Acad. Sci., 89:4363–4367. 
+
+* Huynh, Q.Q.,Cooper, L. N, Intrator, N. and Shouval, H. (1998). Classification of Underwater Mammals using Feature Extraction Based on Time-Frequency Analysis and BCM Theory.  IEEE Transactions On Signal Processing 46(5):1202--1207.
+
+* Intrator, N. (1992).  Feature Extraction Using an Unsupervised Network.  Neural Computation (4) 98-107.
+
+* Intrator, N. (1993). Combining Exploratory Projection Pursuit and Projection Pursuit Regression.  Neural Computation (5):443-455.
+
+* Intrator, N. (1996). Neuronal Goals: Efficient Coding and Coincidence Detection.  In Proceedings of ICONIP Hong Kong. Progress in Neural Information Processing 1:29-34.
+
+* Intrator, N. and Cooper, L. N (1992). Objective function formulation of the BCM theory of visual cortical plasticity: Statistical connections, stability conditions. Neural Networks, 5:3–17. 
+
+* Intrator, N., Edelman, S. and Bulthoff H.H. (1995).  An integrated approach to the study of object features in visual recognition.  Network (6) 603-618.
+
+* Intrator, N. and Gold, J.I. (1993).  Three-Dimensional Object Recognition Using an Unsupervised BCM Network.  Neural Computation (5):61-74.
+
+* Izhikevich, E. M. and Desai, N. S. (2003). Relating STDP to BCM. Neural Computation, 15(7):1511–1523. 
+
+* Kameyama K, Lee HK, Bear MF, Huganir RL. Involvement of a postsynaptic protein kinase A substrate in the expression of homosynaptic long-term depression. Neuron. 1998 Nov;21(5):1163-75.
+
+* Kirkwood, A. and Bear, M. F. (1994). Hebb synapses in visual cortex. The Journal of Neuroscience, 14(3):1634–1645. 
+
+* Kirkwood, A., Rioult, M. G., and Bear, M. F. (1996). Experience-dependent modification of synaptic plasticity in visual cortex. Nature, 381:526–528. 
+
+* Law, C. and Cooper, L. (1994). Formation of receptive fields according to the BCM theory in realistic visual environments. Proceedings National Academy of Sciences, 91:7797–7801. 
+
+* Mayford, M., Wang, J., Kandel, E., and O’Dell, T. (1995). CaMKII regulates the frequency-response function of hippocampal synapses for the production of both LTD and LTP. Cel l, 81:1–20. 
+
+* Mulkey, R. M. and Malenka, R. C. (1992). Mechanisms underlying induction of homosynaptic long-term depression in area ca1 of the hippocampus. Neuron, 9(5):967–975. 
+
+* Pfister, J.-P. and Gerstner, W. (2006). Triplets of spikes in a model of spike timing-dependent plasticity. J. Neurosci., 26(38):9673–9682. 
+
+* Rittenhouse, C. D., Shouval, H. Z., Paradiso, M. A., and Bear, M. F. (1999). Evidence that monocular deprivation induces homosynaptic long-term depression in visual cortex. Nature, 397:347–350. 
+
+* Shouval, H., Intrator, N., and Cooper, L. N (1997). BCM network develops orientation selectivity and ocular dominance in natural scene environment. Vision Research, 37:3339–3342. 
+
+* Shouval, H., Intrator, N., Law, C. C., and Cooper, L. N (1996). Effect of binocular cortical misalignment on ocular dominance and orientation selectivity. Neural Computation, 8(5):1021–1040. 
+
+* Shouval, H. Z., Castellani, G. C., Blais, B. S., Yeung, L. C., and Cooper, L. N (2002). Converging evidence for a simplified biophysical model of synaptic plasticity. Biol Cybern, 87(5-6):383–391. 
+
+* Turrigiano G. G., Nelson S. B. (2004).  Homeostatic plasticity in the developing nervous system.  Nat Rev Neurosci. 2004 Feb;5(2):97-107
+
+* Wang, H. and Wagner, J. J. (1999). Priming-induced shift in synaptic plasticity in the rat hippocampus. J Neurophysiol, 82(4):2024–2028. 
+
+* Yeung, L. C., Shouval, H. Z., Blais, B. S., and Cooper, L. N (2004). Synaptic homeostasis and input selectivity follow from a calcium-dependent plasticity model.  Proc Natl Acad Sci U S A, 101(41):14943--14948.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+===Internal references===
+
+* Olaf Sporns (2007) [[Complexity]]. Scholarpedia, 2(10):1623.
+
+* Harel Z. Shouval (2007) [[Models of synaptic plasticity]]. Scholarpedia, 2(7):1605.
+
+* Jeff Moehlis, Kresimir Josic, Eric T. Shea-Brown (2006) [[Periodic orbit]]. Scholarpedia, 1(7):1358.
+
+* John Dowling (2007) [[Retina]]. Scholarpedia, 2(12):3487.
+
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+==Further reading==
+
+* Cooper, L. N, Intrator, N., Blais, B. S., and Shouval, H. Z. (2004). Theory of cortical plasticity. World Scientific, New Jersey.
+
+==External links==
+
+* [http://web.bryant.edu/~bblais/ Dr. Brian S. Blais's website]
+
+* [http://research.brown.edu/research/profile.php?id=1100923912 Dr. Leon Cooper's website]
+
+* [http://plasticity.googlecode.com Plasticity package], software released under a BSD license.
+
+==See also==
+
+[[Models of synaptic plasticity]], [[Synapse]], [[Synaptic plasticity]], [[STDP]]
+
+[[Category:Synapse]]
+[[Category:Learning]]
+[[Category:Computational Neuroscience]]
+[[Category:Multiple_Curators]]

@@ -1,0 +1,167 @@
+We provide a brief look at current work in RLfD/RPbD.  For each program of research we provide a reference and succinctly describe the choices for <math>M, \mathcal{Z}, \phi_{\mathsf{x}}, \phi_{\mathsf{y}}</math> and <math>L\ .</math>  We further provide some notes on the model used for <math>\Omega^\mathsf{x}</math> and the update method <math>U\ .</math>  This section is by no means complete, and we invite other researchers to submit synopses of their own (or others') work.
+
+== Subtask Decomposition ==
+* Version Space Algebra [[#VSA| Pardowitz et al. (2007)]]
+** <math>M\ :</math> Logic steps. 
+** <math>\mathcal{Z}\ :</math>  Hand, finger and upper torso motion, motion of objects, voice commands
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> cybergloves and stereo-cameras mounted on pan-tilt-units, voice entry, audio response, gesture recognition and iconic information channels are integrated into the system.
+** <math>L\ :</math>  One shot learning. Each human action are decomposed automatically into set of predefined primitives.
+** <math>\Omega^\mathsf{x},U\ :</math> A sequence of actions is learned by adapting the probability of transition across these actions.
+
+* Learning Behavior Fusion from Demonstration [[#Fusion| Nicolescu et al. (2007)]]
+** <math>M\ :</math> Task performance and consistency with user style
+** <math>\mathcal{Z}\ :</math> Robot navigational position and orientation
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Joystick teleoperation
+** <math>L\ :</math> One-shot learning
+** <math>\Omega^\mathsf{x},U\ :</math> Demonstrations are split into sequences of subgoals, where each subgoal is achieved by a weighted combination of behavior primitives.
+
+* Hierarchical HMM decomposition and re-composition of task into motion primitives - [[#HHMM| Kulic & Nakamura (2010)]].
+** <math>M\ :</math> Maximum Likelihood
+** <math>\mathcal{Z}\ :</math>  Full body joint motion
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> 3D visual decomposition
+** <math>L\ :</math>  A long demonstration of motion that encompass a series of sub-motions is presented to the system. The system automatically builds HMM in a hierarchichal manner so as to determine the minimum number of submotions and to learn their sequencing in the demonstration. 
+** <math>\Omega^\mathsf{x},U\ :</math> Each HMM is learned using Expectation-Maximization. Creating of a new HMM is done based on likelihood estimates.
+
+* Extracting the important features of a task - [[#UniBi| Billard et al. (2006)]]
+** <math>M\ :</math> Relative likelihood
+** <math>\mathcal{Z}\ :</math> Joint angles, 3D Carthesian Position of Endeffector or of Object
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Teleoperation / Kinesthetic / Handwriting
+** <math>L\ :</math>   Batch
+** <math>\Omega^\mathsf{x},U\ :</math> One GMM fit with Expectation-Maximization is learned for each representation of the task (path of the end-effector relative to each object, joint angle trajectory).  Comparison of likelihood across models allows to determine optimal representation. A cost function that balances costs across different representation is updated. The weights in the cost function are inversely proportional to the likelihood. The less likely a representation is the less it influences reproduction.
+
+* Realtime Overlapping Gaussian Expert Regression - [[#ROGER| Grollman & Jenkins (2010)]]
+** <math>M\ :</math> Task performance
+** <math>\mathcal{Z}\ :</math> Joint Angles, Cartesian velocities
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Immersive teleoperation
+** <math>L\ :</math> Incremental, interactive
+** <math>\Omega^\mathsf{x},U\ :</math> The overall policy is a multimap, where one state can lead to multiple actions depending on the active subtask.  Statistical techniques automatically determine the number of subtasks and their individual policies.
+
+== Interactive Learning == 
+
+* Confidence Based Autonomy - [[#CBA| Chernova & Veloso (2009)]]
+** <math>M\ :</math> Task performance
+** <math>\mathcal{Z}\ :</math> Obstacle distances and discrete actions.
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Teleoperation
+** <math>L\ :</math>  Interactive, active learning.  The system prompts the user for more information as needed, and the user can provide correction for mistakes.
+** <math>\Omega^\mathsf{x},U\ :</math>  Classifiers (e.g. GMM, SVM) are learned to associate portions of state space with actions.  Each action learns its own confidence threshold to trigger active learning.
+
+* Dogged Learning - [[#DL| Grollman & Jenkins (2008)]]
+** <math>M\ :</math> Minimizing mean-squared error on actions (equivalent to one-step trajectories).
+** <math>\mathcal{Z}\ :</math> Robot motor pose, color-blob vision, walk direction and speed, predefined motions
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math>  Immersive teleoperation
+** <math>L\ :</math>  Interactive learning, where the human observes task performance and may provide additional demonstration as desired.
+** <math>\Omega^\mathsf{x},U\ :</math>  The robot controller is viewed as a mapping from robot states to actions (or desired next states).  Multiple incremental, sparse regression techniques (LWPR - Locally Weighted Projection Regression, and SOGP - Sparse Online Gaussian Processes) are used to directly estimate the policy.
+
+* Advice Operators / Refinement and Reuse of Skills - [[#Advice| Argall et al. (2011)]][[#Refine| Argall et al (2010)]]
+** <math>M\ :</math> Task performance metrics and teacher evaluation
+** <math>\mathcal{Z}\ :</math> Features computed from robot position and orientation, goal position and orientation, robot translational and rotational speeds.
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Teleoperation
+** <math>L\ :</math>  Incremental / Interactive: The teacher observes and corrects multiple learner executions, a batch update is performed, and the process repeats. 
+** <math>\Omega^\mathsf{x},U\ :</math> The learned controller is a continuous state-action mapping from computed state features to robot actions (wheel speeds), learned by Locally Weighted Learning. Teacher correction generates new data (not via teleoperation), which is added to the demonstration set. Lazy learning techniques mean that the policy is re-derived only locally, as visited during new learner executions.
+
+== Trajectory Learning == 
+
+* Dynamic Movement Primitives - [[#DMP| Schaal et al. (2003)]]
+** <math>M\ :</math> Locally Weighted Regression
+** <math>\mathcal{Z}\ :</math> 3D position/Joint angles
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Teleoperation / Kinesthetic via exeskeleton 
+** <math>L\ :</math>   Batch
+** <math>\Omega^\mathsf{x},U\ :</math> Learn a modulatory term added to a Linear Dynamical System stable at an attractor. Precise trajectory fitting of non-linear trajectories.  
+
+* Spline-Based Techniques [[#Splines| Aleotti & Caselli (2006)]]
+** <math>M\ :</math> Means-Square Error
+** <math>\mathcal{Z}\ :</math> 3D position/Joint angles
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Teleoperation / Kinesthetic via exeskeleton 
+** <math>L\ :</math>   Batch
+** <math>\Omega^\mathsf{x},U\ :</math> cluster, select, and approximate human demonstrated trajectories
+ 
+* Gaussian Mixture Regression - [[#GMR1| Calinon et al. (2006)]][[#GMR2| Gribovskaya et al. (2010)]]
+** <math>M\ :</math> Maximum Likelihood
+** <math>\mathcal{Z}\ :</math> Joint angles, 3D Carthesian Position of Endeffector or of Object
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Teleoperation / Kinesthetic / Handwriting
+** <math>L\ :</math>   Batch
+** <math>\Omega^\mathsf{x},U\ :</math>  GMM fit with Expectation-Maximization. Comparison of likelihood across models allows to determine optimal representation.
+
+* Stable Estimator of Dynamical Systems (SEDS) - [[#SEDS| Khansari-Zadeh & Billard (2010)]]
+** <math>M\ :</math> Global Asymptotic Stability, Likelihood or Mean Square Error
+** <math>\mathcal{Z}\ :</math> 3D position/Orientation/Joint angles
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Teleoperation / Kinesthetic / Handwriting
+** <math>L\ :</math>   Batch
+** <math>\Omega^\mathsf{x},U\ :</math>  GMM fit with gradient ascent to maximize cost function under global stability constraints.
+
+== Reward-based LfD ==
+* Gaussian Mixture Model + update through NAC - [[#RLGMR | Guenter et al. (2008)]]
+** <math>M\ :</math> External reward
+** <math>\mathcal{Z}\ :</math> Robot Cartesian coordinates of endeffector
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Kinesthetic demonstration
+** <math>L\ :</math>  Self-improvement starting from a several demonstrations
+** <math>\Omega^\mathsf{x},U\ :</math>  The parameters of a Gaussian Mixture Model that was originally learned from good demonstrations are updated through RL. The original demonstrations are used to limit the exploration. 
+
+* PoWER - [[#PoWER|Kober & Peters (2008)]]
+** <math>M\ :</math> External reward
+** <math>\mathcal{Z}\ :</math> Robot joint angles and velocities, Cartesian coordinates of object
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Kinesthetic demonstration
+** <math>L\ :</math>  Self-improvement starting from a single demonstration
+** <math>\Omega^\mathsf{x},U\ :</math>  Each joint of the robot has a parameterized motor primitive, current parameters are weighted by generating rollouts and collecting reward.  Parameters are then updated based on the weights to maximize the expected reward of the policy.
+
+*  Motor skill coordination through imitation and reinforcement learning - [[#pancake| Kormushev et al. (2010)]]
+** <math>M\ :</math> Similarity estimation based on the residuals of weighted least squares regression combined with manually defined episodic reward function.
+** <math>\mathcal{Z}\ :</math> Cartesian position and orientation of the end-effector.
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Kinesthetic teaching or motion capture.
+** <math>L\ :</math>  Batch or incremental.
+** <math>\Omega^\mathsf{x},U\ :</math> Mixture of proportional-derivative systems described by a set of virtual attractors and their respective impedance parameters (full stiffness matrices).  The policy is initialized by imitation and refined by EM-based reinforcement learning, guided by a manually defined reward function and the residuals of weighted least-squares estimation.
+
+== Inverse Reinforcement Learning ==
+* Inverse Reinforcement learning via Feature Matching - [[#IRL| Abbel & Ng (2004)]]
+** <math>M\ :</math> Maximizing a reward function linear in state features, accomplished by matching feature counts.
+** <math>\mathcal{Z}\ :</math> Robot position, orientation, velocity and angular velocity.
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Teleoperation
+** <math>L\ :</math>  Self-improvement/ Interactive: The learnt system is incrementally improved to convergence, and additional data provided if still unsatisfactory.
+** <math>\Omega^\mathsf{x},U\ :</math> A Markov Decision Process (MDP), iteratively solved to equalize expected feature counts in the demonstrated and learned trajectories.
+
+==  Learning from Failure == 
+* Learning from Failure - [[#LfF| Grollman & Billard (2011)]]
+** <math>M\ :</math> Task accomplishment (binary)
+** <math>\mathcal{Z}\ :</math> Robot joint position and velocity
+** <math>\phi_{\mathsf{x}}, \phi_{\mathsf{y}}\ :</math> Kinesthetic manipulation
+** <math>L\ :</math>  Self-improvement
+** <math>\Omega^\mathsf{x},U\ :</math> From a set of failed demonstrations, a distribution in velocity-position space is built that reproduces the human's behavior in areas of consistency, and decreases the likelihood of the human's actions where they varied.
+
+== References == 
+<span id="VSA"></span>Pardowitz, Glaser and Dillmann, "Learning repetitive robot programs from demonstrations using version space algebra." International Conference on Robotics and Appliations, 2007.[http://portal.acm.org/citation.cfm?id=1660076]
+
+<span id="Fusion"></span>Nicolescu, Jenkins, Olenderski and Fritzinger, "Learning behavior fusion from demonstration." Interaction Studies 9:2, 2008, pages 319-352. [http://www.cse.unr.edu/~monica/Research/Publications/is2008.pdf]
+
+<span id="HHMM"></span>Kulic & Nakamura, "Incremental Learning of Human Behaviors using Hierarchical Hidden Markov Models." International Conference on Intelligent Robots and Systems 2010, pages 4649-4655. [https://ece.uwaterloo.ca/~dkulic/pubs/KulicNakamuraIROS2010.pdf]
+
+<span id="UniBi"></span>Billard, Calinon and Guenter, "Discriminative and Adaptive Imitation in Uni-Manual and Bi-Manual Tasks." Robotics and Autonomous Systems, 54:5, 2006, pages 370-384. [http://lasa.epfl.ch/publications/uploadedFiles/ras05.pdf]
+
+<span id="ROGER"></span>Grollman & Jenkins, "Incremental Learning of Subtasks from Unsegmented Demonstration." International Conference on Intelligent Robots and Systems 2008. [http://lasa.epfl.ch/~dang/publications/GrollmanJenkins_IROS2010.pdf]
+----
+<span id="CBA"></span>Chernova & Veloso, "Interactive Policy Learning through Confidence-Based Autonomy."  Journal of Artificial Intelligence Research, 34, 2009, pages 1-25. [http://www.jair.org/papers/paper2584.html]
+
+<span id="DL"></span>Grollman & Jenkins, "Sparse Incremental Learning for Interactive Robot Control Policy Estimation." International Conference on Robotics and Automation, 2008, pages 3315-3320.  [http://www.cs.brown.edu/~cjenkins/papers/dang_icra2008.pdf]
+
+<span id="Advice"></span>Argall, Browning, and Veloso, "Teacher feedback to scaffold and refine demonstrated motion primitives on a mobile robot." Robotics and Autonomous Systems, 59:3-4, 2011, pages 243-255.  [http://portal.acm.org/citation.cfm?id=1951098]
+
+<span id="Refine"></span>Argall, Sauser, and Billard, "Tactile Guidance for Policy Adaptation." Foundations and Trends in Robotics, 1:2, 2010, pages  79-133. [http://infoscience.epfl.ch/record/149949]
+----
+<span id="DMP"></span>Schaal, Peters, Nakanishi and Ijspeert, "Control, Planning, Learning, and Imitation with Dynamic Movement Primitives." International Conference on Intelligent Robots and Systems, 2003.  [http://3t.kyb.tuebingen.mpg.de/publication.html?publ=5059]
+
+<span id="Splines"></span>Aleotti & Caselli, "Robust trajectory learning and approximation for robot programming by demonstrations."  Robotics and Autonomous Systems, 54:5, 2006, pages 409-413.  [http://www.hugolopes3d.com/tesehelder/%5B2%5DAleotti.pdf]
+
+<span id="GMR1"></span>Calinon, Guenter, and Billard, "On Learning, Representing, and Generalizing a Task in a Humanoid Robot." Transactions on Systems, Man, and Cybernetics, 37:2, 2007, pages 286-298. [http://lasa.epfl.ch/publications/uploadedFiles/Calinon-JSMC2006.pdf]
+
+<span id="GMR2"></span>Gribovskaya, Khansari-Zadeh, and Billard, "Learning Nonlinear Multivariate Dynamics of Motion in Robotic Manipulators." Journal of Robotics Research, 2010. [http://infoscience.epfl.ch/record/148817]
+
+<span id="SEDS"></span>Khansari-Zadeh & Billard, "Imitation learning of Globally Stable Non-Linear Point-to-Point Robot Motions using Nonlinear Programming." International Conference on Intelligent Robots and Systems, 2010. [http://infoscience.epfl.ch/record/149355]
+----
+<span id="RLGMR"></span>Guenter, Hersch, Calinon and Billard, "Reinforcement Learning for Imitating Constrained Reaching Movements." Advanced Robotics, 21:13 2007, pages 1521-1544. [http://infoscience.epfl.ch/record]/114046]
+
+<span id="PoWER"></span>Kober & Peters, "Policy Search for Motor Primitives in Robotics." Neural Information Processing Systems, 2008. [http://www-clmc.usc.edu/publications/K/kober_NIPS2008.pdf]
+
+<span id="Pancake"></span>Kormushev, Calinon and Caldwell, "Robot Motor Skill Coordination with EM-based Reinforcement Learning." International Conference on Intelligent Robots and Systems, 2010. [http://kormushev.com/papers/Kormushev-IROS2010.pdf]
+----
+<span id="IRL"></span>Abbeel & Ng, "Apprenticeship Learning via Inverse Reinforcement Learning." International Conference on Machine Learning, 2004. [http://ai.stanford.edu/~pabbeel//pubs/AbbeelNg_alvirl_ICML2004.pdf]
+----
+<span id="LfF"></span>Grollman & Billard, "Donut as I do: Learning from failed demonstrations."  International Conference on Robotics and Automation, 2010. [http://lasa.epfl.ch/publications/uploadedFiles/GrollmanBillard_ICRA2011.pdf]

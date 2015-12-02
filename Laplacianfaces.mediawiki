@@ -1,0 +1,238 @@
+<!--Dr. Xiaofei He accepted the invitation on 28 March 2009 (self-imposed deadline: 28 March 2010). -->
+[[Image:Laplacianfaces.GIF|thumb|450px|right|Figlabel1|(a) Eigenfaces, (b) Fisherfaces, and (c) Laplacianfaces calculated from the face images in the YALE database.]]
+[[Category:Biometrics]]
+<strong>Laplacianfaces</strong> refer to an appearance-based approach to human face representation and recognition. The approach uses [[Locality Preserving Projection]](LPP) to learn a locality preserving subspace which seeks to capture the intrinsic geometry of the data and the local structure. When the projection is obtained, each face image in the image space is mapped to the low-dimensional face subspace, which is characterized by a set of feature images, they are called ''Laplacianfaces''. Specifically, <strong>Laplacianfaces</strong> are the optimal linear approximations to the [[eigenfunctions]] of the [[Laplace Beltrami operator]] on the face manifold. The approach of using Laplacianfaces for recognition was developed by Xiaofei He et al. (Xiaofei He et al.2005). This is the first devoted work on face representation and recognition which explicitly considers the manifold structure.
+
+The motivation of Laplacianfaces is:
+*Recently, a number of research efforts have shown that the face images possibly reside on a nonlinear submanifold and some nonlinear method have yield impressive performance on some benchmark artificial data sets. However, for most of them, it is still unclear to evaluate the maps on novel test data points. So they might not be suitable for some computer vision tasks, such as face recognition. On the other hand, low-dimensional representations through kernel-based techniques have been developed for face recognition and can discover the nonlinear structure of the face images. But they are computationally expensive. The ''Laplacianfaces'' is proposed against this background.
+*''Laplacianfaces'' method aims to preserve the local structure of the image space. It considers the manifold structure which is modeled by an adjacency graph. In many real-world classification problems, the local manifold structure is more important than the global Euclidean structure, especially when nearest-neighbor like classifiers are used for classification. 
+*[[LPP]] (the algorithm generates ''Laplacianfaces'') shares some similar properties to [[LLE]], such as a locality preserving character. Moreover, it is linear and defined everywhere, may be simply applied to any new data point to locate it in the reduced representation space. In many real-world classification problems, the local manifold structure is more important than the global Euclidean structure, especially when nearest-neighbor like classifiers are used for classification. [[LPP]] seems to have discriminating power although it is unsupervised.
+So Laplacianfaces are expected to be a natural alternative to [[Eigenfaces]] in face representation and recognition.
+
+==Laplacianfaces generation==
+[[Image:Gropimg.GIF|thumb|300px|right|Figlabel2| The original face image and the cropped image.]]
+[[Category:Biometrics]]
+Before generating Laplacianfaces, original images are normalized (in scale and orientation) such that the two eyes are aligned at the same position. Then all resampled at the same pixel resolution. Give M face images with the size of <math>h \times w \ ,</math> A face image can be represented as a high dimension vector of size <math>
+D (D=h \times w)</math> in image space and placed into the set: {<math>x_1,x_2,...,x_m</math>}. Then we need to project the image set {<math>
+x_i</math>} into the PCA subspace by throwing away the smallest principle components as processing for noise reduction. For the sake of simplicity, we still use <math>x</math> to denote the images in the PCA subspace in the following step. The transformation matrix of PCA is denoted by <math>W_{pca}\ .</math> Laplacianfaces are extracted out of the image data space by means of [[Locality Preserving Projection]] ([[LPP]]) in the following manner:
+[[Image:Distribution.GIF|thumb|300px|right|Figlabel3|  Two-dimensional linear embedding of face images by Laplacianfaces. As can be seen, the face images are divided into two parts, the faces
+with open mouth and the faces with closed mouth. Moreover, it can be clearly seen that the pose and expression of human faces change
+continuously and smoothly, from top to bottom, from left to right. The bottom images correspond to points along the right path (linked by solid line), illustrating one particular mode of variability in pose.]]
+[[Category:Biometrics]]
+[[Image:Distribution2.GIF|thumb|300px|right|Figlabel4| Distribution of the 10 testing samples in the reduced representation subspace. As can be seen, these testing samples optimally find their
+coordinates which reflect their intrinsic properties, i.e., pose and expression.]]
+[[Category:Biometrics]]
+
+#'''Constructing the nearest-neighbor graph.''' Let G denote a graph with n nodes. The <math>i</math>th node corresponds to the face image <math>x_i\ .</math> Put an edge between nodes <math>i</math> and <math>j</math> if <math>x_i</math> and <math>x_j</math> are "close". i.e., <math>x_j</math> is among k nearest neighbors of <math>x_i\ ,</math> or <math>x_i</math> is among k nearest neighbors of <math>x_j\ .</math> The constructed nearest-neighbor graph is an approximation of the local manifold structure.
+#'''Choosing the weights. ''' If node<math>i</math> and <math>j</math> are connected, put <br/><math>S_{ij}  = e^{ - \frac{{\left\| {x_i  - x_j } \right\|^2 } } {t} }</math><br/>where <math>t</math> is a suitable constant. Otherwise, put <math>S_{ij}=0. </math> The weight matrix <math>S</math> of graph <math>G</math> models the face manifold structure by preserving local structure.
+#'''Eigenmap.''' Computer the eigenvectors and eigenvalues for the generalized eigenvector problem:<br/><math>XLX^T w = \lambda XDX^T w </math><br/>where <math>D</math> is a diagonal matrix whose entries are column(or row, since <math>S</math> is symmetric) sums of <math>S\ ,</math> <math>D_{ii}  = \sum\nolimits_j {S_{ij} .}  L=D-S</math> is the Laplacian matrix. The <math>ith</math> row of matrix <math>X</math> is <math>x_i\ .</math> <br/>Let <math>w_0, w_1, ..., w_{k-1}</math> be the solution of the equation above, ordered according to their eigenvalues, <math>0 \leqslant \lambda _0  \leqslant \lambda _1  \leqslant ...
+\leqslant \lambda _{k - 1}\ ,</math> These eigenvalues are equal to or greater than zero because the matrices <math>XLX^T</math> and <math>XDX^T</math> are both symmetric and positive semidefinite. Thus, the embedding is as follow<br/><math>x \to y = W^T x</math><br/><math>W = W_{PCA} W_{LPP}</math><br/><math>W_{LPP}  = [w_0, w_1, ..., w_{k - 1} ] </math><br/>where <math>y</math> is a k-dimensional vector. <math>W</math> is the transformation matrix. This linear mapping best preserves the manifold's estimated intrinsic geometry in a linear sense. The column vectors of <math>W</math> are the so-called ''Laplacianfaces''.
+With its neighborhood preserving character, the ''Laplacianfaces'' seem to be able to capture the intrinsic face manifold structure to a larger extent. <figref>Distribution.GIF</figref> and <figref>Distribution2.GIF</figref> shows examples that the face images with various pose and expression of a person are mapped into two-dimensional subspace.
+
+==Locality Preserving Projection(LPP)==
+
+This section discusses the Locality Preserving Projection which is used to generate ''Laplacianfaces''. The algorithm are linear projective maps that arise by solving a variational problem that optimally preserves the neighborhood structure of the data set.
+#'''The linear dimensionality reduction problem'''<br/>The generic problem of linear dimensionality reduction is: Given a set <math> x_1, x_2, ..., x_m  </math> in <math>R_l</math> ( <math>l \ll n</math>), such that <math>y_i</math> "represents" <math>x_I\ ,</math> where <math>y_i=A^T x_i\ .</math> Our method is of particular applicability in the special case where <math>x_1, x_2, ..., x_m  \in\mathcal {M}</math> and <math>\mathcal{M}</math> is a nonlinear manifold embedded in <math>R_n\ .</math>
+#'''The algorithm'''<br/>Locality Preserving Projection is a linear approximation of the nonlinear Laplacian Eigenmap. The algorithmic procedure is formally stated below:
+##'''Constructing the adjacency graph''': Let <math>G</math> denote a graph with m nodes. We put an edge between nodes <math>i</math> and <math>j</math> if <math>x_i</math> and <math>x_j</math> are "close". There are two variations:<br/>'''(a)''' <math>\varepsilon</math>-neighborhoods. [ parameter <math>
+\varepsilon  \in R </math> ] nodes <math>i</math> and <math>j</math> are connected by an edge if <math>\left\| {x_i  - x_j } \right\|^2  < \varepsilon
+</math> where the norm is the usual Euclidean norm in <math>R^n\ .</math><br/>'''(b)''' k nearest neighbors. [ parameter <math> k  \in R </math> ] nodes <math>i</math> and <math>j</math> are connected by an edge if <math>i</math> is among <math>k</math> nearest neighbors of <math>j</math> or <math>j</math> is among <math>k</math> nearest neighbors of <math>i\ .</math>
+##'''Choosing the weights:''' Two variations for weighting the edges. <math>W</math> is sparse symmetric <math>m \times m </math> matrix with <math>W_{ij}</math> having the weight of the edge joining vertices <math>i</math> and <math>j\ ,</math> and 0 if there is no such edge. <br/>'''(a)'''Heat kernel. [parameter <math>t \in R</math>]. If nodes <math>i</math> and <math>j</math> are connected. put<br/><math>W_{ij}  = e^{ - \frac{{\left\| {x_i  - x_j } \right\|^2 } } {t} }</math><br/>'''(b)''' Simple-minded. [No parameter]. <math>W_{ij}=1</math> if and only of vertices <math>i</math> and <math>j</math> are connected by an edge.
+##'''Eigenmaps:''' Computer the eigenvectors and eigenvalues for the generalized eigenvector problem: <br/><math>XLX^T a = \lambda XDX^T a </math><br/>where<math>D</math> is a diagonal matrix whose entries are column(or row,  since <math>W</math> is symmetric) sums of <math>W\ ,</math> <math>
+D_{ii}  = \sum\nolimits_j {W_{ji} } </math> is the ''Laplacian'' matrix. The <math>i_{th}</math> column of matrix <math>X</math> is <math>x_i\ .</math> <br/>Let the column vectors <math>a_0, ..., a_{l-1} </math> be the solutions of the generalized eigenvector problem, ordered according to their eigenvalues, <math>
+\lambda _0  \leqslant \lambda _1  \leqslant ... \leqslant \lambda _{l - 1} \ .</math> Thus the embedding is as follows: <br/><math> x \to y = A^T x_i, </math>  <math>A = (a_0 , a_1, ..., a_{l - 1} ) </math><br/>where <math>y_i</math> is a <math>l</math>dimensional vector, and <math>A</math> is a <math> n \times l </math> matrix.
+<!--The relation between LPP and [[Laplacian Eigenmap]] is that: both aim to find a map which preserves the local structure. Their objective function is <math>\mathop{\min}\limits_f\sum \limits_{ij}{(f(x_i ) - f(x_j ))^2
+S_{ij} }</math>
+The only difference between them is that, LPP is linear while [[Laplacian Eigenmap]]-->
+
+==The relation between LPP and PCA==
+This section discusses the close relationship between LPP and PCA. It is worthwhile to point out that if the [[Laplacian matrix]] <math>L</math> is <math>\frac{1}
+{n}I - \frac{1}
+{{n^2 } }ee^T \ ,</math> the matrix <math>XLX^T</math> is the data covariance matrix. where <math>n</math> is the number of data points, <math>I</math> is the identity matrix, and <math>e</math> is a column vector taking one at each entry. The [[Laplacian matrix]] here has the effect of removing the sample mean from the sample vectors. In this case, the weight matrix <math>S</math> takes <math>\frac{1}
+{{n^2 } }
+</math> at each entry, i.e., <math>
+S_{ij}  = \frac{1}
+{{n^2 } }\ .</math> <math>
+D_{ii}  = \sum\nolimits_j {S_{ij}  = } \frac{1}
+{n}
+\ .</math> Hence, the [[Laplacian matrix]] is <math>
+L = D - S = \frac{1}
+{n}I - \frac{1}
+{{n^2 } }ee^T \ .</math> Let <math>m</math> denote the sample mean, i.e., <math>
+m = \frac{1}
+{n}\sum\nolimits_i {x_i } 
+\ .</math> The proof is follow:
+:<math>
+XLX^T  = \frac{1}
+{n}X(I - \frac{1}
+{n}ee^T )X^T 
+\ :</math>
+:<math>
+ = \frac{1}
+{n}XX^T  - \frac{1}
+{{n^2 } }(Xe)(Xe)^T 
+\ :</math>
+:<math>
+ = \frac{1}
+{n}\sum\limits_i {x_i x_i ^T  - \frac{1}
+{{n_2 } }(nm)(nm)^T } 
+</math>
+<!--::<math>
+ = \frac{1}
+{n}\sum\limits_i {(x_i  - m)(x & _i  - m)^T  + \frac{1}
+{n}\sum\limits_i {x_i m^T  + \frac{1}
+{n}} } \sum\limits_i {mx_i ^T  - \frac{1}
+{n}\sum\limits_i {mm^T  - mm^T } } 
+</math>-->
+::<math>
+ = E[(x - m)(x - m)^T ] + 2mm^T  - 2mm^T 
+\ :</math>
+:<math>= E[(x - m)(x - m)^T ] </math>
+where <math>E[(x - m)(x - m)^T ] </math> is just the covariance matrix of the data set.  
+The above analysis shows that the weight matrix <math>S</math> play a key role in the [[LPP]] algorithm. When we aim at preserving the global structure ([[PCA]]), we take <math>
+\varepsilon </math> (or <math>k</math>) to be infinity and choose the eigenvectors of 
+<br/><math>XLX^Tw =
+\lambda w </math>
+<br/>associated with the largest eigenvalues. Hence, the data points are projected along the directions of maximal variance. When we aim at preserving the local structure, we take <math>\varepsilon </math> to be sufficiently small and choose the eigenvectors (of the matrix <math>XLX^T</math>) associated with the smallest eigenvalues. Hence, the data points are projected along the directions preserving locality. It is important to note that, when <math>\varepsilon </math> (or <math>k</math>) is sufficiently small, the ''Laplacian matrix'' is no longer the data covariance matrix and, hence, the directions preserving locality are not the directions of minimal variance. In fact, the directions preserving locality are those minimizing ''local'' variance.
+
+==The relation between LPP and LDA==
+This section presents a theoretical analysis of [[LPP]] and its connection to [[LDA]]. [[LDA]] seeks directions that efficient for discrimination. The projection is found by solving the generalized eigenvalue problem:
+<br/><math>S_B w = \lambda S_W w</math>
+<br/>where  <math>S_W</math> and <math>S_B</math> are defined as:
+<br/><math>S_W  = \sum\limits_{i = 1}^l {(\sum\limits_{j = 1}^{n_i } {(x_j ^{(i)}  - m^{(i)} )(x_j ^{(i)}  - m^{(i)} )^T } )} </math>
+<br/><math>
+S_B  = \sum\limits_{i = 1}^l {n_i (m^{(i)}  - m)(m^{(i)}  - m)^T } 
+</math>
+<br/>suppose there <math>l</math> classes. The <math>i</math>th class contains <math>n_i</math> sample points. Let <math>m^{(i)}</math> denote the average vector of the <math>x_{(i)}</math> denote the random vector associated to the <math>i</math>th class and <math>
+{x_j ^{(i)} }
+</math> denote the <math>j</math>th sample point in the <math>i</math>th class. We can rewrite the matrix <math>S_W</math> as:
+:<math>
+S_W  = \sum\limits_{i = 1}^l {(\sum\limits_{j = 1}^{n_i } {(x_j ^{(i)}  - m^{(i)} )(x_j ^{(i)}  - m^{(i)} )^T } )} 
+\ :</math>
+:<math>
+ = \sum\limits_{i = 1}^l {(\sum\limits_{j = 1}^{n_i } {(x_j ^{(i)} (x_j ^{(i)} )^T  - m^{(i)} (x_j ^{(i)} )^T  - x_j ^{(i)} (m)^{(i)} } )^T  + m^{(i)} (m^{(i)} )^T ))}
+\ :</math>
+:<math>
+ = \sum\limits_{i = 1}^l {(\sum\limits_{j = 1}^{n_i } {(x_j ^{(i)} (x_j ^{(i)} )^T  - m^{(i)} (x_j ^{(i)} )^T  - X_j ^{(i)} (m^{(i)} )^T }  + m^{(i)} (m^{(i)} )^T ))} 
+\ :</math>
+:<math>
+ = \sum\limits_{i = 1}^l {(\sum\limits_{j = 1}^{n_i } {x_j ^{(i)} (x_j ^{(i)} )^T }  - n_i m^{(i)} (m^{(i)} )^T )} 
+\ :</math>
+:<math>
+ = \sum\limits_{i = 1}^l {(X_i X_i ^T  - \frac{1}
+{{n_i } }(x_1 ^{(i)}  +  \cdot  \cdot  \cdot  + x_{n_i } ^{(i)} )(x_1 ^{(i)}  +  \cdot  \cdot  \cdot  + x_{n_i } ^{(i)} )^T )} 
+\ :</math>
+:<math>
+ = \sum\limits_{i = 1}^l {(X_i X_i ^T  - \frac{1}
+{{n_i } }X_i (e_i e_i ^T )X_i ^T )} 
+\ :</math>
+:<math>
+ = \sum\limits_{i = 1}^l {(X_i L_i X_i ^T )} 
+</math>
+<br/>where <math>\sum\limits_{i = 1}^l {(X_i L_i X_i ^T )} </math> is the data covariance matrix of the <math>i</math>th class and <math>
+X_i  = [x_1 ^{(i)} ,x_2 ^{(i)} , \cdot  \cdot  \cdot ,x_{n_i } ^{(i)} ]
+</math> is a <math>
+d \times n_i 
+</math> matrix. <math>
+L_i  = I - \frac{1}
+{{n_i } }e_i e_i ^T 
+</math> is a <math>
+n_i  \times n_i </math> matrix where <math>I</math> is the identity matrix and <math>e_i=(1, 1, ..., 1)^T</math> is an <math>n_i</math>-dimensional vector. To further simplify the above equation, define:
+<math>
+X = (x_i, x_2, \cdot  \cdot  \cdot, x_n )
+</math>
+<br/>if <math>x_i</math> and <math>x_j</math> both belong to the <math>k</math>th class <math>W_{ij}=\frac{1}
+{{n_k } }\ ,</math> otherwise, <math>W_{ij}=0\ .</math>
+<math>
+L = I - W
+</math>
+<br/>Thus, we get:
+<math>
+S_W  = XLX^T 
+</math> 
+<br/> we could regard the matrix <math>W</math> as the weight matrix of a graph with data points as its nodes. Specially, <math>W_{ij}</math> is the weight of the edge (<math>x_i, x_j</math>). <math>W</math> reflects the class relationships of the data points. The matrix <math>L</math> is thus called ''graph Laplacian'', which plays key role in [[LPP]]. <br/>Similarly, we can computer the matrix <math>S_B</math> as follow:
+:<math>
+S_B  = \sum\limits_{i = 1}^l {n_i (m^{(i)}  - m)(m^{(i)}  - m)^T } 
+\ :</math>
+:<math>
+ = (\sum\limits_{i = 1}^l {n_i m^{(i)} (m^{(i)} )^T ) - m(\sum\limits_{i = 1}^l {n_i (m^{(i)} )^T } )}  - (\sum\limits_{i = 1}^l {n_i m^{(i)} } )m^T {\text{ + (}}\sum\limits_{i = 1}^l {n_i } {\text{)mm}}^{\text{T}} 
+\ :</math>
+:<math>
+ = (\sum\limits_{i = 1}^l {\frac{1}
+{{n_i } } } (x_1 ^{(i)}  +  \cdots  + x_{n_i } ^{(i)} )(x_1 ^{(i)}  +  \cdots  + x_{n_i } ^{(i)} )^T ) - 2nmm^T  + nmm^T 
+\ :</math>
+:<math>
+ = XWX^T  - X(\frac{1}
+{n}ee^T )X^T 
+\ :</math>
+:<math>
+ = X(W - \frac{1}
+{n}ee^T )X^T 
+\ :</math>
+:<math>
+ = X(W - I + I - \frac{1}
+{n}ee^T )X^T 
+\ :</math>
+:<math>
+ =  - XLX^T  + X(I - \frac{1}
+{n}ee^T )X^T 
+\ :</math>
+:<math>
+ =  - XLX^T  + C
+</math>
+<br/>where <math>
+e = (1, 1, ..., 1)^T </math> is a <math>n</math>-dimensional vector and <math>
+C = X(I - \frac{1}
+{n}ee^T )^T 
+</math> is the data covariance matrix. Thus, the generalized eigenvector problem of [[LDA]] can be written as follow:
+:<math>
+S_B w = \lambda S_W w
+</math>
+:<math>
+ \Rightarrow (C - XLX^T )w = \lambda XLX^T w
+</math>
+:<math>
+ \Rightarrow Cw = (1 + \lambda )XLX^T w
+</math>
+:<math>
+ \Rightarrow XLX^T w = \frac{1}
+{{1 + \lambda } }Cw
+</math>
+<br/>Thus,  the projection of [[LDA]] can be obtained by solving the following generalized eigenvalue problem,
+<br/><math>XLX^T w = 
+ \lambda Cw</math>
+<br/>The optimal projections correspond to the eigenvectors associated with the smallest eigenvalues. If the sample mean of the data set is zero, the covariance matrix is simply <math>XX^T</math> which is exactly the matrix <math>XDX^T</math> in the [[LPP]] algorithm. The analysis above shows that [[LDA]] actually aims to preserve discriminating information and global geometrical structure. Moreover, [[LDA]] can be induced in the LPP framework. However, [[LDA]] is supervised while [[LPP]] can be performed in either supervised or unsupervised manner.
+
+==Using Laplacianfaces in face representation and recognition==
+
+The locality preserving face subspace is spanned by a set of eigenvectors of  <math> \hat W_{lpp} = \{ w_0 ,w_1 ,...,w_{k - 1} \}\ .</math> Each eigenvector can be displayed by an image. These images are called ''Laplacianfaces''. A face image can be mapped into the locality preserving subspace by using the ''Laplacianfaces''.
+<br/>When the ''Laplacianfaces'' are created, face recognition become a pattern classification task. <br/>The recognition process has three steps:
+*Calculate the ''Laplacianfaces'' from the training set of face images. <math> \hat W_{lpp} = \{ w_0, w_1, ..., w_{k - 1} \}\ .</math> each column vector of <math>\hat W_{lpp}</math> is a ''Laplacianfaces''.
+*A new face<math>x_i</math> is projected into the face space by <math>y_i  = \hat W^T _{lpp} x_i\ .</math> Where <math>\hat W_{lpp}</math> is the set of eigenvectors. The vector <math>y_i</math> is the representation of the new face in face space.
+*To determine which face class <math> x_i </math> belongs to is find the minimum value of <br/> <math>d_k = \left\| {y_i  - y_k } \right\|</math><br/> where <math>y_k</math> is the vector representing the <math>k</math>th face class. The face <math> x_i </math> is considered as belonging to class <math>k</math> if the minimum <math>d_k</math> is smaller than some predefined threshold <math>\theta _d\ ;</math> Otherwise, it is classified as unknown.
+Different pattern classifiers, including nearest-neighbor, Bayesian, Support Vector Machine can be applied for face recognition.
+
+==References==
+*{{Bibitem article 4|Face Recognition Using Laplacianfaces. |IEEE Trans. Pattern Anal. Mach. Intell. |27(3)|2005|328-340|He|Xiaofe| Yan|Shuicheng|Niyogi|Partha|Zhang|HongJiang|}}
+*{{Bibitem book 2|Locality Preserving Projections. |NIPS|2003|2003|He|Xiaofei|Niyogi|Partha|}}
+*{{Bibitem article 2|Eigenfaces vs. Fisherfaces: Recognition Using Class Specific Linear Projection. |IEEE Transactions on Pattern Analysis and Machine Intelligence|19(7): 711-720|1997|1997|P|Belhumeur|J|Hespanha|D|Kriegman|}}
+*{{Bibitem book 2|Laplacian Eigenmaps and Spectral Techniques for Embedding and Clustering. |NIPS|2001|2001|Belkin|Mikhail|Niyogi|Partha|}}
+*{{Bibitem book 2|Using Manifold Structure for Partially Labeled Classification. | NIPS|2002|2002|Belkin|Mikhail|Niyogi|Partha|}}
+*{{Bibitem book 1|Charting a Manifold. |NIPS|2002|2002|M. |Brand|}}
+*{{Bibitem book 1|Spectral Graph Theory. |Regional Conf.Series in Math|1997|1997|Chung|F.R.K|}}
+*{{Bibitem book 3|A Global Geometric Framework for Nonlinear Dimensionality Reduction. |Science|2000|2000|Tenenbaum|J.B.|de Silva|V.|Langford|J.C.|}}
+*{{Bibitem book 3|Manifold of Facial Expression. |IEEE Int'l Workshop Analysis and Modeling of Faces and Gestures|2003|2003|Y.|Chang|Hu|C.|Turk|M.|}}
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* David Spiegelhalter and Kenneth Rice (2009) [[Bayesian statistics]]. Scholarpedia, 4(8):5230.
+
+* Sheng Zhang and Matthew Turk (2008) [[Eigenfaces]]. Scholarpedia, 3(9):4244.
+
+
+==See also==
+*[[Eigenfaces]]
+*[[Principal Component Analysis ]]
+*[[Linear Discriminant Analysis]]
+*[[Face Recognition]]

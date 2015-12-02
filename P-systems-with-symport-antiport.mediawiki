@@ -1,0 +1,442 @@
+<strong>P systems with symport/antiport</strong> are one of the most studied models in [[membrane computing]].
+Their simple and elegant way to operate has caught the interest of several researchers and many papers have been written on this model or inspired by the operations used by it.
+
+In this article we describe the biological processes that inspired this abstract model of computation and we briefly summarise the known results.
+Due to the nature of Scholarpedia, what presented here is rather informal.
+Formal definitions and proofs can be found in the provided bibliography.
+The current state-of-the-art is a result of a few series of original results and improvements by A. Alhazov, I. Ardelean, F. Bernardini, M. Cavaliere, E. Csuhaj-Varju, R. Freund, P Frisco, M. Gheorghe, H.J. Hoogeboom, O.H. Ibarra, M. Ionescu, L. Kari, S.N. Krishna, M. Margenstern, C. Martin-Vide, M. Oswald, A. Paun, Gh. Paun, J. Pazos, A. Rodriguez-Paton, M.J. Perez-Jimenez, V. Rogojin, Yu. Rogozhin, G. Rozenberg, Gy. Vaszil, S. Verlan, S. Woodworth and others.
+
+
+
+==Biological motivations==
+The abstract model of computation described in this article has been inspired by the protein-mediated transport present in living cells.
+In these cells one of the functions of the plasma membrane is to maintain the internal composition of the cell.
+This membrane forms a barrier that blocks the free exchange of most biological molecules between the cytoplasm and the environment.
+
+''Facilitated diffusion'' is performed by specific transport proteins, ''channel'' and ''carrier'' proteins, mediating the selective passage of molecules across the membrane.
+
+''Carrier proteins'' bind specific molecules to be transported and undergo conformational changes that allow the molecules to pass across the membrane.
+This transport is performed by (see  <figref>Pier--sympAntyPict.jpg</figref> ):
+
+''uniporters'' transport a single type of molecule;
+
+''symporters'' can transport two molecules in the same direction;
+
+''antiporters'' can transport two molecules in opposite directions.
+
+
+
+[[Image:Pier--sympAntyPict.jpg|thumb|500px|right|bioMot|A uniporter, a symporter and an antiporter]]
+
+==Informal definitions==
+Theoretical devices in [[membrane computing]], ''P systems with symport/antiport'' consist of a set of nested membranes defining compartments.
+The nesting present in P systems with symport/antiport is hierarchical and it defines a ''cell-tree'': a compartment can be contained in at most one compartment and it can contain several compartments.
+Within each compartments there may be objects evolving and moving to neighbouring membranes following rules specified for the particular system.
+
+Recent overviews [[#Fbook|Frisco P. (2009)]] and [[#Phandb|Păun Gh. et. al.(2010)]] are a good source for motivation and for a tutorial on the various categories of P systems.
+
+In P systems with symport/antiport, as introduced in [[#first|Păun A., Păun Gh. (2002)]], computation is restricted to the synchronous movement of objects from one compartment into another.
+This means that the system contains unstructured objects that are not rewritten or changed in any other way.
+A configuration of the system is given by a finite multiset for each of the compartments; each compartment contains a finite number of objects, whereas the objects initially present in the environment are assumed to have infinite (unbounded) supply.
+Rules associated to the compartments and inspired by the protein mediated transport described in the previous section,  are of one of the following forms, where <math>x</math> and <math>y</math> are strings of objects (representing multisets in the obvious way):
+
+<math>(x, in)\ ,</math> multiset <math>x</math> moves into the compartment from the compartment (membrane or environment) surrounding it;
+
+<math>(x, out)\ ,</math> multiset <math>x</math> moves out from the compartment to the compartment surrounding it;
+
+<math>(x, in; y, out)\ ,</math> multiset <math>x</math> moves into the membrane from the compartment surrounding it, while at the same time multiset <math>y</math> moves into the other direction.
+
+The first two forms <math>(x, in)</math> and <math>(x, out)</math> are called symport rules, the latter form <math>(x, in; y, out)</math> is called antiport.
+
+The ''weight'' of a rule is given by <math>|x|</math> for symport, and <math>max\{|x|, |y|\}</math> for antiport.
+
+The ''degree of a system'' is the number of compartments it has while the ''weight of a system'' is a pair of numbers given by the maximum weights for the symport and antiport present in the system.
+If a system does not have any symport, then the maximum weight for symports is 0; similarly for antiports.
+If the symports in a system can have an unbounded weight (that is, they can move an unbounded number of objects), then the maximum weight for symports is denoted by *; similarly for antiports.
+
+Computational steps consist of the application of a multiset of these rules, under the requirement (usual in [[membrane computing]]) of ''maximal parallelism'': such a multiset cannot be carried out if there is the possibility of performing a step that involves a strictly larger multiset of rules.
+
+A computation is successful if it starts in the initial configuration (specified as a multiset of objects for each membrane, and an infinite supply of objects in the environment) and if it ends in a halting configuration, i.e., a configuration where no rule is applicable.
+The result of a successful computation is the number of objects present in a designated membrane, the ''output membrane''.
+By convention this membrane is ''elementary'', i.e., it does not contain any membranes.
+
+
+==Example==
+Let us consider the P system with symport/antiport depicted in  <figref>Pier--symAntiExample.jpg</figref>.
+
+[[Image:Pier--symAntiExample.jpg|thumb|200px|right|example|Example P system with symport/antiport]]
+
+This system consists of three compartments (plus the environment) each surrounded by a membrane numbered 1, 2 or 3..
+
+The innermost compartment (number 3) does not contain any object and it contains only the rule <math>(AA, in)\ .</math> This rule tells that pairs of <math>A</math>'s can pass from compartment 2 (external to compartment 3) to compartment 3.
+
+Compartment 2 includes compartment 3, it contains only one occurrence of object <math>C</math> and it contains two rules: <math>(AA, in)\ ,</math> telling that pairs of <math>A</math>'s can pass from compartment 1 (external to compartment 2) to compartment 2, and <math>(B, in; C, out)</math> telling that the <math>C</math> present in compartment 2 can be exchanged for the <math>B</math> in compartment 1.
+
+Compartment 1 includes compartment 2, it contains only one occurrences of object <math>B</math> and it contains two rules: <math>(B, out)\ ,</math> telling that the object <math>B</math> can be moved to the environment, and <math>(AB, in)</math> telling that pairs of <math>A</math> and <math>B</math> can pass from the environment to compartment 1.
+
+The environment contains an unbounded number of <math>A</math>'s.
+
+We remind the reader that the system works under the requirement of maximal parallelism: all applicable rules are applied (please, refer to [[#Phandb|Păun et. al.(2010)]] for a more precise definition of this operational mode).
+
+What can this system do?
+At any moment when the <math>B</math> is present in compartment 1 the rule <math>(C, out; B, in)</math> can be applied.
+In the following we will assume that this rule is not applied for a few transitions.
+
+If the rule <math>(C, out; B, in)</math> is not applied, then in the system in  <figref>Pier--symAntiExample.jpg</figref>, the rule <math>(B, out)</math> can be applied.
+Every time <math>(B, out)</math> is applied, then the application of <math>(AB, in)</math> follows (remember that the environment contains an unbounded number of <math>A</math>'s, so the <math>B</math> can always go back to compartment 1 bring an <math>A</math> along).
+
+After <math>(AB, in)</math> is applied the first time, then compartment 1 contains one <math>A</math> and one <math>B\ .</math>
+The rule <math>(B, out)</math> can be applied again (notice that the <math>A</math> in compartment 1 cannot be subject to any rule - rule <math>(AA, in)</math> in compartment 2 asks for pairs of <math>A</math>'s, not single <math>A</math>'s) and this is followed again by the application of <math>(AB, in)\ .</math>
+
+Now compartment 1 contains two <math>A</math>'s and one <math>B\ .</math>
+The rule <math>(AA, in)</math> in compartment 2 can now be applied and it is indeed applied moving the two <math>A</math>'s to compartment 2.
+At the same time rule <math>(B, out)</math> can be applied again.
+
+What do we have now?
+The <math>B</math> is in the environment, compartment 1 does not have any object, compartment 2 has one <math>C</math> and two <math>A</math>'s, compartment 3 does not have any object.
+The applied rules are: <math>(AA, in)</math> in compartment 3 and <math>(AB, in)</math> in compartment 1.
+
+When this happens, then two <math>A</math>'s are in compartment 3, compartment 2 contains only the <math>C\ ,</math> compartment 1 contains one <math>A</math> and one <math>B\ .</math>
+Let us assume that the rule <math>(B, out)</math> is again applied an it is then followed by the application of <math>(AB, in)\ .</math>
+
+Again compartment 1 has two <math>A</math>'s and one <math>B\ .</math>
+Let us assume that now the applied rules are both rules in compartment 2.
+This means that the <math>C</math> passes to compartment 1, while the <math>B</math> and the two <math>A</math>'s in compartment 1 pass to compartment 2.
+
+The only rule that can be applied is <math>(AA, in)</math> in compartment 3.
+When this happens the system halts with four <math>A</math>'s in compartment 3, one <math>B</math> in compartment 2, one <math>C</math> in compartment 1 and (of course) an infinite amount of <math>A</math>'s in the environment.
+
+Here we just described one possible sequence of applied rules (computation) for the system in  <figref>Pier--symAntiExample.jpg</figref>, but in general, what does this system do?
+It should not be too difficult to understand that when this system halts (that is, when no rule can be applied), then:
+
+compartment 3 contains an even number of <math>A</math>'s (zero included),
+
+compartment 2 contains only one <math>B\ ,</math>
+
+compartment 1 can contain either only one <math>C</math> or one <math>C</math> and one <math>A</math> (this last case takes place when an 'odd' <math>A</math>'s is moved to compartment 1 and then the rule <math>(C. out; B, in)</math> is applied).
+
+In the previous section we said that the result of a computation is the number of objects present in a designed membrane called output membrane and that this output membrane has to be elementary.
+As the only elementary membrane in the system in  <figref>Pier--symAntiExample.jpg</figref> is membrane 3, and as in this system the compartment defined by this membrane can only collect an even number of <math>A</math>'s, then we can say that this system computes (generates) even numbers.
+
+The P system with symport/antiport has degree 3 (because it has 3 compartments), the weight of this system is (2, 1), this is because the maximum weight for its symports is 2 and the maximum weight for its antiports is 1.
+
+
+==Short summary of known results==
+Researchers in P systems with symport/antiport were interested to answer, besides others, the following questions:
+
+What is the class of numbers that can be generated by these systems?
+
+How this classes of numbers change is one imposes restrictions on the systems?
+(as we will see, 'restrictions' can be to use only symports, or only antiports, or symports with a specific weight, or to allow only one symbol in the system, etc.)
+
+This kind of research is part of formal language theory, a branch of theoretical computer science.
+Even if we will keep the current presentation informal, readers who are not familiar with formal language theory are advised to read [[#FLhandb|Rozenberg and Salomaa (1996)]] if they want to make more sense of what follows.
+
+We denote with:
+
+<math>N</math>''FIN'' the class of finite sets of numbers;
+
+<math>N</math>''REG'' the class of regular sets of numbers;
+
+<math>N</math>''RE'' the class of recursively enumerable sets of numbers.
+
+
+===Minimal degree and weight===
+This section summarises the known answers to the following question:
+Given a family of numbers <math>X\ ,</math> what is minimal number of compartments and what is the minimal weight a P system with symport/antiport needs to have in order to generate <math>X\ ?</math>
+
+In the following table the column "min. number of objects" indicates the number of objects that are present in the output compartment for any computation.
+Readers interested in these details can refer to the given references on P systems.
+
+{| class="wikitable" style="text-align: center; width: 200px; height: 200px;"
+|-
+! degree
+! max. weight symport
+! max. weight antiport
+! min. number of objects
+! class of numbers
+|-
+| 1
+| 1
+| 1
+| 0
+| <math>\subseteq N</math>''FIN''
+|-
+| 1
+| 2
+| 0
+| 0
+| <math>\subseteq N</math>''FIN''
+|-
+| 1
+| 1
+| 2
+| 0
+| <math>= N</math>''RE''
+|-
+| 1
+| 0
+| 2
+| 1
+| <math>= N</math>''RE''
+|-
+| 1
+| 3
+| 0
+| 7
+| <math>= N</math>''RE''
+|-
+| 2
+| 1
+| 1
+| 1
+| <math>= N</math>''RE''
+|-
+| 2
+| 2
+| 0
+| 1
+| <math>= N</math>''RE''
+|-
+|}
+
+
+===Small number of symbols===
+This section summarises the known answers to the following question:
+Given a family of numbers <math>X\ ,</math> what is minimal number of compartments and what is the minimal weight a P system with symport/antiport using only a limited number of object needs to have in order to generate <math>X\ ?</math>
+
+It is important to notice the restriction to the number of object, this restriction was not present in the results summarised in the previous section.
+
+In the following table the column "min. number of object" is absent as this number is 0 for each entry.
+Readers interested in these details can refer to the given references on P systems (with the exception of the result in the last row which can only be found in [[#Frisco10|Frisco P. (2010)]].)
+
+{| class="wikitable" style="text-align: center; width: 200px; height: 200px;"
+|-
+! number of objects
+! degree
+! max. weight symport
+! max. weight antiport
+! class of numbers
+|-
+| 1
+| 1
+| *
+| *
+| <math>= N</math>''FIN''
+|-
+| 1
+| 2
+| *
+| *
+| <math>\supseteq N</math>''REG''
+|-
+| 2
+| 1
+| *
+| *
+| <math>\supseteq N</math>''REG''
+|-
+| 1
+| 4
+| *
+| *
+| <math>\supseteq N</math>''REG''
+|-
+| 5
+| 1
+| *
+| *
+| <math>= N</math>''RE''
+|-
+| 4
+| 2
+| *
+| *
+| <math>= N</math>''RE''
+|-
+| 3
+| 3
+| *
+| *
+| <math>= N</math>''RE''
+|-
+| 2
+| 4
+| *
+| *
+| <math>= N</math>''RE''
+|-
+| 1
+| 7
+| *
+| *
+| <math>= N</math>''RE''
+|}
+
+
+
+===Different variants===
+Many models (variants) of P systems with symport/antiport exists.
+Researchers slightly changed the origins definition of these systems and then they investigated how the changes in the definition effected the computational power of the resulting model.
+
+Here we summarise the main variants of these interesting systems.
+More comprehensive descriptions can be found in [[#Fbook|Frisco P. (2009)]] and [[#Phandb|Păun Gh. et. al.(2010)]].
+
+====Following the traces====
+The output of the system is not given by the number of objects present in the output compartment when the system ends its computation, but it is given by the ''trace'' of a distinguished object called 'traveler''.
+
+In this variant the output of a system is a string given by the sequence of labels associated to the compartments visited by the traveler.
+So, for instance, in such a system the traveler visits first compartment 1, then compartment 2, then compartment 1 again and then the systems halts, then the output of the system is "121".
+
+====Accepting systems====
+In this variant the systems do not generate sets of numbers, they accepts sets of numbers.
+The output compartment does no longer exist but there is an ''input compartment'' which initially contains a certain set of objects.
+
+If starting with a specific sets of objects <math>X</math>the P system halts, then it is said that that P system accepts <math>X\ .</math>
+
+====Symport/antiport of rules====
+Imagine a P system with symport/antiport in which the rules can move.
+This means that there are two kinds of rules: rules of type A operating on objects and being multiset rewriting rules (that is, something of the kind <math>\alpha \rightarrow \beta\ ,</math> where <math>\alpha</math> and <math>\beta</math> are multisets of objects) and rules of type B operating on rules of type A and being either symports or antiports.
+
+This means that the objects present in the system do not move from one compartment to another (as in P systems with symport/antiport), but that are transformed into other objects.
+The rule of type A can move from one compartment to another.
+
+
+==Tissue P systems==
+In this section we consider membrane systems with symport/antiport having a ''cell-graph'' as underlying structure.
+To fully understand the motivations behind the research presented in the following we have to recall a few aspects in the history of [[membrane computing]].
+
+This field of research originated by observations of the functioning of single cells, for this reason the first models had a cell-tree as underlying structure.
+The study of cell-graphs as underlying structures arrived later in the field.
+The models of membrane systems considering cell-graphs were either inspired by biological processes or they simply originated by mathematical abstractions.
+
+''Tissue P systems'' are among the models having a cell-graph as underlying structure inspired by biological reality.
+Under this name a broad range of models have been studied, some of these inspired by neural interaction others, as the ones presented in the following, inspired by cell-cell communication.
+
+
+===Biological motivations===
+Cells can be connected to each other to form tissues.
+Our skin, guts and muscles are examples of tissues.
+
+''Gap junctions'' allow small chemicals to pass directly from the cytoplasm of one cell to the one of another (see  <figref>Pier--tissuePsys.jpg</figref>)).
+This passage is performed by transmembrane proteins, called ''channel-forming'' proteins, present on the plasma membrane.
+When two of these proteins present on the plasma membrane of two cells are aligned, then a channel is established.
+[[Image:Pier--tissuePsys.jpg|thumb|300px|right|tissuePsys|Gap junctions between cells]]
+
+
+===Informal definitions===
+''Tissue P systems'' were introduced in [[#tissues|Martin-Vide C. et. al. (2003)]] and, they can be considered as a generalisation of P systems with symport/antiport.
+Also here objects are simply moved from one compartment to another by the symport and antiport rules associated to the connections (edges) between cells.
+So, if one considers  <figref>Pier--tissuePsys.jpg</figref>, one can imagine that each gap junction has either a symport or an antiport associated with it.
+
+The definitions of ''degree', ''weight'', ''computation'' and acceptance are similar to the ones given for P systems with symport/antiport.
+The only difference is that the output compartment is not required to be elementary.
+
+
+===Short summary of known results===
+The questions addressed by researches in tissue P systems have been:
+
+Given a family of numbers <math>X\ ,</math> what is minimal number of compartments and what is the minimal weight a P system with symport/antiport needs to have in order to generate <math>X\ ?</math>
+
+and 
+
+Given a family of numbers <math>X\ ,</math> what is minimal number of compartments and what is the minimal weight a P system with symport/antiport using only a limited number of object needs to have in order to generate <math>X\ ?</math>
+
+It is important to notice the restriction to the number of object in this second question.
+
+The results summarised in the first five rows of the next table follow directly from results in P systems with symport/antiport.
+The results summarised in the remaining rows are original to tissue P systems.
+
+Readers interested in the details of the results in the next table can refer to the given references on P systems.
+
+{| class="wikitable" style="text-align: center; width: 200px; height: 200px;"
+|-
+! number of objects
+! degree
+! max. weight symport
+! max. weight antiport
+! class of numbers
+|-
+| 
+| 1
+| 1
+| 1
+| <math>\subseteq N</math>''FIN''
+|-
+| 
+| 1
+| 2
+| 0
+| <math>\subseteq N</math>''FIN''
+|-
+| 1
+| 1
+| *
+| *
+| <math>= N</math>''FIN''
+|-
+| 1
+| 2
+| *
+| *
+| <math>\supseteq N</math>''REG''
+|-
+| 1
+| 4
+| *
+| *
+| <math>\supseteq N</math>''REG''
+|-
+| 1
+| 7
+| *
+| *
+| <math>= N</math>''RE''
+|-
+| 2
+| 3
+| *
+| *
+| <math>= N</math>''RE''
+|-
+| 4
+| 2
+| *
+| *
+| <math>= N</math>''RE''
+|-
+| 2
+| 1
+| *
+| *
+| <math>= N</math>''REG''
+|-
+| 
+| 2
+| 1
+| 1
+| <math>= N</math>''RE''
+|-
+| 
+| 2
+| 2
+| 0
+| <math>= N</math>''RE''
+|-
+|}
+
+
+==References==
+*{{Bibitem article 1|P systems and unique-sum sets.|CMC11|LNCS 6501|2010|208-225|Frisco|P.|label=Frisco10}}
+*{{Bibitem article 4|Tissue P systems.|Theoretical Computer Science|296|2003|295-326|Martin-Vide|C.|Păun|Gh.|Pazos|J.|Rodriguez-Paton|A.|label=tissues}}
+*{{Bibitem article 2|The power of communication: P systems with symport/antiport.|New Generation Computing|20(3)|2002|295-306|Păun|A.|Păun|Gh.|label=first}}
+
+
+
+*{{Bibitem book 1|Computing with Cells. Advances in Membrane Computing.|Oxford University Press|Oxford|2009|Frisco|P.|label=Fbook}}
+*{{Bibitem book 3|The Oxford Handbook of Membrane Computing. (Chapter 5)|Oxford University Press|Oxford|2010|Păun|Gh.|Rozenberg|G.|Salomaa|A.|label=Phandb}}
+*{{Bibitem book 2|Handbook of Formal Languages.|Springer-Verlag|Heidelberg|1996|Rozenberg|G.|Salomaa|A|||label=FLhandb}}
+
+
+===Surveys and Related Papers===
+The most up-to-date source of information for P systems ([[membrane computing]]) is the [http://ppage.psystems.eu/ P systems webpage].

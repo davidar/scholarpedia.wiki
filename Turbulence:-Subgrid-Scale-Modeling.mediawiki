@@ -1,0 +1,261 @@
+[[Category:Fluid Dynamics]]
+
+<strong> Subgrid-scale modeling </strong> refers to the representation of important small-scale physical processes that occur at length-scales that cannot be adequately resolved on a computational mesh. In [[Large-Eddy Simulation]] of turbulence, subgrid-scale (SGS) modeling is used to represent the effects of unresolved small-scale fluid motions (small eddies, swirls, vortices) in the equations governing the large-scale motions that are resolved in computer models. The formulation of physically realistic SGS models requires understanding of the physics and the statistics of scale interactions in hydrodynamic turbulence, and is an open research question owing to the fact that turbulence remains an unsolved problem in classical physics.  
+
+<!-- The table of content will appear automatically right before the first section. -->
+
+== Large Eddy Simulation and subgrid-scale (SGS) modeling ==
+ 
+Turbulent flows contain a wide range of excited length and time scales, without clearly defined separation of scales.  [[Image:MeneveauSGS-filtsignal.jpg|thumb|400px|right|MeneveauSGS-filtsignal|Unfiltered and filtered turbulent field showing decomposition used in Large-Eddy Simulation. In <strong>subgrid-scale modeling</strong>, the effects of the difference between the two signals upon the dynamics of the large scale signal must be modeled.]] The co-existence of strongly coupled fluctuations at many scales makes turbulence modeling one of the most challenging unsolved problem in science and engineering. Still, turbulence modeling and prediction is of primary importance to many flow processes and applications ranging from aerodynamics, environmental, geophysical and astrophysical fluid dynamics, energy production and transportation, etc. In [[Large-Eddy Simulation]] (LES) of turbulence,  the time and space dependence of the fluid motions are resolved down to some prescribed length-scale <math>\Delta\ .</math> The motion is separated into small and large scales, often by spatially filtering the velocity field with a kernel, <math>G_{\Delta}({\mathbf x})</math> ([[#Leonard74|Leonard 1974]]). The convolution kernel eliminates scales smaller than <math> \Delta\ .</math> The eliminated scales are called ''subfilter'' or ''subgrid-scale'' (SGS) motions (see  <figref>MeneveauSGS-filtsignal.jpg</figref>). The spectrally sharp filter, the Gaussian filter, and the box or top-hat filter (see [[#Pope00|Pope (2000)]] for precise definitions) are often used. The filtered velocity (denoted by an overline), is thus obtained by convolution <math> \overline{u}_i = G_{\Delta}*{u}_i\ .</math>  Other approaches to separate between large and small scales exist, such as expanding the velocity field using orthonormal basis functions. Truncating the summation can be used to define the large-scale field (a ''projection'') and the discarded modes represent the range of subgrid-scale motions. For Fourier modes, the projection is equivalent to applying a spectral cutoff filter. 
+
+The equations to be solved in Large-Eddy Simulation of incompressible single-phase hydrodynamics are obtained by filtering the Navier-Stokes equations, and together with the filtered continuity equation, they read:
+<math>\label{filtNS}
+\frac{\partial \overline{\mathbf u}}{\partial t} + \overline{\mathbf u}\cdot \boldsymbol{\nabla} \overline{\mathbf u} = - {1\over \rho}\boldsymbol{\nabla}\overline{p} + \nu \nabla^2 \overline{\mathbf u}
+- {\boldsymbol{\nabla}} \cdot {\boldsymbol{\tau}}, ~~~~~\boldsymbol{\nabla \cdot} \overline{\mathbf u} = 0,</math>
+
+where <math>{\overline{(\dots)}}</math> represents a convolution with <math>G_{\Delta}({\mathbf x})\ .</math>  The SGS stress tensor <math>{\boldsymbol{\tau}}</math> is defined according to: <math>\label{deftau}
+\tau_{ij}  = \overline{u_iu_j} - \overline{u}_i\overline{u}_j.  </math>
+
+The LES equations (or filtered NS) can be discretized numerically by employing a spatial resolution that is on the order of <math>\Delta\ .</math> When <math>\Delta</math> is chosen to be much larger than the Kolmogorov scale, <math>\eta_K\ ,</math> [[LES]] is typically far less expensive than [[Direct Numerical Simulation]] (DNS) which requires resolutions near <math>\eta_K\ .</math> From a modeling viewpoint, however, Eq. \eqref{filtNS}  is unclosed since <math>\tau_{ij}</math> must be expressed in terms of features of the resolved (filtered) velocity field <math>\overline{\mathbf{u}}\ .</math>  For incompressible flow, only the deviatoric part of the stress tensor,  <math>\tau^d_{ij}=\tau_{ij}-\tau_{kk}\delta_{ij}/3</math> is relevant since the gradient of its trace may be absorbed into an effective pressure field. In the sections below, <math>\tau_{ij}</math> will be used to denote the trace-free part of the SGS stress tensor, unless otherwise noted.
+
+When treating turbulence with a transported scalar <math>\theta(\mathbf{x},t)</math> - temperature and concentration fields are common examples -, the SGS scalar flux vector <math> q_i = \overline{u_i\theta} - \overline{u}_i\overline{\theta}</math> is in need of closure, and if the flow is chemically reacting, production terms involving even stronger nonlinearities (e.g. as arising in Arrhenius rate expressions with very stiff dependencies on temperature) require modeling once they are coarse-grained ([[#PoinsotVeynante05|Poinsot & Veynante, 2005]]). When turbulence exists near solid boundaries, often even the mean velocity profile exhibits characteristic length-scales that are too small to be resolved. Such SGS ''boundary layer'' behavior implies that models are required for the wall stress, or rates of subgrid wall transport processes. Various '''wall-modeling''' approaches are reviewed in [[#PiomelliBalaras02|Piomelli & Balaras (2002)]].
+
+== Fundamental properties of the subgrid scale stress tensor ==
+
+The SGS stress is a symmetric tensor. It is invariant to Galilean transformation, i.e. if the turbulence is viewed from frames moving at different velocities, the SGS tensor should be the same. As a proper tensor quantity, it must transform from one frame to another that may be rotated (or be rotating, see e.g. [[#Speziale85|Speziale, 1985]]) in appropriate fashion. Subgrid-scale models should be consistent with these fundamental mathematical requirements. 
+
+Physically, the SGS stress determines the dynamical coupling between large and small scales in turbulence. Dimensionally, it scales quadratically with turbulent velocity differences at scales of order <math>\Delta\ .</math> Following classical [[#Kolmogorov41|Kolmogorov (1941)]] scaling, it can be seen that the characteristic magnitude of the SGS stress scales as <math>\vert\boldsymbol{\tau}\vert \sim (\epsilon \Delta)^{2/3}\ .</math> Unlike Reynolds stresses, the SGS stress is a fluctuating turbulence quantity, i.e. a complicated time-dependent field <math>{\boldsymbol{\tau}}(\mathbf{x},t)\ .</math>  Certain statistical properties of <math>{\boldsymbol{\tau}}</math> are of particular importance for LES to generate realistic results. The mean value of the SGS stress tensor vanishes in isotropic turbulence and for shear flows it decreases rapidly and becomes negligible compared to the Reynolds stresses as the filter scale becomes much smaller than the turbulence integral scale. The mean SGS stress is thus not considered as very significant in LES of turbulence, at least away from solid boundaries.
+
+The most important statistical constraint on the statistics of <math>\boldsymbol{\tau}</math> has to do with the evolution of kinetic energy in turbulence.  [[#Lilly67|Lilly (1967)]] and [[#Leonard74|Leonard (1974)]] showed based on the transport equation of kinetic energy of turbulence that the term <math>-<{\tau}_{ij}\overline{S}_{ij}></math> (where <math>\overline{S}_{ij}=(\partial_j \overline{u}_i+\partial_i \overline{u}_j)/2 </math> is the resolved rate of strain tensor) represents a production of small-scale kinetic energy, or a drain of kinetic energy associated with the large scales resolved in LES. The bracket <math> <...> </math> represents statistical averaging, which may be ensemble averaging, or spatial averaging for homogeneous turbulence and/or time averaging for statistically steady state turbulence. Thus a SGS model <math>{\boldsymbol{\tau}}^{mod}</math> should correctly reproduce this correlation with the strain-rate of the large scales, i.e.  <math><{\tau}_{ij}^{mod}\overline{S}_{ij}>=<{\tau}_{ij}\overline{S}_{ij}>\ .</math> Additional statistical constraints, such as on two-point statistics, may be formulated. The Kolmogorov ''four-fifths law''  for the filtered velocity field in isotropic turbulence (written in terms of components in a ''longitudinal'' direction, <math>L</math>) reads [[#Meneveau94|(Meneveau, 1994)]]:
+
+<math>\label{filtKolmog}
+<[\overline{u}_L(\mathbf{x}+\mathbf{r})-\overline{u}_L(\mathbf{x})]^3>+6<\tau_{LL}(\mathbf{x})[\overline{u}_L(\mathbf{x}+\mathbf{r})-\overline{u}_L(\mathbf{x})]> = 6 <\tau_{LL}\overline{S}_{LL}> r = -\frac{4}{5} <\epsilon> r.  </math>
+
+It shows that the two-point correlation between SGS stress elements and velocity increments, and the rate of dissipation, must be predicted correctly for resolved third-order moments of velocity to be realistic. Similar arguments can be made for the prediction of resolved enstrophy ([[#Ceruttietal00|Cerutti et al. 2000]]), for which the correlation <math><{\tau}_{ij}\nabla^2\overline{S}_{ij}></math> plays a crucial role. A more general statistical condition on <math>{\boldsymbol{\tau}}^{mod}</math> was formulated by [[#LangfordMoser99|Langford & Moser (1999)]] while considering the multi-point probability density function of the resolved velocity field. They show that it is sufficient to reproduce the correct multi-point conditional average of the SGS force, <math><\partial_j \tau_{ij}\vert\overline{\mathbf V}_1,\overline{\mathbf V}_2,\dots,\overline{\mathbf{V}}_N> </math> (where <math>\overline{\mathbf{V}}_1,\overline{\mathbf{V}}_2,\dots,\overline{\mathbf{V}}_N</math> are velocities at all points of the flow), in order to reproduce all statistics of the resolved field. [[#LangfordMoser99|Langford & Moser (1999)]] point out that optimal estimation theory shows that such conditional averages also yield the optimal predictor (model) that produces the smallest square error for given available data.
+
+To evaluate empirically SGS models, predictions from LES that uses the model are compared to available data.  
+The data can be from [[direct numerical simulation]] (DNS) or from experiments, typically in the form of
+mean velocity and Reynolds-stress distributions, spectra, etc.. [[#Piomellietal88|Piomelli et al. (1988)]] introduced the name '''a-posteriori tests'''
+for such comparisons to emphasize that the model is evaluated only after it has been implemented in a simulation. Canonical flows used often for ''a-posteriori tests'' are decaying isotropic turbulence (for data, see [[#ComteBellotCorrsin71|Comte-Bellot & Corrsin 1971]], [[#Kangetal03|Kang et al. 2003]]) and channel flow (e.g. [[#Kimetal87|Kim et al. 1987]]). While from an application point of view a-posteriori tests are considered to be the ultimate test of model performance, due to the integrated nature of results (combining effects of numerical space and time discretization, statistical averaging, etc..) they often do not provide clear insights into the reasons SGS models do, or do not, work. A complementary approach uses direct comparison between <math>\tau_{ij}(\mathbf{x},t)</math> and <math>\tau_{ij}^{mod}(\mathbf{x},t)\ ,</math> or their statistical moments, which requires data at high spatial resolution that is sufficiently smaller than <math>\Delta\ .</math> For such analysis, [[#Piomellietal88|Piomelli et al. (1988)]] coined the name '''a-priori tests''' to emphasize that no actual LES is involved. The data for such studies can be generated using DNS, which allows processing the full three-dimensional velocity field but is limited to moderate Reynolds numbers (for early papers see [[#Clarketal79|Clark et al. (1979)]] and [[#Bardinaetal80|Bardina et al. (1980)]]). The data can also be from experiments, which has practical limitations such as limited spatial resolution, but can examine high Reynolds number flows (see e.g. [[#Taoetal02|Tao et al. (2002)]] for laboratory experiments, and [[#Kleissletal04|Kleissl et al. (2004)]] for field experiments in atmospheric turbulence).
+
+== Eddy viscosity models ==
+
+Traditionally, the effects of SGS motions upon resolved scales are modeled in analogy with molecular degrees of freedom in (e.g.) kinetic theory of gases, in which the momentum fluxes are linearly dependent upon the rate of strain of the large scales. This is written as an eddy-viscosity closure according to: 
+
+<math>\label{eddyviscosity} \tau_{ij}^{ev} = - 2 \nu_{sgs} \overline{S}_{ij}, </math>
+
+where <math>\nu_{sgs}</math> is the (kinematic) eddy viscosity. This approach complies with the basic requirements of symmetry, Galilean invariance, and tensor transformations from one frame to another. The units of the eddy viscosity are velocity times a characteristic length-scale, or kinetic energy density multiplied by a time-scale.  
+The best known eddy-viscosity model bears the name of [http://en.wikipedia.org/wiki/Joseph_Smagorinsky Joseph Smagorinsky], an influential meteorologist and first director of the U.S. National Oceanic and Atmospheric Administration ([http://en.wikipedia.org/wiki/National_Oceanic_and_Atmospheric_Administration NOAA]). In the [[#Smagorinsky63|Smagorinsky (1963)]] model the eddy viscosity is expressed as the characteristic scale <math>\Delta</math> times a velocity scale <math>\Delta\vert{\overline{S}}\vert\ ,</math> where <math>\vert{\overline{S}}\vert = \sqrt{2\overline{S}_{pq}\overline{S}_{pq}}</math> represents a Galilean invariant estimation of velocity differences over length-scales of order <math>\Delta\ .</math> The model contains a dimensionless empirical parameter (the so-called Smagorinsky coefficient <math>c_s</math>), and can be written as:
+
+<math>\label{smag} \tau_{ij}^{smag} = - 2 (c_s \Delta)^2 \vert{\overline{S}}\vert \overline{S}_{ij}. </math>
+
+Using the requirement that modeled rate of energy transfer from large to small scales, <math>-<{\tau}^{smag}_{ij}\overline{S}_{ij}>\ ,</math> be equal to the overall rate of dissipation <math><\epsilon></math> and exploiting the insights provided by the [[#Kolmogorov41|Kolmogorov (1941)]] theory to evaluate the moments of strain-rate (<math><\overline{S}_{ij}\overline{S}_{ij}></math>), [[#Lilly67|Lilly (1967)]] derived <math>c_s = (3c_K\pi^{4/3}/2)^{-3/4}\approx 0.16</math> using the known empirical value of the Kolmogorov constant <math> c_K \approx 1.6\ .</math> This result is valid for locally isotropic turbulence, when <math>\Delta</math> falls in the inertial range of turbulence. Numerical simulations of isotropic turbulence with this value yield very realistic decay rates of kinetic energy and energy spectra with realistic features, except close to the cutoff-wavenumber of the LES. 
+
+The Smagorinsky model assumes that an equilibrium exists between kinetic energy flux across scale and the large scales of turbulence. In many applications, such as free stream turbulence impinging on the leading edge of an airplane wing, turbulent water flow through a pipe with changing cross section, or turbulence with strong buoyancy, such equilibrium conditions are not established. In order to model the time development of the small-scale turbulence, which affects the eddy viscosity, so-called kinetic energy models use an eddy viscosity of the form <math>\nu_{sgs}=c_e\Delta\sqrt{e(\mathbf{x},t)}\ ,</math> where <math>e(\mathbf{x},t)</math> is the SGS kinetic energy. It is defined in terms of the trace of the SGS stress tensor according to <math>e(\mathbf{x},t)=\tau_{kk}/2=(\overline{u_k^2}-\overline{u}_k^2)/2</math> and is used to quantify the local velocity scale.  In order to determine <math>e(\mathbf{x},t)\ ,</math> an additional scalar transport equation, derived from the trace of the transport equation for the SGS stress tensor ([[#Deardorff73|Deardorff 1973]]), is solved. In this equation, diffusion and dissipation terms must be modeled ([[#Schumann75|Schumann 1975]]):
+
+<math>\label{kequation} \frac{\partial e}{\partial t} + \overline{u}_j \frac{e}{\partial x_j} = c_e\Delta\sqrt{e}~\overline{S}_{ij}\overline{S}_{ij} - C_{\epsilon}\frac{e^{3/2}}{\Delta} - \frac{1}{\partial x_j}\left[\left(\nu+\frac{c_e}{\sigma_e}\Delta\sqrt{e}\right)\frac{\partial e}{\partial x_j}\right] </math>
+
+with two additional empirical coefficients, the SGS Prandtl number <math>\sigma_e</math> and the dissipation parameter <math>C_{\epsilon}\ .</math>  
+This approach incorporates memory effects and has seen extensive applications especially in simulations of atmospheric flows ([[#Moeng84|Moeng 1984]], [[#Mason94|Mason 1994]]).  
+
+For simulations done in spectral space, a wavenumber-dependent (spectral) eddy viscosity <math>\nu(k,k_c)</math> may be prescribed ([[#CholletLesieur81|Chollet & Lesieur 1981]], [[#SchillingZhou02|Schilling & Zhou 2002]]) that has the important advantage that it allows to control explicitly the rate of energy extraction from any given resolved wavenumber <math>k\ .</math> Typically, a cusp behavior is enforced, increasing the spectral eddy viscosity near the cutoff wavenumber <math> k_c = \pi/\Delta\ .</math> Such models often also include stochastic terms to simulate kinetic energy ''backscatter'', the phenomenon by which part of the energy is transferred from small to large scale motions. Other methods to compute the eddy viscosity have been proposed, among them the structure-function model ([[#LesieurMetais96|Lesieur & Metais, 1996]]) in which the eddy viscosity is written according to <math>\nu_{sgs} = C_F \Delta \sqrt{D_{LL}}</math> and <math>D_{LL}(\mathbf{x},t)</math> is the locally evaluated second order velocity structure function and <math>C_F</math> a parameter that can be expressed in terms of the Kolmogorov constant. Several versions exist and recent improvements have replaced the velocity structure function with the structure functions of appropriately high-pass filtered velocity fields, in order to selectively sample the smallest of the resolved scales. Such high-pass filtering is of particular usefulness when considering flows near solid walls where the mean shear can overwhelm the fluctuating one, but one does not wish this mean shear to artificially increase the SGS eddy viscosity. As can be found in the detailed account by [[#Sagaut06|Sagaut (2006)]], many other variants of eddy-viscosity closures have been proposed in the literature. 
+
+Several more recent proposals have been made to use eddy-viscosity expressions such that they would vanish whenever the resolved flow has some simple structure that is not likely to occur if the flow is locally turbulent and three-dimensional. For instance,  the wall-adapting local eddy-viscosity (WALE) model proposed by [[#NicoudDucros99|Nicoud & Ducros (1999)]] has the property than near solid surfaces in plane shear, the eddy-viscosity vanishes. The model reads <math>\nu_{sgs} =(C_w\Delta)^2(W_{ij}^dW_{ij}^d)/[(\overline{S}_{pq}\overline{S}_{pq})^{5/2}+(W_{ij}^dW_{ij}^d)^{5/4})\ ,</math> where <math>W_{ij}^d</math> is the traceless part of the tensor <math>W_{ij}=\overline{S}_{ik}\overline{S}_{kj}+\overline{\Omega}_{ik}\overline{\Omega}_{kj}\ ,</math> and the model can be shown to lead to vanishing viscosity in the limit of planar flow. Another such model is the Vreman model ([[#Vreman04|Vreman 2004]]), for which,
+
+<math> \label{vreman} 
+\nu_{sgs} = C_v \sqrt{\frac{Q_{G}}{\overline{A}_{ij} \overline{A}_{ij}} }, ~~~{\rm where} ~~~ \overline{A}_{ij} = \frac{\partial \overline{u}_i}{\partial x_j} ~~~ {\rm and} ~~~
+Q_{G}=\frac{1}{2}[(G_{kk})^2-G_{ij}G_{ji}]
+</math> 
+are the resolved velocity gradient tensor, and  the second invariant of the tensor <math> G_{ij}=\Delta^2 \overline{A}_{ik}\overline{A}_{jk} </math>, respectively. Note that <math> G_{ij} </math> is based on the nonlinear model (see Eq. \eqref{nonlinear} below), and also note that <math> G_{ij}</math> can be generalized for non-isotropic grids or filters ([[#Vreman04|Vreman 2004]]). A further development of these ideas can be found in the sigma model of [[#Nicoudetal11|Nicoud et al. (2011)]], in which the eddy viscosity is expressed in terms of the singular values of the tensor <math> G_{ij} </math>, i.e. the appropriately ordered square-roots of the eigenvalues of  <math> G_{ij} </math>. This approach yields good near-wall scaling and vanishes for 2-dimensional and 2-component flows. 
+
+All the above expressions are based on the basic eddy-viscosity closure assumption in Eq. \eqref{eddyviscosity}. This expression can also be (partly) justified from the linearized evolution equation for the SGS fluctuating velocity <math>du_i^\prime/dt = - u_k^\prime \partial \overline{u}_i/\partial x_k\ ,</math> which includes several strong assumptions such as neglect of pressure and nonlinear effects. Coupled with further assumptions of separation of time-scales, the solution can be written in terms of matrix exponentials ([[#Lietal09|Li et al. 2009]]) and short-time expansion to first order yields the eddy-viscosity closure for the deviatoric part of the SGS stress tensor. The need for the various assumptions illustrates the limitations of the eddy-viscosity closure from a fundamental viewpoint. Still, in practical applications of LES, the eddy-viscosity approach is very popular due to its robustness, general ease of implementation, and low computational cost. Also, provided the eddy viscosity is parameterized realistically, realistic results can be obtained.
+
+== Germano identity and dynamic model ==
+
+The '''Germano identity''' ([[#Germano92|Germano, 1992]]) applies quite generally when coarse-graining ''nonlinear partial differential equations'' (PDEs) governing the dynamics of, say, a multi-scale field variables <math>q(\mathbf{x},t)\ .</math> Suppose the nonlinear term in the PDE is written as <math>N(q)</math> and that spatial coarse-graining of the field at scale <math>\Delta</math> is denoted by the convolution <math>G_{\Delta}*q=\overline{q}\ .</math> Subgrid modeling requires models for the residual <math>\overline{N(q)}-N(\overline{q})\ .</math> For the Navier Stokes equations the nonlinear term is <math>N(\mathbf{u}) = u_iu_j\ .</math> The Germano identity uses a ''test-filtering'' operation at scale <math>\alpha\Delta</math> with <math>\alpha > 1\ ,</math> denoted by a convolution that acts on a field <math>Q</math> according to <math>G_{\alpha\Delta}*Q = \widehat{Q}\ .</math> The Germano identity simply reads
+<math> \widehat{\overline{N(q)}}-N(\widehat{\overline{q}})=\left[\widehat{\overline{N(q)}}-\widehat{N(\overline{q})}\right] + \left[\widehat{N(\overline{q})} - N(\widehat{\overline{q}}) \right] \ .</math> The first two terms may be replaced by suitable models that depend upon model parameters, while the last term may be determined from the coarse-grained (resolved) fields. The Germano identity thus provides a self-consistency condition among scales to ''downscale'' model parameters determined from the resolved range of scales to the unresolved range. In the case of filtered Navier Stokes and LES, the Germano identity ([[#Germanoetal91|Germano et al. 1991]]) is usually written as :
+
+<math>\label{germanoid2}
+T_{ij} = \widehat{\tau}_{ij} + L_{ij}, ~~ {\rm where} ~~ L_{ij} = \widehat{\overline{u}_i\overline{u}_j}-\widehat{\overline{u}}_i\widehat{\overline{u}}_j, ~~{\rm and}~~ T_{ij} = \widehat{\overline{u_iu_j}}-\widehat{\overline{u}}_i\widehat{\overline{u}}_j, </math>
+
+The tensor <math>L_{ij}</math> is called the ''resolved stress'' (or Leonard stress) tensor and <math>T_{ij}</math> corresponds to the SGS stress tensor arising at a scale that corresponds to the combined ''hat'' and ''bar'' filters. This relationship is exact and holds at every point in the flow and at every time, for all tensor components. The sketch in  <figref>MeneveauSGS-dynamicspectrum.jpg</figref>  illustrates the identity when written in terms of the mean value of the trace of the SGS stresses at various scales (the trace is the area under the spectrum). [[Image:MeneveauSGS-dynamicspectrum.jpg|thumb|300px|right|MeneveauSGS-dynamicspectrum|Sketch of energy spectrum of turbulence showing the wavenumbers corresponding to filter scales <math>\Delta</math> and test-filter scale <math>\alpha\Delta\ .</math>  The Germano identity states that <math>\mathbf{T}=\mathbf{L}+\widehat{\boldsymbol{\tau}}\ .</math> The vertical lines represent the action of the spectrally sharp cutoff filter - for other filters, the separation between scales is less abrupt.]]
+
+The dynamic Smagorinsky model is based on the Germano identity when the tensors <math>\boldsymbol{\tau}</math> and <math>\mathbf{T}</math> are written in terms of the Smagorinsky model Eq. \eqref{smag} at scales <math>\Delta</math> and <math>\alpha'\Delta\ ,</math> respectively, where <math>\alpha'\Delta</math> is the scale that results from repeated application of the two filters. For a spectral filter, <math>\alpha'=\alpha</math> while (e.g.) for a Gaussian filter <math>\alpha'=\sqrt{\alpha^2+1}\ .</math> Assuming that the Smagorinsky coefficient is the same at scales <math>\Delta</math> and <math>\alpha'\Delta</math> (scale invariance) and that it does not vary rapidly in directions over which the test filter acts, the result can be written according to:
+
+<math>\label{dynamicmod1} c_s^2 M_{ij} = L_{ij}, ~~{\rm where}~~ M_{ij} = -2\Delta^2\left(\alpha'^2|\widehat{\overline{S}}|\widehat{\overline{S}}_{ij}-\widehat{|\overline{S}|\overline{S}_{ij}}\right). </math>
+
+Since this equality should hold at every point, time, and for each tensor element, it is  an over-determined system which a single scalar parameter, <math>c_s^2\ ,</math> is unlikely to satisfy exactly.   In turbulence, the expression is typically understood to hold in an average sense only and various formulations of the dynamic model differ in how this condition is understood. Originally motivated by the condition of correct kinetic energy dissipation, [[#Germanoetal91|Germano et al. (1991)]]
+have written the Germano identity by contracting stresses with the strain-rate tensor. When expressing the condition based on energy transfer across scale <math>\alpha\Delta\ ,</math> one obtains <math> c_2^2 = <L_{ij}\widehat{\overline{S}}_{ij}>/<M_{ij}\widehat{\overline{S}}_{ij}></math> where the averaging is over appropriate domains available in the simulation. In order to avoid possible divisions by zero, a more robust procedure was subsequently developed by [[#Lilly92|Lilly (1992)]] and [[#Ghosaletal95|Ghosal et al. (1995)]]. First, an appropriate region over which resolved data will be used to determine the coefficient is chosen. Then one seeks to minimize the mean square error <math><\left(L_{ij}-c_s^2M_{ij}\right)^2>\ .</math> The resulting expression (taking derivative with respect to <math>c_s^2</math> and equating to zero) is:
+
+<math>\label{dynamiccoeff} c_s^2 = \frac{<L_{ij}M_{ij}>}{<M_{ij}M_{ij}>}. </math>
+
+The averaging is usually performed over directions of statistical homogeneity in the flow. The dynamic Smagorinsky model has been applied to a large variety of flows. The model can also be applied with averaging over more localized regions, such as volumes containing a few neighboring grid points, temporal domains along the time evolution of fluid particles (the Lagrangian dynamic model [[#Meneveauetal96|Meneveau et al. et al. 1996]]), or using test-filtering using various scales to capture possible scale-dependencies of the coefficient ([[#Porteageletal00|Porte-Agel et al. 2000]]).
+
+Since the Germano identity holds for coarse-graining of any nonlinear operation, further generalizations are possible. Dynamic models have been developed for other SGS models, such as for scalar fluxes and subgrid kinetic energy ([[#Moinetal91|Moin et al. 1991]]) and subgrid scalar variance ([[#PierceMoin98|Pierce & Moin 1998]]). Also, the dynamic model can be extended to include additional statistical constraints ([[#Shietal08|Shi et al. 2008]]).
+The dynamic approach has also been implemented by [[#YouMoin07|You & Moin (2007)]] to determine the coefficient <math> C_v </math> in the [[#Vreman04|Vreman (2004)]] eddy-viscosity model (see Eq. \eqref{vreman}).  Since <math> C_v </math> is inherently less variable among different regions of the flow, [[#YouMoin07|You & Moin (2007)]] proposed a global, position independent value based on the condition of overall (volume averaged) kinetic energy balance. However, if the coefficient was indeed independent of flow regime, the need for the dynamic method is not obvious since the result from a single calibration would be expected to work universally. However, as shown in [[#Nicoudetal11|Nicoud et al. (2011)]], spatial variations as well as resolution dependence have been observed in the model coefficients of these new-generation eddy-viscosity models.
+
+== Similarity, nonlinear and deconvolution models ==
+
+The similarity model was proposed by [[#Bardinaetal80|Bardina et al. (1980)]], and in a generalized version reads:
+
+<math>\label{bardina} \tau_{ij}^{sim} = C_{sim}  L_{ij} </math>
+
+where <math> L_{ij} </math> is defined in Eq. \eqref{germanoid2} and different version of the model differ by the scale of the test-filter <math>\alpha\Delta\ .</math> [[#Bardinaetal83|Bardina et al. (1980)]] used <math>\alpha=1\ .</math> Analysis of experimental data ([[#Liuetal94|Liu et al. 1994]]) suggested <math>\alpha = 2\ .</math> Already [[#Leonard74|Leonard (1974)]] noted that this kind of expression was amenable to Taylor-series expansion of <math>\overline{\mathbf{u}}(\mathbf{x}_0+\mathbf{x}')</math> around <math>\mathbf{x}_0\ .</math> Then evaluating the test-filtering analytically leads to so-called nonlinear models (sometimes also called Clark model ([[#Clarketal79|Clark et al. 1979]]), or tensor diffusivity model): 
+
+<math>\label{nonlinear}   \tau_{ij}^{nl} = C_{nl} \Delta^2 \frac{\partial \overline{u}_i}{\partial x_k}\frac{\partial \overline{u}_j}{\partial x_k}. </math>
+
+In recent years these models have been shown to be special cases of the more general so-called '''deconvolution''' methods ([[#StolzAdams99|Stolz & Adams, 1999]]). For the so-called ''soft deconvolution problem'', one assumes that <math>G_{\Delta}</math> is an invertible filter, i.e. with inverse <math>G_{\Delta}^{-1}\ .</math> Then formally one may obtain the full velocity field from its filtered version using <math>\mathbf{u}=G_{\Delta}^{-1}*\overline{\mathbf{u}}\ .</math>  When this is replaced into the definition of the SGS stress Eq. \eqref{deftau}, a closure is obtained.  In practice, the filtering and inverse filtering can be facilitated by various iterative methods based on polynomial approximations of the filter kernel ([[#AdamsStolz01|Adams & Stolz 2001]], see also extensive discussion in [[#Sagaut06|Sagaut 2006]]). Further relating such approaches with terms in a Taylor series expansion has shown that the nonlinear model Eq. \eqref{nonlinear} can be regarded as the first non-trivial term in such an expansion.
+
+While similarity, nonlinear, or deconvolution models display many realistic features when compared with real SGS stress fields in '''a-priori''' comparisons, when implemented in simulations in conjunction with non or minimally dissipative numerical schemes, they tend to produce unphysical behavior that most often can be traced to the fact that by themselves the models are not dissipative enough. In the context of similarity and nonlinear models, this has led to so-called '''mixed models''', in which an eddy-viscosity term is added, e.g. : 
+
+<math>\label{mixed} \tau_{ij}^{mix} = \overline{\overline{u}_i\overline{u}_j}-\overline{\overline{u}}_i\overline{\overline{u}}_i ~~ - ~~ 2(c_s\Delta)^2|\overline{S}|\overline{S}_{ij}. </math>
+
+Such a model was proposed and used by [[#Zangetal93|Zang et al. (1993)]] and [[#Armenioetal00|Armenio et al. (2000)]] in conjunction with the dynamic approach to determine <math>c_s\ .</math>   In the context of deconvolution models, the need for additional dissipative mechanisms has been traced to the fact that in LES, in addition to filtering, there is irreversible loss of information when representing fields, even filtered ones, onto a discrete grid. For additional information about these issues, see section 2 of [[#Domaradzkietal02|Domaradzki et al. (2002)]], where perfect deconvolution is shown to be equivalent to under-resolved DNS. The deconvolution procedure cannot recover all of the small-scale fields and the lost information must be modeled. This has led to so-called ''regularized" deconvolution models'', in which a damping term (numerical or through an eddy viscosity term) provides additional extraction of kinetic energy ([[#Sagaut06|Sagaut 2006]]).
+
+== Other approaches to SGS stress modeling ==
+
+Other classes of SGS models have been proposed, such as solving additional transport equations for the full SGS stress tensor ([[#Deardorff73|Deardorff, 1973]]), solving equations for the probability density function (''Filtered Density Function methods'', see [[#Gicqueletal02|Gicquel et al., 2002]]), or explicitly constructing subgrid velocity fields based, e.g., on small-scale vortices ([[#MisraPullin97|Misra & Pullin, 1997]]), [[fractal]] signals ([[#ScottiMeneveau97|Scotti & Meneveau, 1997]]), or one-dimensional models of turbulence ([[#Kerstein02|Kerstein, 2002]]).
+
+There have been recently various attempts to develop LES approaches based not on coarse-graining the Navier-Stokes equations, but starting from slightly different momentum equations that have more benign mathematical properties. Examples include the so-called Leray regularization or the Lagrangian-averaged Navier-Stokes (LANS) alpha model (see e.g. [[#GeurtsHolm06|Guerts and Holm, 2006]] for a discussion of both). Careful tests in decaying isotropic 3D turbulence ([[#Guertsetal08|Guerts et al. 2008]]) show diminishing accuracy at high grid Reynolds number, i.e. when <math>\Delta>>\eta_K\ .</math>
+
+Another, fundamentally different, approach is based on the concept of '''implicit LES''' (ILES). It is motivated by arguing that it is irrelevant whether the dissipation of resolved kinetic energy is accomplished by using functionally expressed SGS models, or by numerical dissipation implicit in the numerical method utilized. Since there exists an abundance of well-tested numerical codes that have been used in a number of engineering (e.g. [[#FurebyGrinstein02|Fureby & Grinstein, 2002]]) or astrophysical ([[#Porteretal94|Porter et al. 1994]]) applications, this approach has been argued to provide a practical alternative to SGS modeling-based approaches (for several applications, see [[#Grinsteinetal07|Grinstein et al. 2007]]).
+
+==  References ==
+
+*<span id="AdamsStolz01"></span>Adams N.A. & S Stolz (2001) "Deconvolution methods for subgrid-scale approximations in LES", in ''Modern simulation strategies for turbulent flow'' (B. Geurts, editor), pp. 21-44, Edwards publisher. [http://edwardspub.com/books/048 book]
+
+*<span id="Armenioetal00"></span>Armenio V. & U. Piomelli (2000) "A Lagrangian Mixed Subgrid-Scale Model in Generalized Coordinates", Flow, Turb. & Comb. '''65''', 51-81. [http://www.springerlink.com/content/j4m27213t7817580 article]
+
+*<span id="Bardinaetal80"></span>Bardina J.,  J.H. Ferziger & W.C. Reynolds (1980) "Improved subgrid scale models for Large Eddy Simulation, AIAA paper No. 80-1357.
+
+*<span id="Ceruttietal00"></span>Cerutti S., C. Meneveau & O.M. Knio (2000), "Spectral and hyper eddy viscosity in high-Reynolds number turbulence", J. Fluid Mech. '''421''', 307-338. [http://journals.cambridge.org/action/displayAbstract?aid=58941 article]
+
+*<span id="CholletLesieur81"></span>Chollet J.P & M. Lesieur (1981) "Parameterization of Small Scales of Three-Dimensional Isotropic Turbulence Utilizing Spectral Closures", J. Atmos. Sci. '''38''', 2747.
+
+*<span id="Clarketal79"><span>R. A. Clark, R.A., J. H. Ferziger & W. C. Reynolds (1979) "Evaluation of subgrid models using an accurately simulated turbulent flow", J. Fluid Mech. '''91''', 1-16 [http://journals.cambridge.org/action/displayAbstract?aid=374316 article] 
+
+*<span id="ComteBellotCorrsin71"></span>Comte-Bellot G. & S. Corrsin (1971) "Simple Eulerian time correlation in full and narrow band velocity signals in grid-generated, isotropic turbulence", J. Fluid Mech. '''48''', 273-337. [http://journals.cambridge.org/action/displayAbstract?aid=366938 article]
+
+*<span id="Deardorff73"></span>Deardorff J.W. (1973) "The use of subgrid transport equations in a three-dimensional model of atmospheric turbulence", ASME J. Fluids Eng. '''95''', 429-438.
+
+* <span id="Domaradkzietal02"></span>Domaradzki, A., K. Loh, and P. P. Yee (2002) "Large eddy simulations using the subgrid-scale estimation model and truncated Navier-Stokes dynamics", Theor. Comput. Fluid Dyn. '''15''', 421-450. [[http://www.springerlink.com/content/x1jje5v1wwm92jqp/ article]
+
+*<span id="FurebyGrinstein02"></span>Fureby C. & F.F. Grinstein (2002) "Large eddy simulation of high-Reynolds-number free and wall-bounded flows", J. Comp. Phys. '''181''', 68-97.
+
+*<span id="Germano92"></span>Germano M. (1992) "Turbulence: the filtering approach", J. Fluid Mech. '''238''', 325-336. [http://journals.cambridge.org/action/displayAbstract?aid=398140 article]
+
+*<span id="Germanoetal91"></span>Germano M., U. Piomelli, P. Moin & W.H. Cabot (1991)  "A dynamic subgrid-scale eddy viscosity model", Phys. Fluids A'''3''', 1760-1765. [http://dx.doi.org/10.1063/1.857955 article] 
+
+*<span id="Ghosaletal95"></span>Ghosal S., Lund T.S., Moin P. & Akselvoll K. (1995) "A dynamic localization model for large eddy simulation of turbulent flows",  J. Fluid Mech. '''286''', 229–255. [http://journals.cambridge.org/action/displayAbstract?aid=353893  article]
+
+*<span id="Gicqueletal02"></span>Gicquel L.Y.M., P. Givi, F.A. Jaberi & S.B. Pope (2002) "Velocity filtered density function for large eddy simulation of turbulent flows" Phys. Fluids '''14''', 1196-1213. [http://link.aip.org/link/?PHFLE6/14/1196/1 article]
+
+*<span id="Grinsteinetal07"></span>Grinstein F.F., L.G. Margolin, & W. Rider (2007) "Implicit large eddy simulation: computing turbulent fluid dynamics", Cambridge University Press. [http://www.cambridge.org/catalogue/catalogue.asp?isbn=052186982X book]
+
+*<span id="GuertsHolm06"></span>Guerts B.J. & D.D. Holm (2006) "Leray and NS-alpha modeling of turbulent mixing" J. Turbulence '''7''', No. 10. [http://www.informaworld.com/smpp/content~content=a758811463  article]
+
+*<span id="Guertsetal08"></span>Guerts B.J., A.K. Kuczaj & E.S. Titi (2008) "Regularization modeling for large-eddy simulation of homogeneous isotropic decaying turbulence" J. Phys. A: Math. Theor. '''41''', 344008. [http://www.iop.org/EJ/abstract/1751-8121/41/34/344008 article]
+
+*<span id="Kangetal03"></span>Kang H.-S., S. Chester & C. Meneveau (2003) "Decaying turbulence in an active-grid-generated flow and comparisons with large-eddy simulation", J. Fluid Mech. '''480''', 129-160. [http://journals.cambridge.org/action/displayAbstract?aid=149575 article]
+
+*<span id="Kerstein02"></span>Kerstein A. (2002) "One-dimensional turbulence: A new approach to high-fidelity subgrid closure of turbulent flow simulations", Comp. Physics Comm. '''148''', 1-16. 
+
+*<span id="Kimetal87"></span>Kim J., P. Moin, & R. D. Moser (1987) "Turbulence statistics in fully developed channel flow at low Reynolds number", J. Fluid Mech. '''177''', 133. 
+
+*<span id="Kleissletal04"></span>Kleissl J, C. Meneveau & M.B. Parlange (2004) "Field experimental study of dynamic Smagorinsky models in the atmospheric surface layer", J. Atmos. Sci. '''61''', 2296-2307. [http://ams.allenpress.com/perlserv/?request=get-toc&issn=1520-0469&volume=60&issue=19 article]
+
+*<span id="Kolmogorov41"></span>Kolmogorov A.N. (1941) "The local structure of turbulence in incompressible viscous fluid for very large Reynolds number", C.R. Acad. Sci. U.S.S.R. '''30''', 301.
+
+*<span id="LangfordMoser99"></span>Langford J & R.D. Moser (1999) "Optimal LES formulations for isotropic turbulence", J. Fluid Mech. '''398''', 321-346. [http://journals.cambridge.org/action/displayAbstract?aid=15501 article]
+
+*<span id="Leonard74"></span>Leonard, A. (1974) "Energy cascade in large-eddy simulations of turbulent fluid flows", Adv. in Geophysics A '''18''', 237-248.
+
+*<span id="Lietal09"></span>Li Y., L. Chevillard, C. Meneveau & G. Eyink (2009) "Matrix exponential-based closures for the turbulent subgrid-scale stress tensor", Phys. Rev. E '''79''', 016305. [http://link.aps.org/doi/10.1103/PhysRevE.79.016305 article]
+
+*<span id="Lilly67"></span>Lilly, D.K. (1967) "The representation of small-scale turbulence in numerical simulation experiments", in ''Proc. IBM Scientific Computing Symposium on Environmental Sciences'', page 195.
+
+*<span id="Lilly92"></span>Lilly, D.K. (1992) "A proposed modification of the Germano subgrid-scale closure method", Phys. Fluids A'''4''', 633-635. [http://dx.doi.org/10.1063/1.858280 article]
+
+*<span id="Liuetal94"></span>Liu S., C. Meneveau, & J. Katz   "On the properties of similarity subgrid-scale models as deduced from measurements in a turbulent jet", J. Fluid Mech. '''275''', 83-119. [http://journals.cambridge.org/action/displayAbstract?aid=352690 article]
+
+*<span id="LesieurMetais96"></span>Lesieur M. & O. Metais (1996) "New Trends in Large-Eddy Simulations of Turbulence", Annu. Rev. Fluid Mech. '''28''', 45-82. [http://arjournals.annualreviews.org/doi/abs/10.1146/annurev.fl.28.010196.000401 article]
+
+*<span id="Mason94">Mason P. (1994) "Large-eddy simulation: a critical review of the technique", Q.J.R. Meteorol. Soc. '''120''', 1-26. [http://www3.interscience.wiley.com/journal/113523712/abstract article]
+
+*<span id="Meneveau94"></span>Meneveau C. (1994) "Statistics of turbulence subgrid-scale stresses: Necessary conditions and experimental tests", Phys. Fluids A '''6''', 815. [http://link.aip.org/link/?PHFLE6/6/815/1 article]
+
+*<span id="Meneveauetal96"></span>Meneveau C., T. Lund & W.H. Cabot (1996) "A Lagrangian dynamic subgrid-scale model of turbulence", J. Fluid Mech. '''319''', 353-385. [http://journals.cambridge.org/action/displayAbstract?aid=413557 article]
+
+*<span id="MisraPullin97"></span>Misra A. & D.I. Pullin (1997) "A vortex-based subgrid stress model for large-eddy simulation", Phys. Fluids '''9''', 2443-2454. [http://link.aip.org/link/?PHFLE6/9/2443/1 article]
+
+*<span id="Moeng84"></span>Moeng C.-H. (1984) "A large-eddy simulation model for the study of planetary boundary-layer turbulence", J. Atmos. Sci. '''6''', 2311-2330. 
+
+*<span id="Moinetal91"></span>Moin P., K. Squires, W. Cabot & S. Lee (1991) "A dynamic subgrid-scale model for compressible turbulence and scalar transport", Phys. Fluids A'''3''', 2746-2757. [http://dx.doi.org/10.1063/1.858164 article]
+
+*<span id="Nicoudetal11"></span>Nicoud F., H. Baya Toda, O. Cabrit, S. Bose & J. Lee (2011) "Using singular values to build a subgrid-scale model for large eddy simulations", Phys. Fluids '''23''', 085106. [http://dx.doi.org/10.1063/1.3623274]
+
+*<span id="NicoudDucros99"></span>Nicoud F. & F. Ducros (1999) "Subgrid-scale stress modeling based on the square of the velocity gradient tensor", Flow, Turb. & Comb. '''62''', 183-200. [http://www.springerlink.com/content/v64l5482v6177653 article]
+
+*<span id="PierceMoin98"></span>Pierce C.D. & P. Moin (1998) "A dynamic model for subgrid-scale variance and dissipation rate of a conserved scalar", Phys. Fluids '''10''', 3041-3044. [http://link.aip.org/link/?PHFLE6/10/3041/1 article]
+
+*<span id="PiomelliBalaras02"></span>Piomelli U. & E. Balaras (2002) "Wall-layer models for large-eddy simulations", Annual Rev. Fluid Mech. '''34''', 349-374. [http://arjournals.annualreviews.org/doi/abs/10.1146/annurev.fluid.34.082901.144919 article]
+
+*<span id="Piomellietal88"></span>Piomelli U., P. Moin & J.H. Ferziger (1988), Phys. Fluids '''31''', 1884. [http://dx.doi.org/10.1063/1.866635 article]
+
+*<span id="PoinsotVeynante05"></span>Poinsot T. & D. Veynante (2005) "Theoretical and Numerical Combustion (2nd edition)" Edwards publishing. [http://edwardspub.com/books/102 book]
+
+*<span id="Pope00"></span>Pope, S.B. (2000) "Turbulent Flow", Cambridge University Press. [http://www.cambridge.org/catalogue/catalogue.asp?isbn=9780521598866 book]
+
+*<span id="Porteageletal00"></span>Porte-Agel F., C. Meneveau & M.B. Parlange (2000) "A dynamic scale dependent model for large eddy simulation: Application to the atmospheric boundary layer", J. Fluid Mech. '''415''', 261-284. [http://journals.cambridge.org/action/displayAbstract?aid=53359 article]
+
+*<span id="Porteretal94"></span>Porter D. H.,  A. Pouquet, & P. R. Woodward (1994) "Kolmogorov-like spectra in decaying three-dimensional supersonic flows", Phys. Fluids '''6''',  2133-2142. [http://link.aip.org/link/?PHFLE6/6/2133/1 article]
+
+*<span id="Sagaut06"></span>Sagaut P. (2006) Large Eddy Simulation for Incompressible Flow (3rd edition), Springer. [http://www.springerlink.com/content/h15x2r book]
+
+*<span id="SchillingZhou02"></span>Schilling O. & Y. Zhou (2002) "Analysis of spectral eddy viscosity and backscatter in incompressible, isotropic turbulence using statistical closure theory", Phys. Fluids '''14''', 1244-1258. [http://dx.doi.org/10.1063/1.1447913  article]
+
+*<span id="Schumann75"></span> Schumann U. (1975) "Subgrid Scale Model for Finite Difference Simulations of Turbulent Flows in Plane Channels and Annuli", J. Comp. Phys. '''18''', 376.
+
+*<span id="ScottiMeneveau97></span>Scotti A. & C. Meneveau (1997) "Fractal model for coarse-grained nonlinear partial differential equations", Phys. Rev. Lett. '''78''', 867-870. [http://link.aps.org/doi/10.1103/PhysRevLett.78.867 article]
+
+*<span id="Shietal08></span>Shi Y., Z. Xiao & S. Chen (2008) "Constrained subgrid-scale stress model for large-eddy simulation", Phys. Fluids '''20''', 011701. [http://dx.doi.org/10.1063/1.2831134 article]
+
+*<span id="Smagorinsky63"></span>Smagorinsky J. (1963) "General circulation experiments with the primitive equations. I. The basic experiment", Mon. Weather Rev. '''91''', 99-164.
+
+*<span id="Speziale85"></span>Speziale C.G. (1985) "Subgrid scale stress models for the large eddy simulation of rotating turbulent flows", Geophys. Astrophys. Fluid Dynamics, '''33''', 199-222. [http://www.informaworld.com/smpp/content~content=a757535833 article]
+
+*<span id="StolzAdams99"></span>Stolz S. & N.A. Adams (1999) "An approximate deconvolution procedure for large-eddy simulation", Phys. Fluids '''11''', 1699-1701. [http://link.aip.org/link/?PHFLE6/11/1699/1 article]
+
+*<span id="Taoetal02"></span>Tao B., J. Katz & C. Meneveau (2002) "Statistical geometry of subgrid-scale stresses determined from holographic particle image velocimetry measurements", J. Fluid Mech. '''467''', 35-78. [http://journals.cambridge.org/action/displayAbstract?aid=101129 article]
+
+*<span id="Vreman04"></span>Vreman A. W. (2004) "An eddy-viscosity subgrid-scale model for turbulent shear flow: Algebraic theory and applications", Phys. Fluids '''16''', 3670-3681. [http://dx.doi.org/10.1063/1.1785131 article]
+
+*<span id="YouMoin07"></span>You D. & P. Moin (2007) "A dynamic global-coefficient subgrid-scale eddy-viscosity model for large-eddy simulations in complex geometries" Phys. Fluids '''19''', 065110. [http://dx.doi.org/10.1063/1.2739419 article]
+
+*<span id="Zangetal93"></span>Zang Y., R.L. Street & J.R. Koseff (1993) "A dynamic mixed subgrid-scale model and its application to turbulent  recirculating flows" Phys. Fluids A'''5''', 3186-3196. [http://dx.doi.org/10.1063/1.858675 article]
+ 
+
+==  Recommended further reading ==
+
+*<span id="MeneveauKatz00"></span>Meneveau C. & J. Katz (2000) "Scale Invariance in large Eddy Simulation of Turbulence", Annual Rev. Fluid Mech. '''32''', 1-32. [http://arjournals.annualreviews.org/doi/abs/10.1146%2Fannurev.fluid.32.1.1 article]. 
+
+*<span id="Lesieuretal00"></span>Lesieur M., O. Metais & P. Comte (2007) "Large-Eddy Simulations of Turbulence", Cambridge University Press. [http://www.cambridge.org/catalogue/catalogue.asp?isbn=9780521781244 book]
+
+*<span id="Piomelli99"></span>Piomelli U. (1999) "Large eddy simulation: achievements and challenges", Progr. in Aerosp Sci. '''35''', 335-362.
+
+*<span id="RogalloMoin84"></span>Rogallo, R. and P. Moin (1984) "Numerical simulation of turbulent flows", Ann. Rev. Fluid. Mech. '''16''', 99-137. [http://arjournals.annualreviews.org/doi/abs/10.1146/annurev.fl.16.010184.000531 article] 
+
+
+==External links==
+* [http://www.me.jhu.edu/~meneveau Charles Meneveau's website] 
+* [http://turbulence.pha.jhu.edu Web services accessible DNS dataset containing 1024⁴ space-time history of isotropic and MHD turbulence]
+* [http://www.stanford.edu/group/ctr Center of Turbulence Research website at Stanford University]
+* [http://www.cfd-online.com/Wiki/Turbulence_DNS_database CDF Online Wiki]
+
+==See also==
+
+<!--Provide an alphabetical list of links to other relevant articles in Scholarpedia -->
+
+[[Turbulence]], [[Large-Eddy Simulation]], [[Direct Numerical Simulation]] [[Fluid Mechanics]]
+
+<!-- one or more categories are assigned to articles by editors; Copy this from the original article stub.-->

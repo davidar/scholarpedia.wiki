@@ -1,0 +1,162 @@
+<strong>Direct methods for sparse matrix solutions</strong> are characterized by using
+a matrix factorization to solve a set of equations of the form
+
+<math>Ax=b</math>
+
+where <math>b</math> is a given vector, <math>x</math> is the vector of unknowns and <math>A</math> is a
+given sparse matrix representing the coefficients of unknowns in each
+equation. In contrast to [[iterative methods]], direct methods obtain
+the solution to the above system in a finite and fixed number of
+steps.
+
+__AUTOLINKER{1|exclude Memory|exclude Stability}
+
+== Definition ==
+In direct methods, the matrix <math>A</math> is factorized into a product of other
+sparse matrices. Systems of equations with the factor matrices as a
+coefficient matrix are very easy to solve. 
+
+== Factorization or decomposition ==
+Depending on the properties of the matrix <math>A</math>, different factorizations are used:
+
+* For an <math>n\times n</math> symmetric positive definite matrix, the Cholesky factorization <math>A=LL^T</math> is usually computed, where <math>L</math> is a lower triangular (sparse) matrix. Often an <math>LDL^T</math> decomposition is used to avoid taking square roots and to avoid problems with matrices that are nearly singular.
+
+* For a <math>n\times n</math> unsymmetric matrix <math>A</math>, its LU decomposition <math>A = LU</math> is computed where <math>L</math> is a unit lower triangular matrix, and <math>U</math> is an upper triangular matrix.
+
+* For an <math>n\times n</math> symmetric indefinite matrix, its <math>LDL^T</math> decomposition <math>A = LDL^T</math> is computed where <math>D</math> is a block diagonal matrix (with blocks of order 1 or 2), and <math>L</math> is a unit lower triangular matrix.
+
+* For an <math>m\times n</math> rectangular matrix, with <math>m\ge n</math>, its QR decomposition <math>A=QR</math> is computed. Here, <math>Q</math> is an <math>m\times m</math> orthogonal matrix, and <math>R</math> is an <math>m\times n</math> upper trapezoidal matrix.
+
+The linear systems with <math>L</math>, <math>U</math>, <math>D</math>, and <math>Q</math>, as defined above, are easy to solve. Those with <math>L</math> are solved by forward substitution, those with <math>U</math> are solved by back substitution, those with <math>D</math> are solved by multiplying by the explicit inverse of the <math>1\times 1</math> and <math>2\times 2</math> blocks, and those with <math>Q</math> are solved by multiplying the right-hand side by <math>Q^T</math>.
+
+The factorizations discussed above and their use in solving the systems are mathematically equivalent to their dense counterparts. The added difficulty in the sparse case is that the factorization should try to avoid operating on the zeros of the matrix and should keep the factors as sparse as possible. Meeting these requirements usually entails first performing a symbolic analysis on the matrix in order to predict and reduce the memory and run time requirements for the subsequent numerical factorization.
+
+The symbolic analysis can usually be viewed using the graph models for sparse matrices.  Below some tasks to be performed during the symbolic analysis are discussed.
+
+=== Cholesky factorization ===
+Consider the sparse symmetric positive definite matrix 
+
+<math>A = \left [ \begin{array}{rrrr}
+      4 & -1 & -1 & -1 \\
+     -1 &  2 &    &     \\   
+     -1 &    & 2  &      \\
+     -1 &    &    &  2\end{array}\right]
+</math>
+
+and its Cholesky factor <math>L_A</math> is given by (up to four units of accuracy)
+
+<math>L_A = \left [ \begin{array}{rrrr} 
+    2.0000 &           &          &\\        
+   -0.5000 &   1.3229  &          &  \\   
+   -0.5000 &  -0.1890  &  1.3093  &    \\   
+   -0.5000 &  -0.1890  & -0.2182  &   1.2910\end{array}\right ].
+</math>
+
+As is seen, the lower triangular matrix <math>L_A</math> is full. The entries of <math>L_A</math> that were zero in <math>A</math> are called fill-in.  In the matrix <math>L_A</math>, the <math>(3,2)</math>, <math>(4,2)</math>, and <math>(4,3)</math> entries are fill-ins.
+
+Consider the permutation matrix 
+
+<math>P =  \left [ \begin{array}{rrrr} 
+     0  &   1 &    0 &    0\\
+     0  &   0 &    1 &    0\\
+     0  &   0 &    0 &    1\\
+     1  &   0 &    0  &   0\end{array}\right ] .
+</math>
+
+If <math>A</math> is multiplied by <math>P</math> from the left and by <math>P^T</math> from the right, the symmetric positive definite matrix <math>B = PAP^T</math> is obtained, viz.
+
+<math>B =  \left [\begin{array}{rrrr} 
+      2  &    &    & -1 \\
+         &  2 &    & -1 \\
+         &    &  2 & -1\\
+     -1  & -1 & -1 &  4\end{array}\right ]
+</math>
+
+with its Cholesky factor <math>L_B</math>
+
+<math>L_B =  \left [ \begin{array}{rrrr} 
+       1.4142 &         &         &\\
+              &  1.4142 &         & \\
+              &         &  1.4142 &\\
+      -0.7071 & -0.7071 & -0.7071 &   1.5811\end{array}\right ]
+</math>
+
+having no fill-ins.
+
+The factorization of <math>B = L_BL_B^T</math> is clearly preferable to that of <math>A = L_AL_A^T</math>. The solution <math>x</math> of <math>Ax=b</math> can be computed by first finding the solution <math>y</math> of the linear system <math>By=c</math> with <math>c = Pb</math>, and then by setting <math>x=P^Ty</math>. Since there are fewer entries in <math>L_B</math> than in <math>L_A</math>, the time and memory requirements will be less for the second alternative.  Matrices of the form of <math>A</math> are called arrowhead matrices and clearly if the dimension is very large there will be a very significant different in costs between working with the form of <math>A</math> (first row and column dense) and working with the form of <math>B</math> (last row and column dense).
+
+Methods used to find a permutation matrix <math>P</math> to reduce fill-in so that a factorization of the matrix <math>PAP^T</math> has much less fill-in and requires fewer operations during the Cholesky factorization are called ordering methods.  Ordering methods normally employ graph theoretical tools. There is a correspondence between Cholesky factorization and an elimination process in the undirected graph associated with <math>A</math>. In this model, there is a vertex for each row/column of <math>A</math>, and there is an edge for each off-diagonal nonzero entry <math>a_{ij}=a_{ji}\neq 0</math>. One step of the factorization, where a pivot <math>a'_{ii}</math>, for <math>i=1, ..., n-1</math> is used to reduce all entries below the <math>i</math>th diagonal entry to zero, corresponds to making the neighbours of vertex <math>i</math> a clique, and then removing the vertex <math>i</math> as described by [[#part:61| Parter (1961)]] and [[#rose:70|Rose (1970)]]. Using this equivalence, ordering methods can be viewed as ordering the vertices of the graph <math>G</math> so that the same ordering determines the pivotal sequence for the matrix factorization. Minimizing the fill-in in Cholesky factorization has been shown to be NP-complete by [[#yann:81|Yannakakis (1981)]]. Fortunately, there are many heuristics to get an ordering for reducing the fill-in significantly, including the minimum degree [[#tiwa:67|(Tinney and Walker, 1967)]] and the nested dissection [[#geor:73| (George, 1973)]] heuristics and their variants.
+
+Other symbolic analysis operations include obtaining main characteristics of the pattern of the Cholesky factor (such as the number of nonzeros for each row and column), and determining the pattern of the Cholesky factor using the elimination tree [[#schr:82| (Schreiber, 1982)]].
+
+=== LU decomposition ===
+In the case of Cholesky factorization, the symbolic and numerical concerns are nicely separated.  When performing an LU decomposition on the other hand, one may need to perform pivoting to maintain numerical stability. Although this means that the symbolic analysis cannot give as accurate a prediction as in the Cholesky case, there are effective symbolic analysis methods for the LU decomposition.
+
+Consider the LU decomposition of <math>A</math> with partial pivoting, i.e., <math>PA=LU</math>, where <math>P</math> is a permutation matrix describing the numerical pivoting. Consider a symbolic analysis for the Cholesky factorization on the matrix <math>B=A^TA</math>, where <math>B</math> is ordered as <math>Q^TBQ</math> for fill reduction. The pattern of the Cholesky factor <math>L_B</math> of <math>Q^TBQ</math> will be a superset of the <math>L</math> factor of <math>AQ</math> for any permutation matrix <math>P</math>. Therefore, the symbolic analysis can be performed on <math>A^TA</math> (either with or without forming the product). In general, the symbolic analysis on <math>B</math> will greatly overestimate the requirement for <math>A</math>.
+
+An alternative to the above approach is to perform a symbolic analysis on the symmetric matrix <math>B= |A| + |A^T|</math>. This time, row pivoting operations during numerical factorization may greatly perturb the ordering found and hence the symbolic analysis will not be a good forecast of the work and storage involved in the subsequent factorization.  If it is possible to choose the pivots from the diagonal during the numerical factorization then it should be possible to keep closer to the forecast of the symbolic phase. In order to encourage such an outcome, the matrix <math>A</math> can be permuted at the beginning of the symbolic analysis phase to have large diagonal entries, i.e., a matrix <math>C =|AQ|+|AQ^T|</math> is found whose diagonal entries are large. A permutation <math>Q</math> that puts large entries into the diagonal of a matrix can be found by using a variant of the maximum weighted bipartite matching algorithm on the bipartite graph model of <math>A</math> as shown by  [[#duko:01|Duff and Koster (2001)]].
+
+=== <math>LDL^T</math> decomposition ===
+In order to avoid taking square roots in Cholesky factorization, a symmetric positive definite matrix can be factored as <math>A=LDL^T</math> with <math>D</math> being diagonal and positive, and <math>L</math> with unit diagonal entries. 
+
+The same principles can be carried over to symmetric indefinite matrices by permitting <math>D</math> be a block diagonal matrix; in general with blocks of size <math>1\times 1</math> and <math>2\times 2</math>. The blocks of <math>D</math> corresponds to the pivots. A useful approach is to determine those <math>1\times 1</math> and <math>2\times 2</math> pivots during the analysis phase with the hope that the predetermined pivots will be numerically favorable during the actual numerical factorization. In current methods, weighted bipartite matching based algorithms are used to determine those potential pivots. Once such pivots are determined, the fill reducing ordering methods are constrained to keep the <math>2\times 2</math> pivots together.
+
+=== QR decomposition ===
+Consider an <math>m\times n</math>  sparse rectangular matrix <math>A</math> with a full column rank, having a QR factorization <math>A=QR</math>. In a thin QR factorization <math>R</math> is written down as an upper triangular matrix, instead of an upper trapezoidal one. If <math>R</math> comes from such a factorization, then <math>R</math> is also the Cholesky factor of <math>A^TA=R^TR</math>. Many of the sparsity oriented issues in the QR decomposition case uses this correspondence and harness the methods developed for sparse Cholesky factorization.
+
+== Some other sparsity issues ==
+A common sparsity oriented technique is to permute a sparse matrix
+into block triangular (BTF) form using a matching of maximum
+cardinality in the bipartite graph of <math>A</math> as described by [[#pofa:90|Pothen and Fan (1990)]]. A matrix can be put into BTF
+form, if it is reducible. Given a matrix in this form viz.
+
+<math>
+A_{BTF} = \left [\begin{array}{rrrr}
+  A_{11}& A_{12} & \cdots& A_{1K}\\
+        & A_{22} & \cdots& A_{2K}\\
+        &        &\ddots & \vdots \\
+                 &  &  &A_{KK}\end{array}\right],
+</math>
+
+it is possible to exploit this
+to solve the linear system <math>Ax=b</math> without factorizing the whole
+matrix. One can factor the last block <math>A_{KK}</math> to find the corresponding
+entries in the unknown vector <math>x</math>, and then substitute those in the
+equations involving <math>A_{K-1,K-1}</math> and <math>A_{K-1,K}</math> and so on to solve
+the linear system <math>Ax=b</math> using a block back substitution.
+
+== Computation schemes ==
+
+The basic algorithms to compute <math>LU</math>, <math>LDL^T</math> and Cholesky factorizations are called up-looking, left-looking, and right-looking methods. If <math>A</math> is very sparse and would have only little fill-in, the up-looking algorithm is preferable. Otherwise, supernodal (an efficient formulation of the left-looking method) and multifrontal (an efficient formulation of the right-looking method) methods are preferred. 
+
+The two computational schemes to compute QR factorization are based on Householder reflections and Givens rotations. There are left-looking supernodal, and right-looking, multifrontal methods to compute the QR factorization using Householder reflections. The Givens rotations follow the up-looking method and are preferable when there is only little fill-in.
+
+== References ==
+* <span id="duko:01"></span> I. S. Duff and J. Koster, The design and use of algorithms for permuting large entries to the diagonal of sparse matrices, SIAM Journal on Matrix Analysis and Applications, 20(4), 889-901, 2001 ([http://dx.doi.org/10.1137/S0895479897317661 doi]).
+
+* <span id="geor:73"></span>A. George, Nested dissection of a regular finite element mesh, SIAM Journal on Numerical Analysis 10 (2): 345–363, 1973 ([http://dx.doi.org/10.1137/0710032 doi]).
+
+* <span id="part:61"></span> S. Parter, The use of linear graphs in Gauss elimination, SIAM Review, 3(2), pp. 119-130, 1961 ([http://dx.doi.org/10.1137/1003021 doi]).
+
+* <span id="pofa:90"></span> A. Pothen and  C.-J. Fan, Computing the block triangular form of a sparse matrix, ACM Transactions on Mathematical Software, 16, pp. 303-324, 1990 ([http://dx.doi.org/10.1145/98267.98287 doi]).
+
+* <span id="rose:70"></span> D. J. Rose, Triangulated graphs and the elimination process, Journal of Mathematical Analysis and Applications, 32 (3), pp. 597-609, 1970 ([http://dx.doi.org/10.1016/0022-247X(70)90282-9 doi]).
+
+*<span id="schr:82"></span> R. Schreiber, A New implementation of sparse Gaussian elimination, ACM Transactions on Mathematical Software, 8 (3), pp. 256--276, 1982 ([http://dx.doi.org/10.1145/356004.356006 doi]).
+
+* <span id="tiwa:67"></span> W. F. Tinney and J. W. Walker, Direct solutions of sparse network equations by optimally ordered triangular factorization,  Proceedings of the IEEE, 55, pp. 1801–1809, 1967 ([http://dx.doi.org/10.1109/PROC.1967.6011 doi]).
+
+* <span id="yann:81"></span> M. Yannakakis, Computing the minimum fill-in is NP-complete,  SIAM Journal on Algebraic and Discrete Methods, 2 (1), pp. 77-79, 1981 ([http://dx.doi.org/10.1137/0602010 doi]).
+
+== Recommended reading ==
+* T. A. Davis, Direct Methods for Sparse Linear Systems , SIAM, Philadelphia, PA, 2006.
+
+* I. S. Duff, A. M. Erisman, and J. K. Reid, Direct Methods for Sparse Matrices, Oxford University Press, London, 1986.
+
+* I. S. Duff and B. Uçar, Combinatorial problems in solving linear systems, in Combinatorial Scientific Computing, U. Naumann and O. Schenk, eds., CRC Press, Boca Raton, FL, 2012, pp. 21–68.
+
+* A. George and J. W. H. Liu, Computer Solution of Large Sparse Positive Definite Systems,  Prentice-Hall, Englewood Cliffs, N. J., 1981.
+
+* J. W. H. Liu, The role of elimination trees in sparse factorization, SIAM Journal on Matrix Analysis and Applications, 11 (1), pp. 134--172, 1990 ([http://dx.doi.org/10.1137/0611010 doi])
+[[Category:Numerical Analysis]]
+[[Category:Applied Mathematics]]

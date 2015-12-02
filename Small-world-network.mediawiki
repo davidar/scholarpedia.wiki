@@ -1,0 +1,180 @@
+A '''<nowiki>small-world network</nowiki>''' refers to an ensemble of networks in which the mean geodesic (i.e., shortest-path) distance between nodes increases sufficiently slowly as a function of the number of nodes in the network.  The term is often applied to a single network in such a family, and the term "small-world network" is also used frequently to refer specifically to a Watts&ndash;Strogatz toy network.
+
+== Definition ==
+
+A ''network'' (or ''graph'') consists of nodes (i.e., vertices) connected by edges.  A ''path'' (or ''walk'') in a network is a sequence of alternating nodes and edges that starts with a node and ends with a node such that adjacent nodes and edges in the sequence are ''incident'' to each other ([[#bollobas|Bollob&aacute;s, 2001]]; [[#newman2010|Newman, 2010]]).  Nodes or edges can appear multiple times in the same path, and the number of edges in a path is the ''length'' of the path.  If a graph is ''connected'', then any node can be reached via a finite-length path starting from any other node.  The shortest path between a pair of nodes is called a ''geodesic path'' and there can be more than one such path.
+
+Between any pair of nodes in an unweighted network, one can calculate the ''geodesic distance'', which is given by the minimum number of edges that must be traversed to travel from the starting node to the destination node.  (One can consider directed and weighted generalizations as well.)  The number of edges in a path is the ''length'' of the path.  The distance from me to one of my friends is 1 (as I can reach them via one "hop" along the network), the distance from me to a friend of my friend who is not also my friend is 2, and so on.
+
+A graph's ''diameter'' is the maximum of the geodesic distances between node pairs, and the world encapsulated by a graph is "small" if the expected number of hops between two randomly chosen people is small in some sense.  In particular, a network is said to be a ''small-world network'' (or to satisfy the ''small-world property'') if the mean geodesic distance between pairs of nodes is small relative to the total number of nodes in the network&mdash;usually, one wants this length <math>\ell</math> to grow no faster than logarithmically as the number of nodes tends to infinity.  That is, <math>\ell = O(\log N)</math> as <math>N \rightarrow \infty</math>.  The base of the logarithm doesn't matter.
+
+Importantly, one needs an ensemble of graphs to define the small-world property rigorously.  Many people who focus on empirical data find this unsatisfactory, as intuitively it can be desirable to consider whether or not an individual network is a "small world", and the definition above does not allow one to do so.  (On the bright side, one can still compute all of the usual diagnostics for an empirical network and thereby examine its properties directly.  One can also randomize a given network in some way and compare its properties, such as mean geodesic distance, to those in the ensemble that is created by the randomization process.)
+
+== Background ==
+
+In the late 1920s, Hungarian writer Frigyes Karinthy wrote a short story, called ''L&aacute;ncszemek'' (which translates to ''Chains'' or ''Chain-Links'' in English), in which two of the characters believed that any two individuals on Earth could be connected to each other through a chain of no more than five acquaintances ([[#chains29|Karinthy, 1929]]). In the 1950s, Ithiel de Sola Pool and Manfred Kochen wrote a manuscript called "Contacts and Influence" ([[#kochen78|de Sola Pool and Kochen, 1978&ndash;1979]]) that articulated important ideas in social networks and included a discussion of quantifying the distance between people through chains of connections. (This article was circulated widely among academics for many years and finally published as the inaugural article&mdash;aside from a short editorial&mdash;in the journal ''Social Networks'' in the late 1970s.) To test for the existence of short paths of social connections between people, experimental psychologist Stanley Milgram conducted landmark studies in the 1960s on the small-world phenomenon in human social networks ([[#milgram67|Milgram, 1967]]; [[#milgram69|Travers and Milgram, 1969]]). Milgram sought to quantify the typical distance between actors (i.e., nodes) in a social network and to show that one should expect it to be small.  His series of experiments attempted to test the idea that the world had become increasingly interconnected amidst increasing globalization.
+
+In one of his experiments, Milgram sent 96 packages to people living in Omaha, NE, USA who he chose "randomly" from a telephone directory.  Each package contained an official-looking booklet that included the crest of Harvard University (where Milgram was on the faculty).  Each package also included instructions that recipients should attempt to get this booklet to a specific target individual (a friend of Milgram's who lived in Boston, MA, USA).  The only information supplied about Milgram's friend was his name (and thus, indirectly, his gender), his address, and the fact that he was a stockbroker.  Each recipient was instructed to send the package to somebody that they knew on a first-name basis who they felt would be socially "closer" to the target individual (e.g., by having a more similar occupation, living closer to the target, etc).  Each person who subsequently received one of the packages was then supposed to follow the same instructions to try to get the package to the target.
+
+The target received 18 of the 96 packages.  This success rate was higher than expected, and a modern version of Milgram's experiment that used e-mail communication had a significantly smaller success rate ([[#dodds03|Dodds, 2003]]).  Milgram asked the participants to record in the package each step of the path, and the mean number of hops of completed paths was about 5.9.  This led to the popularization of the idea that there are no more than about 6 steps between each pair of people in the world, which is encapsulated by the phrase "6 degrees of separation."  Even more fascinating than the small number of hops that Milgram found between people is that the participants in his experiment was the ease in which the social network could be navigated using very little (and mostly local) information.
+
+The actor Kevin Bacon became an unwitting part of this story a couple of decades ago when some college students, scheming to get on Jon Stewart's show on MTV ([[#linked|Barab&aacute;si, 2003]]; [[#durrett07|Durrett, 2007]]), seemingly decided that "6 degrees of Kevin Bacon" sounded enough like "6 degrees of separation" that it must imply that Kevin Bacon was the "center" of the acting universe.  (There are, in fact, numerous notions of ''centrality'' in networks.)  An actor has a "Bacon number" of 1 if he appeared in a movie with Kevin Bacon, a Bacon number of 2 if he appeared in a movie with someone with a Bacon number of 1 and doesn't himself have a Bacon number of 1, etc.
+
+Mathematicians were already doing something like this many years earlier, as it is quite popular to try to find the shortest path from oneself to Paul Erdős, who is one of the pioneers of graph theory ([[#erdosbio|Hoffman, 1998]]).  One considers a network whose nodes are defined by people and whose unweighted edges indicate that two nodes coauthored at least one paper together.  (There are much more sophisticated, and appropriate, ways to study coauthorship networks if one wants to investigate them scientifically ([[#loet|Leydesdorff, 2001]]; [[#newmansc1|Newman, 2001a]]; [[#newmansc2|Newman, 2001b]]; [[#rednerphystoday|Redner, 2005]]).)  "Erdős numbers" are then defined analogously to Bacon numbers.  For example, I know that my Erdős number is at most 4 because I have used [http://www.ams.org/mathscinet/collaborationDistance.html?group_source=680156 MathSciNet]) to find a path of length 4 between Paul Erdős and me.  One such path is the following: I have coauthored a paper with Shui-Nee Chow (who has an Erdős number of 3), who has coauthored a paper with David Green Jr. (Erdős number 2), who has coauthored a paper with Jiuqiang Liu, who has coauthored a paper with Erdős.  The reason I state explicitly that my Erdős number is bounded above by 4 is that the number of 4 reported by MathSciNet uses only publication venues that are indexed by MathSciNet, so there might be a shorter path via a publication that it doesn't include.  This, along with Milgram's experiment, lead to the idea of network navigation.  In particular, it is one thing to state that geodesic paths are short on average, but it is typically much harder to actually find a short path&mdash;and especially difficult to guarantee having found the shortest one&mdash;without full knowledge of the network structure.
+
+One can also calculate an Erdős&ndash;Bacon number, which is equal to the sum of one's Erdős number and one's Bacon number.  Some people, such as Natalie Portman, have low Erdős&ndash;Bacon numbers.  (As described on [http://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93Bacon_number the Wikipedia entry for Erdős&ndash;Bacon numbers], Portman has a collaboration path that includes Joseph Gillis, whose Erdős number is 1.)
+
+It is also worth noting that there are some issues with traditional Erdős numbers, and some generalizations have been developed ([[#morrison10|Morrison, 2010]]).
+
+== Watts&ndash;Strogatz networks ==
+
+The best known family of small-world networks was formulated by Duncan Watts and Steve Strogatz in a seminal 1998 paper ([[#ws1998|Watts and Strogatz, 1998]]) that has helped network science become a popular medium of expression for numerous physicists, mathematicians, computer scientists, and many others.  In fact, the term "small-world networks" (or the "small-world model") is often used to mean Watts&ndash;Strogatz (WS) networks or variants thereof, though many consider it preferable to define small-worldness in a more general fashion (as in the present article) ([[#newmansmall|Newman, 2000]]).  However, there is disagreement in the literature, as others (including the original authors) prefer to reserve the term to describe networks with both small mean geodesic path lengths and significant local clustering ([[#ws1998|Watts and Strogatz, 1998]]).  Note additionally that examination of graphs that satisfy the small-world property predates the Watts&ndash;Strogatz model.  For example, ([[#bollchung|B. Bollob&aacute;s and F. R. K. Chung, 1988]]) contains a proof that the diameter of a network that consists of an <math>N</math>-cycle plus a random matching scales logarithmically with <math>N</math> with probability <math>1</math> as <math>N \rightarrow \infty</math>.  (A closed path, which starts and ends at the same node, is called a ''cycle''.)  In the ''matching'', one partitions the set of nodes into <math>N/2</math> node pairs if <math>N</math> is even or into <math>(N-1)/2</math> node pairs and one singleton if <math>N</math> is odd; one then adds a new edge between the nodes in each of these pairs.
+
+[[Image:Sw.png|thumb|850px|center|fig1|(a) A ring network in which each node is connected to the same number <math>l = 3</math> nearest neighbors on each side. (This network resembles a one-dimensional lattice with periodic boundary conditions.) (b) A Watts&ndash;Strogatz network is created by removing each edge with uniform, independent probability <math>p</math> and rewiring it to yield an edge between a pair of nodes that are chosen uniformly at random. (c) The Newman&ndash;Watts variant of a Watts&ndash;Strogatz network, in which one adds "shortcut" edges between pairs of nodes in the same way as in a WS network but without removing edges from the underlying lattice.  This figure, which appeared in ([[#newmansirev|Newman, 2003]]), is used with permission from Mark Newman and SIAM. Copyright &copy; 2003 Society for Industrial and Applied Mathematics. Reused with permission. All rights reserved.]]
+
+To discuss the Watts&ndash;Strogatz family of small-world networks, we need a notion of clustering.  A global ''clustering coefficient'' is ([[#newmansirev|Newman, 2003]]; [[#newman2010|Newman, 2010]]; [[#barratw|Barrat and Weigt, 2000]]):
+
+<math>\begin{equation}\label{eq:triangles}
+	C = \frac{3 \,\,\, \times \mbox{ number of triangles}}{\mbox{number of connected triples}}\,,
+\end{equation}</math>
+
+[[Image:Swlc.png|thumb|500px|left|fig2|Clustering coefficient <math>C</math> and mean geodesic distance <math>\ell</math> between nodes in the Newman&ndash;Watts variant of the Watts&ndash;Strogatz small-world model as a function of rewiring probability <math>p</math>. Observe that there is a regime with high clustering but low mean geodesic distance. (For each value of <math>p</math> in this plot, one computes the values of <math>C</math> and <math>\ell</math> as means over an ensemble of NW networks.) This figure, which appeared in ([[#newmansirev|Newman, 2003]]), is used with permission from Mark Newman and SIAM. Copyright &copy; 2003 Society for Industrial and Applied Mathematics. Reused with permission. All rights reserved.]]
+
+where a triangle consists of 3 nodes that are completely connected to each other (i.e., a ''3-clique'') and a connected triple consists of three nodes <math>\{i,j,k\}</math> such that node <math>i</math> is connected to node <math>j</math> and node <math>j</math> is connected to node <math>k</math>.  The factor of 3 arises because each triangle gets counted 3 times in a connected triple.  The clustering coefficient <math>C</math> indicates how many triples are in fact triangles.  A complete graph, in which every pair of nodes is connected by an edge, with <math>N \geq 3</math> nodes yields the maximum possible value of <math>C = 1</math>, as all triples are also triangles.  The minimum value of the clustering coefficient is <math>C = 0</math>. It can also be useful define a ''local clustering coefficient'' ([[#ws1998|Watts and Strogatz, 1998]]; [[#newman2010|Newman, 2010]]), but this won't be necessary for our discussion.
+
+The Watts&ndash;Strogatz model of small-world networks demonstrates how to construct a tractable family of toy networks that can simultaneously have significant clustering (i.e., what sociologists might call ''high transitivity'') and small geodesic distances ([[#ws1998|Watts and Strogatz, 1998]]; [[#newmansirev|Newman, 2003]]; [[#newman2010|Newman, 2010]]).  This model generates a family of unweighted, undirected networks (with no self-edges or multi-edges) that interpolates between two limiting situations.  One extreme consists of an unweighted, undirected network with <math>N</math> nodes, which you should imagine are arranged in a circle.  As depicted in panel (a) of <figref>Sw.png</figref>, each node is connected to the <math>l</math> nearest neighbors on each side.  This ring graph, which I will call the "substrate" of the WS model, is a large world, as one can only take slow "local" steps to travel between a pair of nodes.  The ring graph has a nonzero clustering coefficient <math>C</math> provided <math>l \geq 2</math>.  The other extreme of the WS model is an ''Erdősndash;R&eacute;nyi (ER) random graph'', in which each pair of nodes has a uniform and independent probability of being connected to each other.  This yields a small world, as one can typically travel between a pair of nodes using a short path.  However, the clustering coefficient <math>C \rightarrow 0</math> as the number of nodes <math>N \rightarrow \infty.</math>
+
+The WS model, which is parametrized by <math>p \in [0,1]</math>, includes a regime of networks that simultaneously exhibit both significant clustering and the small-world property.  When <math>p = 0</math>, we obtain a ring graph in which each node is coupled to its <math>c = 2l</math> nearest neighbors; when <math>p = 1</math>, we obtain an ER random graph.  As illustrated in the middle panel of <figref>Sw.png</figref>, <math>p</math> gives the probability of rewiring an edge: one considers each edge in the graph; with independent and uniform probability <math>p</math>, one removes that edge and replaces it with a "shortcut" edge between two nodes that are chosen uniformly at random from the <math>N</math> nodes.  
+(As discussed in [[#newman2010|Newman, 2010]], this is technically a slight variant of the original WS model.)  Because the WS model is defined probabilistically for <math>p \neq 0</math>, studying it entails examining an ensemble of graphs for each <math>p</math> (for a fixed value of <math>N</math>).  When one states a property of the WS model for a fixed set of parameter values (and with <math>p \neq 0</math>), it is to be understood as a mean over an ensemble of graphs (aside from the properties that are fixed a priori for each graph from the definition of the ensemble).
+
+One network property that we need to calculate is the clustering coefficient.  For <math>p = 0</math>, the clustering coefficient is ([[#newman2010|Newman, 2010]])
+<math>\begin{equation} \label{eq:12}
+	C = \frac{3(c-2)}{4(c-1)}\,,
+\end{equation}</math>
+which is independent of the number of nodes (as long as the network is large enough to avoid a finite-size saturation effect) and ranges from <math>C = 0</math> for <math>c = 2</math> (i.e., nearest-neighbor coupling) to <math>C \rightarrow 3/4</math> for <math>c \rightarrow \infty</math>. (More precisely, the <math>C \rightarrow 3/4</math> result holds until finite-size effects come into play because <math>c</math> has become too large relative to <math>N</math>.) For <math>c > 2</math>, we get a family of graphs that have both small mean geodesic distances <math>\ell</math> (i.e., they are small worlds) and significant clustering for a large range of rewiring probabilities <math>p</math>. Barrat and Weigt ([[#barratw|Barrat and Weigt, 2000]]) showed for the WS model that
+<math>\begin{equation}\label{eq:bw}
+	C \sim \frac{3(c - 1)}{2(2c - 1)}(1-p)^3 \quad \text{as} \quad N \rightarrow \infty\,.
+\end{equation}</math>
+The value of <math>C</math> is large even for large values of <math>p</math>, and the value of <math>\ell</math> is small even for small values of <math>p</math>.  
+
+The WS model's famous feature&mdash;namely, its possession of large range of <math>p</math> that produces small-world graphs with significant clustering&mdash;has inspired numerous subsequent research.  For example, in the late 1990s and early 2000s, paper after paper appeared that investigated variants of the Watts&ndash;Strogatz model ([[#newmansmall|Newman, 2000]]; [[#newman2010|Newman, 2010]]).  In particular, Newman and Watts ([[#newmanwatts99a|Newman and Watts, 1999a]]) introduced a variant family of WS networks (see the right panel of <figref>Sw.png</figref>) in which one introduces new "shortcut" edges just as in the WS model, but one no longer removes edges from the ring substrate.  That is, for each edge in the ring, there is an independent, uniform probability <math>p</math> of adding a shortcut between a pair of nodes that are chosen uniformly at random. A similar model was introduced concurrently by Monasson ([[#mona1999|Monasson, 1999]]). 
+
+One can see using numerical computations that WS networks have high <math>C</math> and low <math>\ell</math> for many values of <math>p</math>, but it is not easy to verify these features with rigorous calculations.  In an NW network, the substrate ring remains intact, which simplifies calculations enormously.  The downside is that <math>C \not\rightarrow 0</math> as <math>p \rightarrow 1</math> (for <math>c > 2</math>), as one no longer obtains an ER random graph in that limit.  Hence, the NW variant of the WS model has similar behavior for small and intermediate values of <math>p</math> but not for values of <math>p</math> that are too close to <math>1</math> (see <figref>Swlc.png</figref>).  As <math>N \rightarrow \infty</math>, the clustering coefficient of the NW model is ([[#newman2010|Newman, 2010]]; [[#barratw|Barrat and Weigt, 2000]])
+<math>\begin{equation}\label{eq:clust-coeff}
+	C \sim \frac{3(c-2)}{4(c-1) + 8cp + 4cp^2}\,.
+\end{equation}</math>
+
+To examine the small-world property, it is desirable to have an expression for the mean geodesic distance <math>\ell</math>. Exact expressions have proven elusive, but it is possible to find approximate ones ([[#newman2010|Newman, 2010]]; [[#newmanwatts99b|Newman and Watts, 1999b]]; [[#newmoorewatts2000|Newman ''et al.'', 2000]]). For example, in NW networks, one can show using scaling considerations and a mean-field approximation that
+<math>\begin{equation}\label{scale}
+	\ell \approx \frac{N}{c}f(Ncp)\,,
+\end{equation}</math>
+where 
+<math>\begin{equation}\label{form}
+	f(x) \approx \frac{2}{\sqrt{x^2 + 4x}}\mathrm{tanh}^{-1}\left(\sqrt{\frac{x}{x+4}}\right)
+\end{equation}</math>
+and <math>Ncp</math> is the expected number of shortcut edges. Because of the nature of mean-field calculations, equations \ref{scale} and \ref{form} work best either when <math>Ncp</math> is very large or when it is very small. When <math>Ncp \gg 1</math>, for example, one finds that
+<math>\begin{equation}\label{eq:ell}
+	\ell \sim \frac{\ln(Ncp)}{c^2p}\,.
+\end{equation}</math>
+In other words, as long as the number of shortcuts is much larger than <math>1</math>, the mean geodesic distance <math>\ell</math> increases logarithmically with the number of nodes <math>N</math>. That is, these networks exhibit the small-world property.
+
+Intuitively, one expects many real-world social networks to exhibit the small-world property ([[#newman2010|Newman, 2010]]). (Therefore, if one somehow is able to examine multiple realizations of similar social networks, one expects logarithmic or slower scaling of mean geodesic distance with the number of nodes.) Watts&ndash;Strogatz networks and their variants provide tractable models in which the small-world property and significant local clustering occur simultaneously. This is what makes them interesting to study, although neither the degree distribution of WS networks (and similar ensembles) nor their clustering properties resemble those of real social networks. As one can observe in <figref>Swlc.png</figref>, small-world scaling of mean geodesic distance between nodes can occur for the same values of <math>p</math> at which local clustering (and hence transitivity) in the network is significant. Sometimes, it really is a small world after all.
+
+== Other examples ==
+
+As I mentioned above, Ref. ([[#ws1998|Watts and Strogatz, 1998]]) has led to a huge amount of subsequent work ([[#newmansmall|Newman, 2000]];  [[#stro01|Strogatz, 2001]]; [[#newman2010|Newman, 2010]]; [[#newmansirev|Newman, 2003]]), and the notion of small-world networks has been extremely influential in both theory and applications.
+
+Some classes of networks can yield especially small worlds. For example, consider the construction of an unweighted, undirected, random network with a specified degree distribution ([[#aiello01|Aiello ''et al.'', 2001]]; [[#durrett07|Durrett, 2007]])
+<math>\begin{equation} \label{eq:17}
+	p(k) =  b k^{-\lambda}\,, \quad k = m\,, m+1 \,, \ldots \,, k_{\mathrm{max}}\,,
+\end{equation}</math>
+where <math>b \approx (\lambda - 1)m^{\lambda - 1}</math> is a normalization factor and <math>m</math> and <math>k_{\mathrm{max}} = mN^{1/(\lambda - 1)}</math> provide lower and upper cutoffs for what is otherwise a power-law form. (The ''degree'' of a node is the number of edges connected to it, and the ''degree distribution'' of a network can either be determined based on a set of given node degrees or be given directly by some probability distribution from which node degrees are drawn.) If <math>\lambda \in (2,3)</math>, then the graph's mean geodesic distance <math>\ell \sim a_0\ln \ln N</math> for some constant <math>a_0</math> ([[#cohen03|Cohen and Havlin, 2003]]; [[#dorog02|Dorogovtsev ''et al.'', 2002]]; [[#chung02|Chung and Lu, 2002]]; [[#durrett07|Durrett, 2007]]).
+
+It is important to remark, especially in the context of the previous example, that the degree distribution does not tell us much by itself about geodesic distances in a network. Crucially, one must consider how nodes are connected. For example, Marek Biskup ([[#biskup2011|Biskup, 2011]]) considered graph diameters by adding shortcut edges to the <math>d</math>-dimensional hypercube lattice <math>\mathbb{Z}^d</math>. Additionally, the idea of the "smallest" small-world network was explored in ([[#takashi02|Nishikawa ''et al.'', 2002]]), and the importance of the smallness of a small-world network for dynamical systems on networks was discussed in ([[#melnik11|Melnik ''et al.'', 2011]]).
+
+The most amazing aspect of Milgram's experiments was not that the world is small but that people seemed to be very good at navigating a small world with almost entirely local information. (See my comments above concerning my attempt to find a short path of paper coauthorships between Paul Erdős and me.) To investigate network navigation, Jon Kleinberg has studied ''message passing'' on networks ([[#kleinberg2000|Kleinberg, 2000]]; [[#newman2010|Newman, 2010]]; [[#kleinberg2010|Easley and Kleinberg, 2010]]). Kleinberg introduced a model whose substrate is a ring of nodes with nearest-neighbor coupling. He incorporated geographic effects by assuming that the nodes around the ring are aware of how close they are to each other. Shortcuts are still placed between pairs of nodes at random, but now one chooses the particular pair of nodes so that the probability of a particular shortcut covering a distance <math>r</math> (i.e., the two nodes in question are <math>r</math> hops apart around the ring) is <math>p_r = Kr^{-\alpha}</math>, where <math>\alpha \geq 0</math> is a bias parameter and the normalizing constant <math>K</math> ensures that one has a well-defined probability. When placing a shortcut, one first chooses a distance <math>r</math> from the probability distribution, and one then places a shortcut between a pair of nodes (chosen uniformly at random) that are exactly <math>r</math> hops apart on the ring. The limiting case <math>\alpha = 0</math> yields the NW model. When <math>\alpha > 0</math>, connections between nearby nodes are chosen preferentially, and the effect becomes progressively stronger as <math>\alpha</math> becomes larger.
+
+There is, of course, much more. For example, one interesting question to ask is which networks are easy to navigate using only local information, and one can also ask how small-world scaling might arise in the first place ([[#clauset03|Clauset and Moore, 2003]], [[#chalmers09|Mogren ''et al.'', 2009]]).
+
+== References ==
+
+* <span id="aiello01"></span> W. Aiello, F. Chung, L. Lu. A random graph model for power law graphs. ''Experimental Mathematics'' '''10''', 53&ndash;66 (2001).
+* <span id="linked"></span> A.-L. Barab&aacute;si. ''Linked: The New Science of Networks'', Perseus Books, New York (2003).
+* <span id="barratw"></span> A. Barrat, M. Weigt. On the properties of small-world networks. ''The European Physical Journal B'' '''13''', 547&ndash;560 (2000).
+* <span id="biskup2011"></span> M. Biskup. Graph diameter in long-range percolation. ''Random Structures &amp; Algorithms'' '''39'''(2), 210&ndash;227 (2011).
+* <span id="bollobas"></span> B. Bollob&aacute;s. ''Modern Graph Theory'', Academic Press, New York (2001)
+* <span id="bollchung"></span> B. Bollob&aacute;s, F. R. K. Chung. The diameter of a cycle plus a random matching. ''SIAM Journal of Discrete Mathematics'' '''1''', 328&ndash;333 (1988).
+* <span id="chung02"></span> F. Chung, L. Lu. The average distances in random graphs with given expected degrees. ''Proceedings of the National Academy of Sciences'' '''99''', 15879&ndash;15882 (2002).
+* <span id="clauset03"></span> A. Clauset, C. Moore. How do networks become navigable?. [http://arxiv.org/abs/cond-mat/0309415 <nowiki>ArXiv</nowiki>:cond-mat/0309415] (2003).
+* <span id="cohen03"></span> R. Cohen, S. Havlin. Scale-free networks are ultrasmall. ''Physical Review Letters'' '''90''', 058701 (2003).
+* <span id="cohenbook"></span> R. Cohen, S. Havlin. ''Complex Networks: Structure, Robustness and Function'', Cambridge University Press, Cambridge (2010).
+* <span id="dodds03"></span> P. S. Dodds, R. Muhamad, D. J. Watts. An experimental study of search in global social networks. ''Science'' '''301''', 827&ndash;829 (2003).
+* <span id="dorog02"></span> S. N. Dorogovtsev, J. F. F. Mendes, A. N. Samukhin. Metric structure of random networks. ''Nuclear Physics B'' '''653'', 307&ndash;338 (2003).
+* <span id="durrett07"></span> R. Durrett. ''Random Graph Dynamics'', Cambridge University Press, Cambridge (2007).
+* <span id="kleinberg2010"></span> D. Easley, J. Kleinberg. ''Networks, Crowds, and Markets: Reasoning About a Highly Connected World''. Cambridge University Press, Cambridge (2010).
+* <span id="erdosbio"></span> P. Hoffman. ''The Man Who Loved Only Numbers: The Story of Paul Erdős and the Search for Mathematical Truth'', Hyperion, New York (1998).
+* <span id = "chains29"></span> F. Karinthy. "Chain-Links", in ''Everything is Different''. [Translated from Hungarian and annotated by Adam Makkai. Edited by Enikő Jank&oacute;. Available online at [https://docs.google.com/viewer?url=http%3A%2F%2Fdjjr-courses.wdfiles.com%2Flocal--files%2Fsoc180%3Akarinthy-chain-links%2FKarinthy-Chain-Links_1929.pdf this website].] (1929).
+* <span id="kleinberg2000"></span> J. Kleinberg. Navigation in a small world. ''Nature'' '''406''', 845 (2000).
+* <span id="loet"></span> L. Leydesdorff. ''The challenge of scientometrics'', Universal Publishers, Boca Raton (2001).
+* <span id="melnik11"></span> S. Melnik, A. Hackett, M. A. Porter, P. J. Mucha, J. P. Gleeson. The unreasonable effectiveness of tree-based theory for networks with clustering. ''Physical Review E'' '''83''', 036112 (2011).
+* <span id="milgram67"></span> S. Milgram. The small world problem. ''Psychology Today'' '''1'''(1), 60&ndash;67 (1967).
+* <span id="chalmers09"></span> O. Mogren, O. Sandberg, V. Verendel, D. Dubhashi. Adaptive dynamics of realistic small-world networks. [http://arxiv.org/abs/0804.1115 <nowiki>ArXiv</nowiki>:0804.1115] (2008).
+* <span id="mona1999"></span> R. Monasson. Diffusion, localization and dispersion relations on "small-world" lattices.  ''The European Journal of Physics B'' '''12''', 555&ndash;567 (1999).
+* <span id="morrison10"></span> G. Morrison, L. Mahadevan. Generalized Erdős numbers. [http://arxiv.org/abs/1010.4293 <nowiki>ArXiv</nowiki>:1010.4293] (2010).
+* <span id="newmansmall"></span> M. E. J. Newman, Models of the small world. ''Journal of Statistical Physics'' '''101''', 819&ndash;841 (2000).
+* <span id="newmansc1"></span> M. E. J. Newman. Scientific collaboration networks: I. Network construction and fundamental results. ''Physical Review E '''64''', 016131 (2001).
+* <span id="newmansc2"></span> M. E. J. Newman. Scientific collaboration networks: II. Shortest paths, weighted networks, and centrality. ''Physical Review E'' '''64''', 016132 (2001).
+* <span id="newmansirev"></span> M. E. J. Newman. The structure and function of complex networks. ''SIAM Review'' '''45'''(2), 167&ndash;256 (2003).
+* <span id="newman2010"></span> M. E. J. Newman. ''Networks: An Introduction'', Oxford University Press, Oxford (2010).
+* <span id="newmoorewatts2000"></span> M. E. J. Newman, C. Moore, D. J. Watts. Mean-field solution of the small-world network model. ''Physical Review Letters'' '''84''', 3201&ndash;3204.
+* <span id="newmanwatts99a"></span> M. E. J. Newman, D. J. Watts. Renormalization group analysis of the small-world network model. ''Physics Letters A'' '''263''', 341&ndash;346 (1999).
+* <span id="newmanwatts99b"></span> M. E. J. Newman, D. J. Watts. Scaling and percolation in the small-world network model. ''Physical Review E'' '''60''', 7332&ndash;7342 (1999).
+* <span id="takashi02"></span> T. Nishikawa, A. E. Motter, Y.-C. Lai, F. C. Hoppensteadt. Smallest small-world network. ''Physical Review E'' '''66''', 046139 (2002).
+* <span id="rednerphystoday"></span> S. Redner. Citation statistics from 110 years of Physical Review. ''Physics Today'' '''58''', 49&ndash;54 (2005).
+* <span id = "kochen78"></span> I. de Sola Pool, M. Kochen. Contacts and influence. ''Social Networks'' '''1''', 5&ndash;51 (1978&ndash;1979).
+* <span id="stro01"></span> S. H. Strogatz. Exploring complex networks. ''Nature'' '''410''', 268&ndash;276 (2001).
+* <span id="milgram69"></span> J. Travers, S. Milgram. An experimental study of the small world problem. ''Sociometry'' '''32''', 425&ndash;443 (1969).
+* <span id="ws1998"></span> D. J. Watts, S. H. Strogatz. Collective dynamics of ''small-world'' networks. ''Nature'' '''393'''(1), 440&ndash;442 (1998).
+
+== Internal references ==
+
+The following Scholarpedia articles are germane to the present discussion:
+
+* [[User:Cesar A. Hidalgo|C. Hidalgo]] and [[User:Albert-Laszlo Barabasi|A.-L. Barab&aacute;si]] (2008), [[Scale-free networks]]. ''Scholarpedia'', '''3'''(1):1716.
+* [[User:Gregoire Nicolis|G. Nicolis]] and [[User:Catherine Rouvas-Nicolis|C. Rouvas-Nicolis]] (2007), [[Complex systems]]. ''Scholarpedia'', '''2'''(11):1473.
+* [[User:Olaf Sporns|O. Sporns]] (2007), [[Complexity]]. ''Scholarpedia'', '''2'''(10):1623.
+
+== Recommended reading ==
+
+You can find relevant information in the following books and articles (and in many other resources):
+
+* M. E. J. Newman. The structure and function of complex networks. ''SIAM Review'' '''45'''(2), 167&ndash;256 (2003).
+* M. E. J. Newman. Networks: An Introduction, Oxford University Press, Oxford (2010).
+* S. H. Strogatz. Exploring complex networks. ''Nature'' '''410''', 268&ndash;276 (2001).
+* D. J. Watts, S. H. Strogatz. Collective dynamics of "small-world" networks. ''Nature'' '''393'''(1), 440&ndash;442 (1998).
+
+== See also ==
+
+Additional online sources of interest include:
+
+* S. Forman, Oracle of Baseball, available [http://www.baseball-reference.com/oracle/ online].
+* P. Lamere, 6 degrees of Black Sabbath, available [http://labs.echonest.com/SixDegrees/ online].
+* MathSciNet, Collaboration Distance, available [http://www.ams.org/mathscinet/collaborationDistance.html online].
+* J. J. O'Connor, E. F. Robertson, Biography of Paul Erdős, available [http://www.gap-system.org/~history/Biographies/Erdos.html online].
+* P. Reynolds, The Oracle of Bacon, available [http://oracleofbacon.org/ online].
+* U. Wilensky, NetLogo Java Applet for Watts&ndash;Strogatz networks, available [http://ccl.northwestern.edu/netlogo/models/SmallWorlds online].
+* Wikipedia entry for Complex Network, available [http://en.wikipedia.org/wiki/Complex_network online].
+* Wikipedia entry for Erdős&ndash;Bacon Number, available [http://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93Bacon_number online].
+* Wikipedia entry for Network Science, available [http://en.wikipedia.org/wiki/Network_science online].
+* Wikipedia entry for Network Theory, available [http://en.wikipedia.org/wiki/Network_theory online].
+* Wikipedia entry for Six Degrees of Kevin Bacon, available [http://en.wikipedia.org/wiki/Six_Degrees_of_Kevin_Bacon online].
+* Wikipedia entry for Small-World Experiment, available [http://en.wikipedia.org/wiki/Small_world_experiment online].
+* Wikipedia entry for Small-World Network, available [http://en.wikipedia.org/wiki/Small_world_network online].
+* Wikipedia entry for Watts&ndash;Strogatz Model, available [http://en.wikipedia.org/wiki/Watts_and_Strogatz_model online].
+
+
+== Acknowledgements ==
+
+I thank Mark Newman for permission to use <figref>Sw.png</figref> and <figref>Swlc.png</figref>, and I acknowledge Seth Bromberger, Rick Durrett, Martin Everett, James Gleeson, Kreso Josić, David Kempe, Jennifer Kitson, David Krackhardt, Andrew Linz, Boris Motik, Peter Mucha, Oliver Riordan, and Steve Strogatz for useful comments on this article.
+
+[[Category:Networks]]

@@ -1,0 +1,85 @@
+== Connection between Boltzmann entropy and information ==
+
+Recall the Boltzmann entropy formula 
+
+:<math>\label{boltzmann}
+k\log(Prob(A)) = S(A) - S_{max},
+</math>
+
+
+where <math>S_{max}</math> is the entropy of the equilibrium state. The left hand side of the formula \eqref{boltzmann} equals <math>-I(A)\ ,</math> i.e., minus the information associated with the state <math>A</math> viewed as a subset of the space <math>\Omega\ .</math>
+
+This interpretation causes confusion, because the negative sign reverses the direction of the relationship between entropy and information: 
+The more information is associated with a macrostate <math>A</math> the smaller its Boltzmann entropy.
+This is usually explained by interpreting what it means to ''associate'' information with a state. Namely, the 
+information about the state of the system is information available to an outside observer. Thus it is reasonable
+to assume that this information actually ''escapes'' from the system, and hence it should receive the negative sign. 
+Indeed, it is the knowledge about the system possessed by an outside observer that increases the usability of 
+the energy contained in that system to do physical work, i.e., it decreases the system's entropy. For an observer who knows nothing about the system (except its global energy level), the system is extremely likely to be in its maximal entropy state.
+
+
+The above approach has been the subject of many discussions, as it makes the entropy of a system depend on the
+seemingly non-physical notion of the ''knowledge'' of a mysterious observer. The classical [[Maxwell paradox]] is based on 
+the assumption that it is possible to acquire information about the parameters of individual particles without any expense in the form of 
+heat or work. To avoid such paradoxes, one must agree that to acquire every bit of information physically changes the system.  Moreover, it increases the entropy of the memory of the observer by a certain amount. Landauer established that amount to be
+equal to the Boltzmann constant <math>k\ .</math> As a consequence, erasing one bit of information from a memory (say, of a computer) at temperature <math>T</math> results in the emission of heat in amount <math>kT</math> to the environment. 
+This fact sets limits on the theoretical maximal speed of computers, because the heat can be removed with a limited speed only.
+
+== Connection between Gibbs and Shannon entropy ==
+
+Now suppose that the probability distribution <math>\mu</math> on the space <math>\Omega</math> of all microstates 
+is not uniform. Then the formula \eqref{boltzmann} does not hold. In this case one uses the Gibbs entropy formula. 
+The Gibbs entropy of the equilibrium state <math>\Omega</math> is proportional to the Shannon entropy
+
+:<math>
+S_{max} = kH_{\mu}(\xi),
+</math>
+
+where <math>\mu</math> is the probability distribution on <math>\Omega\ ,</math> and <math>\xi</math> denotes the partition
+of <math>\Omega</math> into points <math>\omega\ .</math> 
+
+The detection that the system is in state <math>A</math> changes the probability distribution from <math>\mu</math> to the 
+conditional measure <math>\mu_A</math> obtained by restricting and normalizing  <math>\mu</math> and the
+Gibbs entropy of  <math>A</math> is proportional to the Shannon entropy of the partition <math>\xi</math> (into points) 
+with respect to the conditional measure <math>\mu_A\ :</math>
+
+:<math>
+S(A) = kH_{\mu_A}(\xi).
+</math>
+
+This formula and the discussion in the preceding section allows one to interpret the entropy of a macrostate <math>A</math> as the amount of information ''hiding'' in the system and still unavailable to the observer who detected that the system is actually in the macrostate <math>A\ .</math> 
+
+== Kolmogorov-Sinai entropy and the compression rate ==
+Recall that the <math>R(B)</math> denotes the best compression rate of a message <math>B\ .</math>
+An approximate value of the best compression rate of a message <math>B</math> of very large length <math>N</math> can be computed 
+using the Kolmogorov-Sinai entropy. First observe that for <math>n</math> smaller than <math>N</math> the string <math>B</math> 
+defines a probability measure <math>\mu_B</math> on <math>\Lambda^n</math> by ''frequencies'', as follows: 
+
+:<math>
+\mu_B(A) = \frac 1{N-n+1}\#\{i:B[i,i+n-1]=A\}.
+</math>
+
+If <math>N</math> is very large <math>\mu_B</math> approximates in fact a shift-[[invariant measure]] defined on measurable subsets of the space <math>\Lambda^{\Bbb N}</math> of all infinite strings over the alphabet <math>\Lambda\ .</math> 
+The fact the the measure is shift-invariant allows one to apply the tools of ergodic theory, in particular the Kolmogorov-Sinai
+entropy. The following limit theorem holds: 
+
+* '''Compression Theorem''': Let <math>\mu</math> be any <math>T</math>-invariant measure on <math>\Lambda^{\Bbb N}\ ,</math> where <math>T</math> denotes the [[shift transformation]]. Then for <math>\mu</math>-almost every infinite string <math>B</math> it holds that <math>
+\lim_{N\to\infty} R(B_N) = \frac{h_\mu(T)}{\log_2(\#\Lambda)}\ ,</math> where <math>B_N</math> is the ''message'' of length <math>N</math> obtained as the initial word of length <math>N</math> in <math>B\ .</math>
+
+In practice, since every message <math>B</math> has finite length <math>N\ ,</math> the following approximate formula is used:
+
+:<math>\label{approx}
+R(B) \approx \frac{\frac 1nH_{\mu_B}(\Lambda^n)}{\log_2(\#\Lambda)}, 
+</math>
+
+
+where <math>n</math> is a large integer yet much smaller than <math>N</math> (<math>n</math> should satisfy <math>3n(\#\Lambda)^n<N</math>), <math>\Lambda^n</math> is the finite space of all words of length <math>n</math> 
+partitioned into individual words <math>A\in\Lambda^n\ .</math>
+
+See [[/Entropy Example 4|Example of computing the compression rate]].
+
+=== Remarks ===
+
+* It is important to realize that the average compression rate of any lossless data compression code achieved on all messages <math>B</math> of a given length <math>N</math> is always nearly equal to 1, i.e., on average there can be no compression. The vast majority of the messages generate nearly the uniform frequency measure on the subwords and hence their theoretical compression rate equals 1. Only a relatively few very exceptional messages generate measures of lower entropy and allow for essential compression. Luckily, most computer files, due to their organized form, are exceptional in this sense and allow for their compression.
+
+* The Compression Theorem holds ''almost everywhere'', which means that it may fail for exceptional infinite strings. See [[/Entropy Example 5|Example]].

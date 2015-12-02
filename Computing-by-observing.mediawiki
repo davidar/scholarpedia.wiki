@@ -1,0 +1,268 @@
+==The Basic Idea ==
+
+The term computation often indicates some sort of information processing implemented by human-designed machines or by natural processes. In computer science, Turing machines have been used to provide a formal definition of computation (in discrete domains). A Turing machine receives an input that is then iteratively transformed until the machine stops and the output is obtained.  Usually, the intermediate transformations of the input are not recorded but only the mapping input / output is considered of interest. 
+''Computing by observing'', on the other hand,  investigates exactly such intermediate transformations. Specifically, ''the paradigm is based on to the composition of two distinct machines, called observed system and observer.  The observer associates to each configuration of the observed system a unique symbol (observation).   Then, to each sequence of configurations (behaviour) of the observed system, one associates a sequence of symbols: Each symbol is the observation of exactly one configuration in the behaviour.  Such sequence of symbols constitutes the output produced by the composed system.  '' 
+ 
+The paradigm, in the most general case, is presented in <figref>Framework.jpeg</figref>. The behaviour of the observed system is the sequence of configurations 'Config.1', 'Config.2',.. The observer associates the symbol 'a' to the first configuration, the symbol 'b' to the second configuration, etc..The concatenation of these symbols, 'abc..' (a string) is the output of the composed system.
+[[Image:framework.jpeg|thumb|500px|right|framework|The Computing by Observing Framework]]
+
+The motivations for computing by observing come from experimental science: there, the usual procedure is to conduct an experiment, observe the entire behaviour of a system and then take the result of this observation as the final output. 
+A momentary picture of the observed system is irrelevant, and rather the entire behaviour of the system is evaluated. 
+Computing by observing introduces an explicit separation of the observer from the observed system, stressing in this way the role of the observer in computation. This allows to  define the computation by 
+an opportune computational balance between the observed system and the observer. Moreover, for systems where configurations are not finite or that are characterized by infinite behaviours, e.g., cellular automata, this approach seems the natural way to investigate them as computing devices. 
+In several applications of the idea, it has been shown that the composition of observed system and observer can form computationally powerful devices (such as Turing machines), even when the observed system and the observer are computationally simple, e.g., equivalent to finite state automata (see, e.g., [[#alhazov2004|Alhazov  and Cavaliere(2004)]] and  [[#cavaliere2004| Cavaliere and Leupold(2004)]]).  Moreover, as shown by  [[#cavaliere2006|Cavaliere et al.(2006)]] if the observed system has sufficient computational power 
+one can obtain every possible computational device without changing the observed system but only by defining the appropriate observer.
+These results seem to be relevant especially in the area of natural and molecular computing 
+where one could take advantage of the fact that simple experiments observed in a clever manner by simple tools 
+could compute the same functions that much more complex experiments can compute.
+
+==Applications and Results==
+Computing by observing has been applied in several contexts, by considering different kinds of observers and of observed systems. 
+The idea was originally introduced by  [[#cavaliere2004b| Cavaliere and Leupold(2004b)]]  where the observed system was a P system, an abstract model of cellular processes. 
+Following the same idea, new bio-inspired models of computation have been obtained in  [[#alhazov2004|Alhazov  and Cavaliere(2004)]]
+(observing sticker systems) and in [[#cavaliere2009| Cavaliere et al.(2009)]]  (observing DNA splicing). 
+The generalization to formal languages theory has been proposed in [[#cavaliere2004|Cavaliere and Leupold(2004)]], to string-rewriting in [[#cavaliere2006| Cavaliere and Leupold(2006)]]. Most of these results are obtained by designing an opportune observed system and an opportune observer, such that their composition produces a specified computing device. However this contrasts with the fact that, often, natural systems cannot be designed or modified, but their behaviour can be monitored by using different observers. In this respect,  as shown in  [[#cavaliere2006|Cavaliere et al.(2006)]], if the observed system has sufficient computational power, every computational device can be obtained by only designing an appropriate observer, without modifying the observed system (with both  - observers and observed system of limited computational power). A recent application concerns the computational power of the observer in the de-quantisation of quantum algorithms [[#calude2010|Calude et al.(2010)]].
+
+==Observing Formal Grammars==
+One can often abstract a discrete dynamical system by representing 
+the configurations of the system as sequences of objects/symbols (strings) and the rules that determine the transitions between different configurations by means of opportune rewriting rules (e.g., productions of a formal grammar).   
+For this reason, many results on computing by observing can be understood in the framework of formal languages theory [[#flbook| Salomaa(1987)]]. In "Grammar/Observer (G/O) systems", introduced in [[#cavaliere2004b| Cavaliere and Leupold(2004)]], a formal grammar plays the role of the observed system and a finite state automaton plays the role of the observer.
+The grammar's configurations are the sentential forms of its derivations.  The behaviours of the grammar are its derivations. The observer is a device  mapping  the sentential forms into one single symbol.  Precisely, the observer 
+is an appropriate variant of  finite state automata where the set of states is labeled with the symbols of a specified output alphabet: Any computation of the observer produces as output the label of the state it halts in  (one can assume as observers only deterministic and complete automata). As we do in this article, an observer can always be described by opportune regular expressions (we assume the basic notions of formal grammars and regular expressions, [[#flbook| Salomaa(1987)]]).
+
+A Grammar/Observer (G/O) system is a pair <math> \Omega = (G,A) </math> constituted by a  
+generative grammar <math> G =(N, T,  S, P) </math> and an observer  <math> A </math>   
+with output alphabet <math>\Sigma \cup \{\bot\}</math> which is also the output alphabet of the entire system 
+<math>\Omega\ .</math> The observer's input alphabet is the union of <math>N</math> and <math>T\ .</math>
+Several modes of generation can be defined by considering different restrictions on the observer. 
+The most general observer can write an empty and non-empty symbol in an arbitrary manner (free G/O systems).
+
+A free G/O system generates a language in the following manner:  
+<math>L_f(\Omega) = \{A(w_0,w_1,\dots ,w_n) \mid S=w_0 \Rightarrow w_1 \Rightarrow \dots \Rightarrow w_n,\  w_n\in T^* \}.</math>
+
+Here  <math> A(w_0,w_1,\dots ,w_n) </math>  is used as a more compact way of writing the catenation <math> A(w_0)A(w_1)\cdots A(w_n) \ .</math>
+In other words, the language contains all those strings corresponding to all the possible terminating derivations of the observed grammar. Derivations which do not terminate do not produce a valid output.  
+One can consider the variant where the language produced by  <math> \Omega  </math> is defined as 
+<math> L_{\bot,f}(\Omega) =  {L}_f(\Omega) \cap \Sigma^* . </math>
+In this way the strings in <math> L_f(\Omega) </math> containing  <math> \bot </math>  are filtered out and they are not present in  <math> L_{\bot,f}(\Omega) \ .</math> Thus the observer has the ability to reject a computation, when configurations of a certain type appear.
+
+The functioning of the free G/O system presented in  <figref>Example.jpeg</figref> is the following one.
+[[Image:example.jpeg|thumb|500px|right|example|Functioning of a Grammar/Observer System]]
+To each sentential form produced by the grammar  <math>  G </math>  the observer  <math> A </math> associates a symbol that 
+can be   <math> a,b,c,\bot </math> or the empty symbol  <math> \lambda \ .</math> Thus every computation of the observer produces a unique symbol and the chronological catenation of these symbols is 
+the output string. In  <figref>Example.jpeg</figref> the output string is <math>\lambda a \cdots a b\cdots b c \cdots c\ .</math> 
+The mapping defined by the observer is specified by the corresponding regular expressions.
+The language <math>L_f(\Omega)</math> is obtained by considering all possible halting derivations of <math>G</math> and collecting all the output strings. In this case <math>L_{\bot,f} (\Omega)</math> is <math>\{a^n b^n c^n \mid n >0\}\ .</math> 
+
+We assume that <math> \mathcal REG </math> and <math> \mathcal CF</math> denote the classes of regular and context-free grammars, respectively and that  <math>REG\ ,</math> <math>CF</math> and <math>RE</math>  denote the classes of languages generated by regular, context-free, and type-0 grammars, respectively.  Commutative context-free grammar, as defined in [[#cavaliere2004b| Cavaliere and Leupold(2004)]] is  a class of grammars weaker than <math>\mathcal CF</math>   and are denoted by <math>LCCF\ .</math>
+In [[#cavaliere2004b| Cavaliere and Leupold(2004)]]  it has been shown that a G/O system composed of computationally simple  components, namely a locally commutative context-free grammar (<math>LCCF</math>) as observed system  and a finite state automaton as observer, is computationally complete.
+
+''Theorem '': 
+For each  <math>L  
+ \in RE </math> there exists a G/O system <math>\Omega = (G,A)\ ,</math> with <math>G</math> an <math>LCCF\ ,</math> such that <math> L_{\bot,f}(\Omega)=L. </math> 
+
+An interesting fact is that the observer's ability to produce <math> \bot \ ,</math> i.e., to eliminate certain observed derivations, seems intuitively to be a powerful and essential feature to get high computational power. 
+However, one can obtain all recursively enumerable languages over <math>  \Sigma </math>  simply by intersection of a language over <math>\Sigma \cup \{\bot\}</math> with the regular language <math>\Sigma^*\ .</math>  Notice that recursive languages are closed under intersection with regular sets ([[#flbook| Salomaa(1987)]]). Therefore, there must exist some  G/O  system <math>\Omega</math>  generating a non-recursive <math>L_{f}(\Omega)</math> (i.e., without using the filtering with <math>\bot</math>).
+ 
+An interesting restriction of the  general idea is to allow only changes in the observer, 
+keeping  unchanged the observed system (computing by only observing [[#cavaliere2006|Cavaliere et al.(2006)]]).
+The following  simple  example shows  that the changes of the observer can be important. 
+Let us consider the context-free grammar 
+<math> G = (\{S,A,B,C\},\{t,p\},S,\{S \rightarrow pS, S \rightarrow p, S\rightarrow A, A\rightarrow AB, A\rightarrow C, B\rightarrow C, C\rightarrow t\})\ .</math>
+
+If <math>G</math> is coupled with the observer <math>A'</math> such that 
+<math>A'(w) = a </math> if <math> w\in \{S,A,B,C,t,p\}^+ \ ,</math>
+then <math>\Omega=(G,A')</math> defines the language <math>L_{\bot,f}(\Omega)= \{a^i \mid i \geq 2\}\ ,</math> a regular language. 
+In fact, the derivation <math>S\Rightarrow pS \stackrel{n-2}\Rightarrow p^{n-1}S \Rightarrow p^n</math> produces (when observed) the string <math>a^{n+1}\ .</math>
+Keeping the same grammar <math>G</math> we change the observer into <math>A''</math> such that:
+:<math>A''(w) = \left\{
+ \begin{array}{ll} 
+    \lambda & \textrm{ if } w=S,\\
+    a & \textrm{ if } w\in AB^*,\\
+    b & \textrm{ if } w\in C^+B^*,\\
+    c & \textrm{ if } w\in t^+C^*,\\
+    \bot & \textrm{ else}
+ \end{array}\right.</math>
+One can verify that <math>\Omega=(G,A'')</math> generates the language <math>L_{\bot,f}(\Omega)= \{a^nb^nc^n \mid n > 0 \}\ ,</math> a context-sensitive language.
+This example suffices to underline that part of the computation can be done by only defining the observer, 
+keeping unchanged the observed system. 
+This part can be important: As shown by [[#cavaliere2006|Cavaliere et al.(2006)]]  one can construct 
+a (fixed) universal context-free grammar that can generate all recursively enumerable languages,  by designing, for every language, an appropriate observer.
+
+==Computing by Observing Bio-Systems==
+Computing by observing has been applied in the area of molecular computing to define bio-inspired accepting machines. 
+This has been generally achieved  by considering a bio-inspired computational device,  introducing an input to such computing device, and observing its behaviour.  If the behaviour is of an "expected" type (for example, it follows a predetermined pattern),     
+the input is accepted, otherwise it is rejected. 
+
+In this article, we present the application ([[#cavaliere2009|Cavaliere et al.(2009)]]) of the idea to  splicing systems, a bio-inspired model of the recombination of double stranded DNA sequences 
+(for simplicity, one refers to  them as DNA strands) under the action of a ligase and 
+restriction enzymes (endonucleases).    
+An abstract accepting device, “splicing recognizer” (in short, SR), constructed by  joining a  decider, an observer, and a splicing system is depicted    in <figref>RSS.png</figref>.
+[[Image:RSS.png|thumb|500px|right|RSS|Computing by Observing a Splicing System]]
+The intuitive functioning of the SR is the following one.  An input "marked" DNA strand (represented by a string <math>w</math>) is inserted in a  test tube. 
+Due to the presence of restriction enzymes, the input strand changes, as     
+it starts to recombine  with other DNA strands present in the test tube.    
+A sequence of intermediate marked DNA strands is then produced: Each new marked strand is obtained by splicing the previous one with other strands present in the test tube.   
+This constitutes the behaviour of the input marked DNA strand. 
+Schematically this is presented with  the sequence of <math>w, w', w'', w'''</math> in <figref>RSS.png</figref>.
+The observer associates to each intermediate marked strand a certain symbol taken from a finite set of possible symbols. It writes these symbols onto an output tape in their chronological order. In 
+<figref>RSS.png</figref> this corresponds to the 
+string <math>a_1a_2a_3a_4\ .</math>
+When the marked strand becomes a defined target strand, <math> w''' \ ,</math> then the observation stops. 
+At this point the decider checks if the entire observed behaviour of the input marked DNA strand  described by the 
+string <math>a_1a_2a_3a_4</math> 
+has followed a certain expected pattern, i.e., if it is in a certain language. 
+If this is true, the  input string <math>w</math> is accepted by the SR; otherwise it is rejected.
+Using this idea it is possible to obtain  powerful  accepting systems 
+even when computationally simple components are used.  
+For instance, observing a finite splicing system (i.e., finite set of rules) with observer and decider as finite state automata is enough to simulate an accepting Turing machine. 
+This is a remarkable jump in acceptance power since it is  known (e.g., [[#dnabook| Paun et al.(1998)]]) that a finite splicing system  by itself can generate only a subclass of the class of regular languages. 
+
+These ideas can be formalized in the following way (we assume the notation of splicing systems, more precisely their formal H scheme, as presented in  [[#dnabook| Paun et al.(1998)]]).
+
+Consider an alphabet <math>V</math> (splicing alphabet) and two symbols <math>\# </math> and <math>\$</math> not in <math>V\ .</math> 
+For a splicing rule <math>r=u_1 \# u_2 \$ u_3 \# u_4</math> and strings <math>x,y,z_1,z_2 \in V^*</math>  one  writes 
+<math>(x,y) \Longrightarrow_{r} (z_1,z_2)</math> iff <math>x=x_1u_1u_2x_2, y=y_1u_3u_4y_2,z_1=x_1u_1u_4y_2, z_2=y_1u_3u_2x_2\ .</math>
+One refers to <math>z_1</math>  (<math>z_2</math>) as the first (second) string obtained  by applying the splicing rule <math>r\ .</math> 
+An H scheme is a pair <math>\nu=(V,R)</math> where <math>V</math> is an alphabet, and <math>R\subseteq V^* \#V^*\$V^*\#V^*</math> is a set of splicing rules.
+
+For a given H scheme <math>\nu=(V,R)</math> and a language <math>L \subseteq V^*</math>  one defines 
+<math>\nu(L)=\{z_1,z_2 \in V^* \mid (x,y) \Longrightarrow_{r} (z_1,z_2), </math> for some  <math> x, y \in L,r \in R \}\ .</math>
+When restriction enzymes (and a ligase) are present in a test tube, they do not stop acting after one cut  and paste operation, but they act iteratively. 
+Then, given an “initial language” <math>L\subseteq V^*\ ,</math> and an H scheme <math>\nu=(V,R)</math> 
+one defines the iterated splicing as:
+<math>\nu^0(L)=L,  \nu^{i+1}(L)= \nu^{i}(L) \cup \nu(\nu^{i}(L)), i \geq 0.</math>
+
+We are interested in observing the behaviour of a specific marked string  introduced, at the beginning, in the initial language <math>L</math> and called “input marked string”.
+
+Given an initial language <math>L\ ,</math> an  “input marked string” <math>w \in L\ ,</math> a “target marked language” <math>L_t</math>  and an H scheme <math>\nu\ ,</math> the scheme defines a sequence of marked strings that represents the behaviour  of the input marked string <math>w\ ,</math> according to the splicing rules defined in <math>\nu\ .</math>
+
+The sequence of marked strings, <math>\langle w_0=w,w_1,  \cdots, w_k \rangle\ ,</math> for <math>k \geq 1</math> and <math>w_k \in L_t\ ,</math> is constructed in the following iterative way (<math>w_i</math> is the marked string associated to the set <math>\nu^{i}(L), 0 \leq i \leq k</math>). 
+Each new marked string is obtained by splicing the old marked string, until a marked string <math>w_k</math> from the target marked language <math>L_t</math> is reached or the marked string cannot be spliced.
+The first string of the sequence is the input marked string, <math>w_0=w\ .</math> 
+If <math>w_i  \in L_t\ ,</math> <math>i \geq 1\ ,</math> then the sequence stops (the  marked string is among the ones of the target marked language).
+If there is no <math>x \in \nu^{i}(L)\ ,</math> <math>i \geq 0\ ,</math> such that <math>(w_i,x) \Longrightarrow_{r} (z_1,z_2)</math> or <math>(x,w_i) \Longrightarrow_{r} (z_1,z_2)</math> for some <math>r\in R\ ,</math> then the sequence stops (the marked string cannot be spliced).
+If <math>x,y \in \nu^{i}(L)\ ,</math> <math>i\geq 0\ ,</math> with <math>w_i=x</math> (or <math>w_i=y</math>) and there exists a rule <math> r \in R</math> such that  <math>(x,y) \Longrightarrow_{r} (z_1,z_2)\ ,</math> then <math>w_{i+1}=z_1\ .</math>  In this case, if the marked string can be subject to more than one splicing rule, producing different strings, the choice of the next marked string is done in a non-deterministic way (notice that it is assumed that the first string produced as the new marked one). 
+Because the update of a marked string is made in a non-deterministic way, given an input marked string <math>w\ ,</math> an initial language <math>L\ ,</math>  a target marked language <math>L_t\ ,</math>  and an H scheme <math>\nu\ ,</math> it is possible to get different sequences of intermediate marked strings. The collection of all these sequences is denoted by <math>\nu(w,L,L_t)\ .</math>
+
+As observer we use a finite state automaton with output (as defined for G/O systems).
+
+As deciders we require devices accepting a certain language
+over the output alphabet of the corresponding observer and for this we use conventional finite automata.  The output of a decider <math>D\ ,</math> for a word <math>w</math>
+in input, is denoted by <math>D(w)\ .</math> It consists of a simple “yes”
+or “no”. 
+
+These components can be put together to  constitute a “splicing recognizer”   
+that formalizes the machine presented in <figref>RSS.png</figref>.
+
+A splicing recognizer (SR) is a quintuple <math>\Omega = (\nu, A, D, L, L_t)\ ;</math>
+<math>\nu =(V,R)</math> is an H scheme, <math>A</math> is an observer with input alphabet <math>V</math> and output alphabet <math>\Sigma\ ,</math>  <math>D</math> is a  decider with input
+alphabet <math>\Sigma\ ,</math> <math>L</math> and <math>L_t</math> are finite languages, 
+respectively, the initial and the target marked language for <math>\nu\ .</math> 
+
+The “language accepted” by the SR <math>\Omega  </math> 
+is the
+set of all words <math>w\in V^*</math> provided    
+there exists a sequence of marked strings accepted by the decider. Formally,  
+:<math> L(\Omega) = \{w \in V^*\mid </math> there is  <math> s\in \nu(w,L,L_t) </math>  such that <math> D(A(s)) = </math>” yes” }.
+
+It is known (e.g.,[[#dnabook|Paun et al.(1998)]] ) that the family of languages generated by splicing systems using only a finite set of splicing rules and a finite initial language is strictly included in the family of regular languages.
+However we can show that an SR composed by an H scheme with a finite set of rules, finite initial language, finite target marked language and finite state automata as observer and decider, can recognize non-regular languages. This example is an hint towards the fact  that the combination splicing system-observer-decider can be computationally powerful even when the single components are computationally simple.
+In particular, we show how to construct an SR accepting the non-regular language <math> \{o_l a^nb^n o_r \mid n \geq 0\}\ .</math>
+
+The SR <math>\Omega=(\nu, A, D, L, L_t)</math> is defined as follows:
+the H scheme is <math>\nu=(V,R)\ ,</math> with <math>V=\{o_l,o_r,a,b,a',b',X_1,Y_1,X_2,Y_2\}</math> and
+<math>R=\{r_1:\#bo_r \$ X_2\#b'o_r, 
+r_2: o_la' \# Y_2\$ o_l a \#, 
+r_3: \#b'o_r \$ X_1\#o_r, 
+r_4:o_l \# Y_1 \$ o_la'\# \}\ .</math>
+
+The initial language is <math>L=\{X_2b'o_r,o_la'Y_2,X_1o_r,Y_1o_l\}\ .</math> 
+The target marked language is <math>L_t=\{o_lo_r\}\ .</math>
+
+The observer <math>A </math> has input alphabet <math>V</math> and output alphabet <math>\Sigma= \{l_0,l_1,l_2,l_3,\bot\}\ .</math> 
+
+The mapping it implements is: 
+<math>A(w) = \left\{
+ \begin{array}{ll}
+  l_0 &  w\in o_l(a^*b^*)o_r,\\
+    l_1 &  w\in o_l(a^*b^*b')o_r,\\
+    l_2 &  w\in o_l(a'a^*b^*b')o_r,\\
+    l_3 & w\in o_l(a'a^*b^*)o_r,\\
+    \bot & else.
+ \end{array}\right.</math>
+
+The decider <math>D</math> is a finite state automaton, with input alphabet <math>\Sigma\ ,</math> that gives a positive answer exactly  if a string belongs to the regular language <math>l_0(l_1l_2l_3l_0)^*\ .</math>
+
+The functioning of  <math>\Omega</math> can be described as follows. The observer can "check" that the splicing rules are applied in the order <math>r_1,r_2,r_3,r_4\ ,</math> and this corresponds to remove, in an alternating way, a <math>b</math> from the right and an <math>a</math> from the left of the input marked string. In this way, at least one of the behaviours of the input marked string will be of the kind accepted by  the decider if, and only if, the input marked string is in the language  <math>\{o_l a^nb^n o_r \mid n \geq 0\}\ .</math>
+Notice that, at each step, the marked string present is spliced only with one of the strings present in the initial language.
+To clarify the working of the SR <math>\Omega</math> we present the acceptance of  the input marked string <math>w_0=o_l aabbo_r\ .</math> 
+For simplicity, we only show the marked string and the output of the observer, step by step.
+
+Step <math>0\ :</math> input marked string <math>w_0= o_l aa bb o_r\ ;</math> <math>A(w_0)= l_0\ ;</math>
+
+Step <math>1\ :</math> apply rule  <math>r_1\ ;</math> new marked string <math>w_1=o_l aabb'o_r\ ;</math> <math>A(w_1)=l_1\ ;</math>
+
+Step <math>2\ :</math> apply rule <math>r_2\ ;</math> new marked string <math>w_2=o_la'abb'o_r\ ;</math> <math>A(w_2)=l_2\ ;</math>
+
+Step <math>3\ :</math> apply rule <math>r_3\ ;</math> new marked string <math>w_3=o_la'abo_r\ ;</math> <math>A(w_3)=l_3\ ;</math>
+
+Step <math>4\ :</math> apply rule <math>r_4\ ;</math> new marked string <math>w_4=o_labo_r\ ;</math> <math>A(w_4)=l_0\ ;</math>
+
+Step <math>5\ :</math> apply rule  <math>r_1\ ;</math> new marked string <math>w_5=o_l ab'o_r</math>;<math>A(w_5)=l_1\ ;</math>
+
+Step <math>6\ :</math> apply rule <math>r_2\ ;</math> new marked string <math>w_6=o_la'b'o_r\ ;</math> <math>A(w_6)=l_2\ ;</math>
+
+Step <math>7\ :</math> apply rule <math>r_3\ ;</math> new marked string <math>w_7=o_la'o_r\ ;</math> <math>A(w_7)=l_3\ ;</math>
+
+Step <math>8\ :</math> apply rule <math>r_4\ ;</math> new marked string (in the target marked language) <math>w_8=o_lo_r\ ;</math> <math>A(w_8)
+=l_0\ .</math>
+ 
+Obviously, the entire observed behaviour <math>l_0l_1l_2l_3l_0l_1l_2l_3l_0</math> is of the kind accepted by the decider <math>D\ ,</math> so the string <math>w_0</math> is accepted by the SR <math>\Omega\ .</math> Using a similar reasoning one can see tha the defined SR <math>\Omega</math> accepts exactly the language <math> \{o_l a^nb^n o_r \mid n \geq 0\}\ .</math>
+
+Using similar approaches, it is possible to prove that SRs are universal. 
+Informally, this means that it is possible to simulate an accepting  
+Turing machine by observing, with a computationally simple observer, a computationally simple splicing system (this has been shown in [[#cavaliere2009|Cavaliere et al.(2009)]]). 
+
+Formally:
+''Theorem '':
+For each <math>RE</math> language <math>L</math> over the alphabet <math>T</math> there exists an SR <math>\Omega</math> using a splicing scheme <math>\nu </math> with finite splicing rules and finite initial language,   
+such that <math>\Omega</math> accepts the language <math>\{o_l' w o'_r \mid w \in L\}\ ,</math> with <math>o'_l, o'_r \notin  T\ .</math>
+
+== References ==
+*{{Bibitem article 2|Computing  by Observing: The Case of Sticker Systems.|DNA 2004|LNCS 3384|2004|1-13|Alhazov|A|Cavaliere|M|http://www.springerlink.com/content/v28hjn8qu6n124ey|label=alhazov2004}}
+
+*{{Bibitem article 2|Evolution and Observation: A Non-Standard Way to Generate Formal Languages.|Theoretical Computer Science|321|2004|233-248|Cavaliere|M|Leupold|P|http://dx.doi.org/10.1016/j.tcs.2004.03.036|label=cavaliere2004|doi=10.1016/j.tcs.2004.03.036}}
+
+*{{Bibitem article 2|Evolution and Observation- A New Way to Look at Membrane Systems.|WMC2003|LNCS 2933|2004b|70-87|Cavaliere|M|Leupold|P|http://www.springerlink.com/content/80e8lj7m8jfrnth0|label=cavaliere2004b|doi=10.1007/978-3-540-24619-0_6}}
+
+*{{Bibitem article 3|Computing by Only Observing.|Developments in Language Theory 2006|LNCS 4036|2006|1-10|Cavaliere|M|Hoogeboom|HJ|Frisco|P|http://dx.doi.org/10.1007/11779148_28|label=cavaliere2006|doi=10.1007/11779148_28}}
+
+*{{Bibitem article 2|Observation of String-Rewriting Systems.|Fundamenta Informaticae|74|2006|447-462|Cavaliere|M|Leupold|P||label=cavaliere2006}}
+
+*{{Bibitem article 3|DNA Splicing: Computing by Observing.|Natural Computing|8|2009|157-170|Cavaliere|M|Jonoska|N|Leupold|P|http://www.springerlink.com/content/w435x451240276g4|label=cavaliere2009|doi=10.1007/s11047-007-9062-8}}
+
+*{{Bibitem article 3|Computational Power of the Observer in De-Quantisations of the Deutsch’s Algorithm.|Research Report 382/2010 of the Centre for Discrete Mathematics and Theoretical Computer Science, University of Auckland, New Zealand|382|2010|1-16|Calude|CS|Cavaliere|M|Mardare|R|http://www.cs.auckland.ac.nz/staff-cgi-bin/mjd/secondcgi.pl|label=calude2010}}
+
+
+
+*{{Bibitem book 3|DNA Computing. New Computing Paradigms.|Springer-Verlag|Heidelberg|1998|Paun|Gh|Rozenberg|G|Salomaa|A|||label=dnabook}}
+
+*{{Bibitem book 1|Formal languages.|Academic Press Professional, Inc.|San Diego, CA, USA|1987|Salomaa|A|||label=flbook}}
+
+
+=== Surveys and Related Papers ===
+
+*{{Bibitem article 1|Computing  by Observing: A Brief Survey.|Computability in Europe 2008|LNCS 5028|2008|110-119|Cavaliere|M|http://www.springerlink.com/content/a32u70760h24542n|label=cavaliere2008|doi=10.1007/978-3-540-69407-6_12}}
+
+*{{Bibitem article 2|Complexity through the Observation of Simple Systems.|Electronic Proceedings Theoretical Computer Science|1|2009|22-10|Cavaliere|M|Leupold|P|preprint=arXiv:0906.3332|label=EPTCS2009}}
+
+*{{Bibitem article 1|How to make Biological Systems Compute: Simply Observe Them.|Proceedings of the 3rd International Conference on Bio-Inspired Models of Network, Information and Computing Systems.|ICST (Institute for Computer Sciences, Social-Informatics and Telecommunications Engineering)|2008|1-6|Leupold|P||label=leupold2008}}
+
+*{{Bibitem article 1|From Molecular Computing to Modelling with Conformons and Computing by Observation.|Formal Language Aspects of Natural Computing.|Ramanujan Mathematical Society Lecture Notes Series 3|2005|85-101|Frisco|P||label=frisco2005}}
+
+See also the introductory paper by P. Leupold:
+ http://doc.gold.ac.uk/aisb50/AISB50-S03/AISB50-S3-Leupold-paper.pdf
+
+
+ [[Category:Molecular Computing]]                    <!-- one or more categories are assigned to articles by editors; Copy this from the original article stub.-->

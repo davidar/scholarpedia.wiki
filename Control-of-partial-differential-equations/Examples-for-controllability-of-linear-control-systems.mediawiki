@@ -1,0 +1,610 @@
+==A transport equation==
+We return to the transport control system, already considered at this [[Control_of_partial_differential_equations/Examples_of_control_systems_modeled_by_linear_PDE%27s#Atransportequation|link]],
+:<math>\label{eqS1}
+y_t+y_x=0,\,  t\in (0,T),\, x\in (0,L),
+</math>
+
+:<math>\label{eqS2}
+y(t,0)=u(t),\, t\in(0,T).
+</math>
+
+This example is pedagogically interesting since one can give explicitly the solution to the Cauchy problem where <math>T>0\ ,</math> <math>y^0\in L^2(0,L)</math> and <math>u\in L^2(0,T)</math> are given. This solution is given by
+:<math>\label{eqC1}
+y(t,x)=y^0(x-t), \,  \forall (t,x) \in [0,T]\times(0,L) \text{ such that } t\leqslant x,
+</math>
+
+:<math>\label{eqC2}
+y(t,x)=u(t-x), \, \forall (t,x) \in [0,T]\times(0,L)\text{ such that } t > x.
+</math>
+
+From this explicit solution one readily gets the following proposition.
+
+'''Proposition 1.''' The control system \eqref{eqS1}-\eqref{eqS2} is
+* [[Control_of_partial_differential_equations#Definition_.28exact_controllability.29|exactly controllable]] in time <math>T</math> if and only if <math>T\geqslant L\ ,</math>
+* [[Control_of_partial_differential_equations#Definition_.28null_controllability.29|null controllable]] in time <math>T</math> if and only if <math>T\geqslant L\ ,</math>
+* [[Control_of_partial_differential_equations#Definition_.28approximate_controllability.29|approximately controllable]] in time <math>T</math> if and only if <math>T\geqslant L\ .</math>
+
+Let us show how to use the multiplier method in order to prove that if
+:<math>\label{eq1}
+T>L
+</math>
+
+then the control system \eqref{eqS1}-\eqref{eqS2} is [[Control_of_partial_differential_equations#Definition_.28exact_controllability.29|exactly controllable]]. By
+[[Control of partial differential equations#Theorem3| Theorem 3]], the exact controllability in time <math>T</math> is equivalent to the existence of <math>c>0</math> such that
+:<math>\label{eq2}
+\int_0^T z(t,0)^2 dt\geqslant c \int_0^Lz^0(x)^2dx,
+</math>
+
+where <math>z:[0,T]\times[0,L]\rightarrow \mathbb{R}</math> is the solution of the Cauchy problem
+:<math>\label{eq3}
+z_t-z_x =0,\,
+</math>
+
+:<math>\label{eq4}
+z(t,L)=0,\, t\in (0,T),
+</math>
+
+:<math>\label{eq5}
+z(0,\cdot)=z^0.
+</math>
+
+Let us prove prove \eqref{eq2}. With simple density arguments, we may assume that <math>z</math> is of class <math>C^1\ .</math> Let us multiply \eqref{eq3} by the ''multiplier'' <math>z</math> and integrate the obtained equality on <math>[0,L]\ .</math> Using \eqref{eq4}, one gets
+:<math>\label{eq6}
+\frac{\text{d}}{\text{d}t}\left(\int_0^L|z(t,x)|^2dx\right) =-|z(t,0)|^2.
+</math>
+
+Let us now multiply \eqref{eq3} by the ''multiplier'' <math>xz</math> and integrate the obtained equality on <math>[0,L]\ .</math> Using \eqref{eq4}, one gets
+:<math>\label{eq7}
+\frac{\text{d}}{\text{d}t}\left(\int_0^Lx |z(t,x)|^2dx\right) =-\int_0^L|z(t,x)|^2dx.
+</math>
+
+For <math>t\in [0,T]\ ,</math> let <math>e(t):=\int_0^L|z(t,x)|^2dx\ .</math> From \eqref{eq7}, we have
+:<math>\label{eq8}
+\int_0^Te(t)dt=-\int_0^Lx|z(T,x)|^2dx+\int_0^Lx|z(0,x)|^2dx\leqslant L \int_0^L|z(0,x)|^2dx=Le(0).
+</math>
+
+
+From \eqref{eq6}, we get
+<math>\label{eq9}
+e(t)=e(0)-\int_0^t|z(\tau,0)|^2d\tau
+\geqslant e(0)-\int_0^T|z(\tau,0)|^2d\tau.
+</math>
+
+From \eqref{eq5}, \eqref{eq8} and \eqref{eq9}, we get
+:<math>\label{eq10}
+(T-L)\|z^0\|_{L^2(0,L)}^2\leqslant T\int_0^T|z(\tau,0)|^2d\tau,
+</math>
+
+which proves the observability inequality \eqref{eq2} with <math>c</math> given by
+:<math>\label{eq11}
+c:=\sqrt{\frac{T-L}{T}}.
+</math>
+
+
+==A linear Schrödinger equation==
+We return to the nonlinear Schrödinger control system considered at this [[Control_of_partial_differential_equations/Examples_of_control_systems_modeled_by_PDE%27s#A_Schr.C3.B6dinger_equation|link]] in the Section [[../Examples_of_control_systems_modeled_by_PDE%27s|Examples of control systems modeled by PDE's]]. For simplicity, we forget the variables <math>S</math> and <math>D\ :</math> the control system is
+:<math>\label{jmk1}
+\psi_{t}=i\psi_{xx} +i u(t) x \psi ,\, (t ,x) \in (0,T)\times  I,
+</math>
+
+:<math>\label{jmk2}
+\psi(t,-1)=\psi(t,1)=0,\, t \in (0,T),
+</math>
+
+In this section we explain how the moment theory can be used in order to prove the controllability of linearized control system around important trajectories of the control system \eqref{jmk1}-\eqref{jmk2}.
+
+Let <math>I</math> be the open interval<math>(-1,1)\ .</math> For <math>\gamma \in \mathbb{R}\ ,</math> let <math>A_{\gamma}:D(A_{\gamma})\subset L^2(I;\mathbb{C}) \rightarrow L^2(I;\mathbb{C})</math>be the operator defined on
+:<math>\label{eq12}
+D(A_{\gamma}):=H^{2}(I;\mathbb{C}) \cap H^{1}_{0}(I;\mathbb{C})
+</math>
+
+by
+:<math>\label{eq13}
+A_{\gamma} \varphi := -\varphi_{xx} - \gamma x \varphi.
+</math>
+
+In \eqref{eq12}, as usual,
+:<math>
+H^{1}_{0}(I;\mathbb{C}):=\{\varphi \in H^1((0,L);\mathbb{C});\, \varphi(0)=\varphi(L)=0\}.
+</math>
+We denote by <math>\langle \cdot, \cdot\rangle</math> the usual Hermitian scalar product in the Hilbert space <math>L^{2}(I;\mathbb{C})\ :</math>
+<math>\label{eq14}
+\langle\varphi,\psi\rangle:= \int_I\varphi (x)\overline {\psi(x)}dx,
+</math>
+
+where <math>\overline z</math> denotes the complex conjugate  of the complex number<math>z\ .</math> Note that
+:<math>\label{eq15}
+D(A_{\gamma}) \text{ is dense in }L^2(I;\mathbb{C}),
+</math>
+
+:<math>\label{eq16}
+A_{\gamma} \text{ is  closed},
+</math>
+
+:<math>\label{eq17}
+A_{\gamma}^*=A_{\gamma}, \text{ (i.e., } A_{\gamma} \text{ is self-adjoint)},
+</math>
+
+:<math>\label{eq18}
+A_{\gamma} \text{ has compact resolvent}.
+</math>
+
+Let us recall that \eqref{eq18} means that there exists a real <math>\alpha</math> in the resolvent set of <math>A_{\gamma}</math> such that the operator <math>(\alpha\text{Id}-A_{\gamma})^{-1}</math> is compact from <math>L^2(I;\mathbb{C})</math> into <math>L^2(I;\mathbb{C})\ ,</math> where <math>\text{Id}</math> denotes the identity map on <math>H</math> (see, for example, pages 36 and 187 in [[Control_of_partial_differential_equations#Kato1995|(Tosio Kato, 1995)]]). Then (see, for example, page 277 in [[Control_of_partial_differential_equations#Kato1995|(Tosio Kato, 1995)]]), the Hilbert space <math>L^{2}(I;\mathbb{C})</math> has a complete orthonormal system <math>(\varphi_{k,\gamma})_{k \in \mathbb{N}\setminus\{0\}}</math> of eigenfunctions for the operator <math>A_{\gamma}\ :</math>
+:<math>
+A_{\gamma} \varphi_{k,\gamma} = \lambda_{k,\gamma} \varphi_{k,\gamma},
+</math>
+where <math>(\lambda_{k,\gamma})_{k \in \mathbb{N} \setminus\{0\}}</math> is an increasing sequence of positive real numbers. Let <math>{\mathbb{S}}</math> be the unit sphere of <math>L^2(I;\mathbb{C})\ :</math>
+:<math>\label{eq19}
+\mathbb{S}:=\{\phi\in L^2(I;\mathbb{C}); \, \int_I|\phi(x)|^2dx=1 \}
+</math>
+
+and, for <math>\phi \in \mathbb{S}\ ,</math> let <math>T_{\mathbb{S}}\phi</math> be the tangent space to <math>{\mathbb{S}}</math> at <math>\phi\ :</math>
+:<math>\label{eq20}
+T_{\mathbb{S}}\phi :=\{\Phi\in L^2(I;\mathbb{C}); \, \Re\langle\Phi,\phi\rangle=0\},
+</math>
+
+where, as usual, <math>\Re z</math> denotes the real part of the complex number <math>z\ .</math> Let
+:<math>\label{eq21}
+\psi_{1,\gamma}(t,x):=e^{-i\lambda_{1,\gamma}t}\varphi_{1,\gamma}(x),
+\, (t,x)\in (0,T)\times I.
+</math>
+
+Note that
+:<math>
+\psi_{1,\gamma t}=i\psi_{1,\gamma xx}+i\gamma x \psi_{1,\gamma}, \, t\in (0,T),\, x\in I,
+</math>
+:<math>
+\psi_{1,\gamma}(t,-1)=\psi_{1,\gamma}(t,1)=0, \, t\in(0,T),
+</math>
+:<math>
+\int_I|\psi_{1,\gamma}(t,x)|^2dx =1,\, t\in(0,T).
+</math>
+Hence <math>(\psi,u)=(\psi_{1,\gamma},\gamma)</math> is a trajectory of the control system \eqref{jmk1}-\eqref{jmk2}. The linearized control system around this trajectory is the following  linear control system:
+:<math>\label{eq22}
+\Psi_ t = i  \Psi_{xx}+  i \gamma x \Psi  +i u x \psi_{1,\gamma}, \, (t,x)\in (0,T)\times I,
+</math>
+
+:<math>\label{eq23}
+\Psi(t,-1)=\Psi(t,1)=0,\, t\in (0,T).
+</math>
+
+This is a control system where, at time <math>t\in [0,T]\ ,</math>
+* The state is <math>\Psi(t,\cdot)\in L^2(I;\mathbb{C})</math> with <math>\Psi(t,\cdot) \in T_{\mathbb{S}}(\psi_{1,\gamma}(t,\cdot))\ .</math>
+* The control is <math>u(t)\in\mathbb{R}\ .</math>
+Let us first deal with the Cauchy problem
+:<math>\label{eq24}
+\Psi_ t = i  \Psi_{xx}+  i \gamma x \Psi  +i u x \psi_{1,\gamma}, \, (t,x)\in (0,T)\times I,
+</math>
+
+:<math>\label{eq25}
+\Psi(t,-1)=\Psi(t,1)=0,\, t\in (0,T),
+</math>
+
+:<math>\label{eq26}
+\Psi(0,x)=\Psi^0(x),
+</math>
+
+where <math>T>0\ ,</math> <math>u\in L^1(0,T)</math> and <math>\Psi^0\in L^2(I;\mathbb{C})</math> are given. By \eqref{eq17},
+:<math>
+(-iA_{\gamma})^*=-(-iA_{\gamma}).
+</math>
+Therefore, by the Lumer-Phillips theorem, <math>-iA_{\gamma}</math> is the infinitesimal generator of a strongly continuous group of  linear isometries on <math>L^2(I;\mathbb{C})\ .</math> We denote by <math>S_\gamma(t)\ ,</math> <math>t\in \mathbb{R}\ ,</math> this group.
+
+Note that, since <math>\psi_{1,\gamma}</math> depends on time, [[Control_of_partial_differential_equations#Theorem3|Theorem 3]] cannot be applied. Our notion of solution to the Cauchy problem \eqref{eq24}-\eqref{eq25}-\eqref{eq26} is given in the following definition.
+
+'''Definition.''' Let <math>T>0\ ,</math> <math>u\in L^1(0,T)</math> and <math>\Psi^0\in L^2(I;\mathbb{C})\ .</math> A solution <math>\Psi:[0,T]\times I\rightarrow \mathbb{C}</math> to the Cauchy problem \eqref{eq24}-\eqref{eq25}-\eqref{eq26} is the function <math>\Psi\in C^0([0,T]; L^2(I;\mathbb{C}))</math> defined by
+:<math>\label{eq27}
+\Psi(t)=S_\gamma(t)\Psi^0+\int_0^tS_\gamma(t-\tau)iu(\tau)x\psi_{1,\gamma}(\tau,\cdot) d\tau .
+</math>
+
+
+With this definition and standard arguments, one can show that the Cauchy problem \eqref{eq24}-\eqref{eq25}-\eqref{eq26} is well posed (see e.g., Theorem A.7, page 375 in [[Control_of_partial_differential_equations#Coron2007|(Jean-Michel Coron, 2007)]]).
+
+Let us now study the controllability of the linear Schrödinger control system \eqref{eq22}-\eqref{eq23}. Let
+:<math>\label{eq28}
+H^3_{(0)}(I;\mathbb{C}):=\{\psi \in H^3(I;\mathbb{C});\, \psi(-1)=\psi_{xx}(-1)=\psi(1)=\psi_{xx}(1)=0\}.
+</math>
+
+The goal of this section is to prove the following controllability result (Theorem 5 on page 862 in [[Control_of_partial_differential_equations#Beauchard2005|(Karine Beauchard, 2005)]]).
+
+'''Theorem 7.'''
+There exists <math>\gamma_0>0</math> such that, for every <math>T>0\ ,</math> for every <math>\gamma \in (0,\gamma_0]\ ,</math> for every <math>\Psi^0\in T_{\mathbb{S}}\psi_{1,\gamma}(0,\cdot)\cap H^3_{(0)}(I;\mathbb{C})</math> and for every <math>\Psi^1\in T_{\mathbb{S}} \psi_{1,\gamma}(T,\cdot)\cap H^3_{(0)}(I;\mathbb{C})\ ,</math> there exists <math>u\in L^2(0,T)</math> such that the solution of the Cauchy problem
+:<math>\label{eq29}
+\Psi_t=i\Psi_{xx}+i \gamma x\Psi +i u(t)x\psi_{1,\gamma}, \, t\in(0,T),\, x\in I,
+</math>
+
+:<math>\label{eq30}
+\Psi(t,-1)=\Psi(t,1)=0,\, t\in (0,T),
+</math>
+
+:<math>\label{eq31}
+\Psi(0,x)=\Psi^0(x), \, x\in I,
+</math>
+
+satisfies
+:<math>\label{eq32}
+\Psi(T,x)=\Psi^1(x),\, x\in I.
+</math>
+
+
+We are also going to see that the conclusion of [[#Theorem7|Theorem 7]] does not hold for <math>\gamma=0</math> (as already noticed in  [[Control_of_partial_differential_equations#Rouchon2003|(Pierre Rouchon, 2003)]].
+
+'''Proof of [[#Theorem7|Theorem 7]].'''
+Let <math>T>0\ ,</math> <math>\Psi^0 \in  T_{\mathbb{S}}(\psi_{1,\gamma}(0,\cdot))</math> and <math>\Psi^1 \in T_{\mathbb{S}}(\psi_{1,\gamma}(T,\cdot))\ .</math> Let <math>u \in L^{2}(0,T)\ .</math> Let <math>\Psi</math> be the solution of the Cauchy problem \eqref{eq29}-\eqref{eq30}-\eqref{eq31}. Let us decompose <math>\Psi(t,\cdot)</math> in the complete orthonormal system <math>(\varphi_{k,\gamma})_{k \in \mathbb{N}\setminus\{0\}}</math> of eigenfunctions for the operator <math>A_{\gamma}\ :</math>
+:<math>
+\Psi(t,\cdot)=\sum_{k=1}^{\infty}y_k(t)\varphi_{k,\gamma}.
+</math>
+Taking the Hermitian product of \eqref{eq29} with <math>\varphi_{k,\gamma}\ ,</math> one readily gets, using \eqref{eq30} and integrations by parts,
+:<math>\label{eq33}
+\dot y_k= -i\lambda_{k,\gamma} y_k +i b_{k,\gamma}u(t)e^{-i\lambda_{1,\gamma}t},
+</math>
+
+with
+:<math>\label{eq34}
+b_{k,\gamma}:=\langle \varphi_{k,\gamma},x \varphi_{1,\gamma}\rangle  \in \mathbb{R}.
+</math>
+
+Note that \eqref{eq31} is equivalent to
+:<math>\label{eq35}
+y_k(0)=\langle \Psi^{0},\varphi_{k,\gamma}\rangle , \, \forall k\in \mathbb{N}\setminus\{0\}.
+</math>
+
+From \eqref{eq34} and \eqref{eq35} one gets
+:<math>\label{eq36}
+y_k(T)=e^{-i\lambda_{k,\gamma}T}(\langle \Psi^{0},\varphi_{k,\gamma}\rangle + i b_{k,\gamma}\int_0^Tu(t) e^{i(\lambda_{k,\gamma}-\lambda_{1,\gamma})t}dt).
+</math>
+
+By \eqref{eq36}, \eqref{eq32} is equivalent to the following so-called moment problem on <math>u\ :</math>
+:<math>\label{eq37}
+b_{k,\gamma}\int_{0}^{T} u(t)e^{i (\lambda_{k,\gamma}-\lambda_{1,\gamma})t}dt = i \left( \langle \Psi^{0},\varphi_{k,\gamma}\rangle -\langle \Psi^{1},\varphi_{k,\gamma}\rangle e^{i \lambda_{k,\gamma}T} \right), \forall k \in \mathbb{N}\setminus\{0\}.
+</math>
+
+
+Let us now explain why for <math>\gamma=0</math> the conclusion of [[#Theorem7|Theorem 7]] does not hold. Indeed, one has
+:<math>\label{eq38}
+\varphi_{n,0}(x):= \sin( n \pi x/2), \, n\in \mathbb{N}\setminus\{0\}, \, \text{if }n\text{ is even,}
+</math>
+
+:<math>\label{eq39}
+\varphi_{n,0}(x):= \cos( n \pi x/2), \, n\in \mathbb{N}\setminus\{0\}, \, \text{if }n\text{ is odd}.
+</math>
+
+In particular, <math>x\varphi_{1,0}\varphi_{k,0}</math> is an odd function if <math>k</math> is odd. Therefore
+:<math>
+b_{k,0}=0 \text{ if }k\text{ is odd}.
+</math>
+Hence, by \eqref{eq37}, if there exists <math>k</math> odd such that
+:<math>\langle \Psi^{0},\varphi_{k,0}\rangle -\langle \Psi^{1},\varphi_{k,0}\rangle e^{i \lambda_{k,0}T}\not = 0,
+</math>
+there is no control <math>u\in L^2(0,T)</math> such that the solution of the Cauchy problem \eqref{eq29}-\eqref{eq30}-\eqref{eq31} (with <math>\gamma =0</math>) satisfies \eqref{eq32}.
+
+Let us now turn to the case where <math>\gamma</math> is small but not <math>0\ .</math> Since <math>\Psi^{0}</math> is in <math>T_{\mathbb{S}}(\psi_{1,\gamma}(0,\cdot))\ ,</math>
+:<math>\label{eq40}
+\Re \langle \Psi^{0},\varphi_{1,\gamma}\rangle =0.
+</math>
+
+Similarly, the fact that <math>\Psi^{1}</math> is in <math>T_{\mathbb{S}}(\psi_{1,\gamma}(T,\cdot))</math> tells us that
+:<math>\label{eq41}
+\Re(\langle \Psi^{1},\varphi_{1,\gamma}\rangle e^{i\lambda_{1,\gamma} T})=0.
+</math>
+
+The key ingredient to prove [[#Theorem7|Theorem 7]] is the following theorem.
+
+'''Theorem 8.'''
+Let <math>(\mu_i)_{i\in \mathbb{N}\setminus\{0\}}</math> be a sequence of real numbers such that
+:<math>\label{eq42}
+\mu_1=0,
+</math>
+
+:<math>\label{eq43}
+\text{there exists }\rho>0\text{ such that } \mu_{i+1}-\mu_i\geqslant \rho, \, \forall i \in \mathbb{N}\setminus\{0\}.
+</math>
+
+Let <math>T>0</math> be such that
+:<math>\label{eq44}
+\lim_{x\rightarrow+\infty} \frac{N(x)}{x}<\frac{T}{2\pi},
+</math>
+
+where, for every <math>x>0\ ,</math> <math>N(x)</math> is the largest number of <math>\mu_j</math>'s contained in an interval of length <math>x\ .</math> Then there exists <math>C>0</math> such that, for every sequence <math>(c_k)_{k\in \mathbb{N}\setminus\{0\}}</math> of complex numbers such that
+:<math>\label{eq45}
+c_1\in \mathbb{R},
+</math>
+
+:<math>\label{eq46}
+\sum_{k=1}^{\infty}|c_k|^2<\infty,
+</math>
+
+there exists a (real-valued) function <math>u\in L^2(0,T)</math> such that
+:<math>\label{eq47}
+\int_0^Tu(t) e^{i\mu_k t}dt=c_k, \, \forall k \in \mathbb{N}\setminus\{0\},
+</math>
+
+:<math>\label{eq48}
+\int_0^T u(t)^2dt \leqslant C \sum_{k=1}^{\infty}|c_k|^2.
+</math>
+
+
+[[#Theorem8|Theorem 8]] is a special case of  Theorem III.6.1, page 114 in [[Control_of_partial_differential_equations#Kahane1962|(Jean-Pierre Kahane, 1962)]]; see also pages 341--365 in [[Control_of_partial_differential_equations#Beurling1989|(Arne Beurling, 1989)]]. See also, in the context of control theory, Section 3 in [[Control_of_partial_differential_equations#Russell1967|(David Russell, 1967)]] which  uses the prior works [[Control_of_partial_differential_equations#Ingham1936|(Albert Ingham, 1936)]], [[Control_of_partial_differential_equations#Redheffer1951|(Ray Redheffer, 1951)]] and [[Control_of_partial_differential_equations#Schwartz1959|(Laurent Schwartz, 1959)]]. For the proof of this theorem, see, for example, Section 1.2.2 in [[Control_of_partial_differential_equations#Krabs1992|(Werner Krabs, 1992)]],  Chapter 9  of [[Control_of_partial_differential_equations#KomornikLoreti2005|(Vilmos Komornik and Paola Loreti, 2005)]] or Chapter II, Section 4 in the book [[Control_of_partial_differential_equations#AvdoninIvanov1995|(Sergei Avdonin and Sergei Ivanov, 1995)]]. Improvements of this  theorem  have been obtained in  (Stéphane Jaffard, Marius Tucsnak and Enrique Zuazua, [[Control_of_partial_differential_equations#Jaffardetal1997|1997]]; [[Control_of_partial_differential_equations#Jaffardetal1998|1998]]), [[Control_of_partial_differential_equations#JaffardMicu2001|(Stéphane Jaffard and Sorin Micu, 2001)]], in [[Control_of_partial_differential_equations#Baiocchietal2002|(Claudio Baiocchi, Vilmos Komornik and Paola Loreti, 2002)]],and in (Vilmos Komornik and Paola Loreti, [[Control_of_partial_differential_equations#KomornikLoreti2004|2004]]; [[Control_of_partial_differential_equations#KomornikLoreti2005|2005]]).
+
+Note that, by \eqref{eq40} and \eqref{eq41},
+:<math>\label{eq49}
+i(\langle \Psi^{0},\varphi_{1,\gamma}\rangle -\langle \Psi^{1},\varphi_{1,\gamma}\rangle e^{i \lambda_{1,\gamma}T})\in \mathbb{R}.
+</math>
+
+Hence, in order to apply Theorem 8 to our moment problem, it remains to estimate <math>\lambda_{k,\gamma}</math> and <math>b_{k,\gamma}\ .</math> This is done in the following propositions, due to Karine Beauchard (Proposition 41 pages 937-938 and page 860 in (Karine Beauchard, 2005)).
+
+'''Proposition 2.'''
+There exist <math>\gamma_0>0</math> and <math>C_0>0</math> such that, for every <math>\gamma \in[-\gamma_0,\gamma_0]</math> and for every <math>k\in \mathbb{N}\setminus\{0\}\ ,</math>
+:<math>
+\left|\lambda_{k,\gamma}-\frac{\pi^2k^2}{4}\right|\leqslant C_0\frac{\gamma^2}{k}.
+</math>
+'''Proposition 3.'''
+There exist <math>\gamma_{1}>0</math> and <math>C>0</math> such that, for every <math>\gamma \in (0,\gamma_{1}]</math> and for
+every even integer <math>k \geqslant 2\ ,</math>
+:<math>
+\left| b_{k,\gamma}- \frac{ (-1)^{\frac{k}{2}+1} 8 k }{ \pi^{2}(k^{2}-1)^{2} } \right| < \frac{ C \gamma}{k^{3}},
+</math>
+and for every odd integer <math>k \geqslant 3\ ,</math>
+:<math>\left| b_{k,\gamma} - \gamma \frac{ 2 (-1)^{\frac{k-1}{2}} ( k^{2}+1) }{\pi^{4} k(k^{2}-1)^2} \right| < \frac{ C \gamma ^{2}}{k^{3}}.
+</math>
+
+It is a classical result that
+:<math>
+\varphi:=\sum_{k=1}^{+\infty} d_k\varphi_{k,\gamma} \in H^3_{(0)}(I;\mathbb{C})</math>
+if and only if
+:<math>
+\sum_{k=1}^{+\infty}k^6|d_k|^2<+\infty.
+</math>
+Hence, [[#Theorem7|Theorem 7]] readily follows from [[#Theorem8|Theorem 8]] applied to the moment problem \eqref{eq37} with the help of  [[#Proposition2|Proposition 2]] and [[#Proposition3|Proposition 3]].
+
+'''Remark 4.'''
+The moment method does not work well for the Schrödinger in dimension larger than 1 (see, however, [[Control_of_partial_differential_equations#Jaffard1988|(Stéphane Jaffard, 1988)]] in dimension 2). For these dimensions controllability results have been obtained by means of other methods. Let us mention, in particular,
+* The use of the multipliers method. See, in particular, [[Control_of_partial_differential_equations#Fabre1992|(Caroline Fabre, 1992)]], [[Control_of_partial_differential_equations#LasieckaTriggiani1992|(Irena Lasiecka and Roberto Triggiani, 1992)]], [[Control_of_partial_differential_equations#Machtyngier1994|(Elaine Machtyngier, 1994)]] and [[Control_of_partial_differential_equations#MachtyngierZuazua1994|(Elaine Machtyngier and Enrique Zuazua, 1994)]].
+* The use of microlocal analysis. See, in particular, [[Control_of_partial_differential_equations#Lebeau1992|(Gilles Lebeau, 1992)]] and [[Control_of_partial_differential_equations#Phung2001|(Kim-Dang Phung, 2001)]], which rely on the use of the exact controllability result of [[Control_of_partial_differential_equations#Bardosetal1992|(Claude Bardos, Gilles Lebeau and Jeffrey Rauch, 1992)]] for the wave equation. See also [[Control_of_partial_differential_equations#Burq1993|(Nicolas Burq, 1993)]].
+
+For a survey on these results, see, in particular, [[Control_of_partial_differential_equations#Zuazua2003|(Enrique Zuazua, 2003)]].
+
+==A linear Korteweg-de Vries equation==
+We go back to the linear Korteweg-de Vries equation control system
+:<math>\label{yt+yxkdvabs}
+y_t+y_x+y_{xxx}=0,\,  t\in (0,T), \, x\in (0,L),
+</math>
+
+:<math>\label{bcykdvabs}
+y(t,0)=y(t,L)=0,\, y_x(t,L)=u(t), \, t\in (0,T),
+</math>
+
+already considered at this [[Control_of_partial_differential_equations/Examples_of_control_systems_modeled_by_linear_PDE%27s#SecexAtransportequation|link]] in the Section [[../Examples_of_control_systems_modeled_by_PDE%27s|Examples of control systems modeled by PDE's]]. Let
+:<math>\label{eq50}
+\mathcal{N}:=\left\{2\pi \sqrt{\frac{j^2+l^2+jl}{3}};\, j,l\in \mathbb{N}\setminus\{0\}\right\}.
+</math>
+
+Then one has the following theorem [[Control_of_partial_differential_equations#Rosier1997|(Lionel Rosier, 1997)]].
+
+'''Theorem 9:'''
+Let <math>T>0\ .</math> The control system (<figref></figref>)-\eqref{bcykdvabs} is [[Control_of_partial_differential_equations#Definition_.28exact_controllability.29|exactly controllable]] in time <math>T</math> if and only if <math>L\not \in \mathcal{N}\ .</math> Moreover, if <math>L\in \mathcal{N}\ ,</math> then the control system (<figref></figref>)-\eqref{bcykdvabs} is neither [[Control_of_partial_differential_equations#Definition_.28approximate_controllability.29|approximately controllable]] nor [[Control_of_partial_differential_equations#Definition_.28null_controllability.29|null controllable]] in time <math>T\ .</math>
+
+For a proof of Theorem 9, see the original paper [[Control_of_partial_differential_equations#Rosier1997|(Lionel Rosier, 1997)]] or Section 2.2.2, pages 42-48 in [[Control_of_partial_differential_equations#Coron2007|(Jean-Michel Coron, 2007)]]. Let us only point out that <math>2\pi \in \mathcal{N}</math> (take <math>j=l=1</math> in \eqref{eq50}) and that for <math>L=2\pi</math> and for every <math>T>0</math> the control system (<figref></figref>)-\eqref{bcykdvabs} is neither [[Control_of_partial_differential_equations#Definition_.28approximate_controllability.29|approximately controllable]] nor [[Control_of_partial_differential_equations#Definition_.28null_controllability.29|null controllable]] in time <math>T\ .</math> This readily follows from the following observation. Let <math>T>0\ ,</math> let <math>y^0\in L^2(0,L)\ ,</math> and let <math>u\in L^2(0,L)\ .</math> Let <math>y\in C^0([0,T];L^2(0,L))</math> be the solution to the Cauchy problem (see the definition given at this [[Control_of_partial_differential_equations#Definition_.28solution_of_the_Cauchy_problem.29|link]])
+:<math>\label{eq51}
+y_t+y_x+y_{xxx}=0,\,  t\in (0,T), \, x\in (0,2\pi),
+</math>
+
+:<math>\label{eq52}
+y(t,0)=y(t,L)=0,\, y_x(t,L)=u(t), \, t\in (0,T),
+</math>
+
+:<math>\label{eq53}
+y(0,x)=y^0(x),\, x\in (0,2\pi).
+</math>
+
+We multiply \eqref{eq51}) by <math>(1-\cos(x))</math> and integrate on <math>(0,2\pi)\ .</math> Using \eqref{eq52} together with integrations by parts, one gets (first when <math>y</math> is smooth enough and by density for the general case)
+:<math>
+\frac{d}{dt}\int_0^{2\pi}(1-\cos(x))ydx=0,
+</math>
+which shows that the control system (<figref></figref>)-\eqref{bcykdvabs} is neither [[Control_of_partial_differential_equations#Definition_.28approximate_controllability.29|approximately controllable]] nor [[Control_of_partial_differential_equations#Definition_.28null_controllability.29|null controllable]] in time <math>T\ .</math>
+
+==A heat equation==
+Let <math>\Omega</math> be a non empty open subset of <math>\mathbb{R}^l</math> and let <math>\omega</math> be a non empty open subset of <math>\Omega\ .</math> We go back to the control system
+:<math>\label{h1}
+y_t-\Delta y = u(t,x),\, t\in (0,T), \, x\in \Omega,
+</math>
+
+:<math>\label{h2}
+y=0 \text{ on } (0,T)\times \partial \Omega,
+</math>
+
+:<math>\label{h3}
+u(\cdot,x)=0, \, x\in \Omega\setminus \omega.
+</math>
+
+already considered at this  [[Control_of_partial_differential_equations/Examples_of_control_systems_modeled_by_linear_PDE%27s#heatlineargeneralframework|link]] in the Section [[Control_of_partial_differential_equations/Examples_of_control_systems_modeled_by_linear_PDE%27s|Examples of control systems modeled by linear PDE's]] and show how Carleman estimates allow to prove the following theorem ([[Control_of_partial_differential_equations#FattoriniRussell1971|(Hector Fattorini and David Russell, 1971)]] if <math>n=1\ ,</math> (Oleg Imanuvilov, [[Control_of_partial_differential_equations#Imanuvilov1993|1993]]; [[Control_of_partial_differential_equations#Imanuvilov1995|1995]]) and [[Control_of_partial_differential_equations#LebeauRobbiano1995|(Gilles Lebeau and Luc Robbiano, 1995)]] for <math>n>1\ ;</math> see also the book [[Control_of_partial_differential_equations#FursikovImanuvilov1996|(Andrei Fursikov and Oleg Imanuvilov, 1996)]]).
+
+'''Theorem 10.'''
+Let us assume that <math>\Omega</math> is of class <math>C^2</math> and connected. Then, for every <math>T>0</math> the control system
+\eqref{h1}-\eqref{h2}-\eqref{h3}  is [[Control_of_partial_differential_equations#Definition_.28null_controllability.29|null controllable]] and [[Control_of_partial_differential_equations#Definition_.28approximate_controllability.29|approximately controllable]] in time <math>T\ .</math>
+
+'''Sketch of the proof of Theorem 10.'''
+Let <math>T>0\ .</math> With the above [[../Examples_of_control_systems_modeled_by_linear_PDE%27s#heatlineargeneralframework|notations]], for<math>y^0\in L^2(\Omega)\ ,</math>
+:<math>\label{eq54}
+(B^*S^*(t)y^0)(x)=y(t,x), \, t\in (0,T), \, x\in \omega,
+</math>
+
+where <math>y:(0,+\infty)\times \Omega \rightarrow \mathbb{R}</math> is defined by
+:<math>\label{eq55}
+y_t-\Delta y = 0, \, (t,x)\in (0,T)\times \Omega,
+</math>
+
+:<math>\label{eq56}
+y=0 \text{ on } (0,T)\times \partial \Omega,
+</math>
+
+:<math>\label{eq57}
+y(0,x)=y^0(x), \, x\in \Omega,
+</math>
+
+The first step is the following lemma (Lemma 1.2 in [[Control_of_partial_differential_equations#Imanuvilov1995|(Oleg Imanuvilov, 1995)]]) (see also Lemma 1.1 on page 4 in [[Control_of_partial_differential_equations#FursikovImanuvilov1996|(Andrei Fursikov and Oleg Imanuvilov, 1996)]] and Lemma 2.68 on page 80 in [[Control_of_partial_differential_equations#Coron2007|(Jean-Michel Coron, 2007)]]) and whose proof is omitted.
+
+'''Lemma.''' There exists <math>\psi \in C^2(\overline \Omega)</math> such that
+:<math>\label{eq58}
+\psi >0 \text{ in }\Omega, \,\psi=0 \text{ on } \partial \Omega,
+</math>
+
+:<math>\label{eq59}
+|\nabla \psi (x)|>0,\, \forall x\in \overline \Omega \setminus \omega_0.
+</math>
+
+
+'''Remark:'''
+In the case <math>n=1\ ,</math> <math>\Omega =(a,b)</math> for some real numbers <math>a<b\ .</math> Let us take <math>c\in \omega\ .</math> Then <math>\psi :\bar \Omega \rightarrow \mathbb{R}</math> defined by
+:<math>
+\psi(x):= (b-c)^3- (x-c)^3, \text{ if } x\in [c,b], \, \psi(x):= (c-a)^3- (c-x)^3, \text{ if } x\in [a,c],
+</math>
+satisfies \eqref{eq58}-\eqref{eq59}.
+
+Let us fix <math>\psi</math> as in the above lemma. Let <math>\alpha: (0,T)\times \overline\Omega\rightarrow (0,+\infty)</math> and <math>\phi : (0,T)\times \overline\Omega\rightarrow (0,+\infty)</math> be defined by
+:<math>\label{eq60}
+\alpha(t,x)=\frac{e^{2\lambda \|\psi\|_{C^0(\overline \Omega)}}-e^{\lambda \psi(x)}}{t(T-t)}
+, \,\forall (t, x)\in (0,T)\times \overline \Omega,
+</math>
+
+:<math>\label{eq61}
+\phi(t,x)=\frac{e^{\lambda \psi(x)}}{t(T-t)},  \,\forall (t, x)\in (0,T)\times \overline \Omega,
+</math>
+
+where <math>\lambda \in [1,+\infty)</math> will be chosen later on. Let <math>z:[0,T]\times\overline \Omega\rightarrow \mathbb{R}</math> be defined by
+:<math>\label{eq62}
+z(t,x):=e^{-s\alpha(t,x)}y(t,x),\,(t, x)\in (0,T)\times \overline \Omega,
+</math>
+
+:<math>\label{eq63}
+z(0,x)=z(T,x)=0 ,\, x\in  \overline \Omega,
+</math>
+
+where <math>s\in [1, +\infty)</math> will be chosen later on. From \eqref{eq55}, \eqref{eq60}, \eqref{eq61} and \eqref{eq62}, we have
+:<math>\label{eq64}
+P_1+P_2=P_3
+</math>
+
+with
+:<math>\label{eq65}
+P_1:=-\Delta z -s^2\lambda^2\phi^2|\nabla\psi |^2z+s \alpha_t z,
+</math>
+
+:<math>\label{eq66}
+P_2:=z_t+2s\lambda \phi \nabla \psi\nabla z +2s\lambda^2\phi|\nabla\psi|^2z,
+</math>
+
+:<math>\label{eq67}
+P_3:=-s\lambda \phi(\Delta\psi)z + s\lambda^2\phi |\nabla \psi|^2z.
+</math>
+
+Let <math>Q:=(0,T)\times \Omega\ .</math> From \eqref{eq64}, we have
+:<math>\label{eq68}
+2\int\!\!\int_Q P_1P_2dxdt\leqslant \int\!\!\int_Q P_3^2dxdt.
+</math>
+
+Let <math>n</math> denote the outward unit normal vector field on <math>\partial \Omega\ .</math> Note that <math>z</math> vanishes on <math>[0,T]\times \partial \Omega</math> (see \eqref{eq56} and \eqref{eq62}) and on <math>\{0,T\}\times\overline\Omega</math> (see \eqref{eq63}). Then straightforward computations using integrations by parts lead to
+:<math>\label{eq69}
+2\int\!\!\int_Q P_1P_2 dxdt=I_1+I_2
+</math>
+
+with
+:<math>\label{eq70}
+I_1:=\int\!\!\int_Q(2 s^3\lambda^4\phi^3|\nabla\psi|^4|z|^2+4 s\lambda^2\phi |\nabla\psi|^2 |\nabla z|^2) dxdt-\int_0^T\int_{\partial\Omega}2s\lambda\phi\frac{\partial \psi}{\partial n} \left(\frac{\partial z}{\partial n}\right)^2d\sigma dt,
+</math>
+
+:<math>
+I_2:=\int\!\!\int_Q \Big(4 s\lambda(\phi \psi_{i})_jz_iz_j-2s\lambda (\phi\psi_i)_i|\nabla z|^2
+</math>
+:<math>
++2s^3\lambda^3\phi^3(|\nabla\psi|^2\psi_i)_iz^2 -2s\lambda^2(\phi |\nabla\psi|^2)_{ii}z^2
+</math>
+:<math>\label{eq71}
+-s\alpha_{tt}z^2-2s^2\lambda (\phi\psi_i\alpha_t)_i z^2 +4s^2\lambda^2\phi \alpha_t|\nabla\psi|^2z^2+2s^2\lambda^2\phi\phi_t|\nabla\psi|^2z^2 \Big)dxdt.
+</math>
+
+In \eqref{eq71} and until the end of the proof, we use the usual repeated-index sum convention. By \eqref{eq59} and \eqref{eq61}, there exists <math>\Lambda</math> such that, for every <math>\lambda\geqslant \Lambda\ ,</math> we have, on <math>(0,T)\times (\Omega\setminus\omega_0)\ ,</math>
+:<math>\label{eq72}
+-4\lambda ^2\phi |\nabla\psi|^2|a|^2\leqslant 4 \lambda(\phi \psi_{i})_ja_ia_j-2\lambda (\phi\psi_i)_i|a|^2,\, \forall a=(a_1,\ldots,a_l)^\text{tr}\in \mathbb{R}^l,
+</math>
+
+:<math>\label{eq73}
+-\lambda^4\phi^3|\nabla\psi|^4\leqslant 2\lambda^3\phi^3(|\nabla\psi|^2\psi_i)_i.
+</math>
+
+We take <math>\lambda:=\Lambda\ .</math> Note that, by \eqref{eq58},
+:<math>\label{eq74}
+\frac{\partial \psi}{\partial n}\leqslant 0 \text{ on } \partial \Omega.
+</math>
+
+Moreover, using \eqref{eq60} and \eqref{eq61}, one gets the existence of <math>C>0</math> such that, for every <math>(t,x)\in (0,T)\times \Omega\ ,</math>
+:<math>\label{eq75}
+|\alpha_{tt}|+|(\phi\psi_i\alpha_t)_i |+|\phi \alpha_t|\nabla\psi|^2|+|\phi\phi_t|\nabla\psi|^2|+|\phi^3(|\nabla\psi|^2\psi_i)_i|+|\phi^3|\nabla\psi|^4|\leqslant \frac{C}{t^3(T-t)^3},
+</math>
+
+:<math>\label{eq76}
+|\phi(\Delta\psi)| + |\phi |\nabla \psi|^2|+ |(\phi\psi_i)_i|+|(\phi\psi_i)_i|+|(\phi |\nabla\psi|^2)_{ii}|\leqslant
+\frac{C}{t(T-t)},
+</math>
+
+:<math>\label{eq77}
+|(\phi \psi_{i})_j|\leqslant \frac{C}{t(T-t)}, \, \forall (i,j)\in \{1,\ldots,l\}^2.
+</math>
+
+From \eqref{eq59} and \eqref{eq61}, one gets the existence of <math>C>0</math> such that
+:<math>\label{eq78}
+\frac{1}{t^3(T-t)^3}\leqslant C \phi^3|\nabla\psi|^4(t,x),\, \forall (t,x)\in (0,T)\times (\Omega \setminus \omega_0).
+</math>
+
+Using \eqref{eq68} to \eqref{eq78}, we get the existence of <math>C>0</math> such that, for every <math>s\geqslant 1</math> and for every <math>y^0\ ,</math>
+:<math>\label{eq79}
+s^3 \int_{(0,T)}\int_{\Omega\setminus \omega_0}\frac{ |z|^2}{t^3(T-t)^3}dxdt\leqslant Cs^2\int\!\!\int_Q\frac{|z|^2}{t^3(T-t)^3}dxdt
++ Cs^3\int_{(0,T)}\int_{\omega_0}\frac{|\nabla z |^2+|z|^2}{t^3(T-t)^3}dxdt.
+</math>
+
+Taking for <math>s\geqslant 1</math> large enough in \eqref{eq79}, one gets
+:<math>\label{eq80}
+s^3 \int_{(0,T)}\int_{\Omega\setminus \omega_0}\frac{ |z|^2}{t^3(T-t)^3}dxdt\leqslant Cs^3\int_{(0,T)}\int_{\omega_0}\frac{|\nabla z |^2+|z|^2}{t^3(T-t)^3}dxdt.
+</math>
+
+
+From [[Control_of_partial_differential_equations#Theorem4|Theorem 4]], \eqref{eq62}, and  \eqref{eq80}, one gets the approximate controllability in time <math>T</math> (with <math>H:=L^2(\Omega)</math> and <math>U:=L^2(\omega)</math>) of the control system \eqref{h1}-\eqref{h2}\eqref{h2}.
+
+Let us now deal with the null controllability. Taking <math>s\geqslant 1</math> large enough in \eqref{eq79}, one gets the existence of <math>c_0>0</math> independent of <math>y^0</math> such that
+:<math>\label{eq81}
+\int_{T/3}^{2T/3}\int_\Omega |z|^2dxdt\leqslant c_0\int_0^T\int_{\omega_0}\frac{|\nabla z |^2+|z|^2}{t^3(T-t)^3}dxdt.
+</math>
+
+We choose such an <math>s</math> and such a <math>c_0\ .</math> Coming back to <math>y</math> using \eqref{eq60} and \eqref{eq62}, we deduce from \eqref{eq81} the existence of <math>c_1>0</math> independent of <math>y^0</math> such that
+:<math>\label{eq82}
+\int_{T/3}^{2T/3}\int_\Omega |y|^2dxdt\leqslant c_1\int_0^T\int_{\omega_0}t(T-t)(|\nabla y |^2+|y|^2)dxdt.
+</math>
+
+Let <math>\rho\in C^\infty(\overline \Omega)</math> be such that
+:<math>
+\rho =1 \text{ in } \omega_0,
+</math>
+:<math>
+\rho=0 \text{ in } \overline \Omega \setminus \omega.
+</math>
+We multiply \eqref{eq55} by <math>t(T-t)\rho y</math> and integrate on <math>Q\ .</math> Using \eqref{eq56} and integrations by parts,
+we get the existence of <math>c_2>0</math> independent of <math>y^0</math> such that
+:<math>\label{eq83}
+\int_0^T\int_{\omega_0}t(T-t)(|\nabla y |^2+|y|^2)dxdt\leqslant c_2\int_0^T\int_{\omega}|y|^2dxdt.
+</math>
+
+From \eqref{eq82} and \eqref{eq83}, we get
+:<math>\label{eq84}
+\int_{T/3}^{2T/3}\int_\Omega |y|^2dxdt\leqslant c_1c_2\int_0^T\int_{\omega}|y|^2dxdt.
+</math>
+
+Let us now multiply \eqref{eq55} by <math>y</math> and integrate on <math>\Omega\ .</math> Using integrations by parts together with \eqref{eq56}, we get
+:<math>\label{eq85}
+\frac{\text{d}}{\text{d} t}\int_\Omega |y(t,x)|^2 dx \leqslant 0.
+</math>
+
+From \eqref{eq84} and \eqref{eq85}, one gets that [[Control_of_partial_differential_equations#eq15|(15)]] of [[Control_of_partial_differential_equations#Theorem5|Theorem 5]] holds with
+:<math>
+M:=\frac{T}{3c_1c_2}.
+</math>
+With [[Control_of_partial_differential_equations#Theorem5|Theorem 5]] and [[Control_of_partial_differential_equations#Theorem5|Theorem 6]], this concludes the proof of [[#Theorem10|Theorem 10]].

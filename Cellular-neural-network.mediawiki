@@ -1,0 +1,107 @@
+<!-- Dr. Tamas Roska accepted the invitation on 5 January 2009 (self-imposed deadline: 5 July 2009).  Dr. Giovanni E. Pazienza accepted the invitation on 12 November 2009. -->
+[[Image:CNN_2D.png|thumb|200px|right|F1|Two-dimensional CNN with ''radius of neighborhood r=1': the red cell has nine neighbors (the eight blue cells and itself ).]]
+A <strong>Cellular Neural Network</strong> <strong>(CNN)</strong>, also known as <strong>Cellular Nonlinear Network</strong>, is an array of dynamical systems (cells) or coupled networks with local connections only. Cells can be arranged in several conﬁgurations; however, the most popular is the two-dimensional CNNs organized in an eight-neighbor rectangular grid. 
+Each cell has an input, a state, and an output, and it interacts directly only with the cells within its ''radius of neighborhood r'': when r = 1, which is a common assumption, the neighborhood includes the cell itself and its eight nearest neighboring cells (see  <figref>CNN_2D.png</figref>). In general, the state of each cell, and hence its output, depends only on the input and the output of its neighbor cells, and the initial state of the network. By varying the values of the connections among cells (i.e., its interaction weights), a CNN can present a large number of dynamics, as proven by [[#Gilli1|Gilli et al. (2002)]].   
+
+Among the numerous applications of CNNs, image processing is probably the most widespread (vision systems based on CNN computers are commercially available), even though recent studies have proved that they can be also used for simulations in fluid dynamics ([[#Kocsárdi|Kocsárdi et al., 2009]]) and statistical physics ([[#Ercsey|Ercsey-Ravasz et al., 2008]]).
+
+== Standard CNN model ==
+
+The CNN dynamics is described by a system of nonlinear differential equations. Using the simplest first-order cell dynamics and linear interactions, the state equation of a cell in position ''(i,j)'' is as follows:
+
+<math>
+\frac{dx_{ij}(t)} {dt} = - x_{ij}(t) + \sum_{(k,l)\in \mathcal{N} (i,j)} A(i,j;k,l) \cdot y_{kl}(t) + \sum_{(k,l)\in \mathcal{N} (i,j)}  B(i,j;k,l) \cdot u_{kl} + z(i,j;k,l)
+</math>
+
+where ''u<sub>ij</sub>'', ''x<sub>ij</sub>'', and ''y<sub>ij</sub>'' are the input, the state, and the output of the cell in position ''(i,j)'', respectively; the indices ''k'' and ''l'' denote a generic cell belonging to the neighborhood <math>\mathcal{N} (i,j)</math> of the cell in position ''(i,j)''. All variables are continuous.
+The set of matrices and the threshold ''{A,B,z}'', which contains the weights of the neural/nonlinear network, is called the ''cloning template'' and it defines the operation performed by the network. When the values of the ''cloning template'' do not depend on the position of the cell, the CNN is called ''space-invariant''. In this case, the dynamic behavior of the network depends only on a few parameters; for instance, for a two-dimensional CNN with a ''radius of neighborhood r=1'', ''A'' and ''B'' are 3<math>\times</math>3 matrices, while <math>z</math> is a scalar; therefore, in total just 19 real numbers determines the CNN dynamics.
+[[Image:CNN_output.png|thumb|150px|right|F2|Standard nonlinearity for the output equation.]]
+The expression for the output ''y<sub>ij</sub>'' is
+
+<math>
+y_{ij}(t) = f(x_{ij}(t))=\frac{1}{2} ( \left| x_{ij}(t)+1 \right| - \left| x_{ij}(t) -1 \right|)
+</math>
+
+which corresponds to the nonlinear function in  <figref>CNN_output.png</figref>. Note that other functions <math>f(\cdot)</math> are also possible (see Fig. 2 in [[#CR-CAS1|Chua and Roska, 1993]]).<br>
+[[Image:CNN_2D-boundaries.png|thumb|150px|right|F3|Local connections of an ''edge cell''. Observe that three of its neighbors are ''boundary cells'' (dashed).]]
+A standard two-dimensional CNN is defined on an M<math>\times</math>N rectangular array. Therefore, in order to calculate the state of the cells on the boundary of the array, it is necessary to define the boundary conditions of the network, as shown in  <figref>CNN_2D-boundaries.png</figref>. In the standard model, the boundary conditions can be:
+* Fixed (or Dirichlet), if the value of the ''boundary cells'' is a prescribed constant; 
+* Zero-flux (or Neumann), if the value of the ''boundary cells'' is the same as the ''edge cells''; 
+* Periodic (or toroidal), if the value of the ''boundary cells'' is the same as the ''edge cells'' on the opposite side (e.g., top ''boundary cells'' have the value of bottom ''edge cells'').
+
+Given a ''cloning template'' meeting certain conditions of convergence, the CNN converges to a steady state which depends on the initial state and the input.<br> 
+Clearly, the concept of Cellular Neural/Nonlinear Networks is closely related to that of Cellular Automata: in particular, every binary Cellular Automaton of any spatial dimension is a special case of a CNN with the same neighborhood size, as proven by [[#C1|Chua (2006)]]. However, the CNN has input, as well.
+
+== CNN - Universal Machine and Cellular Wave Computing ==
+[[Image:CNN-UM.png|thumb|180px|right|F4|Architecture of the CNN - Universal Machine (click to enlarge).]]
+The potential applications of a Cellular Neural/Nonlinear Network are fully exploited in the CNN-Universal Machine (CNN-UM), whose architecture is shown in  <figref>CNN-UM.png</figref>. A CNN-UM (see [[#RC|Roska and Chua, 1993]]) consists essentially of a grid of CNN nuclei, which have local memories and basic local processing capabilities, controlled by a global programming unit. A typical CNN-UM program is composed of a sequence of operations (logic and analog) deﬁned by ''cloning templates''. Since each single cell of the network has its own input, state, and output, CNNs can easily integrate sensing and processing. For example, if the CNN cells have visual sensors, then an image can be processed directly at the focal plane without requiring any data transfer to a central processing unit, as instead occurs in standard computers. It has been proved that the mammalian retina operation can be modeled according to similar principles ([[#Bálya|Bálya et al., 2002]]).
+
+A Cellular Wave Computer ([[#R2|Roska, 2003]]) is an extension of the Cellular Neural Network - Universal Machine in which input and output are ﬂows and elementary instructions are solutions of partial difference-differential equations. The philosophy of this paradigm is completely different from that of a standard digital computer. Complex problems, like a typical reaction-diffusion equation, become trivial in this architecture, since the problem is solved by a single instruction.
+
+It is possible to prove rigorously that both the CNN-UM and the Cellular Wave Computing machine are universal in the Turing sense.
+
+== Biological and technological motivations ==
+
+Cellular Neural/Nonlinear  Networks were conceived by [[#Chua-CAS1|Chua and Yang (1988]]) as a particular model of Neural Networks. Nevertheless, the recent advances in Neuroscience have confirmed that CNNs can model the working principles of many sensory parts of the brain. For example, the Cellular Wave Computing paradigm is based on several of the key properties of brain-like systems, such as:
+* Continuous-time continuous-valued (analog) signal arrays (flows)
+* Several two-dimensional strata of analog ''processors'' (neurons)
+* Vertical interconnections between a few strata of neuron ''processors''
+* Typically, mainly local or sparse global interconnections
+* Integration of sensing and processing 
+* Spatial-temporal active waves
+* Events are patterns in space and/or time
+
+These features cannot be found in current standard computers which work according to the principles conceived by Von Neumann – logic machines acting on discrete-valued data programmable algorithmically by using logic sequences of arithmetic and logic operations – which were in agreement with the model of neurons as threshold logic envisaged a few decades ago. 
+
+Furthermore, technology has changed dramatically in the past few years: nowadays, it allows the integration of multiple, even thousands, processors on a chip. The high working frequencies of such processors force to use mainly local communications which have the further advantage of reducing the wiring required and power consumed.
+
+== References ==
+
+*{{Bibitem article 4 |A CNN framework for modeling parallel processing in a mammalian retina.|International Journal of Circuit Theory and Applications|30(2)|2002|363-393|Bálya|Dávid|Roska|Botond|Roska|Tamás|Werblin|Frank S.|label= Bálya|doi=10.1002/cta.204}}
+*{{Bibitem article 2 |Cellular neural networks: theory.| IEEE Transactions on Circuits and Systems|35(10)|1988|1257-1272|Chua|Leon O.|Yang|Lin|label=Chua-CAS1|doi=10.1109/31.7600}}
+*{{Bibitem article 2 |The CNN paradigm.| IEEE Transactions on Circuits and Systems|40(3)|1993|147-156|Chua|Leon O.|Roska|Tamas|label=CR-CAS1|doi=10.1109/81.222795}}
+*{{Bibitem book 1|A nonlinear dynamics perspective of Wolfram's new kind of science (Volumes I, II, III).|World Scientific| Singapore |2006, 2007, 2009|Chua|Leon O.|label=C2}}
+*{{Bibitem article 3 |Statistical Physics on Cellular Neural Network Computers.|Physica D: Nonlinear Phenomena|237(9)|2008|2051-2068|Ercsey-Ravasz|Maria-Magdolna|Néda|Zoltan|Roska|Tamas|label= Ercsey|doi=10.1016/j.physd.2008.03.028}}
+*{{Bibitem article 4 |CNN dynamics represents a broader class than PDEs.|International Journal of Bifurcation and Chaos|12(10)|2002|2051-2068|Gilli|Marco|Roska|Tamas|Chua|Leon O.|Civalleri|Pier Paolo|label=Gilli1}}
+*{{Bibitem article 4 |Two-dimensional Compressible Flow Simulation on Emulated Digital CNN-UM.|International Journal of Circuit Theory and Applications|37(4)|2009|569-585|Kocsárdi|Sándor|Nagy|Zoltán|Csík|Árpád|Szolgay| Péter |label= Kocsárdi|doi=10.1002/cta.565}}
+*{{Bibitem article 2|The CNN universal machine: an analogic array computer.|IEEE Transactions on Circuits and Systems II|40(3)|1993|163-173|Roska|Tamas|Chua|Leon O.|label=RC|doi=10.1109/82.222815}}
+*{{Bibitem article 1 |Computational and computer complexity of analogic cellular wave computers|Journal of Circuits, Systems, and Computers|12(4)|2003|539–562|Roska|Tamás|label=R2|doi=10.1142/S0218126603001021}}
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Valentino Braitenberg (2007) [[Brain]]. Scholarpedia, 2(11):2918.
+
+* Olaf Sporns (2007) [[Complexity]]. Scholarpedia, 2(10):1623.
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+
+* Rodolfo Llinas (2008) [[Neuron]]. Scholarpedia, 3(8):1490.
+
+* Dale Purves (2009) [[Neuroscience]]. Scholarpedia, 4(8):7204.
+
+* Gregoire Nicolis and Anne De Wit (2007) [[Reaction-diffusion systems]]. Scholarpedia, 2(9):1475.
+
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+
+== Recommended readings ==
+
+*{{Bibitem book 2|Cellular Neural Networks and Visual Computing.|Cambridge University Press|Cambridge, UK|2002|Chua|Leon O.|Roska|Tamas|label=CR1|isbn=ISBN 978-0521652476}}
+*{{Bibitem book 1|CNN: A Paradigm for Complexity.|World Scientific| Singapore |1998|Chua|Leon O.|Roska|Tamas|label=CR|isbn=ISBN 978-0521652476}}
+*{{Bibitem book 3|Cellular wave computing library, version 2.1 (templates, algorithms and programs). Available: http://cnn-technology.itk.ppke.hu/Library_v2.1b.pdf|SZTAKI, Hungarian Academy of Sciences|Budapest|2009|Kek|Laszlo|Karacs|Kristof|Roska|Tamas}}
+*{{Bibitem book 2|Towards the Visual Microprocessor.|Wiley |New York|2001|Roska|Tamas|Rodriguez-Vasquez|Angel (Eds.)|isbn=ISBN 978-0471956068}}
+*{{Bibitem article 1 |Circuits, computers, and beyond boolean logic.|International Journal of Circuit Theory and Applications|35(5-6)|2007|485–496|Roska|Tamás|label=R1}}
+*{{Bibitem article 1 |Global stability conditions for delayed CNNs.|IEEE Transactions on Circuits and Systems I|48(11)|2001|1330-1333|Cao|Jinde|label=cao1|doi=10.1109/81.964422}} 
+* http://www.anafocus.com: Vision systems based on the CNN technology
+* http://www.eutecus.com: Vision systems based on the CNN technology
+
+== See also ==
+
+[[Cellular Automata]]
+[[Artificial Neural Networks]]
+
+[[Category:Computational Neuroscience]]
+[[Category:Dynamical_systems]]
+[[Category:Computational Neuroscience]]
+[[Category:Multiple_Curators]]

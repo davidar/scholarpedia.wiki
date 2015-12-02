@@ -1,0 +1,350 @@
+<strong><nowiki>Mutual information</nowiki></strong> is one of many quantities that measures how much one random variables tells us about another. It is a dimensionless quantity with (generally) units of [http://en.wikipedia.org/wiki/Bit bits], and can be thought of as the reduction in uncertainty about one random variable given knowledge of another. High mutual information indicates a large reduction in uncertainty; low mutual information indicates a small reduction; and zero mutual information between two random variables means the variables are independent.
+
+== Definition ==
+
+For two discrete variables <math>X</math> and <math>Y</math> whose joint probability distribution
+is <math>P_{XY}(x,y)\ ,</math> the mutual information between them, denoted <math>I(X;Y)\ ,</math> is given by (Shannon and Weaver, 1949; Cover and Thomas, 1991)
+
+:<math>\label{info}
+I(X;Y) = \sum_{x,y} P_{XY}(x,y) \log
+{P_{XY}(x,y) \over P_X(x) P_Y(y)}
+= E_{P_{XY}} \log{P_{XY} \over P_X P_Y}
+\, .
+</math>
+
+
+Here <math>P_X(x)</math> and <math>P_Y(y)</math> are the marginals: <math>P_X(x) = \sum_y P_{XY}(x,y)</math> and <math>P_Y(y) = \sum_x P_{XY}(x,y)</math> and <math>E_P</math> is the expected value over the distribution <math>P\ .</math> The focus here is on discrete variables, but most results derived for discrete variables extend very naturally to continuous ones – one simply replaces sums by integrals. One should be aware, though, that the formal replacement of sums by integrals hides a great deal of subtlety, and, for distributions that are not sufficiently smooth, may not even work. See (Gray, 1990) for details.
+
+The units of information depend on the base of the logarithm. If base 2 is used (the most common, and the one used here), information is measured in bits. For other bases, see Table 1.
+
+{| border="1"
+|+ Table 1
+|-
+! base
+! units
+! conversion
+|-
+| 2
+| bits
+| 1 bit = 1 bit
+|-
+| <math>e</math>
+| nats
+| 1 bit = <math>\log_e 2 \ (\approx 0.693)</math> nats
+|-
+| 10
+| bans
+| 1 bit = <math>\log_{10} 2 \ (\approx 0.301)</math> bans
+|}
+
+==Interpretation==
+
+To understand what <math>I(X;Y)</math> actually means, we first need to define
+''entropy'' and ''conditional entropy''.
+
+Qualitatively, entropy is a measure of uncertainty – the higher the entropy, the more uncertain one is about a random variable. This statement was made quantitative by Shannon. He postulated that a measure of uncertainty of a random variable <math>X</math> should be a continuous function of its probability distribution <math>P_{X}(x)</math> and should satisfy the following conditions:
+
+* It should be maximal when <math>P_{X}(x)</math> is uniform, and in this case it should increase with the number of possible values <math>X</math> can take;
+
+* It  should remain the same if we reorder the probabilities assigned to different values of <math>X\ ;</math>
+
+* The uncertainty about two independent random variables should be the sum of the uncertainties about each of them.
+
+He then showed that the only measure of uncertainty that satisfies all these conditions is the entropy, defined as
+
+:<math>\label{entropy}
+H(X)=-\sum_x P_X(x) \log P_X(x) = - E_{P_X} \log P_X
+</math>
+
+
+Although not particularly obvious from this equation, <math>H(X)</math> has a very concrete interpretation: Suppose <math>x</math> is chosen randomly from the distribution <math>P_X(x)\ ,</math> and someone who knows the distribution <math>P_X(x)</math> is asked to guess which <math>x</math> was chosen by asking only yes/no questions. If the guesser uses the optimal question-asking strategy, which is to divide the probability in half on each guess by asking questions like "is <math>x</math> greater than <math>x_0\ ?</math>", then the average number of yes/no questions it takes to guess <math>x</math> lies between <math>H(X)</math> and <math>H(X)+1</math> (Cover and Thomas, 1991). This gives quantitative meaning to "uncertainty": it is the number of yes/no questions it takes to guess a random variables, given knowledge of the underlying distribution and taking the optimal question-asking strategy. See the [http://www.scholarpedia.org/article/Entropy/entropy_example_3 Scholarpedia article on entropy] for an example.
+
+
+The conditional entropy is the average uncertainty about <math>X</math> after observing a second random variable <math>Y\ ,</math> and is given by
+
+:<math>\label{cond_entropy}
+H(X|Y)=\sum_y P_Y(y) \left[ - \sum_x P_{X|Y}(x|y) \log
+\left(P_{X|Y}(x|y)\right)\right]
+= E_{P_Y} \left[ - E_{P_{X|Y}} \log P_{X|Y} \right]
+</math>
+
+
+where <math>P_{X|Y}(x|y) (\equiv P_{XY}(x,y)/P_Y(y))</math> is the conditional probability of <math>x</math> given <math>y\ .</math>
+
+With the definitions of <math>H(X)</math> and <math>H(X|Y)\ ,</math> Eq.&nbsp;\eqref{info}
+can be written
+
+:<math>\label{info2}
+I(X,Y)=H(X)-H(X|Y).
+</math>
+
+
+Mutual information is therefore the ''reduction'' in uncertainty about variable <math>X\ ,</math> or the expected reduction in the number of yes/no questions needed to guess <math>X</math> after observing <math>Y\ .</math> Note that the yes/no question interpretation even applies to continuous variables: although it takes an infinite number of questions to guess a continuous variable, the '' difference'' in the number of yes/no questions it takes to guess <math>X</math> before versus after observing <math>Y</math> may be finite, and is the mutual information. While problems can arise when going from discrete to continuous variables (subtracting infinities is always dangerous), they rarely do in practice; see (Gray, 1990).
+
+
+== Properties ==
+    
+*  Mutual information is intimately related to the [http://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence Kullback-Leibler divergence] (Cover and Thomas, 1991), a very natural measure of the "distance" between two distributions. It is defined as follows:  for any two distributions <math>P(z)</math> and <math>Q(z)\ ,</math>
+
+:<math>
+D_{KL} \Big( P(z)||Q(z) \Big) \equiv
+\sum_z P(z) \log \left[ {P(z) \over Q(z)} \right]
+\, .
+</math>
+
+Distance is in quotes because the Kullback-Leibler divergence is not a true distance: it is not symmetric, and it does not obey the triangle inequality (Cover and Thomas, 1991). It is not hard to show that <math>D_{KL} \Big(P(z)||Q(z) \Big)</math> is  non-negative, and zero if and only if <math>P(z) = Q(z)\ .</math>
+
+From Eq.&nbsp;(1), it is easy to see that the mutual information is just  the Kullback-Leibler distance between the joint distribution,  <math>P_{XY}(x,y)\ ,</math> and the product of the independent ones, <math>P_X(x)P_Y(y)\ ,</math>
+
+:<math>
+I(X;Y) = D_{KL} \Big( P_{XY}(x,y)||P_X(x)P_Y(y) \Big)
+\, .
+</math>
+
+Thus, another way to think about mutual information is that it is a measure of how close the true joint distribution of <math>X</math> and <math>Y</math> is to the
+independent joint distribution.  Because the Kullback-Leibler distance, and thus the mutual  information, is zero if and only if <math>P_{XY}(x,y) = P_X(x)P_Y(y)\ ,</math> it follows  that the mutual information captures ''all'' dependencies between  random variables, not just, say, second order ones, as captured by the covariance.   
+
+*  Mutual information is symmetric: <math>I(X;Y)=I(Y;X)\ .</math> This follows directly from the definition, Eq.&nbsp;\eqref{info}.
+
+*  Mutual information is ''additive'' for independent  variables. More quantitatively, if <math>P_{XYWZ}(x,y,w,z) = P_{XY}(x,y) P_{WZ}(w,z)\ ,</math> then
+
+:<math>
+I(X,W; Y,Z) = I(X;Y) + I(W;Z)
+\, .
+</math>
+
+This follows easily from the definition of the mutual information.  It's also a property that information ''should'' have. For example,  suppose <math>X</math> and <math>Y</math> are the cost of a bottle of wine and how it tastes, and <math>W</math> and <math>Z</math> are the height and weight of tree squirrels. If cost  provides 1 bit of information about taste and height provides 2 bits of information about weight, then it makes sense that cost+weight  should provide 3 bits of information about taste+height. Assuming, of course, that squirrels (and their weights) do not influence wines (and their prices).
+
+*  The Data Processing Inequality (DPI) states, loosely, that post-processing cannot increase information. More quantitatively, consider two random variables, <math>X</math> and <math>Y\ ,</math> whose mutual information is <math>I(X,Y)\ .</math> Now consider a third random variable, <math>Z\ ,</math> that is a (probabilistic) function of <math>Y</math> ''only''. The ''only'' qualifier means <math>P_{Z|XY}(z|x,y)=P_{Z|Y}(z|y)\ ,</math> which in turn implies that <math>P_{X|YZ}(x|y,z)=P_{X|Y}(x|y)\ ,</math> as is easy to show using [http://en.wikipedia.org/wiki/Bayes%27_theorem Bayes' theorem]. The DPI states that <math>Z</math> cannot have more information about <math>X</math> than <math>Y</math> has about <math>X\ ;</math> that is,
+
+:<math>
+I(X;Z) \le I(X;Y)
+\, .
+</math>
+
+This inequality, which again is a property information ''should'' have, is easy to prove,
+
+:<math>
+I(X;Z) =  H(X)-H(X|Z) \leq H(X) - H(X|Y,Z) = H(X) - H(X|Y) = I(X;Y).
+</math>
+
+The first equality follows from Eq.&nbsp;\eqref{info2}; the inequality follows because conditioning on an extra variable (in this case <math>Y</math> as well as <math>Z</math>) can only decrease entropy, and the second to last equality follows because <math>P_{X|YZ}(x|y,z)=P_{X|Y}(x|y)\ .</math>
+
+
+== The channel coding theorem ==
+
+Mutual Information is just one way among many of measuring how related two random variables are. However, it is a measure ideally suited for analyzing [http://en.wikipedia.org/wiki/Communication_channel communication channels]. 
+
+Abstractly, a communication channel can be visualized as a transmission medium which receives an input <math>x</math> and produces an output <math>y\ .</math> If the channel is ''noiseless'', the output will be equal to the input. However, in general, the transmission medium is noisy and an input <math>x</math> is converted to an output <math>y</math> with probability <math>P_{Y|X}(y|x)\ .</math>
+
+Given a communication channel, one can transmit any message <math>\mathbf{s}</math> from a set of <math>M</math> possible messages by performing the following three steps:
+
+# To each message <math>\mathbf{s}</math> assign a string <math>\mathbf{x}(\mathbf{s})=(x_1,\dots,x_n) </math> of length <math>n\ .</math> Each  <math>\mathbf{x}(s)</math> is called a ''codeword''. The deterministic mapping from the set of messages to the set of codewords is called the ''encoding function''.
+# To transmit  <math>\mathbf{s}\ ,</math> transmit the corresponding string <math>\mathbf{x}(\mathbf{s})</math> over the channel. This yields an output string <math>\mathbf{y}\ ,</math> also of length <math>n\ .</math> For the so called ''memoryless channles'', each <math>x_i</math> in the input string is mapped to an output <math>y_i</math> with probability <math>P_{Y|X}(y|x)\ ,</math> independent of the other <math>x_j\ .</math>
+# The output string <math>\mathbf{y}</math> is used to recover the transmitted message, using a deterministic decoding function. The decoding function maps each <math>\mathbf{y}</math> to one symbol <math>\mathbf{s'}\ .</math>
+
+There are two elements of a communication channel that should be emphasized. First, the number of messages is typically much less than the number of possible messages. For example, if the <math>x_i</math> were binary, for which the number of possible messages is <math>2^n\ ,</math> then one would typically have  <math>M \ll 2^n </math> (see  <figref>Xynoise.gif</figref>). Second, for each message, the <math>x_i</math> are chosen randomly, and independently, from a distribution denoted, as usual, <math>P_X(x)\ .</math> When designing a channel, then, one has control over only two quantities: <math>M</math> and <math>P_X(x)\ .</math> In fact, one usually adjusts <math>P_X(x)</math> to make the number of messages, <math>M\ ,</math> large while at the same time keeping the error rate - the rate at which messages are decoded incorrectly - small. Note that the conditional distribution, <math>P_{Y|X}(y|x)\ ,</math> is a physical property of the channel itself, and thus not under the control of the designer.
+
+The three steps of the communication channel are illustrated as
+
+:<math>
+\mathbf{s} \ \mathbf{\xrightarrow{Encoding}} \ x_1 x_2 ... x_n\ \rightarrow
+\Big[ \ {\rm noisy \ channel} \! : P_{Y|X}(y|x) \ \Big] \rightarrow y_1 y_2 ... y_n\ \mathbf{\xrightarrow{Decoding}} \ \mathbf{s'}
+\, .
+</math>
+
+One would like <math>\mathbf{s'}</math> to be the same as <math>\mathbf{s}\ ,</math> but, because of noise, there is no way to absolutely guarantee this. However, the '''channel coding theorem''' (Shannon and Weaver, 1949) states that one can come close, so long as <math>M</math> is not too large. Moreover - and this is where the link between mutual information and communication channels arises - the maximum number of messages that can be transmitted almost error-free is a function of the mutual information between <math>X</math> and <math>Y\ .</math> Specifically, the channel coding theorem states the following:
+
+First, define the channel capacity, <math>C\ ,</math> as the maximum mutual information with respect to the input distribution, <math>P_X\ ,</math>
+
+:<math>
+C=\max_{p_X} I(X;Y)
+\, .
+</math>
+
+Then, assume that <math>M = 2^{nR}</math> messages are encoded in strings of length <math>n\ .</math> If <math>R < C\ ,</math> the probability of an error (i.e., the probability that <math>\mathbf{s} \ne \mathbf{s'}</math>) is exponentially small in <math>n\ .</math> If, on the other hand, <math>R \ge C\ ,</math> then errors are likely. More formally,
+
+For <math>R=\frac{\log(M)}{n}<C \ ,</math> it is possible to transmit messages with a maximum probability of error which is exponentially small in <math>n\ .</math> Conversely, if <math>R>C \ ,</math> this is not possible.
+
+In the above theorem, <math>R</math> is called the ''rate''.
+
+Although at first glance the ability to transmit information over a noisy channel almost error free looks mysterious, it's based on a very simple principle: send only a subset of the possible messages (that is, choose <math>M</math> such that <math>M < 2^{nC}</math>). The idea is illustrated in  <figref>Xynoise.gif</figref>. This figures shows a set of input messages, represented by the dots in the left hand panels. Because of noise, a particular input message could map to any one of the messages inside the circles in the right hand panels. If one used all possible messages, as in  <figref>Xynoise.gif</figref>a, and tried to decode - to map <math>Y</math> back to <math>X</math> - one would make errors. For example, the red message on the right hand side of  <figref>Xynoise.gif</figref>a could be mapped back to any of three input messages. If, on the other hand, one used only a subset of the messages, as in  <figref>Xynoise.gif</figref>b, then decoding could be done perfectly. Although this main idea is simple to grasp, the power of the channel coding theorem lies in the fact that the maximum number of messages that can be transmitted almost error free increases ''exponentially'' with <math>n</math> (<math>M \sim 2^{nC}</math>).
+
+[[Image:xynoise.gif|thumb|350px|right|noisy_map|How to transmit information error free. '''a.''' A scheme that does ''not'' transmit information error free. The  dots in the left panel show (very schematically) all possible messages. The noisy channel maps each of them to any of the messages within the circles in the right panel. If one were to try to decode these messages, errors would be made on a regular basis. That's because multiple messages lie within each circle, so for each message that is received, more than one message could have been sent. For example, the red dot could be decoded as the red one (which is correct), but also as either of the cyan ones (both of which are wrong). '''b.''' A scheme that ''does'' transmit information error free. A sufficiently small subset of the messages are sent so that there is only one message inside each circles. Decoding can now be done perfectly - the red dot on the right can now be decoded only as the red dot on the left. This is, of course, an idealization; in real systems, there is always ''some'' probability of error. But, as shown in the main text, that probability can be made arbitrarily small.]]
+
+A detailed proof of the channel coding theorem is beyond the scope of this article and we refer the readers to 
+the relevant literature (Shannon and Weaver 1949, Cover and Thomas 1990). It is, however, possible to see 
+the relation between the rate of transmission and the probability of error quite intuitively, as shown below.
+
+Suppose that we want to transmit <math> M </math> messages using codewords of length <math> n \ .</math>
+If we send a codeword <math>\mathbf{x}^\mathrm{true} \equiv (x_1^\mathrm{true}, x_2^\mathrm{true}, ..., x_n^\mathrm{true})\ ,</math> and it is 
+converted to <math>\mathbf{y} \equiv (y_1, y_2, ..., y_n)</math> on the output side, there is a very natural way to translate from <math>\mathbf{y}</math> back to <math>\mathbf{x}\ :</math> choose the message most likely to have caused it (Mézard and Montanari, 2009). That is, compute <math>p(\mathbf{y}|\mathbf{x})</math> - the probability that <math>\mathbf{y}</math> was produced by codeword <math>\mathbf{x}</math> - for all codewords, and choose the one that maximizes this probability.  We denote the probability of mistakenly decoding a randomly chosen codeword, <math>\mathbf{x}\ ,</math> by <math>P_n\ .</math> This is defined as 
+
+:<math>
+P_n = \mathrm{Prob} \left[ p(\mathbf{y}|\mathbf{x}) > p(\mathbf{y}|\mathbf{x}^\mathrm{true}) \right]
+\, .
+</math>
+
+Since <math>\mathbf{x}</math> was chosen randomly in the above expression, it follows that the total probability of an error when decoding messages, denoted <math>P_{tot}\ ,</math> is given by
+
+:<math>
+P_{tot} = 1 - (1-P_n)^{M} \approx 1 - \exp[-M P_n]
+\, .
+</math>
+
+For <math>P_{tot}</math> to be small, <math>M P_n</math> must be much less than one. This provides a bound
+on the number of messages,  <math> M \ ,</math> that can be sent almost error free using codewords of length <math> n </math>
+
+:<math>\label{N_inequality}
+M \ll 1/P_n
+\, .
+</math>
+
+
+It is a straightforward exercise in [http://en.wikipedia.org/wiki/Large_deviations_theory large deviation theory] (see Chapter 12 of Cover & Thomas, 1991) to show that <math>P_n</math> decreases exponentially with <math> n \ .</math> In fact, as motivated in the example below, in the large <math>n</math> limit, <math>P_n</math> is given by
+
+:<math>
+P_n = 2^{-nI(X;Y)}
+\, .
+</math>
+
+If we now let
+
+:<math>
+M = 2^{n[I(X;Y)-\epsilon]}
+</math>
+
+with <math>\epsilon</math> positive, we have automatically satisfied Eq. \eqref{N_inequality}, in the large <math>n</math> limit. Thus, this analysis implies that <math>2^{nI(X;Y)}</math> is an upper bound on the number of messages of length <math>n</math> can be sent almost error free. As <math>n</math> increases, one comes closer to this bound.
+
+The connection between mutual information and the number of messages that can be sent is a deep one, but it turns out to be fairly easy to understand, as can be seen with the following example.
+
+Consider a communication channel that transmits 0s and 1s, and transmits them correctly with probability <math>q\ ;</math> that is,
+
+:<math>
+\begin{array}{ll}
+P_{Y|X}(1,1) & = q
+\\
+P_{Y|X}(0,0) & = q
+\, .
+\end{array}
+</math>
+
+For simplicity assume that <math>P_X(0)=P_X(1)=1/2\ ,</math> which in turn implies that <math>P_{X|Y}(1,1) = P_{X|Y}(0,0) = q.</math> The mutual information for this distribution is given by
+
+:<math>\label{binary_mi}
+\begin{array}{ll}
+I(X;Y) & = H(X) - H(X|Y)
+\\
+& =
+-(1/2) \log(1/2)
+-(1/2) \log(1/2)
+-(1/2)[-q \log q - (1-q) \log(1-q)]
+-(1/2)[-q \log q - (1-q) \log(1-q)]
+\\
+& =
+-\log(1/2) + q \log q + (1-q)\log(1-q)
+\end{array}
+</math>
+
+
+As usual, one constructs a codebook containing only a subset of possible strings of 0s and 1s; that is, for strings of length <math>n\ ,</math> the codebook contain far fewer than <math>2^n</math> messages. Suppose a particular codeword, <math>\mathbf{y} \equiv (y_1, y_2, ..., y_n)\ ,</math> was received. How would one figure out which message was sent? The idea is to make use of the fact that if a 1 was received then there is a probability <math>q</math> that a 1 was sent, and similarly for 0. For definiteness, take <math>q=0.9\ .</math> Then, one simply looks for the codeword that has approximately 90% 1s at positions in the string where the received symbol was 1, and approximately 90% 0s at positions in the string where the received symbol was 0. For example, consider following received message and two candidate codewords,
+
+:<math>
+{\color{red}0}{\color{blue}1}{\color{blue}1}{\color{red}0}{\color{red}0}{\color{blue}1}{\color{red}0}{\color{blue}1}{\color{blue}1}{\color{blue}1}
+{\color{blue}1}{\color{blue}1}{\color{red}0}{\color{red}0}{\color{blue}1}{\color{red}0}{\color{red}0}{\color{red}0}{\color{red}0}{\color{blue}1}
+{\color{blue}1}{\color{red}0}{\color{blue}1}{\color{blue}1}{\color{red}0}{\color{red}0}{\color{red}0}{\color{blue}1}{\color{blue}1}{\color{blue}1}
+{\color{red}0}{\color{blue}1}{\color{red}0}{\color{blue}1}{\color{red}0}{\color{blue}1}{\color{blue}1}{\color{red}0}{\color{red}0}{\color{blue}1}
+{\color{red}0}{\color{red}0}{\color{red}0}{\color{blue}1}{\color{blue}1}{\color{red}0}{\color{blue}1}{\color{blue}1}{\color{blue}1}{\color{red}0}
+\ \ \mathrm{received \ message}
+</math>
+
+:<math>
+{\color{red}0}{\color{blue}1}{\color{blue}1}{\color{green}1}{\color{red}0}{\color{blue}1}{\color{red}0}{\color{blue}1}{\color{blue}1}{\color{blue}1}
+{\color{blue}1}{\color{blue}1}{\color{red}0}{\color{red}0}{\color{blue}1}{\color{red}0}{\color{red}0}{\color{red}0}{\color{red}0}{\color{blue}1}
+{\color{blue}1}{\color{red}0}{\color{blue}1}{\color{blue}1}{\color{red}0}{\color{red}0}{\color{red}0}{\color{blue}1}{\color{blue}1}{\color{blue}1}
+{\color{red}0}{\color{green}0}{\color{red}0}{\color{blue}1}{\color{green}1}{\color{blue}1}{\color{blue}1}{\color{red}0}{\color{red}0}{\color{blue}1}
+{\color{red}0}{\color{red}0}{\color{red}0}{\color{blue}1}{\color{blue}1}{\color{red}0}{\color{blue}1}{\color{green}0}{\color{blue}1}{\color{red}0}
+\ \ \mathrm{likely \ codeword}
+</math>
+
+:<math>
+{\color{red}0}{\color{green}0}{\color{blue}1}{\color{red}0}{\color{green}1}{\color{green}0}{\color{green}1}{\color{green}0}{\color{blue}1}{\color{green}0}
+{\color{blue}1}{\color{blue}1}{\color{green}1}{\color{red}0}{\color{blue}1}{\color{red}0}{\color{green}1}{\color{green}1}{\color{red}0}{\color{green}0}
+{\color{blue}1}{\color{green}1}{\color{blue}1}{\color{green}0}{\color{red}0}{\color{green}1}{\color{red}0}{\color{blue}1}{\color{green}0}{\color{green}0}
+{\color{red}0}{\color{blue}1}{\color{green}1}{\color{blue}1}{\color{green}1}{\color{blue}1}{\color{blue}1}{\color{red}0}{\color{green}1}{\color{blue}1}
+{\color{red}0}{\color{red}0}{\color{green}1}{\color{green}0}{\color{blue}1}{\color{green}1}{\color{blue}1}{\color{blue}1}{\color{green}0}{\color{red}0}
+\ \ \mathrm{unlikely \ codeword}
+</math>
+
+Incorrect matches are color-coded in green. For the likely codeword, only about 10% of the symbols are green, whereas for the unlikely codeword, about 50% are green.
+
+There are two points to this example. One is that the probability of making an error - of incorrectly decoding a message - is about equal to the probability that a randomly chosen message, one in which the probability of a 0 or 1 in each position is 1/2, will have 90% of its 1s and 90% of its zeros in just the right places. The other is that this probability is not hard to calculate: it is the same as the probability of flipping <math>n</math> coins, and having the first <math>n/2</math> come up 90% heads and the second <math>n/2</math> come up 90% tails. This probability (with 0.9 replaced by q) is given by
+
+:<math>
+P_n = \left[(1/2)^{n/2} \frac{(n/2)!}{(qn/2)!((1-q)n/2)!} \right]^2
+\, .
+</math>
+
+The first factor, <math>(1/2)^{n/2}</math> is the probability of a particular message occurring; the second enumerates all the ways to arrange the symbols. Using 
+[http://en.wikipedia.org/wiki/Stirling's_approximation Stirling's formula] and taking the large <math>n</math> limit, this expression can be written
+
+:<math>
+P_n \approx 2^{-n[- \log_2 (1/2) + q \log_2 q + (1-q) \log_2 (1-q)]} = 2^{-nI(X;Y)}
+\, .
+</math>
+
+where the last equality follows from Eq. \eqref{binary_mi}. This analysis, which required only the use of Stirling's formula (and can be easily extended to the general case), provides a link between information theory and communications channels.
+
+Note that two things are missing from this example. First, although we have computed the maximum number of messages (<math>1/P_n\ ,</math> or <math>2^{nI(X;Y)}</math>), we have not discussed how to choose the messages. One way, which is close to optimal, is to generate each of the <math>2^{n[I(X;Y)-\epsilon]}</math> messages by randomly choosing the <math>x_i</math> from the distribution <math>P_X(x)\ .</math> Second, we have not discussed how to optimize mutual information with respect to <math>P_X(x)\ .</math> In general this must be done numerically. For the above example, though, there it is simple to find an analytic solution. Start by writing information as
+
+:<math>\label{channel_capacity}
+I(X;Y) = H(Y) - H(Y|X) = h(q P_X(1) + (1-q)(1-P_X(1)) - h(q)
+\, .
+</math>
+
+
+where
+
+:<math>
+h(q) \equiv -q \log q - (1-q) \log (1-q)
+</math>
+
+and the second equality in Eq. \eqref{channel_capacity} follows from a small amount of algebra. As is easy to see, <math>h(q)</math> is maximum when <math>q=1/2\ ,</math> at which point <math>h(1/2)=1\ .</math> For the first appearance of <math>h</math> in Eq. \eqref{channel_capacity}, this maximum occurs when <math>P_X(1)=1/2\ .</math> Thus, this channel is optimal when 0 and 1 appear on the input end with equal probability, and the channel capacity is <math>1-h(q)\ .</math>
+
+While this fundamental theorem puts bounds on transmitted information, it does not tell us how to reach those bounds in practical situations. An active area of research is designing codes - known as [http://en.wikipedia.org/wiki/Error_correction error correcting codes] - that come as close as possible to the limit given by mutual information.
+
+== References ==
+  
+*  Cover, T.M. and Thomas, J.A. (1991).  Elements of information theory. John Wiley & Sons, New York, NY.
+*  Gray, R.M. (1990). Entropy and Information Theory. Springer-Verlag, New York, NY.
+*  Nirenberg, S. and Latham, P.E. (2003). [http://www.pnas.org/cgi/content/full/100/12/7348?maxtoshow=&HITS=10&hits=10&RESULTFORMAT=1&author1=latham&author2=nirenberg&andorexacttitle=and&andorexacttitleabs=and&andorexactfulltext=and&searchid=1&FIRSTINDEX=0&sortspec=relevance&resourcetype=HWCIT Decoding neuronal spike trains: how important are correlations?] Proc. Natl. Acad. Sci. 100:7348-7353.
+*  Shannon, C.E. and Weaver, W. (1949).  The mathematical theory of communication. University of Illinois  Press, Urbana, Illinois.
+*  Mézard, M. and Monatanari, A. (2009).  Information, Physics, and Computation. Oxford University Press, Oxford.
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Nestor A. Schmajuk (2008) [[Classical conditioning]]. Scholarpedia, 3(3):2316.
+
+* Tomasz Downarowicz (2007) [[Entropy]]. Scholarpedia, 2(11):3901.
+
+
+== Further reading ==
+*  Cover, T.M. and Thomas, J.A. (1991).  Elements of information theory. John Wiley & Sons, New York, NY.
+*  Mézard, M. and Monatanari, A. (2009).  Information, Physics, and Computation. Oxford University Press, Oxford.
+<!-- please add any books or review papers you think would be helpful -->
+
+== External links ==
+
+* [http://www.gatsby.ucl.ac.uk/~pel/ Peter E. Latham's website]
+* [http://www.nordita.org/~yasser/ Yasser Roudi's website]
+* [http://en.wikipedia.org/wiki/Mutual_information Mutual Information (Wikipedia)]
+* [http://en.wikipedia.org/wiki/Error_correction Error correcting codes (Wikipedia)]
+
+== See also ==
+
+[[Entropy]]
+
+
+[[Category:Information Theory]]
+[[Category:Computational Neuroscience]]
+[[Category:Multiple_Curators]]

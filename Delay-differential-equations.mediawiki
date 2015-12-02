@@ -1,0 +1,402 @@
+<strong><nowiki>Delay differential equations</nowiki></strong> differ from [[ordinary differential equations]]
+in that the derivative at any time depends on the solution (and in the case of ''neutral'' equations on the derivative) at prior times. The simplest ''constant delay'' equations have the form
+:<math>\label{DDE}
+y'(t) = f(t, y(t), y(t-\tau_1), y(t-\tau_2),\ldots, y(t-\tau_k))
+</math>
+
+where the time delays (lags) <math> \tau_j </math> are positive constants.
+More generally, ''state dependent delays'' may depend on the
+solution, that is <math> \tau_i = \tau_i (t,y(t)) \ .</math>
+
+==Introduction==
+
+Systems of delay differential equations now occupy a place of
+central importance in all areas of science and particularly in the
+biological sciences (''e.g.,'' population dynamics and epidemiology).
+Baker, Paul, & Will&eacute; (1995) contains references for several application areas.
+
+Interest in such systems often arises when traditional pointwise
+modeling assumptions are replaced by more realistic distributed assumptions,
+for example, when the birth rate of predators is affected by prior levels
+of predators or prey rather than by only the current levels in a [[predator-prey model]].
+The manner in which the properties of systems of delay differential equations differ from those of
+systems of ordinary differential equations has been and remains an active area of research; see
+Martin & Ruan (2001) and Raghothama & Narayanan (2002) for typical examples
+of such studies.
+See also Shampine, Gladwell, and Thompson (2003) for a description of several common models.
+
+==Initial History Function==
+
+Additional information is required to specify a system of delay differential equations.
+Because the derivative in \eqref{DDE} depends on the solution at the
+previous time <math> t - \tau_j \ ,</math> it is necessary to provide an
+'''initial history function''' to specify the value of the solution before
+time <math> t = 0 \ .</math>
+In many common models the history is a constant vector; but non constant
+history functions are encountered routinely.
+For most problems there is a jump derivative discontinuity at the initial time.
+In addition, any solution or derivative discontinuity in the history function
+at points prior to the initial time need to be handled appropriately since
+such discontinuities are propagated to future times.
+
+==Derivative Discontinuities==
+
+In most models, the delay differential equation and the initial history are ''incompatible'':
+for some derivative order, usually the first, the left and right derivatives
+are not equal.
+For example, the simple model <math> y'(t) = y(t-1) </math> with constant
+history <math> y(t) = 1 </math> has the property that
+<math> y'(0^{+}) = 1 \ne y'(0^{-}) = 0 \ .</math>
+
+One of the most fascinating properties of delay differential equations is the manner in which such
+derivative discontinuities are propagated in time.
+For the equation and history just described, for example, the initial first
+discontinuity is propagated as a second degree discontinuity at time
+<math> t = 1 \ ,</math> as a third degree discontinuity at time
+<math> t = 2 \ ,</math> and, more generally, as a discontinuity in the
+<math> {(n+1)}^{st}</math> derivative at time <math> t = n \ .</math>
+This behavior is typical of that for a wide class of delay differential equations:
+'''generalized smoothing''' occurs as the initial derivative
+discontinuity is propagated successively to higher order derivatives.
+Smoothing need not occur for neutral equations or for non-neutral
+equations with ''vanishing delays''.
+
+Neves &  Feldstein (1976) characterized the ''tree'' of derivative
+discontinuity times for state dependent delay differential equations as the zeroes with odd
+multiplicity of equations
+:<math>\label{distree}
+\tau_i (t,y(t)) - T = 0
+</math>
+
+where <math> T </math> is the initial time or any later discontinuity time.
+
+==Continuous Extensions==
+
+Several of the solvers discussed in the next section use explicit Runge-Kutta methods to integrate systems of delay differential equations. An important question in this case is that of interpolation. Unlike ordinary differential equation solvers that are based on linear multistep methods possessing natural extensions, early Runge-Kutta solvers did not incorporate interpolation; rather they stepped exactly to the next output point instead of stepping beyond it and obtaining interpolated solutions. Interest in the issues of obtaining dense output without limiting the step size in this fashion and by the desire to incorporate root finding led to the development of Runge-Kutta methods endowed with suitable interpolants. Interpolation is handled in one of two ways in modern Runge-Kutta solvers, Hermite interpolation and continuously imbedded methods. For example, the solver '''dde23''' which is based on a third order Runge-Kutta method uses Hermite interpolation of the old and new solution and derivative to obtain an accurate interpolant. By way of contrast, the solver '''dde_solver''' uses a sixth order Runge-Kutta method based on a continuously embedded
+<math> C^1 </math> interpolant derived from the same derivative approximations used by the basic method. In addition to providing accurate and efficient solutions, either type of interpolant can be used in conjunction with a root finder to locate derivative discontinuity times.
+
+==Available Delay Differential Equation Software==
+
+A number of issues must be taken into account by software for delay differential equations.
+Baker, Paul, & Will&eacute; (1995), Shampine & Thompson (2001), and
+Thompson & Shampine (2006) discuss the various issues.
+The well known '''dmrode''' solver (Neves (1975)) was the first effective
+software for delay differential equations.
+Many of the central ideas on which this solver was based were used in
+later f77 solvers '''dklag5''' (Neves & Thompson (1992)) and
+'''dklag6''' (Corwin, Sarafyan, and Thompson (1997)),
+and the Fortran 90/95 '''dde_solver''' (Thompson & Shampine (2006)).
+Although the state of the art for numerical software for delay differential equations is not as
+advanced as that for ordinary differential equation software, several high quality solvers have
+recently been developed.
+The effectiveness of the software is determined in large part by the manner
+in which propagated derivative discontinuities are handled.
+Some delay differential equation solvers such as those in Paul (1995), and
+Thompson & Shampine (2006) explicitly track and locate the zeroes of
+\eqref{distree} and include them as integration mesh points.
+Different approaches are used in other software.
+For example, the '''ddverk''' solver (Enright & Hayashi (1997)) uses
+derivative defect error control to implicitly locate discontinuity times.
+It then uses special interpolants to step cross the discontinuities.
+The '''ddesd''' solver (Shampine (2005)) uses residual error control to
+avoid the use of embedded local error estimates near discontinuity times.
+
+Effective delay differential equation software must deal with other difficulties peculiar to
+systems of delay differential equations.
+Early software, for example, limited the step sizes used to be no larger
+than the smallest delay.
+But small delays are encountered in many problems; and this artificial
+restriction on the step size can have a drastic effect on the efficiency
+of a solver.
+Most of the solvers mentioned above are based on pairs of
+explicit continuously embedded [[Runge-Kutta method]]s (Shampine (1994)).
+When the step size exceeds a delay, the underlying interpolation polynomials
+are iterated in a manner somewhat akin to a
+[[Predictor-Corrector Method|predictor-corrector]] iteration for linear
+multistep methods.
+Refer to Baker & Paul (1996), Baker, Paul, & Will&eacute; (1995),
+Enright & Hayashi (1998), and Shampine & Thompson (2001) for details of
+various aspects of this issue.
+
+The solvers '''dde23''', '''ddesd''', and '''dde_solver''' contain a very
+useful provision for finding zeroes of ''event functions'' (Shampine (1994))
+that depend on the solution.
+In addition to solving a system of delay differential equations, they simultaneously locate
+zeroes of state dependent functions <math> g(t,y(t)) = 0 \ .</math>
+Such special events may signal problem changes requiring integration restarts.
+The use of event functions is illustrated in the next section.
+
+Although much recent delay differential equation software utilizes explicit continuously embedded
+Runge-Kutta methods, software based on other methods has been developed.
+For example, Jackiewicz & Lo (2006) and Will&eacute; & Baker (1992)
+utilize generalized [[Adams Method|Adams linear multistep methods]]; and
+the '''radar5''' solver (http://www.unige.ch/~hairer/software.html) is
+based on [[collocation method]]s.
+Another well known and widely used program with the ability to solve delay differential equations
+is the '''xppaut''' program (Ermentrout (2002)).
+The use of software based on a class of general linear methods (diagonally implicit multistage integration methods) is discussed
+in Hoppensteadt & Jackiewicz (2006) in conjunction with the problem
+considered in the next section.
+Bellen & Zennaro (2003) discuss the commonly used methods for delay differential equations in considerable detail.
+
+==An Example==
+
+Hoppensteadt & Jackiewicz (2006) investigated a model which
+generalizes previously studied models for infectious diseases.
+Solving this model requires the determination of a threshold time at
+which the accumulated dosage of infection reaches a prescribed level.
+Once this time is determined, the relevant equations may be integrated to
+obtain the desired solution.
+The minimum threshold time <math> t_0 </math> is the unique value
+for which
+:<math>
+\int_{0}^{t_0} \rho(t) I_0(t) dt = m .
+</math>
+The defining delay differential equations are
+:<math>
+ \tau'(t) = \frac{\rho(t) I(t)}{\rho(\tau(t)) I(\tau(t))}, \quad \tau(t_0) = 0
+</math>
+:<math>
+    S'(t) = -r(t) I(t) S(t), \quad S(0) = 0
+</math>
+Here the function <math> I(t) </math> is
+:<math>
+ I(t) =
+ \begin{cases}
+  I_0(t),                         & -\sigma \le t \le t_0,     \\
+  I_0(t) + S_0 - S(\tau(t)),      & t_0 \le t \le t_0 + \sigma \\
+  S(\tau(t-\sigma)) - S(\tau(t)), & t_0 + \sigma \le t
+ \end{cases}
+</math>
+
+For Example 1 of the reference, the relevant variables and functions
+are given by
+<math> m = 0.1, \sigma = 1, S_0 = 10, \rho(t) = 1, r(t) = r_0, S_0 = 10, </math> and
+:<math>
+ I_0 =
+ \begin{cases}
+   0.4(1+t), & t \le 0        \\
+   0.4(1-t), & 0 \le t \le 1  \\
+   0,        & 1 < t
+ \end{cases}
+</math>
+
+Following is a brief description of the manner in which this problem can
+be solved.
+As the description suggests, considerable dexterity may be required to
+solve a realistic system of delay differential equations.
+The solution of this problem involves three solution phases.
+Three delay differential equations are solved in each phase, one for <math> \tau'(t) \ ,</math> one for
+<math> S'(t) \ ,</math> and one for the accumulated dosage.
+The accumulated dosage <math> y_3(t) </math> is obtained by solving the equation
+:<math>
+y_3'(t) = \rho(t) I_0(t) .
+</math>
+Three additional delay functions,
+<math> t-1 \ ,</math> <math> \tau(t) \ ,</math> and <math> \tau(t) - \sigma \ ,</math>
+can be used to facilitate interpolations that must be performed during the
+different phases of the solution.
+During the first phase of the integration, <math> \tau'(t) = 0 \ .</math>
+A solution dependent event function <math> g(t) = y_3(t) - m </math> may be
+used to locate the threshold time <math> t_0 \ ,</math> ''i.e.'', the time
+<math> t_0 </math> for which <math> y_3(t_0) = m \ .</math>
+Once <math> t_0 </math> is located, the relevant equations for the second
+phase of the solution can be solved.
+The event function is changed to <math> g(t) = t - (t_0 + \sigma) \ .</math>
+This allows the program to locate <math> t_0 + \sigma </math> as an event.
+Once the second event is located, the full set of equations can be integrated to
+the desired final time of <math> t = 8 \ .</math>
+Two examples are considered in the paper.
+For the first example, <math> \rho(t) = 1 </math> and <math> r(t) = r_0 \ .</math>
+For the second example, <math> \rho(t) = e^{-t} </math> and
+<math> r(t) = r_0 (1 + \sin(5t)) \ .</math>
+Plots of <math> S(t) </math> and <math> I(t) </math> are given for several values
+of the parameter <math> r_0 \ .</math>
+To obtain these graphs, the problem is solved for each value of <math> r_0 \ .</math>
+Plots of the solutions thus obtained are displayed in Figures 1 and 2; they replicate
+those given in the paper.
+<P>
+
+[[Image:Ioft2b.gif|thumb|400px|right|F1|Infected Individuals]]
+[[Image:Soft2b.gif|thumb|400px|right|F1|Susceptible Individuals]]
+
+==References==
+
+<ul><li>
+Baker, C.T.H. and Paul, C.A.H.,
+A global convergence theorem for a class of parallel continuous
+explicit Runge-Kutta methods and vanishing lag delay
+differential equations,
+SIAM J. Numer. Anal., 33:1559-1576, 1996.
+</ul></li>
+
+<ul><li>
+Baker, C.T.H., Paul, C.A.H., and  Will&eacute;, D.R.,
+A bibliography on the numerical solution of delay  differential equations,
+Numerical Analysis Report 269,
+Mathematics Department, University of Manchester, U.K., 1995.
+</ul></li>
+
+<ul><li>
+Baker, C.T.H., Paul, C.A.H., and  Will&eacute;, D.R.,
+Issues in the numerical solution of evolutionary delay
+differential equations,
+Adv. Comput. Math., 3:171-196, 1995.
+</ul></li>
+
+<ul><li>
+Bellen, A. and Zennaro, M.,
+Numerical Methods for Delay Differential Equations,
+Oxford Science Publications, Clarendon Press, Oxford, 2003.
+</ul></li>
+
+<ul><li>
+Corwin, S.P.,  Sarafyan, D. and Thompson S.,
+DKLAG6: a code based on continuously imbedded sixth order
+Runge-Kutta methods for the solution of state dependent
+functional differential equations,
+Appl. Numer. Math., 24:319-333, 1997.
+</ul></li>
+
+<ul><li>
+Enright, W.H. and Hayashi, H.,
+A delay differential equation solver based on a continuous
+Runge-Kutta method with defect control,
+Numer. Alg., 16:349-364, 1997.
+</ul></li>
+
+<ul><li>
+Enright, W.H. and Hayashi, H.,
+Convergence analysis of the solution of retarded and
+neutral differential equations by continuous methods,
+SIAM J. Numer. Anal., 35:572-585, 1998.
+</ul></li>
+
+<ul><li>
+Ermentrout, B.,
+Simulating, Analyzing, and Animating Dynamical Systems:
+A Guide to XPPAUT for Researchers and Students, SIAM,
+Philadelphia, USA, 2002.
+</ul></li>
+
+<ul><li>
+Hoppensteadt, F.C. and Jackiewicz, Z. ,
+Numerical solution of a problem in the theory of epidemics,
+Appl. Numer. Math., 56:533-543, 2006.
+</ul></li>
+
+<ul><li>
+Jackiewicz, Z. and Lo E.,
+Numerical solution of neutral functional differential equations by
+Adams methods in divided difference form,
+J. Comput. Appl. Math., 18:592-605, 2006.
+</ul></li>
+
+<ul><li>
+Martin, A. and Ruan, S.,
+Predator-prey models with delay and prey harvesting,
+J. Math. Biol., 43:247-267, 2001.
+</ul></li>
+
+<ul><li>
+Neves, K.W.,
+Automatic integration of functional differential equations: an approach,
+ACM Trans. Math. Softw., 1:357-368, 1975.
+</ul></li>
+
+<ul><li>
+Neves, K.W. and Feldstein A.,
+Characterization of jump discontinuities for state dependent
+delay differential equations,
+J. Math. Anal. and Appl., 5:689-707, 1976.
+</ul></li>
+
+<ul><li>
+Neves, K.W. and Thompson S.,
+Software for the numerical solution of systems of functional
+differential equations with state dependent delays,
+Appl. Numer. Math., 9:385-401, 1992.
+</ul></li>
+
+<ul><li>
+Paul, C.A.H.,
+A user-guide to ARCHI,
+Numerical Analysis Report 283, Mathematics Department,
+University of Manchester, U.K., 1995.
+</ul></li>
+
+<ul><li>
+Raghothama, A. and Narayanan, S.,
+Periodic response and chaos in nonlinear systems with parametric
+excitation and time delay,
+Nonlin. Dyn., 27:341-365, 2002.
+</ul></li>
+
+<ul><li>
+Shampine, L.F.,
+Numerical Solution of Ordinary Differential Equations,
+Chapman & Hall, New York, NY, 1994.
+</ul></li>
+
+<ul><li>
+Shampine, L.F.,
+Solving ODEs and DDEs with residual control,
+Appl. Numer. Math., 52:113-127, 2005.
+</ul></li>
+
+<ul><li>
+Shampine, L.F., Gladwell, I., and Thompson, S.,
+Solving ODEs with MATLAB,
+Cambridge Univ. Press, Cambridge, 2003.
+</ul></li>
+
+<ul><li>
+Shampine, L.F. and Thompson, S.,
+Solving DDEs in Matlab,
+Appl. Numer. Math., 37:441-458, 2001.
+</ul></li>
+
+<ul><li>
+Thompson, S. and Shampine, L.F.,
+A friendly fortran 90 DDE solver,
+Appl. Numer. Math., 56:503-516, 2006.
+</ul></li>
+
+<ul><li>
+Will&eacute;, D.R. and  Baker, C.T.H.,
+DELSOL - a numerical code for the solution of systems of
+delay-differential equations,
+Appl. Numer. Math., 9:223-234, 1992.
+</ul></li>
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Zdzislaw Jackiewicz (2007) [[General linear methods]]. Scholarpedia, 2(4):2852.
+* Frank Hoppensteadt (2006) [[Predator-prey model]]. Scholarpedia, 1(10):1563.
+* John Butcher (2007) [[Runge-Kutta methods]]. Scholarpedia, 2(9):3147.
+* Bard Ermentrout (2007) [[XPPAUT]]. Scholarpedia, 2(1):1399.
+
+== External Links ==
+
+* [http://www.runet.edu/~thompson/ Skip Thompson's website]
+* '''archi:''' http://www.maths.manchester.ac.uk/~chris/index.html
+* '''dde-biftool:''' http://www.cs.kuleuven.ac.be/cwis/research/twr/research/software/delay/ddebiftool.shtml
+* '''dde_solver:''' http://www.radford.edu/~thompson/ffddes/index.html
+<!-- The following links are dead
+* '''ddesd:''' http://faculty.smu.edu/lshampin/index.html
+* '''dde23:''' http://faculty.smu.edu/lshampin/index.html
+* '''ddverk:''' http://www.cs.toronto.edu/DCS/People/Faculty/enright.html
+-->
+* '''dimsim:''' http://math.la.asu.edu/~jackiewi/zdzislaw.html
+* '''dklag6:''' http://www.radford.edu/~thompson/misc/dklag.html
+* '''radar5:''' http://www.unige.ch/~hairer/software.html
+* '''snddelm:''' http://www.susqu.edu/facstaff/l/lo/
+
+==See Also==
+
+[[Numerical Methods]], [[Ordinary Differential Equations]]
+
+
+[[Category: Dynamical Systems]] [[Category: Numerical Analysis]]
+[[Category:Differential Equations]]

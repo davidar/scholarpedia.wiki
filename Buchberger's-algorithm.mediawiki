@@ -1,0 +1,371 @@
+
+<strong><nowiki>Buchberger's Algorithm</nowiki></strong> solves the following problem:
+
+<blockquote>
+''Input:'' A finite set <math>B</math> of polynomials.
+<p>
+''Output:'' A finite Gr&ouml;bner basis <math>G</math> such that the linear combinations of 
+elements of&nbsp;<math>B</math> are precisely the same as the linear combinations of elements 
+of&nbsp;<math>G\ .</math> We call such a <math>G</math> equivalent to&nbsp;<math>B\ .</math>
+</blockquote>
+
+== Motivation ==
+
+=== Why is this problem interesting? ===
+
+A variety of frequently arising questions about sets of polynomial equations
+can be answered easily when the sets are &quot;Gr&ouml;bner bases&quot; while they are not easy to answer for
+an arbitrary set of polynomials (see the article on [[Groebner bases|Gr&ouml;bner bases]]).
+Buchberger's algorithm provides a means to transform an 
+arbitrary set of polynomials into an equivalent Gr&ouml;bner basis. Therefore, questions 
+about some set of polynomials arising in an application can be answered by first using 
+Buchberger's algorithm to compute an equivalent Gr&ouml;bner basis and then
+answering the question for the Gr&ouml;bner basis.
+
+=== Why is this problem difficult? ===
+
+Gr&ouml;bner bases can be used for solving problems which are commonly considered
+as computationally hard. Using Gr&ouml;bner bases, it is possible for example to
+decide the solvability of a set of polynomial equations over the 
+''complex numbers'', which is remarkable in view of the fact that it was shown in 1970
+that there cannot be an algorithm for deciding the solvability of a set of
+polynomial equations over the ''integers'' (Hilbert's 10th problem posed in
+1900).
+
+Another indication for the difficulty of constructing Gr&ouml;bner bases is that
+this question has remained open for at least 65 years, counting from Gordan's
+work of 1899&nbsp;[&nbsp;[[#gordan99|16]]&nbsp;], where Gr&ouml;bner bases were 
+implicitly introduced for the first time, but no algorithm was given for computing them.
+
+== Buchberger's Algorithm ==
+
+We recall from the article on [[Groebner bases|Gr&ouml;bner bases]] that a reduction step
+of a polynomial <math>p</math> with respect to a fixed 
+set&nbsp;<math>B</math> of polynomials consists of subtracting some multiple of an 
+element of <math>B</math> from <math>p</math>
+in such a way that some power product in <math>p</math> is replaced by power products
+which are smaller (w.r.t. a fixed order imposed on the power products).
+
+Repeated reduction steps, after finitely many steps, will always lead to some polynomial 
+which cannot be reduced any further. Such a polynomial is called a ''reduced form''
+of <math>p</math> with respect to&nbsp;<math>B\ .</math> 
+Reduced forms are in general not unique. However, one
+can give an algorithm which for given <math>p</math> and <math>B</math> computes ''some'' 
+reduced form of <math>p</math> with respect to&nbsp;<math>B\ .</math> By <math>\mathrm{RED}</math> 
+we denote such a function, i.e., <math>\mathrm{RED}(p,B)</math>
+is a reduced form of <math>p</math> with respect to&nbsp;<math>B</math> obtained by repeated reduction steps.
+
+We also recall from the [[Groebner bases|Gr&ouml;bner bases]] article that the S-polynomial
+of two polynomials <math>p</math> and <math>q</math> is defined as
+
+:<math>
+ \mathrm{SPOL}(f,g):=\mathrm{LCM}(\mathrm{LT}(f),\mathrm{LT}(g))\Bigl(\frac{f}{\mathrm{LM}(f)}-\frac{g}{\mathrm{LM}(g)}\Bigr),
+</math>
+
+where the symbols <math>\mathrm{LT}</math> and <math>\mathrm{LM}</math> refer to the leading power product and the 
+leading monomial (w.r.t. a fixed order imposed on the power products), and <math>\mathrm{LCM}</math>
+to the least common multiple. 
+
+Using these notions, Buchberger's algorithm&nbsp;[&nbsp;[[#buchberger65|1]]&nbsp;] can be formulated as follows:
+
+ Input: A finite set <math>B</math> of polynomials
+ Output: A finite Gr&ouml;bner basis <math>G</math> equivalent to <math>B</math>
+ 1  <math>G := B</math>
+ 2  <math>C := G \times G</math>
+ 3  while <math>C\neq\emptyset</math> do
+ 4    Choose a pair <math>(f,g)</math> from <math>C</math>
+ 5    <math>C := C \setminus \{(f,g)\}</math>
+ 6    <math>h := \mathrm{RED}(\mathrm{SPOL}(f,g), G)</math>
+ 7    if <math>h\neq0</math> then
+ 8      <math>C := C \cup (G \times \{h\})</math>
+ 9      <math>G := G \cup \{h\}</math>
+ 10 return <math>G</math>
+
+=== Correctness ===
+
+The correctness of Buchberger's algorithm is an immediate consequence of Buchberger's 
+theorem&nbsp;[&nbsp;[[#buchberger65|1]]&nbsp;]:
+
+<blockquote> 
+A set <math>G</math> is a Gr&ouml;bner basis if and only if for all
+<math>f,g\in G</math> the S-polynomial <math>\mathrm{SPOL}(f,g)\ ,</math> by
+repeated reduction with respect to&nbsp;<math>G\ ,</math> can be brought to zero.
+</blockquote>
+
+=== Termination ===
+
+Termination of the algorithm is shown by considering the leading power products
+of the polynomials in&nbsp;<math>G\ .</math> A leading power product of some new polynomial <math>h</math>
+cannot be a multiple of a leading power product of a polynomial in&nbsp;<math>G\ ,</math> because
+the polynomials <math>h</math> are completely reduced with respect to&nbsp;<math>G\ .</math> If on some
+input the algorithm did not terminate, this would give rise to an infinite
+sequence of power products in which none is a multiple of any power product
+appearing earlier in the sequence. Dickson's lemma&nbsp;[&nbsp;[[#dickson13|10]]&nbsp;] says that such a 
+sequence cannot exist.
+
+=== Complexity ===
+
+The output <math>G</math> can be much larger than the input&nbsp;<math>B\ .</math> It was
+shown&nbsp;[&nbsp;[[#dube90|11]]&nbsp;] that when there are <math>n</math> variables and the polynomials in
+<math>B</math> have a total degree not exceeding&nbsp;<math>d\ ,</math> then the degree of the polynomials
+in <math>G</math> is bounded by <math>2(\tfrac12 d^2+d)^{2^{n-1}}\ .</math> This bound is doubly
+exponential with respect to&nbsp;<math>n</math> but only polynomial in&nbsp;<math>d\ .</math>
+
+The double exponential growth with respect to the number <math>n</math> of variables is
+sharp in the following sense. It can be shown&nbsp;[&nbsp;[[#mayr82|24]]&nbsp;] that there exists
+some constant <math>c</math> such that for all sufficiently large&nbsp;<math>n</math> there is a basis <math>B</math>
+of polynomials whose degree does not exceed five, such that every Gr&ouml;bner
+basis <math>G</math> of <math>B</math> contains at least one element whose degree 
+exceeds&nbsp;<math>2^{2^{cn}}\ .</math>
+
+These estimates on the size of the output directly imply estimates on the memory
+requirements and the runtime of the Buchberger algorithm. They describe however
+the complexity of the problem rather than the complexity of a particular
+algorithm, in the sense that no other (hypothetical) algorithm for computing
+Gr&ouml;bner bases can possibly be faster in the worst case.
+
+Despite this unavoidable worst case behaviour, in many cases of practical relevance it is possible to 
+obtain Gr&ouml;bner bases in a reasonable time. The algorithm tends to perform far more efficiently on
+input coming from applications than in the worst case. For this reason, it has been suggested that
+the expected runtime may be more closely related to certain intrinsic algebraic quantities 
+of the input (such as, for example, the so-called Castelnuvo-Mumford regularity)
+rather than on its degree and the number of variables.
+
+It should also be taken into account that in practice, the ordering of the power
+products can have a significant impact on the efficiency. As a rule, degree
+orders show a better performance than elimination orders. (See 
+[[Groebner bases|Gr&ouml;bner bases]] for an explanation of the notions &quot;degree
+order&quot; and &quot;elimination order&quot;.)
+
+== Refinements ==
+
+=== Deletion Criteria ===
+
+The set <math>C</math> is typically larger than needed. 
+In [&nbsp;[[#buchberger79|3]]&nbsp;], the technique of &quot;criteria&quot; was introduced by which certain elements 
+from <math>C</math> can be deleted without losing correctness
+or termination. We mention two criteria due to Buchberger&nbsp;[&nbsp;[[#buchberger79|3]]&nbsp;]:
+
+<blockquote>
+''Product Criterion:'' If <math>(f,g)</math> in <math>C</math> is such that the leading power products
+of <math>f</math> and <math>g</math> have no variables in common, then <math>(f,g)</math> can be removed from <math>C\ .</math>
+</blockquote>
+
+<blockquote>
+''Chain Criterion:'' During the execution of the algorithm, a pair <math>(f,g)</math> can
+be removed from <math>C</math> if there is some <math>h</math> in the current <math>G</math> such that
+<math>\mathrm{LT}(h)</math> divides <math>\mathrm{LCM}(\mathrm{LT}(f),\mathrm{LT}(g))</math> and both <math>(f,h)</math> and <math>(h,g)</math> have been
+removed from <math>C</math> before (by zero reduction or application of a criterion).
+</blockquote>
+
+The effect of the chain criterion is illustrated in the figure below.  A black
+point at position <math>(i,j)</math> represents a basis element with leading power product
+<math>x^i y^j\ .</math>  White dots indicate the leading power products of pairs.  On the
+left, all pairs generated from the five basis elements are indicated.  The
+situation on the right was obtained from the situation on the left by applying
+the chain criterion. Only four of the 10 pairs remain.
+
+[[Image:Buchberger-algorithm-chaincrit.png|center]]
+
+=== Selection Strategies ===
+
+After unnecessary pairs have been removed from&nbsp;<math>C\ ,</math> there is still the choice
+in line&nbsp;4 which pair from <math>C</math> to select. The choice does not matter
+for the correctness or the termination of the algorithm, but it may well happen
+that some choices lead to much earlier termination than others. It is desirable
+to choose pairs which lead to earlier termination, but it is hard to decide
+during the execution algorithm whether one pair is better than another.  For
+making a reasonable choice, several heuristic selection strategies have been
+proposed.
+
+Typical selection strategies take into account the least common multiple of the
+leading power products (preferring lower ones), the total size of the
+polynomials in the pair (preferring smaller ones), the age of the pair
+(preferring older ones), or some combination of these measures.  For a recent
+discussion of advantages and disadvantages, see Chapter&nbsp;25 of&nbsp;[&nbsp;[[#mora05|25]]&nbsp;].
+
+=== Variations ===
+
+In addition to the freedom in selecting the next pair during the main loop of
+Buchberger's algorithm, there are other means of improving the performance.
+One variation, suggested in&nbsp;[&nbsp;[[#buchberger85|5]]&nbsp;], is to interrupt the main
+loop from time to time in order to remove redundancies among the current 
+elements of&nbsp;<math>G\ .</math> For some examples, this leads to a drastic speed-up, while 
+for others, it does not. 
+A similar variation consists of reducing not only a single S-polynomial at 
+a time, but several (or even all) at once. The simultaneous reduction of a 
+set of S-polynomials with respect to the current basis can be reformulated 
+as the computation of the reduced echelon form of a certain matrix. As this
+matrix turns out to be sparse, techniques from numerical analysis can be 
+used for handling it efficiently. One particularly efficient variant of 
+Buchberger's algorithm, which proceeds along these lines, was proposed by
+Faugere&nbsp;[&nbsp;[[#faugere99|13]]&nbsp;] under the name&nbsp;F4.
+
+== Related Algorithms ==
+
+=== Specializations ===
+
+Buchberger's algorithm includes two fundamental algorithms as special case.  In
+the case of a single variable, Buchberger's algorithm reduces to Euclid's
+algorithm for computing the greatest common divisor of polynomials.  In the
+case where all polynomials in the input basis have degree one, Buchberger's
+algorithm reduces to Gauss' algorithm for bringing a matrix into triangular
+form. The reduced Gr&ouml;bner basis, see the [[Groebner bases|Gr&ouml;bner bases]] article for
+a definition, gives the row echelon form of the matrix.
+
+=== Generalizations ===
+
+There are other algorithms which share with Buchberger's algorithm the
+principle of repeatedly adding the reduced from of an analogue of the
+S-polynomial of pairs of elements to an initial set until an analogue to a
+Gr&ouml;bner basis is obtained. In general, this algorithm pattern is called
+''critical pair completion''. Other well-known examples of critical pair
+completion are Robinson's resolution in automated theorem
+proving&nbsp;[&nbsp;[[#robinson65|26]]&nbsp;] and the Knuth-Bendix algorithm for term
+rewriting&nbsp;[&nbsp;[[#knuth70|20]]&nbsp;]. For details on this general view on Gr&ouml;bner bases,
+see&nbsp;[&nbsp;[[#buchberger84|4]], [[#buchberger87|6]]&nbsp;].
+
+=== Forerunners ===
+
+Very early forerunners of the Buchberger algorithm are Euclid's algorithm
+and Gaussian elimination. Gordan in 1899 gave a new proof of Hilbert's basis
+theorem in which he showed the existence of what we now call finite Gr&ouml;bner 
+bases [&nbsp;[[#gordan|16]]&nbsp;]. However, his proof is not constructive in the sense that it would 
+indicate any algorithm for computing Gr&ouml;bner bases. Also Hironaka [&nbsp;[[#hironaka64|18]]&nbsp;] in
+1964 used the concept of Gr&ouml;bner bases in a different context, namely in
+the domain of formal power series (he calls 
+them &quot;standard bases&quot;), without providing an algorithm for computing
+them. 
+
+In the 1920s, Janet [&nbsp;[[#janet20|19]]&nbsp;]
+gave an algorithm for computing so-called &quot;involutive bases&quot; of a system of 
+partial differential equations. When translated to the case of systems
+of polynomial equations, this algorithm amounts to Buchberger's algorithm with a certain 
+particular choice in step&nbsp;4&nbsp;[&nbsp;[[#gerdt98|15]]&nbsp;]. Similarly, in 1962, 
+Shirshov [&nbsp;[[#shirshov62|28]]&nbsp;]
+gave an algorithm for Lie algebras which when translated to polynomial systems
+resembles the Buchberger algorithm. 
+
+Gr&ouml;bner himself proposed in 1950 [&nbsp;[[#groebner50|17]]&nbsp;]
+a forerunner of today's Buchberger algorithm which does not yet use 
+S-polynomials but instead computes all possible reduced forms of all power
+products. Gr&ouml;bner's question given to Buchberger as PhD topic was to find
+a termination criterion for this method. In his thesis from 1965 [&nbsp;[[#buchberger65|1]]&nbsp;],
+Buchberger settled the question by introducing the Buchberger algorithm.
+
+== Change of Ordering ==
+
+Some applications require Gr&ouml;bner bases with respect to a particular ordering
+of the power products for which Buchberger's algorithm is not as efficient as
+for other orderings. In such situations it may be advantageous to first compute
+a Gr&ouml;bner basis with respect to some ordering where Buchberger's algorithm
+runs faster and in a second step transform this Gr&ouml;bner basis to a Gr&ouml;bner
+basis for the desired ordering.
+
+=== Gr&ouml;bner Walk ===
+
+Two different techniques for performing such a change of ordering are known.
+One is known as Gr&ouml;bner walk. It is based on an interpretation of orderings
+as regions in a space. If two orderings correspond to regions which overlap,
+then a Gr&ouml;bner basis for one of the orderings can be turned into a Gr&ouml;bner
+basis for the other by calling Buchberger's algorithm on a small auxiliary
+problem for which it usually terminates quickly. When the regions for two
+orderings do not overlap, it is always possible to connect them by a path
+consisting of orderings where the regions of any two consecutive ones have an
+overlap. The transformation can then be done step by step, switching in each
+step to the next ordering on the path. For a detailed explanation we refer
+to&nbsp;[&nbsp;[[#collart97|8]], [[#cox05|9]]&nbsp;].
+
+=== Linear Algebra ===
+
+The second technique uses linear algebra. If <math>G</math> is a Gr&ouml;bner basis for some
+ordering, then we have
+
+:<math>
+  \begin{array}{rl}
+           &\mathrm{RED}(\alpha_1 p_1+\alpha_2 p_2 + \cdots + \alpha_m p_m, G) = 0\\
+  \iff\quad&\alpha_1\mathrm{RED}(p_1, G)+\alpha_2\mathrm{RED}(p_2,G) + \cdots + \alpha_m\mathrm{RED}(p_m, G)=0
+  \end{array}
+</math>
+
+for any constants <math>\alpha_1,\dots,\alpha_m</math> and any polynomials <math>p_1,\dots,p_m\ .</math>
+This fact can be used to systematically search for polynomials which reduce to
+zero with respect to <math>G</math> and only contain power products from a prescribed set.
+
+As an example, suppose we want to find a polynomial containing only the power
+products <math>1,x,x^2</math> which reduces to zero with respect to the Gr&ouml;bner 
+basis <math>G=\{x-2y-2,z^2-2y-1,2y^2-1\}\ .</math>
+This means we are looking for coefficients <math>\alpha_0,\alpha_1,\alpha_2</math> such
+that <math>p=\alpha_0+\alpha_1x+\alpha_2x^2</math> reduces to zero with respect to&nbsp;<math>G\ .</math>
+We have
+
+:<math>
+\begin{array}{rl}
+            &\mathrm{RED}(\alpha_0+\alpha_1x+\alpha_2x^2, G)=0\\
+  \iff\quad &\alpha_0\mathrm{RED}(1,G)+\alpha_1\mathrm{RED}(x,G)+\alpha_2\mathrm{RED}(x^2,G)=0\\
+  \iff\quad &\alpha_0+\alpha_1(2y+2)+\alpha_3(8y+6)=0\\
+  \iff\quad &(\alpha_0+2\alpha_1+6\alpha_2)+(2\alpha_1+8\alpha_2)y=0\\
+  \iff\quad &\alpha_0+2\alpha_1+6\alpha_2=0\land 2\alpha_1+8\alpha_2=0.
+\end{array}
+</math>
+
+The latter is a homogeneous linear system of equations with
+<math>(\alpha_0,\alpha_1,\alpha_2)=(2,-4,1)</math> as a solution. 
+It follows that the polynomial <math>x^2-4x+2</math> reduces to zero with respect to&nbsp;<math>G\ .</math>
+
+Using this technique, which was already sketched in&nbsp;[&nbsp;[[#buchberger70|2]]&nbsp;], 
+one can determine the elements of a Gr&ouml;bner basis with
+respect to an ordering different from the ordering of&nbsp;<math>G\ .</math> A detailed
+description can be found in&nbsp;[&nbsp;[[#trinks78|30]], [[#faugere93|12]], [[#cox05|9]]&nbsp;].
+
+== Implementations ==
+
+Every general purpose computer algebra system includes some variant of
+Buchberger's algorithm for computing Gr&ouml;bner bases. In addition, there are
+also several special purpose software systems with particularly efficient code for
+Gr&ouml;bner basis computations, for example CoCoA [&nbsp;[[#cocoa|7]]&nbsp;], 
+FGb [&nbsp;[[#fgb|14]]&nbsp;], Macaulay2 [&nbsp;[[#macaulay2|21]]&nbsp;], Magma [&nbsp;[[#magma|22]]&nbsp;], 
+and Singular [&nbsp;[[#singular|29]]&nbsp;]. Sage [&nbsp;[[#sage|27]]&nbsp;] computes
+Gr&ouml;bner bases using Singular, and recent versions of Maple [&nbsp;[[#maple|23]]&nbsp;] use
+FGb.
+
+== References == 
+
+#<span id="buchberger65"></span> B. Buchberger. ''Ein Algorithmus zum Auffinden der Basiselemente des Restklassenrings nach einem nulldimensionalen Polynomideal (An Algorithm for Finding the Basis Elements in the Residue Class Ring Modulo a Zero Dimensional Polynomial Ideal).'' PhD thesis, Universit&auml;t Innsbruck, 1965. English translation in J. of Symbolic Computation, Special Issue on Logic, Mathematics, and Computer Science: Interactions. 41(3/4):475--511, 2006.
+#<span id="buchberger70"></span> B. Buchberger. ''Ein algorithmisches Kriterium f&uuml;r die L&ouml;sbarkeit eines algebraischen Gleichungssystems (An Algorithmic Criterion for the Solvability of Algebraic Systems of Equations).'' Aequationes mathematicae 3:374--383. 1970. English translation in: B. Buchberger, F. Winkler: Groebner Bases and Applications, Proc. of the International Conference &quot;33 Years of Groebner Bases&quot;, 1998, RISC, Austria, London Math. Society Lecture Note Series 251, Cambridge Univ. Press, 1998, pages 535--545.
+#<span id="buchberger79"></span> B. Buchberger. ''A criterion for detecting unnecessary reductions in the construction of Gr&ouml;bner bases.'' In Proceedings of EUROSAM'79, pages 3--21, 1979.
+#<span id="buchberger84"></span> B. Buchberger. ''A critical-pair/completion algorithm for finitely generated ideals in rings.'' In Lecture Notes in Computer Science, volume 171, pages 137--161, 1984.
+#<span id="buchberger85"></span> B. Buchberger. ''Groebner-bases: An algorithmic method in polynomial ideal theory.'' In Multidimensional Systems Theory - Progress, Directions and Open Problems in Multidimensional Systems, pages 184--232, 1985.
+#<span id="buchberger87"></span> B. Buchberger. ''History and basic features of the critical-pair/completion procedure.'' Journal of Symbolic Computation, 3(1/2):3--38, 1987.
+#<span id="cocoa"></span> Cocoa. http://cocoa.dima.unige.it
+#<span id="collart97"></span> S.&nbsp;Collart, M.&nbsp;Kalkbrenner, and D.&nbsp;Mall. ''Converting bases with the Gr&ouml;bner walk.'' Journal of Symbolic Computation, 24(3/4):465--469, 1997.
+#<span id="cox05"></span> D.&nbsp;Cox, J.&nbsp;Little, and D.&nbsp;O'Shea. ''Using Algebraic Geometry.'' Springer, 2nd edition, 2005.
+#<span id="dickson13"></span> L.&nbsp;E.&nbsp;Dickson. ''Finiteness of the odd perfect and primitive abundant numbers with <math>n</math> distinct prime factors.'' American Journal of Mathematics, 35:413--422, 1913.
+#<span id="dube90"></span> T.W. Dube. ''The Structure of Polynomial Ideals and Gr&ouml;bner Bases.'' SIAM Journal of Computing, 19(4):750--773, 1990.
+#<span id="faugere93"></span> J.-Ch.&nbsp;Faugere, P.&nbsp;Gianni, D.&nbsp;Lazard, and T.&nbsp;Mora. ''Efficient computation of zero dimensional Gr&ouml;bner bases by change of ordering.'' Journal of Symbolic Computation, 16(4):329--344, 1993. 
+#<span id="faugere99"></span> J.-Ch. Faugere. ''A new efficient algorithm for computing Gr&ouml;bner bases.'' Journal of Pure and Applied Algebra, 139(1/3):61--88, 1999.
+#<span id="fgb"></span> FGb. http://www-salsa.lip6.fr/~jcf/Software/index.html
+#<span id="gerdt98"></span> V. P. Gerdt and Y. A. Blinkow. ''Involutive bases for polynomial ideals.'' Mathematics and Computers in Simulation, 45:519--541, 1998.
+#<span id="gordan99"></span> P.&nbsp;Gordan. ''Neuer Beweis des Hilbertschen Satzes &uuml;ber homogene Funktionen.'' G&ouml;ttinger Nachrichten, pages 240--284, 1899.
+#<span id="groebner50"></span> W. Gr&ouml;bner. ''&Uuml;ber die Eliminationstheorie'' Monatshefte f&uuml;r Mathematik, 54:71--78, 1950.
+#<span id="hironaka64"></span> H. Hironaka. ''Resolution of singularities of an algebraic variety over a field of characteristic zero: I, II.'' Annals of Mathematics, 79:109--326, 1964.
+#<span id="janet20"></span> M.&nbsp;Janet. ''Les systemes d'equations aux derivees partielles.'' Journal de Mathematique, 3:65--151, 1920. 
+#<span id="knuth70"></span> D.&nbsp;Knuth and P.&nbsp;Bendix. ''Simple word problems in universal algebras.'' In Computational Problems in Abstract Algebra, pages 263--297, 1970.
+#<span id="macaulay2"></span> Macaulay2. http://www.math.uiuc.edu/Macaulay2/
+#<span id="magma"></span> Magma. http://magma.maths.usyd.edu.au/magma/
+#<span id="maple"></span> Maple. http://www.maplesoft.com/products/maple/
+#<span id="mayr82"></span> E.W.&nbsp;Mayr and A.R.&nbsp;Meyer. ''The complexity of the word problems for commutative semigroups and polynomial ideals.'' Advances in Mathematics, 46(3):305--329, 1982.
+#<span id="mora05"></span> T. Mora. ''Solving Polynomial Equation Systems&nbsp;II.'' Cambridge, 2005.
+#<span id="robinson65"></span> J.&nbsp;Alan Robinson. ''A machine-oriented logic based on the resolution principle.'' Journal of the ACM, 12(1):23--41, 1965.
+#<span id="sage"></span> Sage. http://www.sagemath.org
+#<span id="shirshov62"></span> A. I. Shirshov. ''Certain algorithmic problems for Lie algebras.'' Siberian Mathematics Journal, 3:292--296, 1962.
+#<span id="singular"></span> Singular. http://www.singular.uni-kl.de
+#<span id="trinks78"></span> W. Trinks. ''&Uuml;ber B. Buchbergers Verfahren, Systeme algebraischer Gleichungen zu l&ouml;sen.'' Journal of Number Theory, 10(4), 1978.
+
+For further references, including text books and survey articles on the subject, see the article on [[Groebner bases|Gr&ouml;bner bases]]. 
+
+==See also==
+
+__AUTOLINKER{0}
+[[Category:Applied Mathematics]]
+[[Category:Multiple Curators]]

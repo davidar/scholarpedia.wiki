@@ -1,0 +1,272 @@
+Universal or Levin Search is an algorithm for solving
+inversion problems, devised by Leonid A. Levin (1973, 1984). It is related 
+to the concept of <math>Kt</math> or Levin complexity, 
+a computable, time-bounded version of [[Algorithmic Complexity]].
+
+The method consists in 
+interleaving the execution of all possible programs on a universal Turing machine,
+sharing computation time equally among them,
+until one of the executed programs manages to solve the given inversion problem.
+
+If there exists a program <math>p\ ,</math> of length <math>l(p)\ ,</math>
+that can solve the problem
+in time <math>\mbox{time}(p)\ ,</math> then Universal Search will solve the problem 
+in a time <math>2^{l(p)+1}\mbox{time}(p)</math> at most. This exponential growth
+of computational cost in the algorithmic complexity <math>l(p)</math>
+of the fastest solver makes practical applications of Universal Search problematic: 
+nonetheless, the algorithm has inspired various others, including
+Hutter Search, the Optimal Ordered Problem Solver (OOPS)
+and the Gödel Machine.
+
+==Levin complexity==
+<span id="secKt"></span>
+
+The concept of [[algorithmic complexity]] quantifies
+the amount of information contained in an object as the size
+of the shortest program that can produce that object, without taking in
+account the resources that its execution requires. In the context
+of a [[Turing machine]], these resources are space (e. g., maximum numbers of cells of the work tape used) and time
+(the number of execution steps, assuming that each step takes a fixed amount of time).
+
+A time bounded version of the [[Kolmogorov complexity]] of a binary string <math>x</math>
+
+:<math>\label{eqK}
+K(x) := \min_p\{\ell(p): U(p)=x\}
+</math>
+
+
+can be obtained penalizing execution time
+
+:<math>\label{eqKt}
+Kt(x) \;=\; \min_p \{\ell(p)+\log(\mbox{time}(p)) : U(p)=x \}
+</math>
+
+
+Equation \eqref{eqKt} corresponds to the logarithm of the ''age'' of the binary string <math>x</math> (Li and Vitanyi, Section 7.4),
+i. e., the time it would take to generate <math>x</math> executing all possible programs
+in lexicographic order, in a "dovetailing" style. If we assume universal Turing machines that can simulate each other in linear time, then an invariance theorem similar to the one for standard Kolmogorov complexity can be proved.
+This allows us to talk of the <math>Kt</math> complexity of a string, without explicit reference to the particular universal Turing machine <math>U</math> used in Equation \eqref{eqKt}.
+
+More precisely, consider a Kolmogorov-Uspensky universal [[Turing machine]] <math>U\ ,</math> 
+interpreting input programs according to a [[prefix code]] ([[prefix Turing machine]], Li and Vitanyi, Chapter 3).
+Assume all possible programs <math>p</math> are listed in lexicographic order, and executed in parallel, in a
+sequence of phases <math>i=1,2,...\ :</math> in phase <math>i\ ,</math> the execution of the first <math>i</math> programs
+is resumed for one step. When a program <math>p</math> halts the machine, the result on the output tape is compared to <math>x\ :</math>
+if equal, <math>Kt(x)</math> can be evaluated as in Equation \eqref{eqKt}. Note that this dovetailing execution
+scheme ensures that there is no other <math>p</math> that can generate <math>x</math> with a lower <math>Kt(x)\ :</math>
+unlike Kolmogorov complexity, Levin complexity is computable, even though its computation is intractable in practice.
+
+Levin complexity and other resource-bounded generalizations of [[algorithmic complexity]] are 
+considered in Chapter 7 of (Li and Vitanyi, 1997). 
+
+==Speed prior==
+
+An alternative to the [[Algorithmic Probability#Continuous Universal A Priori Probability|universal prior]] distribution 
+<math>M(x)\ ,</math>
+which takes into account computation time, is presented in (Schmidhuber, 2002). Writing <math>p\rightarrow_i x</math> if a program 
+<math>p</math> generates an output with prefix <math>x</math> after <math>2^{i-l(p)}</math> instructions, the Speed Prior probability
+for <math>x</math> can be defined as:
+
+:<math>
+S(x) \;=\; \sum_{i=1}^{\infty} 2^{-i}\sum_{p\rightarrow_i x}2^{-l(p)}
+</math>
+
+It is intuitive to see that the largest contribution to <math>S(x)</math> is <math>2^{-Kt(x)}\ :</math> analogous to
+<math>2^{-K(x)}</math> for <math>M(x)\ .</math>  However, it is unknown what class of distributions is dominated by <math>S\ .</math>
+
+==Universal search==
+<span id="secUS"></span>
+
+An ''inversion problem'' consists in finding, for a given function <math>\phi</math> and a given value <math>y\ ,</math> 
+a value <math>x</math> such that <math>\phi(x)=y\ .</math> Without loss of generality, consider a function <math>\phi</math>
+mapping binary strings to binary strings, <math>\phi:\{0,1\}^*\rightarrow\{0,1\}^*\ .</math>
+
+''Universal Search'' is an iterative search algorithm for solving inversion problems. 
+Given a universal Turing machine, at iteration <math>i\ ,</math> it executes each 
+possible program <math>p\in\{0,1\}^i</math> of length <math>l(p)\leq i\ ,</math> for <math>2^i2^{-l(p)}</math> steps.
+The algorithm halts when one of the programs writes a solution <math>x</math> and verifies that <math>\phi(x)=y\ ,</math>
+otherwise it moves to the next iteration, incrementing <math>i:=i+1\ .</math>
+
+==History==
+<span id="secDev"></span>
+
+Universal Search was first briefly mentioned in (Levin, 1973), and later
+discussed in (Levin, 1984). Related ideas were proposed by
+(Adleman, 1979). A description of the algorithm can be found in
+(Solomonoff, 1985; Gurevich, 1988; Li and Vitanyi, 1997, sec. 7.4). 
+Its first practical applications were presented
+in (Schmidhuber, 1995; Schmidhuber, 1997).
+
+==Hutter search==
+<span id="secHSearch"></span> 
+
+Hutter search (Hutter 2002, see also Hutter 2005, Chapter 7) is an algorithm that evaluates an arbitrary function, 
+with an asymptotically optimal computational complexity, by restricting the computation
+to algorithms that are provably equivalent to the given function, and have a provable,
+and quickly computable, bound on execution time. The function itself can also
+be a solver for some problem class, mapping a parametric representation of a problem
+instance to a parametric representation of its solution: in this sense, Hutter search
+can be considered a general method for accelerating algorithms.
+
+Let <math>U</math> be a reference [[universal Turing machine]], and
+<math>time_p(x)</math> the time taken by <math>U</math> to execute a program <math>p</math>
+with input string <math>x</math> and halt. 
+Given an algorithmic representation <math>p^*</math> of a function, Hutter search
+conducts three computations in parallel. The first consists in an enumeration of all possible proofs
+in a formal logic system: whenever a proof is found stating that a program <math>p</math> is functionally
+equivalent to <math>p^*\ ,</math> and has an input dependent time bound <math>t</math>
+(i. e., <math>\forall x : p(x)=p^*(x) \and time_p(x) \leq t(x)</math>),
+the pair <math>(p,t)</math> is added to a list of candidates <math>L\ .</math> 
+The second computation is itself a parallel computation of all time bounds <math>t</math> currently
+on the list, with computation time allocated proportionally to <math>2^{-l(p)-l(t)}\ ,</math>
+analogous to Levin search, but taking into account the complexity of both the program 
+and the time bound <math>t(x)\ .</math> 
+The third computation consists in executing the program <math>p(x)</math> with the current best time bound <math>t(x)\ :</math>
+whenever the second computation finds a program with a better time bound (accounting for the time already spent by the current best),
+this computation is aborted,
+and the new fastest algorithm is started instead. The three parts are stopped when the last
+one halts, producing a solution, which will by construction be equivalent to <math>p^*(x)\ .</math>
+
+Hutter proves that if the two parts share computational resources proportionally
+to <math>\epsilon, \epsilon, 1-2\epsilon</math> respectively, then the algorithm
+has a time bound <math>(1+\epsilon)</math> times the bound of the fastest algorithm,
+plus additive terms proportional to <math>1/\epsilon\ .</math> Unfortunately,
+these latter additive terms are large enough to render the algorithm impractical,
+mainly due to the process of enumerating the proofs. An interesting theoretical
+implication of Hutter search is that the fastest implementation of a function
+is also among the shortest programs that ''provably'' compute it. 
+
+Section 7.2 of (Hutter, 2005) describes AIXI<math>tl\ ,</math> a computable version of the 
+optimal [[reinforcement learning]] agent [[Algorithmic Probability#AIXI and a Universal Definition of Intelligence|AIXI]], based on a similar idea, limiting the length of proofs and programs, and their
+runtime.
+
+==OOPS and other incremental variations==
+<span id="secOOPS"></span>
+
+Universal search allocates computation time according to a uniform 
+distribution over programs. A number of more practical variations are ''adaptive'',
+in the sense that the distribution used for allocating time to candidate solvers is 
+updated in an incremental fashion, based on the results over a sequence of 
+related and increasingly difficult problems.
+
+'Adaptive Levin Search' (ALS - Wiering and Schmidhuber, 1996)
+updates the probabilities at every input cell, in order to increase the probability
+of the solution found for the last problem. The ratio behind this heuristic is that
+it should speed up the search process whenever the current problem
+has a solution that is similar to the previous ones. 
+
+A similar approach is taken in Probabilistic Incremental Program Evolution (PIPE - Salustowicz, 1997),
+in which the distribution over programs is stored as a tree; and in Self-Modifying Probabilistic Learning Algorithms
+(SMPLA - Schmidhuber et al., 1997), in which a meta-learning level is added, undoing
+unsuccessful probability modifications (Success Story Algorithm).
+
+(Solomonoff, 2003) presents 
+a collection of ideas for solving sequences of
+time-limited optimization problems by
+searching in a space of problem solving techniques, allocating time to them 
+according to their probabilities, and
+updating the probabilities according to positive and negative results.
+
+The Optimal Ordered Problem Solver (OOPS - Schmidhuber, 2004)
+is also aimed at incremental learning. Every time a problem instance is solved,
+the successful program is stored on the input tape. For the following problem
+instance, two searches are run in parallel: half of the time is allocated to
+testing prolongations of the latest solver, the other half to fresh programs,
+starting from scratch. Both searches are conducted using ''backtracking'' 
+to simulate a parallel execution of all candidate solvers. 
+Time is allocated according to a distribution over programs, which is 
+obtained multiplying the probabilities of the individual instructions.
+If the instruction set includes primitives that can
+modify these probabilities, then OOPS can in principle display
+meta-learning capabilities by finding programs that speed-up
+the search for future solutions.
+
+==Gödel machine==
+<span id="secGoedel"></span>
+
+The Gödel Machine (Schmidhuber, 2006) is a general paradigm for solving 
+arbitrary problems, including [[optimization]] problems and [[reinforcement learning]]. 
+Inspired by the work of [[Kurt Gödel]], it is based on a set of axioms
+and a programming language for encoding and deriving formal proofs.
+
+The machine interacts with an environment, through a dedicated
+hardware and software system, and its aim is to maximize
+a reward over a possibly limited lifetime.
+
+The axioms include a detailed formal description of the machine's software and hardware,
+including both the components interacting with the environment and those dealing
+with the formal proofs,
+and a possibly partial description of the environment.
+
+The Gödel machine starts its interaction with the environment according
+to some initial program; in the meantime,
+a proof search algorithm, is used to find provably optimal
+modifications of the machine's software. In other words, a Gödel machine can
+rewrite any part of its software, but only after it can prove that
+the modification will increase the expected reward for the remaining
+lifetime: in this case, meta-learning can influence any aspect of the
+machine's behavior, including the proof search itself, 
+by rewriting the code controlling it. 
+
+(Schmidhuber, 2006) also describes example instantiations of a Gödel Machine, 
+in which the initial proof search algorithms are variants of universal search and OOPS, respectively. 
+
+==References==
+<span id="secRef"></span>
+
+# L. Adleman, Time, space, and randomness. Tech. rep. MIT/LCS/79/TM-131, MIT, Lab. for Computer Science, March 1979.
+# Yu. Gurevich, The logic of computer science column. ''EACTS Bulletin'', 35:71-82, 1988.
+# M. Hutter, The fastest and shortest algorithm for all well-defined problems. ''International Journal of Foundations of Computer Science'', 13(3):431--443, 2002. [http://arxiv.org/abs/cs.CC/0102018 (online)]
+# M. Hutter, ''Universal Artificial Intelligence: Sequential Decisions based on Algorithmic Probability''. Springer, Berlin, 2005. [http://www.springer.com/chl/home/generic/search/results?SGWID=2-40109-22-34425910-0 (online)]
+# L. A. Levin, Universal sequential search problems. ''Problems of Information Transmission'', 9(3):265--266, 1973.
+# L. A. Levin, Randomness Conservation Inequalities: Information and Independence in Mathematical Theories. ''Information and Control'', 61:15-37, 1984.
+# M. Li and P. M. B. Vitanyi, ''An Introduction to Kolmogorov Complexity and its  Applications. Springer, New York, 2nd edition, 1997, and 3rd edition 2007. [http://www.springer.com/chl/home/generic/search/results?SGWID=2-40109-22-165245230-0 (online)]
+# R. P. Salustowicz and J. Schmidhuber, Probabilistic Incremental Program Evolution. ''Evolutionary Computation'', 5(2):123-141, 1997.
+# J. Schmidhuber, Discovering solutions with low Kolmogorov complexity and high generalization capability. In A. Prieditis and S. Russell, eds, ''Machine Learning: Proceedings of the Twelfth International Conference'', 488-496, 1995.
+# J. Schmidhuber, Discovering neural nets with low Kolmogorov complexity and high generalization capability. ''Neural Networks'', 10(5):857-873, 1997.
+# J. Schmidhuber, J. Zhao and M. Wiering Shifting inductive bias with success-story algorithm, adaptive Levin search, and incremental self-improvement. ''Machine Learning'', 28:105-130, 1997.
+# J. Schmidhuber, The Speed Prior: A New Simplicity Measure Yielding Near-Optimal Computable Predictions.  In J. Kivinen and R. H. Sloan, eds, ''Proceedings of the 15th Annual Conference on Computational Learning Theory (COLT 2002)'', 216--228. Springer, 2002. [http://www.idsia.ch/~juergen/speedprior.html (online)]
+# J. Schmidhuber, Optimal Ordered Problem Solver, ''Machine Learning'', 54:211-254, 2004. [http://www.idsia.ch/~juergen/oops.html (online)]
+# J. Schmidhuber, Gödel machines: self-referential universal problem solvers making provably optimal self-improvements. In B. Goertzel and C. Pennachin, eds.:  ''Artificial General Intelligence'', p. 119-226, 2006. [http://www.idsia.ch/~juergen/goedelmachine.html (online)]
+# R. J. Solomonoff, Optimum sequential search. Memorandum, Oxbridge Research, Cambridge, Mass., June 1984.
+# R. J. Solomonoff, Progress in Incremental Machine Learning. Tech. rep., IDSIA-16-03, IDSIA, October 2003.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Marcus Hutter (2007) [[Algorithmic information theory]]. Scholarpedia, 2(3):2519.
+* Marcus Hutter, Shane Legg, Paul M.B. Vitanyi (2007) [[Algorithmic probability]]. Scholarpedia, 2(8):2572.
+* Rodney G. Downey and Jan Reimann (2007) [[Algorithmic randomness]]. Scholarpedia, 2(10):2574.
+* Ming Li and Paul M.B. Vitanyi (2007) [[Applications of algorithmic information theory]]. Scholarpedia, 2(5):2658.
+* Olaf Sporns (2007) [[Complexity]]. Scholarpedia, 2(10):1623.
+* Mark Aronoff (2007) [[Language]]. Scholarpedia, 2(5):3175.
+* Wolfram Schultz (2007) [[Reward]]. Scholarpedia, 2(3):1652.
+
+==Recommended reading==
+
+* M. Hutter, ''Universal Artificial Intelligence: Sequential Decisions based on Algorithmic Probability''. Springer, Berlin, 2005. [http://www.springer.com/chl/home/generic/search/results?SGWID=2-40109-22-34425910-0 (online)]
+* M. Li and P. M. B. Vitanyi, ''An Introduction to Kolmogorov Complexity and its  Applications. Springer, New York, 2nd edition, 1997, and 3rd edition 2007. [http://www.springer.com/chl/home/generic/search/results?SGWID=2-40109-22-165245230-0 (online)]
+* J. Schmidhuber, The new AI: General & sound & relevant for physics. In ''Real AI: New Approaches to Artificial General Intelligence''. Springer, 2006. [http://www.idsia.ch/~juergen/newai/ (online)]
+* R.J. Solomonoff, The discovery of algorithmic probability ''Journal of Computer and System Sciences'', 55(1):73-88, 1997.
+
+==External links==
+<span id="secLinks"></span>
+
+* [http://www.hutter1.net/ait.htm Algorithmic Information Theory resource page] 
+
+* Homepages of
+** [http://www.cs.bu.edu/~lnd/ Leonid A. Levin],
+** [http://world.std.com/~rjs/ Ray Solomonoff]
+** [http://www.cs.uwaterloo.ca/~mli/ Ming Li]
+** [http://www.cwi.nl/~paulv/ Paul Vitanyi]
+** [http://www.hutter1.net/ Marcus Hutter]
+** [http://www.idsia.ch/~juergen Juergen Schmidhuber]
+
+==See also==
+
+[[Algorithmic Complexity]], [[Algorithmic Probability]], [[Algorithmic Randomness]], [[Applications of Algorithmic Information Theory|Applications of AIT]], [[Metalearning]], [[Recursion Theory]].
+
+[[Category:Algorithmic Information Theory]]
+[[Category:Artificial Intelligence]]
+[[Category:Computational Intelligence]]
+[[Category:Computer Science]]

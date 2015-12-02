@@ -1,0 +1,312 @@
+[[Image:AdExRS.png|thumb|300px|right|FigAdExRS|Adaptation and regular firing of the AdEx model in response to a current step; voltage (top) and adaptation variable (bottom);  parameters from
+Brette and Gerstner (2005).]]
+The <strong><nowiki>Adaptive exponential integrate-and-fire model</nowiki></strong>, also called '''AdEx''',   is a spiking neuron model with two variables. The first equation describes the dynamics of the membrane potential and includes an activation term with an exponential voltage dependence. Voltage  is coupled to a second equation which describes adaptation. Both variables are reset if an action potential has been triggered. The combination of adaptation and exponential voltage dependence  gives rise to the name Adaptive Exponential Integrate-and-Fire model. The adaptive exponential integrate-and-fire model is capable of describing known neuronal firing patterns, e.g., adapting, bursting, delayed spike initiation, initial bursting, fast spiking, and regular spiking. Introduced by Brette and Gerstner in 2005, 
+the Adaptive exponential integrate-and-fire model AdEx builds on  features of  the exponential integrate-and-fire model (Fourcaud et al, 2003) and the 2-variable model of Izhikevich (Izhikevich, 2003). 
+
+==Definition==
+[[Image:Fig-AdEx-pattern1.png|thumb|300px|right|FigAdExPattern1| Initial bursting as response of the AdEx model to a current step;
+right - voltage as a function of time; left - trajectories in the 2-dimensional space of  voltage (horizontal axis) and adaptation variable (vertical axis). Resting potential marked by cross; sequence of reset values marked by squares. Nullclines <math> dw/dt=0 </math> (green line) and <math> dV/dt=0 </math>  before (black dashed line) and after the current step (black line).]]
+
+The model is described by two differential equations:
+
+:<math>\label{membrane-eq}
+C\frac{dV}{dt}=-g_L(V-E_L)+g_L\Delta_T\exp(\frac{V-V_T}{\Delta_T})-w+I
+</math>
+
+:<math>\label{adaptation-eq}
+\tau_w\frac{dw}{dt}=a(V-E_L)-w
+</math>
+
+where
+<math>V</math> is the membrane potential,
+<math>w</math> the adaptation variable,
+<math>I</math>  the input current,
+<math>C</math>  the membrane capacitance,
+<math>g_L</math>  the leak conductance,
+<math>E_L</math>  the leak reversal potential,
+<math>V_T</math>  the threshold,
+<math>\Delta_T</math> the slope factor,
+<math>a</math>  the adaptation coupling parameter and
+<math>\tau_w</math> is the adaptation time constant.
+
+[[Image:Fig-AdEx-pattern2.png|thumb|300px|right|FigAdExPattern2| Regular bursting as response of the AdEx model to a current step;
+right - voltage as a function of time; left - trajectories in the 2-dimensional space of  voltage (horizontal axis) and adaptation variable (vertical axis).]]
+
+[[Image:Fig-AdEx-pattern3.jpeg|thumb|300px|left|FigAdExPattern3| Delayed spiking as response of the AdEx model to a current step;
+right - voltage as a function of time; left - trajectories in the 2-dimensional space of  voltage (horizontal axis) and adaptation variable (vertical axis).]]
+
+[[Image:Fig-AdEx-pattern4.png|thumb|300px|right|FigAdExPattern4| Delayed bursting as response of the AdEx model to a current step;
+right - voltage as a function of time; left - trajectories in the 2-dimensional space of  voltage (horizontal axis) and adaptation variable (vertical axis).]]
+
+The exponential nonlinearity describes the process of spike generation
+and the upswing of the action potential.
+In the mathematical definition of the model,
+a spike is said to occur at the time <math>t^f</math> when  the membrane potential <math>V</math> 
+diverges towards infinity. In practice, integration of the model equations
+is usually stopped and the firing time <math>t^f</math> recorded
+when the membrane potential reaches a finite value (e.g. 0 mV or +30mV).
+The downswing of the action potential is not described by the model but replaced
+by a reset of the voltage to a fixed  <math>V_r</math> 
+:<math>
+ at  \quad t=t^f  \quad reset \quad\quad V \rightarrow V_r
+</math>
+At the same time, the adaption value is also changed by an amount <math>b</math>
+:<math>
+at \quad t=t^f  \quad reset \quad\quad  w \rightarrow w+b
+</math>
+
+The interaction of the discrete resets with the differential equations results in a rich dynamical behavior.<figref>AdExRS.png</figref> shows spike-frequency adaptation in the response of an AdEx model to a current step.<figref>Fig-AdEx-pattern1.png</figref> --   <figref>Fig-AdEx-pattern4.png</figref> show some other firing patterns.
+
+==Physiological interpretation==
+The differential equation  \eqref{membrane-eq} for the voltage expresses the conservation of currents across the membrane.  The capacitive current <math> C dV/dt </math> must be balanced by the injected current <math> I </math> and (the negative of) the membrane currents. In contrast to detailed Hodgkin-Huxley type models, the membrane currents are compressed into three terms. First, a leak current that is linear in the voltage and increases with distances from the resting potential <math> E_L \ .</math> Second, an exponential term that describes the voltage dependent activation of the sodium channel under the assumption that activation is instantaneous. The third term on the right-hand side of eq.  \eqref{membrane-eq} is an adaptation current <math> w \ .</math>
+
+The differential equation for the second variable <math>w</math> (equation \eqref{adaptation-eq} describes the evolution of  the adaptation current with time constant <math>\tau_w\ .</math> It   includes
+both spike-triggered adaptation, through the reset <math>w\rightarrow w+b\ ,</math> and 
+a linear coupling of the second variable with the voltage (via the parameter <math>a</math>). 
+If the coupling via the parameter <math> b </math> is called spike-triggered adaptation, the coupling
+via <math> a </math> could be called subthreshold adaptation, even though this terminology is not standard.
+The parameter  <math> a </math>  may model ionic channels (e.g. potassium for <math> a >0 </math>) that tend to
+hyperpolarize the membrane or, for  <math> a <0 \ ,</math> a depolarizing current (e.g., low-threshold calcium current) 
+or coupling to a  dendritic compartment. 
+Quantitatively, the coupling parameter <math>a</math> can be derived from detailed models from a linearization of
+the dynamics of an ionic channel (Richardson et al. 2003), or from the axial conductance in the case of a dendritic compartment.
+
+All parameters of the Adaptive Exponential Integrate-and-Fire model have a biological interpretation:
+* In the absence of adaptation, <math>V_T</math> is the maximum voltage that can be reached under constant current injection without generating a spike (rheobase current). In the presence of adaptation the voltage corresponding to the rheobase current is shifted.
+* The slope factor <math>\Delta_T</math> quantifies the sharpness of spikes. It can be related to the sharpness of the sodium activation curve, when one neglects the activation time constant. In the limit of zero slope factor, the model becomes an integrate-and-fire model with a fixed threshold <math>V_T\ .</math>
+* Spike triggered adaptation (the parameter <math> b </math>) summarizes the effect of calcium dependent potassium channels under the assumption that calcium influx occurs mainly during an action potential. Note that the coupling of voltage and adaptation via the parameter <math> a </math> also contributes to spike-triggered adaptation because of the sharp rise of the voltage during the upswing of an action potential.
+* Parameters <math>V_T</math> and <math>\Delta_T</math>  in Equation \eqref{membrane-eq} can be extracted from experiments using the technique of dynamic I-V curves (Badel et al, 2008). The subthreshold parameters can be extracted from experiments by standard linear identification methods.
+Reset parameters have to be fitted.
+
+===Electrophysiological features===
+
+[[Image:AdEx4classes.png|thumb|400px|right|FigAdEx4classes|Response of 4 AdEx models with different parameter values to current steps: A) phasic spiking, B) tonic bursting, C) phasic bursting, D) post-inhibitory rebound.]]
+
+As shown in  <figref>Fig-AdEx-pattern1.png</figref> - <figref>AdEx4classes.png</figref>, the AdEx model can reproduce many known electrophysiological features:
+* spike-frequency adaptation ( <figref>AdExRS.png</figref>)
+* regular and fast spiking ( <figref>AdExRS.png</figref>)
+* phasic spiking ( <figref>AdEx4classes.png</figref>A)
+* phasic and tonic bursting ( <figref>AdEx4classes.png</figref>B and C)
+* post-inhibitory spiking and bursting ( <figref>AdEx4classes.png</figref>D)
+* delayed spike initiation and delayed burst initiation ( <figref>Fig-AdEx-pattern3.jpeg</figref> and  <figref>Fig-AdEx-pattern4.png</figref>)
+* damped oscillations ( <figref>AdExsubthreshold.png</figref>C)
+* overshoot or undershoot of the voltage in response to a  subthreshold current step ( <figref>AdExsubthreshold.png</figref>B and  <figref>AdEx4classes.png</figref>D)
+* type I and type II excitability (see below: Analysis)
+
+==Limitations and Extensions of the AdEx model==
+
+[[Image:AdExsubthreshold.png|thumb|200px|right|FigAdExsubthreshold|Response of 3 AdEx models to a subthreshold current step. Top: monotonic approach to the new voltage; Middle: sag; Bottom: damped oscillations]]
+
+The Adaptive Exponential Integrate-and-fire model relies on certain assumptions and simplifications:
+* It is a single-compartment model. However, it is straightforward to couple the spike generation mechanism of the adaptive exponential integrate-and-fire model with passive dendritic compartments.
+* Sodium channel activation is instantaneous. In a Hodgkin-Huxley model  activation of the sodium current (via the <math>m</math> variable) is rapid, but lags the evolution of the voltage by a short time in the millisecond range. 
+* Downswing of action potential controlled by rapid potassium currents and (also partially by) sodium channel inactivation is neglected. Instead the voltage is reset to a fixed value after the spike.
+* Refractoriness is only represented by the reset of voltage and adaptation variables, whereas in real neurons refractoriness shows up as an increase in the firing threshold and conductance after a spike as well as a change in the momentary equilibrium potential (Badel et al. 2008). In particular, effects of inactivation of the sodium channel is ignored.
+* There is a single adaptation time constant. This is a strong simplification because in reality adaptation occurs on several time scales ranging from tens of milliseconds to seconds. However, it is straightforward to extend the model so as to include several equations of the form of Eq.  \eqref{adaptation-eq}  for adaptation currents with different time constants.
+* Conductance effects are ignored, because the adaptation variable enters as a current rather than as a conductance.
+* Effects of pharmacological manipulations (e.g. blocking of specific ion channels) cannot be predicted.
+* The AdEx with a fixed set of parameters is supposed to represent neurons in a 'typical' regime. However, a neuron may behave quite differently when studied in a regime of hyperpolarization from the regime just below threshold (because channels that are inactivated and hence invisible below the threshold could be very relevant in a hyperpolarized state. Hence we cannot expect an AdEx model with a single set of parameters to describe both regimes correctly.
+
+==Fitting to real neurons==
+[[Image:Fitting2.gif|thumb|400px|right|FigFitting|Voltage trace of a Hodgkin-Huxley type model of regular spiking cell with M-current and of an AdEx model with appropriate parameters (as described in Brette and Gerstner, J Neurophysiol 2005), in response to the input shown at the bottom.
+Adaptation to the step current is visible. With the same set of parameters, the AdEx reproduces spikes of the Hodgkin-Huxley model for various firing rates. The fluctuating input switches at t=550ms]]
+
+The parameters of the AdEx model can be fit to match the response of neurons
+using simple electrophysiological protocols (current pulses, steps and ramps) as described in
+(Brette and Gerstner, 2005). With the appropriate parameter values, the AdEx model
+can reproduce up to 96% of the spike times of a regular-spiking Hodgkin–Huxley-type model with an <math>I_m</math> current for adaptation
+in response to fluctuating
+synaptic inputs (see  <figref>Fitting2.gif</figref> and Brette and Gerstner, 2005). Excellent spike timing predictions were also found for real cortical neurons, using genetic algorithms for parameter optimization (Jolivet et al, 2008).
+
+==Relation to other models==
+
+Introduced by Brette and Gerstner in 2005, the Adaptive exponential integrate-and-fire  model AdEx combines features of the  the exponential integrate-and-fire model (Fourcaud et al, 2003) with the 2-variable model of Izhikevich (Izhikevich, 2003).
+It also shares features with the leaky integrate-and-fire model and the two-dimensional integrate-and-fire models
+of Richardson et al. (2003) and Treves et al. (1993)
+
+* The leaky integrate-and-fire model can be obtained from the AdEx by taking the limit <math> \Delta_T \to 0 </math> and removing the adaptation current <math> w \ ;</math>
+* The leaky integrate-and-fire model with Spike-Triggered adaptation (Treves et al., 1993) can be obtained from the AdEx by taking the limit <math> \Delta_T \to 0 </math> and setting the voltage-adaptation parameter to zero (<math> a=0 </math>);
+* The leaky integrate-and-fire model with subthreshold adaptation (Richardson  et al., 2003) can be obtained from the AdEx by taking the limit <math> \Delta_T \to 0 </math> and setting the spike-triggered adaptation parameter to zero (<math> b=0 </math>);
+* The exponential integrate-and-fire model (Fourcaud et al, 2003) is obtained from the AdEx by removing the adaptation current (<math> w </math>);
+* The Izhikevich model (Izhikevich 2001) is obtained by replacing the linear leak current and the exponential nonlinearity in Eq. \eqref{membrane-eq} by a quadratic function of the voltage. 
+
+The main similarities between the Izhikevich model and the AdEx model are:
+* both models have the same bifurcation patterns;
+* both models can account for a large variety of neuronal firing patterns;
+* both models are easy to implement and rapid to simulate;
+
+The main differences of the Izhikevich model and the AdEx model are:
+* quadratic voltage dependence in the voltage equation of the Izhikevich model versus exponential dependence in the AdEx model;
+* upswing of the action potential is too slow in the Izhikevich model (Izhikevich 2007) compared to real neurons and more realistic in the AdEx model because of the exponential voltage dependence (Badel et al. 2008);
+* the Izhikevich model shows unrealistic nonlinearities in the subthreshold regime, whereas the AdEx model is linear in agreement with experiments (Badel et al. 2008);
+* attenuation of high frequency inputs as <math>1/f^2</math> for a model with quadratic voltage dependence like in the Izhikevich model vs. <math>1/f</math> for models with exponential voltage dependence (Fourcaud et al, 2003);
+* the choice of the voltage cut-off value for spikes is critical in the Izhikevich model but less so in the AdEx model (In the absence of a cut-off  the adaptation variable <math> w </math> diverges in the Izhikevich model during the upswing of the action potential but does not diverge in the AdEx model.);
+* extraction of the voltage dependence from experiments suggests a combination of linear and exponential terms as in the AdEx model (Badel et al. 2008), rather than a quadratic dependence as in the Izhikevich model;
+* while qualitative fits to firing patterns are possible with both models, the AdEx model allows better quantitative fits to voltage traces (Naud et al. 2008).
+
+
+The quartic model (Touboul, 2008) is another bidimensional model but the voltage equation is a polynomial of order 4
+(the exponential term is replaced by <math>V^4</math>). The main difference with the AdEx model is that the quartic model can exhibit sustained subthreshold oscillations.
+
+==Analysis of the Model==
+===Rescaling===
+The equations can be written in dimensionless units
+by expressing time in units of the membrane time
+constant <math>\tau_m=C/g_L\ ,</math> voltage in units of the slope
+factor <math>\Delta_T</math> and with reference potential <math>V_T\ ,</math>
+and rewriting both the adaptation variable w and the
+input current I in voltage units.
+With this change of units, it appears that the model has only four free parameters (plus the input current).
+
+===Slow ramp currents and Bifurcations===
+
+[[Image:AdExDiagram.png|thumb|400px|right|FigAdExDiagram|Behavior of the AdEx model as a function of <math>a/g_L</math> and <math>\tau_m/\tau_w</math> (where <math>\tau_m=C/g_L</math>). Light colors indicate loss of stability via saddle-node bifurcation and dark colors via subcritical Andronov-Hopf bifurcation. Subcritical Andronov-Hopf corresponds to f-I curves of type II, whereas saddle-node bifurcations can lead to type I or II (see  <figref>AdExDiagram.png</figref>). Blue: resonator mode (oscillations for any or almost any input current <math> I </math>). Green: integrator mode (no oscillation for any I). Pink: mixed mode (resonator if <math> I </math> is large enough, otherwise integrator).]]
+
+When the input current <math> I </math> is very negative, the AdEx model has two equilibria, one of which is stable
+(the resting potential).
+When increasing <math> I </math> (slow ramp current), the stable equilibrium can disappear through either
+
+* a saddle-node bifurcation if <math>\frac{a}{g_L}<\frac{\tau_m}{\tau_w}</math> (ratio of conductances and ratio of time constants, where <math>\tau_m=C/g_L</math>): the stable and unstable equilibria merge and disappear. (The saddle-node bifurcation can be a simple one, or a saddle-node on invariant circle.)
+* or a subcritical Andronov-Hopf bifurcation if <math>\frac{a}{g_L}>\frac{\tau_m}{\tau_w}\ :</math> the stable equilibrium first becomes unstable.
+
+See  <figref>AdExDiagram.png</figref> for an illustration of these conditions.
+
+===Type I and Type II in frequency-current curves===
+
+[[Image:FigAdEx.AttBasin.jpeg|thumb|300px|right|FigAdExAttBasin| Excitability of type I and type II depends not only on bifurcation parameters  but also on choice of reset value. Left: If, during periodic firing, reset falls inside the shaded area, the f-I curves is of  type I; outside the shaded area of type II. Right: frequency-current curves. Adapted from Naud et al. 2008]]
+
+The firing frequency as a function of constant input current (f-I curve) defines two types of excitability: type I is continuous
+while type II is discontinuous at the threshold (rheobase current).
+In two-dimensional neuron models the bifurcation patterns influence directly the excitability:  
+a subcritical Andronov-Hopf bifurcation leads  to a type II behavior and 
+a saddle-node on invariant circle gives rise to a type I behavior (Izhikevich 2007). However, for saddle-node bifurcations,
+a limit cycle can exist even before the saddle and node merge. In this case we have a regime of bistability  and the saddle-node bifurcation is not linked to the limit cycle. (Hence,  a simple saddle node bifurcation as opposed to a saddle-node onto invariant circle, see Izhikevich 2007).
+
+For a fixed set of parameters leading to saddle-node bifurcations, 
+but different choices of voltage reset, the AdEx model can
+exhibit f-I curves either of type I or type II, as shown in  <figref>FigAdEx.AttBasin.jpeg</figref>.
+Type I corresponds to saddle-node on invariant circle whereas type II corresponds to a simple saddle-node combined
+with a bistability between the 'node' (equilibrium corresponding to inactive neuron) and limit cycle (regular firing)  for currents just
+below the rheobase current (Naud et al. 2008, Touboul and Brette, 2008).
+Hence the voltage reset <math> V_r </math> is an important parameter in the AdEx model.
+
+===Oscillations===
+Because of the coupling between the two variables <math>V</math> and <math>w\ ,</math> there can be damped oscillations near the resting potential. The occurrence of oscillations is summarized in  <figref>AdExDiagram.png</figref> and
+depends on the bifurcation type, the input current and the following condition (Touboul and Brette, 2008):
+
+:<math>\label{oscillations-ineq}
+\frac{a}{g_L}<\frac{\tau_m}{4\tau_w} \left(1-\frac{\tau_w}{\tau_m}\right)^2
+</math>
+
+whose border is the curved line in  <figref>AdExDiagram.png</figref>. If noise is added to the system, damped oscillations become noisy sustained subthreshold oscillations similar to those recorded in many neurons in vitro.
+
+In the blue parameter region, the AdEx model exhibits oscillations for any or almost any input current <math>I\ .</math>
+In the green one, it never oscillates. In the pink one, the model exhibits oscillations for large <math>I</math> but not
+for small <math>I\ .</math> The same distinction exists between integrator (green) and oscillator (blue) in linear two-variable models (Richardson et al, 2003; Fig. 2C), but the mixed mode (pink) is specific to the AdEx model.
+
+===Bursting and chaos===
+[[Image:Bursting.png|thumb|300px|left|FigBursting|Bursting with 3 spikes per burst in the AdEx model (top: voltage, bottom: adaptation variable), corresponding to a period three cycle of the adaptation map (right).]]
+[[Image:AdExBifurcationVr.png|thumb|200px|right|FigAdExBifurcationVr|Values of the adaptation variable of a bursting AdEx model at spike times as a function of Vr (reset value), revealing the number of spikes per burst.]]
+
+Because V is always reset to the same value <math>V_r</math> after a spike,
+interspike intervals are determined by the value of the adaptation variable w at spike time. The sequence
+<math>(w_n)</math> of those values is the orbit of <math>w_0</math> under the ''adaptation map'' <math>\Phi\ ,</math>
+which maps <math>w</math> to the value of <math>w(t)</math> at spike time plus b for a solution starting from
+<math>(V_r,w)</math> (Touboul and Brette, 2008). Thus, <math>w_n=\Phi^n(w_0)\ .</math>
+Regular spiking corresponds to a stable equilibrium of <math>\Phi</math> while bursting corresponds to cycles of
+<math>\Phi\ .</math>
+
+An example of a bursting response with 3 spikes per burst is shown in  <figref>Bursting.png</figref>,
+corresponding to a period 3 cycle of the adaptation map. Bursting occurs when the reset value <math>V_r</math>
+is high, so that spikes are produced quickly after reset, until adaptation builds up and induces a return to hyperpolarized potentials.
+<figref>AdExBifurcationVr.png</figref> shows how the number of spikes per burst increases with the reset value. For some parameter values, the dynamics is chaotic, resulting in irregular spike patterns.<figref>FigAdexparsearch.jpeg</figref> shows how the choice of reset of voltage (horizontal) and adaptation (vertical) influences firing patterns.
+[[Image:FigAdexparsearch.jpeg|thumb|300px|right|FigAdExParsearch|Firing patterns for different choices of reset parameters <math>V_r</math> (horizontal axis) and <math>b</math> (vertical axis). regular firing (red), adaptive (yellow), initial bursting(green), regular bursting (light blue), irregular-chaotic (black dots); Adapted from Naud et al. (2008).]]
+
+
+==History==
+The idea of integrate-and-fire models can be traced back to Lapicque (1907) and was already by Hill in 1936 combined with a second equation in order to describe adaptation (called accommodation at that time and mainly referring to the coupling between threshold and subthreshold voltage). 
+Spike-triggered adaptation  (in form of a moving threshold) for an integrate-and-fire mechanism is clearly present in the work of
+Fuortes and Mantegazzini (1962) and has inspired their experimental work on  neuronal refractoriness. 
+The leaky integrate-and-fire model in its modern form was combined with a mechanism for spike-triggered adaptation
+by Treves (1993) and linearly coupled in the subthreshold regime with a second variable by Izhikevich (2001) and Richardson et al. (2003).
+If the equation of the leaky integrate-and-fire model (coupled to a second equation) 
+is replaced by a quadratic nonlinearity (known to the experts as the canonical
+form of a type I neuron model, see Latham et al. 2000) one arrives at the model of Izhikevich (2003).
+If the leaky integrate-and-fire model (coupled to a second equation) is augmented by an exponential nonlinearity
+(known to be a good approximation for a Hodgkin-Huxley model, see Fourcaud-Trocme et al. 2003), one arrives at the 
+Adaptive Exponential Integrate-and-Fire model (Brette and Gerstner, 2005). 
+In other words, if one adds to the exponential integrate-and-fire model of Fourcaud-Trocme et al. (2003)
+a second variable as in the Izhikevich model (2003) one gets the AdEx. 
+Adaptation in simple neuron models
+has been reviewed by Benda and Herz (2004).
+
+==References==
+
+* Badel L., Lefort S., Brette R., Petersen C., Gerstner W. and  Richardson M.J.E. (2008), Dynamic I-V Curves Are Reliable Predictors of Naturalistic Pyramidal-Neuron Voltage Traces, J Neurophysiol 99: 656 - 666.
+
+* Benda J, Herz A.V.M. (2003), A universal model for spike-frequency adaptation. Neural Comput. 15:2523-2564. 
+
+* Brette R.  and  Gerstner  W. (2005), Adaptive Exponential Integrate-and-Fire Model as an Effective Description of Neuronal Activity, J. Neurophysiol. 94: 3637 - 3642.
+
+* Fourcaud-Trocme N., Hansel D., van Vreeswijk C., and Brunel N.  (2003), How spike generation mechanisms determine the neuronal response to fluctuating inputs, J. Neuroscience 23:11628-11640  
+
+* Fuortes, M. G. F. and Mantegazzini, F. (1962), Interpretation of the repetitive firing of nerve cells. J. Gen. Physiol., 45:1163-1179. 
+
+* Hill, A. V. (1936). Excitation and accommodation in nerve. Proc. R. Soc. B, 119:305-355. 
+
+* Izhikevich, E.M. (2001), Resonate-and-fire neurons, Neural Networks, 14:883-894
+
+* Izhikevich  E.M. (2003), Simple model of spiking neurons, IEEE Transactions On Neural Networks, 14:1569-1572
+
+* Izhikevich, E.M. (2007), Dynamical systems in neuroscience, MIT Press.
+
+* Jolivet R., Schürmann F., Berger T.K., Naud R., Gerstner W., Roth A. (2008), The quantitative single-neuron modeling competition, Biological Cybernetics 99(4-5):417-26
+
+*Lapicque, L. (1907), Recherches quantitatives sur l'excitation electrique des nerfs traitée comme une polarisation. J. Physiol. Pathol. Gen., 9:620-635.
+
+* Latham, P.E., Richmond, B.J., Nelson, P.G., and Nirenberg, S. (2000), Intrinsic dynamics in neuronal networks. I. Theory. J. Neurophysiol., 83:808-827.
+
+* Naud R., Marcille N., Clopath C. and Gerstner W. (2008), Firing patterns in the adaptive exponential integrate-and-fire model, Biological Cybernetics 99:335-347
+
+* Richardson M.J.E., Brunel N., and Hakim V (2003), From Subthreshold to Firing-Rate Resonance. Journal of Neurophysiology 89:2538-2554
+
+* Touboul J. (2008), Bifurcation Analysis of a General Class of Nonlinear Integrate-and-Fire Neurons, SIAM J. Appl. Math. 68(4):1045-1079 
+
+* Touboul J. and Brette R. (2008), Dynamics and bifurcations of the adaptive exponential integrate-and-fire model, Biological Cybernetics, 99(4-5):319-34.
+
+* Treves, A. (1993), Mean-field analysis of neuronal spike dynamics, Network: Computation in Neural Systems, 4(3):259-284
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Yuri A. Kuznetsov (2006) [[Andronov-Hopf bifurcation]]. Scholarpedia, 1(10):1858.
+
+* John Guckenheimer (2007) [[Bifurcation]]. Scholarpedia, 2(6):1517.
+
+* Eugene M. Izhikevich (2006) [[Bursting]]. Scholarpedia, 1(3):1300.
+
+* Eugene M. Izhikevich (2007) [[Equilibrium]]. Scholarpedia, 2(10):2014.
+
+* Bertil Hille (2008) [[Ion channels]]. Scholarpedia, 3(10):6051.
+
+* Rodolfo Llinas (2008) [[Neuron]]. Scholarpedia, 3(8):1490.
+
+* Jeff Moehlis, Kresimir Josic, Eric T. Shea-Brown (2006) [[Periodic orbit]]. Scholarpedia, 1(7):1358.
+
+* Yuri A. Kuznetsov (2006) [[Saddle-node bifurcation]]. Scholarpedia, 1(10):1859.
+
+* Wulfram Gerstner (2008) [[Spike-response model]]. Scholarpedia, 3(12):1343.
+
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+
+==See Also==
+[[Integrate-and-fire Neuron]],
+[[Neural Excitability]],
+[[Quadratic Integrate-and-Fire Neuron]],
+[[Spike-response model]].
+
+[[Category:Computational Neuroscience]]
+[[Category:Models of Neurons]]
+[[Category:Multiple_Curators]]
+<!-- -->

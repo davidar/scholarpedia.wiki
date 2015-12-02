@@ -1,0 +1,133 @@
+Cancelable biometrics refers to the intentional and systematically repeatable distortion of biometric features in order to protect sensitive user-specific data. If a cancelable feature is compromised, the distortion characteristics are changed, and the same biometrics is mapped to a new template, which is used subsequently. Cancelable biometrics is one of the major categories for biometric template protection purpose besides biometric cryptosystem.
+
+== Introduction ==
+
+Although biometrics is a powerful tool against repudiation and has been widely deployed in various security systems, biometric characteristics are largely immutable, resulting in permanent biometric compromise when a template is stolen. The concept of cancelable biometrics was introduced to make a biometric template can be cancelled and be revoked like a password, as well as being unique to every application. Cancelable biometrics requires storage of the distorted version of the biometric template which provide high privacy level by allowing multiple templates to be associated with the same biometric data. This helps to promote non-linkability of user’s biometric data stored across various databases. 
+
+== Objectives ==
+
+Four objectives of designing a cancelable biometric scheme are as followed:
+
+* Diversity: No same cancelable features can be used across various applications, therefore a large number of protected templates from same biometric feature is required.
+* Reusability/Revocability  : Straightforward revocation and reissue in the event of compromise.
+* Non-invertibility: Non-invertibility of template computation to prevent recovery of original biometric data.
+* Performance: The formulation should not deteriorate the recognition performance.
+
+== Methods ==
+
+The first attempt towards this direction was recorded by Soutar et al. (1998) but the concrete idea of cancelable biometrics was furnished by Bolle et al. (2002). This area is growing rapidly and numerous new techniques have been proposed since then. The methods generally fall into two categories: (1) Biometric Salting and (2) Non-invertible Transforms.
+
+A distinct advantage of cancelable biometric compare to other biometric template techniques such as biometric cryptosystem is that the transformed biometrics can remain in the same feature space of the original ones, so that the same matcher can be used for authentication.
+
+=== Biometric Salting ===
+
+[[Image:Salting1.jpg|500px|center|thumb|Fig label|Block diagram of Biometric Salting.]]
+
+Biometric salting resembles to password salting in cryptography, which consists of random bits r used as the input factor to be concatenated with a secret key, <math>k\ .</math> The output is often stored as hash <math>H(r+k)</math> in the database. Biometric salting follows the same principle such that a user-specific and independent input factor (auxiliary data such as a password or user-specific random numbers) is blended with biometric data to derive a distorted version of the biometric template. Since the auxiliary data is externally derived and interact directly with biometric data, it can be changed and revoked easily but must be kept secretly for maximum security protection. However, since the external confidential keys or passwords are easily to be lost, stolen or compromised, the accuracy and vulnerabilities of existing schemes should be justified (Kong et al., 2008).
+
+An instance of biometric salting, namely biohashing, which is based on user-specific random projection was proposed by Teoh et al. (2004, 2006). A user-speciﬁc random matrix '''R''' with size <math>r</math> x <math>c</math> is generated from the auxiliary data, and the Gram-Schmidt orthonormalization is carried out such that <math>c</math> columns of '''R''' are orthonormal. The extracted feature vector '''x''' is then projected with y = '''R'''<sup>T</sup>'''x''', and '''y''' is thresholded by b<sub>i</sub> = 0, if y<sub>i</sub> < &tau;, and b<sub>i</sub> = 1, otherwise for <math>i</math> = 1, 2, …,<math>c\ ,</math> where &tau; is a prefix threshold which is usually set to 0. The binary vector '''b''' is stored as the template. The formulation with its optimal setting has been examined with several biometric modalities such as fingerprint, iris, palm print, speech and face with nearly zero error rates. However, Biohash performance degrades substantially in the stolen-token scenario when a genuine user token is “stolen” and utilized by an imposter for the verification purpose. Besides that, the non-invertibility of biohashing could be jeopardized if both y and '''R''' are known and if ratio of r/c is near to 1. This is because biohashing is essentially a quantized under-determined linear equation system, which could be solved partially via pseudo-inverse operation.   
+
+A variant of BioHashing, known as Multistage Random Projection (MRP) (Teoh and Chong, 2007) was proposed to address the stolen-token performance issue. Both theoretical and experimental analysis showed that the performance regresses to the original system under stolen-token scenario. Besides, Lumini et al. (2007) improved the performance of BioHashing under stolen-token scenario by utilizing different threshold values and fuse the scores. The invertibility issue, was addressed with BioPhasoring (Teoh et al., 2006, 2007), a quantized underdetermined non-linear equation system as well as resampled and concatenation of long BioHash with random subspace technique (Nanni and Lumini, 2008). Other proposals that stem from the idea of user-specific random projection include random correlator (Chong et al., 2006), multiple high dimension random projection (Kim and Toh, 2007), shifted Random Orthonormal Transformation (Wang and Plataniotis, 2007), one-time face template (Lee et al., 2007), 2^N Discretization (Teoh et al., 2008), Preserving Transform with distinguishing points (Feng et al., 2008b), Sorted Index Numbers (Wang, YJ and Hatzinakos, D., 2009), augmented random projection (Sohn et al. 2009) and a combination of BioHashing and BioPhasor (Nanni and Lumini, 2010).
+
+Savvides et al. (2004) proposed another instance of biometric salting method which encrypts the training images by synthesizing a correlation filter for face recognition. They showed that different templates can be obtained from the same biometrics by varying the random convolution kernels thus enabling cancelable templates. Note that the random kernels were generated from different random matrices created using a user-specific PIN. Their results demonstrated that convolving the training images with any random convolution kernel prior to building the biometrics filter does not change the resulting correlation output peak-to-side-lobe ratios thus preserving existing performance. However, the security could be jeopardized via a deterministic deconvolution with a known random kernel. An enhancement of cancelable correlation filter encryption was reported by Hirata and Takahashi (2009). It was shown that the security is heighten by applying Number Theoretic Transform, a Fourier-like transform over a finite field, into biometric data before random kernel convolution.
+
+Jeong et al. (2006) proposed a biometric salting scheme for appearance-based face template. Two feature vectors were extracted with PCA (Principal Component Analysis) and ICA  (Independent Component Analysis) from a face image, and these vectors ''Italic text''
+were  normalized. The resulting vectors were then permuted using a token-derived permutation matrix and fused in the feature level via SUM rule. If this was compromised, a new feature vector can be generated by changing the permutation matrix. 
+
+For fingerprint minutiae, Lee et al. (2007) introduced the translation and rotation invariant values, which were extracted using  orientation information around each minutia. These values were then used as the inputs for two user-specific transformation functions which were responsible in generating translational and rotational parameters. The cancelable templates were then constructed by changing each minutia in accordance to the said parameters. When a cancelable template was compromised, new template can be regenerated by replacing the transformation functions. 
+
+Farooq et al. (2007) presented a method by converting the fingerprint minutiae into a cancelable bitstring, without registration or pre-alignment. The idea is based on the fact that fingerprints can be represented by a set of triangles derived from sets of three minutiae that can be used directly in template-based matching. The proposed method is proven to be computational irreversible and satisfies the criteria of reusability and diversity. Note that the reusability is achieved by assigning a unique key to each user in the database to randomize the user template, and in the event of being compromised, the biometric template can be revoked by simply assigning a different key.
+
+=== Non-invertible Transforms ===
+
+In Non-invertible transformation, a many-to-one function, <math>f</math> is designed to modify a raw biometric image intentionally into a new form within the context of feature or signal space. The function <math>f</math> serves as an agent in the context of template security allowing for template non-invertibility, reusability and diversity. Since <math>f</math> does not have direct interaction with raw biometrics, the main advantage of this approach is that <math>f</math> does not need to be kept secret.
+
+A realization of non-invertible transform was reported by Ratha et al. in (2007) wherein fingerprint data is transformed by a sequence of three non-invertible transformation functions. As shown in figure 2, the three transformation functions are based on Cartesian, polar and surface folding transformation of the minutiae positions. 
+
+[[Image:Transform.gif|600px|thumb|center|Cancelable Templates from Different Transforms (adopted from Ratha et al. PAMI, 2007).]]
+
+In the Cartesian transformation, the fingerprint minutiae space is tessellated into a rectangular grid with reference to positions of singular points. Note that each cell, which possibly contains some minutiae, is shifted to a new position by a non-invertible transform, but retain within their relative position to maintain the status-quo of intra-class variability. The polar transformation is similar to the Cartesian transformation with the only difference being that the image is now tessellated into polar sectors. Since the size of sectors can be different according to their location, the translation vector generated from the random key are used to control the radial distance of the transformed sectors so that there are not very different each others. 
+
+In surface folding transformation, a mixture of 2D Gaussians and 2D electric potential field random charge distributions are used to translate the minutiae points. Since the transformations used in the mixture are locally smooth, this will only have a minimal effect on the error rates and will not reduce the discriminability of minutiae to any large extent when compared to the previous two transforms. Nevertheless, as a small change in minutiae position of the original fingerprint can lead to a large change post transformation especially if the point crosses a sharp boundary, proper pre-alignment with reference to the position of the core point is required to ensure that the biometric feature is transformed consistently across multiple instances of minutiae.
+
+In general, all the three transformation functions allow more than one minutia to be mapped to the same point (many-to-one mapping) in the transform domain. For example, in the Cartesian transformation, two or more cells can be mapped onto a single cell so that even if an adversary knows the key and hence the transformation between cells, he cannot determine the original cell to which a minutia belongs because each minutia can independently belong to one of the possible cells. Hence, the method provides a certain extent of non-invertibility to the resulting template.
+
+However, Feng, et al. (2008a) reasoned that the above transforms and the parameters chosen could degenerate the many-to-one mapping property, in which the non-invertible functions rely to, and resulted in recovering of original biometric features. Shin, et al. (2009) showed that the surface folding transform could be inverted if two transformed templates originating from the same fingerprint are compromised. 
+ 
+Tulyakov et al. (2005) presented a method of hashing ﬁngerprint minutiae information and performing ﬁngerprint matching in a new domain. It is computationally hard to reconstruct original features with resulting hash values due to one-way transformation characteristic of hashing function. In case hash values are compromised, user will be re-enrolled with new hash function, hence both non-invertibility and reusability requirements are satisfied. Diversity can also be attained since different hash functions are used for old compromised hash values and new hash values. 
+
+Along the same line, Ang et al. (2005) proposed a geometric transformation to generate a key-dependent non-invertible cancelable template for fingerprint minutiae. In the proposal, a core point of a fingerprint image is first located, and then a line through the core point is specified. Since the angle of the line depends on the key transformation function, where the value can be set in the range of 0 ≤ key ≤ &pi;, thus different transformed fingerprint templates can be obtained by simply changing the key value. However, since the minutiae above the line are reflected symmetrically below the line, the transformed template still retains some information of the original template. In addition, both techniques could not preserve the performance due to query alignment issue.
+
+Maiorana et al. (2009) proposed a non-invertible transformation scheme targets to sequence based biometrics such as dynamic handwritten signature. The basic idea is to segment (from at least one sample) online signature feature into several chunks whereby the length of chunks is determine by a set of random integers. The segmented chunks are then convoluted to form a new transformed feature which satisfies the reusability, diversity, non-invertibility and performance requirements. Nanni et al. (2010) showed that different matchers trained using cancelable templates could be combined for improving the performance of a secure on-line signature verification.
+
+=== Remarks ===
+
+Cancellable biometrics offers a solution for preserving user privacy since the user’s true biometric is never reveal in the authentication process. It ensures that template protection is achieved at the feature level with the assistance of the auxiliary data/non-invertible transforms. On the other hand, cancellable biometrics has certain limitations that need to be taken into account. For instance in biometric salting design, the template may not longer secure when the auxiliary data is compromised. For non-invertible transforms, non-invertibility enhances the security of the template space by employing a transformation process to reset the order or position of the feature set. However, this weakens the discriminatory power (performance) of the transformed features due to the enlargement of intra-class variation in the biometrics. In this context, if performance is the main concern in the design of a biometric system, then the system is expected to be lacking in randomness as required for the design of a secure and unpredictable template space. Hence, it is very challenging to design a non-invertible function that satisfies both performance and non-invertibility requirements.
+
+==References==
+
+*{{Bibitem article 3|1=Cancelable Key-Based Fingerprint Templates.|2=Information Security and Privacy: 10th Australasian Conference (ACISP 2005)|3=|4=2005|5=242-252|6=Ang|7=R.|8=Rei|9=S.N.|10=McAven|11=L.}}
+
+*{{Bibitem article 3|1=Biometrics Perils and Patches.|2=Elsevier - Pattern Recognition|3=35|4=2002|5=2727-2738|6=Bolle|7=R.M.|8=Connel|9=J.H.|10=Ratha|11=N.K.}}
+
+*{{Bibitem article 3|1=High security Iris verification system based on random secret integration.|2=Computer Vision and Image Understanding|3=102(2)|4=2006|5=169-177|6=Chong|7=S.C.|8=Teoh|9=A.B.J.|10=Ngo|11=D.C.L.}}
+
+*{{Bibitem article 4|1=Cracking Cancelable Fingerprint Template of Ratha.|2=International Symposium on Computer Science and Computational Technology (ISCSCT'08), |3=vol.2|4=2008a|5=572-575|6=Feng|7=Q.|8=Su|9=F.|10=Cai|11=A.|12=Zhao|13=F.F.}}
+
+*{{Bibitem article 3|1=A Hybrid Approach for Face Template Protection.|2=SPIE Defense and Security Symposium|3=102(2)|4=2008b|5=169-177|6=Feng|7=Y.C.|8=Yuen|9=P.C.|10=Jain|11=A.K.}}
+
+*{{Bibitem article 2|1=Cancelable Biometrics with Perfect Secrecy for Correlation-Based Matching.|2=Lecture Notes in Computer Science|3=5558|4=2009|5=868-878|6=Hirata|7=S.|8=Takahashi|9=K.}}
+
+*{{Bibitem article etal|1=Changeable Biometrics for Appearance Based Face Recognition.|2=Biometric Consortium Conference, 2006 Biometrics Symposium|3=|4=2006|5=1-5|6=Jeong|7=M.Y.|8=Lee|9=C.H.|10=Kim|11=J.Y.|12=Toh|13=K.A.|14=Kim|15=J.H.}}
+
+*{{Bibitem article etal|1=A Method to Enhance Face Biometric Security.|2=IEEE Conference on Biometrics: Theory, Applications and Systems,2007 (BTAS)|3=|4=2007|5=1-5|6=Kim|7=Y.S.|8=Toh|9=K.A.}}
+
+*{{Bibitem article etal|1=An analysis of Biohashing and its variants.|2=Elsevier - Pattern Recognition |3=39(7)|4=2006|5=1359-1368|6=Kong|7=B.|8=Cheung|9=K.|10=Zhang|11=D.|12=Kamel|13=M.|14=You|15=J.}}
+
+*{{Bibitem article 3|1=Alignment-Free Cancelable Fingerprint Templates Based on Local Minutia Information.|2=IEEE Transactions on Systems, Man and Cybernetics, Part B,|3=vol. 37, no. 4|4=2007|5=980-992|6=Lee|7=C. H.|8=Choi|9=C.Y.|10=Toh|11=K.A.|12=Kim|13=J.H.|letter=b}}
+
+*{{Bibitem article etal|1=One-Time Templates for Face Authentication.|2=International Conference on Convergence Information Technology (ICCIT 2007)|3=|4=2007|5=1818-1823|6=Lee|7=Y.J.|8=Lee|9=Y.K.|10=Chung|11=Y.S.|12=Moon|13=K.Y.}}
+
+*{{Bibitem article 2|1=An Improved BioHashing for Human Authentication.|2=Elsevier - Pattern Recognition|3=40(3)|4=2007|5=1057-1065|6=Lumini|7=A.|8=Nanni|9=L.}}
+
+*{{Bibitem article 4|1=Cancelable Templates for Sequence Based Biometrics with Application to On-line Signature Recognition.|2=IEEE System Man and Cybernetics-Part A, Special Issue on Biometrics|3=|4=2009|5=(in press, 2009)|6=Maiorana|7=E.|8=Campisi|9=P.|10=Fierrez|11=J.|12=Ortega-Garcia|13=J.|14=Neri|15=A.}}
+
+*{{Bibitem article 2|1=Random Subspace for an improved BioHashing for Face authentication.|2=Elsevier - Pattern Recognition Letters |3=29(3)|4=2008|5=295-300|6=Nanni|7=L.|8=Lumini|9=A.}}
+
+*{{Bibitem article 2|1=Cancellable Biometrics: Problems and Solutions for Improving Accuracy.|2=NovaPublisher - Biometrics: Methods, Applications and Analyses|3= |4=2010|5=(in press, 2010) |6=Nanni|7=L.|8=Lumini|9=A.}}
+
+*{{Bibitem article 4|1=On-Line Signature Verification: Comparison and Fusion of Feature Based and Function Based Classifiers .|2=NovaPublisher - Biometrics: Methods, Applications and Analyses|3=|4=2010|5=(in press, 2010)|6=Nanni|7=L.|8=Maiorana|9=E.|10=Lumini|11=A.|12=Campisi|13=P.}}
+
+*{{Bibitem article 4|1=Generating Cancelable Fingerprint Templates.|2=IEEE Transactions on Pattern Analysis and Machine Intelligence,|3=29(4)|4=2007|5=561-572|6=Ratha|7=N.K.|8=Chikkerur|9=S.|10=Connell|11=J.H.|12=Bolle|13=R.M.}}
+
+*{{Bibitem article 4|1=Dictionary Attack on Functional Transform-Based Cancelable Fingerprint Templates.|2=ETRI Journal, |3=31(5)|4=2009|5=628-630|6=Shin|7=S.W.|8=Lee|9=M.-K.|10=Moon|11=D.S.|12=Moon|13=K.Y.}}
+
+*{{Bibitem article 3|1=Cancelable Biometrics Filters for Face Recognition.|2=Int. Conf. of Pattern Recognition,|3=vol.3|4=2004|5=922-925|6=Savvides|7=M.|8=Vijaya Kumar|9=B.V.K.|10=Khosla|11=P.K.}}
+
+*{{Bibitem article 3|1=Biometric Authentication using Augmented Face and Random Projection.|2=IEEE International Conference on Biometrics (ICB 2009)|3=|4=2009|5=|6=Sohn|7=H.|8=Ro|9=Y.M.|10=Plataniotis|11=K.N.}}
+
+*{{Bibitem article 3|1=Biometric Encryption using Image Processing.|2=SPIE|3=|4=1998|5=178-188|6=Soutar|7=C.|8=Roberge|9=A.|10=Vijaya Kumar|11=B.V.K.}}
+
+*{{Bibitem article 3|1=Random Multispace Quantisation as an Analytic Mechanism for BioHashing of Biometric and Random Identity Inputs.|2=IEEE Transactions on Pattern Analysis and Machine Intelligence|3=28(12)|4=2006|5=1892-1901|6=Teoh|7=Andrew B.J.|8=Goh|9=A.|10=Ngo|11=D.C.L.|letter=a}}
+
+*{{Bibitem article 2|1=Biophasor:Token Supplemented Cancellable Biometrics.|2=9th International Conference on Control, Automation, Robotics and Vision (ICARCV 2006)|3=|4=2006|5=1-5|6=Teoh|7=A.B.J.|8=Ngo|9=D.C.L.|letter=b}}
+
+*{{Bibitem article 2|1=Cancellable Biometrics Realization with Multispace Random Projections.|2=IEEE Transaction SMC Part B - Special Issue on Recent Advances in Biometrics Systems,|3=vol.37, no.5|4=2007|5=1096-1106|6=Teoh|7=A.B.J.|8=Yuang|9=C.T.|letter=a}}
+
+*{{Bibitem article 3|1=2^N Discretisation of BioPhasor in Cancellable Biometrics.|2=Lecture Notes in Computer Science|3=4642|4=2007|5=435-444|6=Teoh|7=A.B.J.|8=Toh|9=K.A.|10=Yip|11=W.K.|letter=b}}
+
+*{{Bibitem article 3|1=Cancellable Biometrics and Annotations on BioHash.|2=Elsevier - Pattern Recognition|3=41(6)|4=2008|5=2034-2044|6=Teoh|7=A.B.J.|8=Yip|9=W.K.|10=Lee|11=S.Y.}}
+
+*{{Bibitem article 3|1=Symmetric Hash Functions for Fingerprint Minutiae.|2=International Workshop on Pattern Recognition for Crime Prevention, Security and Surveillance (ICAPR 2005),|3=vol.3687|4=2005|5=30-38|6=Tulyakov|7=S.|8=Farooq|9=F.|10=Govindaraju|11=V.}}
+
+*{{Bibitem article 3|1=Sorted Index Numbers for Privacy Preserving Face Recognition.|2=EURASIP Journal on Advances in Signal Processing|3=|4=2009|5=|6=Wang|7=Y.|8=Hatzinakos|9=D.|10=Jain|11=A.K.}}
+
+*{{Bibitem article 2|1=Face based biometric authentication with changeable and privacy preserving templates.|2=Biometrics Symposium (BSYM 2007)|3=|4=2007|5=|6=Wang|7=Y.|8=Plataniotis|9=K.N.}}
+
+== Further reading== 
+<!-- Provide a list of recent books that you recommend to read to learn more about your topic. This section may contain less formatted bibliography. It is a good place to cite introductory books, tutorials, and reviews. -->
+
+*{{Bibitem article 3|1=Biometric template security.|2=EURASIP J. Adv. Signal Process 2008|3=|4=2008|5=|6=Jain|7=A.K.|8=Nandakumar|9=K.|10=Nagar|11=A.}}
+
+
+[[Category:Biometrics]][[Category:Multiple Curators]]

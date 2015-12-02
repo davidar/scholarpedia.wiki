@@ -1,0 +1,398 @@
+== Approximate and Numerical Methods: Appendices ==
+
+===Appendix 1===
+
+The MATLAB program that produced the results described in Section 1 for parabolic PDE
+(<figref></figref>) follows.
+
+<code width="600">
+  clear all; clc
+  D=1; mu=1; A=1; B=1;
+  nx=21; xl=1; dx=0.05; x=[0:0.05:xl]; nx2=11;
+  nt=50; nout=10; h=0.001; t=0;
+  for i=1:nx; w(i)=A*exp(1/D*(mu^2*t-mu*x(i)))+B; end
+  for i1=1:nout
+    for i2=1:nt
+      for i=1:nx
+        if(i==1)w(1)=A*exp(1/D*(mu^2*t-mu*x(1)))+B; wt(1)=0;
+        elseif(i==nx)wf=w(nx-1)+(2*dx)*A*(-mu/D)*exp(1/D*(mu^2*t-mu*x(nx)));
+                     wt(nx)=D*(wf-2*w(nx)+w(nx-1))/dx^2;
+        else wt(i)=D*(w(i+1)-2*w(i)+w(i-1))/dx^2; end
+      end
+      w=w+wt*h; t=t+h;
+    end
+    fprintf('t = %7.4f   w(x=xl/2,t) = %7.4f   wa(x=xl/2,t) = %7.4f\n', ...
+            t, w(nx2), A*exp(1/D*(mu^2*t-mu*x(nx2)))+B);
+  end
+</code>
+<small>Listing 1: MATLAB program for the numerical solution of Eqs (<figref></figref>), (<figref></figref>), (<figref></figref>), and (<figref></figref>)</small>
+
+We can note the following points about this program:
+
+*  Any previous files are first cleared. Then the parameters for the numerical solution of Eq (<figref></figref>) are defined numerically as in Table 2. Note that a grid in <math>x</math> is set up as <math>x=0,\,0.05,\,0.10,\,\dots,\,1\ .</math>
+
+<code>
+  clear all; clc
+  D=1; mu=1; A=1; B=1;
+  nx=21; xl=1; dx=0.05; x=[0:0.05:xl]; nx2=11;
+  nt=50; nout=10; h=0.001; t=0;
+</code>
+
+* IC (<figref></figref>) is then implemented in a <tt>for</tt> loop (note that <tt>t=0</tt>).
+
+<code>
+  for i=1:nx; w(i)=A*exp(1/D*(mu^2*t-mu*x(i)))+B; end
+</code>
+
+* Three nested <tt>for</tt> loops step Eq (<figref></figref>) through <math>x</math> and <math>t</math>
+
+<code>
+  for i1=1:nout
+    for i2=1:nt
+      for i=1:nx
+</code>
+
+Specifically, the outer loop (in <tt>it</tt>) gives the <tt>nout = 10</tt> outputs in Table 1.
+Within each output interval (0.05), 50 steps in <math>t</math> are taken by the loop in
+<tt>i2</tt> (in this way, the 500 steps in <math>t</math> produce outputs at only 10 points as
+displayed in Table 1). Within the loop in <tt>i</tt>, <math>x</math> spans the interval
+<math>0\leq x\leq 1\ .</math>
+
+* BC (<figref></figref>) is programmed (at <tt>i=1</tt>) as
+
+<code>
+        if(i==1)w(1)=A*exp(1/D*(mu^2*t-mu*x(1)))+B; wt(1)=0;
+</code>
+
+Also, since <math>w(x=0,t)</math> is specified by BC (<figref></figref>), the <math>t</math> derivative of this boundary value
+is set to zero so that the integration in <math>t</math> at <math>x=0</math> does not move <math>w(x=0,t)</math> from its
+prescribed value, i.e., <tt>wt(1)=0;</tt>).
+
+* BC (<figref></figref>) is used to calculate the fictitious point <tt>wf</tt> which is then used in the finite difference calculation of Eq (<figref></figref>).
+
+<code>
+        elseif(i==nx)wf=w(nx-1)+(2*dx)*A*(-mu/D)*exp(1/D*(mu^2*t-mu*x(nx)));
+                     wt(nx)=D*(wf-2*w(nx)+w(nx-1))/dx^2;
+</code>
+
+* For the interior points in <math>x</math> (<math>x \neq 0, 1</math>), Eq (<figref></figref>) is programmed.
+
+<code>
+        else wt(i)=D*(w(i+1)-2*w(i)+w(i-1))/dx^2; end
+      end
+</code>
+
+The second <tt>end</tt> terminates the inner loop in <tt>i</tt>, so that all of the
+values of <math>x</math> are handled.
+
+* Euler's method, Eq (<figref></figref>), is then used to advance the solution through <tt>nt=50</tt> steps of length <math>h=0.001</math> through the intermediate <tt>for</tt> loop in <tt>i2</tt>.
+
+<code>
+      w=w+wt*h; t=t+h;
+    end
+</code>
+
+Note the use of the matrix facility of MATLAB (<tt>w</tt> and <tt>wt</tt> are vectors of
+length <tt>nx = 21</tt>). The <tt>end</tt> completes the intermediate loop in <tt>i2</tt>.
+
+* The numerical solution is displayed to produce the output in Table 1, including the analytical solution of Eq (<figref></figref>)
+
+<code>
+    fprintf('t = %7.4f   w(x=xl/2,t) = %7.4f   wa(x=xl/2,t) = %7.4f\n', ...
+            t, w(nx2), A*exp(1/D*(mu^2*t-mu*x(nx2)))+B);
+  end
+</code>
+
+The <tt>end</tt> terminates the outer loop in <tt>i1</tt>.
+
+===Appendix 2===
+
+The MATLAB program that produced the results described in Section 4.2 for hyperbolic PDE
+(<figref></figref>) (and Eq (<figref></figref>)) follows.
+
+<code>
+  clear all; clc
+  c=1;
+  nx=201; xl=50; dx=0.5; x=[-xl:dx:xl];
+  nt=4000; nout=3; h=0.0025; t=0;
+  for i=1:nx; w(i)=exp(-0.05*x(i)^2); wt(i)=0; ...
+              wplot(1,i)=w(i); waplot(1,i)=exp(-0.05*x(i)^2); end
+  for i1=1:nout
+    for i2=1:nt
+      for i=1:nx
+        if(i==1)     w( 1)=0; wt( 1)=0; wtt( 1)=0;
+        elseif(i==nx)w(nx)=0; wt(nx)=0; wtt(nx)=0;
+        else wtt(i)=c^2*(w(i+1)-2*w(i)+w(i-1))/dx^2; end
+      end
+      w=w+wt*h; wt=wt+wtt*h; t=t+h;
+    end
+  for i=1:nx
+    wplot (i1+1,i)=w(i);
+    waplot(i1+1,i)=0.5*(exp(-0.05*(x(i)-t)^2)+exp(-0.05*(x(i)+t)^2));
+    fprintf('\n %6.2f %6.2f,%8.4f %8.4f',t, x(i),wplot(i1+1,i),waplot(i1+1,i));
+  end
+  end
+  plot(x,wplot,'-',x,waplot,'o'); xlabel('x'); ylabel('w(x,t)');
+  title('w(x,t), t=0,10,20,30, solid - num, o - anal')
+</code>
+
+<small>Listing 2: MATLAB program for the numerical solution of Eqs (<figref></figref>), (<figref></figref>) and (<figref></figref>)</small>
+
+We can note the following points about this program:
+
+*  Any previous files are first cleared. Then the parameters for the numerical solution of Eq (<figref></figref>) (or Eq (<figref></figref>)) are defined numerically as in Table 3. Note that a grid in <math>x</math> is set up as <math>x=-50,-49.5,\dots,50\ ,</math> a total of 201 points. The choice of the upper and lower limits for <math>x\ ,</math> was made so that domain in <math>x</math> is essentially infinite (it accommodates BCs (<figref></figref>) as discussed subsequently).
+
+<code>
+  clear all; clc
+  c=1;
+  nx=201; xl=50; dx=0.5; x=[-xl:dx:xl];
+  nt=4000; nout=3; h=0.0025; t=0;
+</code>
+
+* ICs (<figref></figref>) are then implemented in a <tt>for</tt> loop (note that <tt>t=0</tt>).
+
+<code>
+  for i=1:nx; w(i)=exp(-0.05*x(i)^2); wt(i)=0; ...
+              wplot(1,i)=w(i); waplot(1,i)=exp(-0.05*x(i)^2); end
+</code>
+
+Both <math>w(x,t)</math> and <math>\dfrac{\partial w(x,t)}{\partial t}</math> are programmed (as <tt>w</tt>
+and <tt>wt</tt>) which is required since Eq (<figref></figref>) is second order in <math>t</math> (as explained subsequently).
+Also, the initial value of <math>w(x,t=0)\ ,</math> both numerical and analytical, is stored for subsequent plotting (so that the plot will include IC (<figref></figref>)).
+
+* Three nested <tt>for</tt> loops step Eqs (<figref></figref>) and (<figref></figref>) through <math>x</math> and <math>t</math>
+
+<code>
+  for i1=1:nout
+    for i2=1:nt
+      for i=1:nx
+</code>
+
+Specifically, the outer loop (in <tt>it</tt>) gives the <tt>nout = 3</tt> outputs in Table 3.
+Within each output interval (1), 4000 steps in <math>t</math> are taken by the loop in
+<tt>i2</tt> (in this way, the 4000 steps in <math>t</math> produce outputs at only 3 points as
+displayed in Figure 1). Within the loop in <tt>i</tt>, <math>x</math> spans the interval
+<math>-50\leq x\leq 50\ .</math>
+
+* BCs (<figref></figref>) are programmed (at <tt>i=1</tt> and <tt>i=nx</tt> corresponding to <math>x=\pm\infty</math>) as
+
+<code>
+        if(i==1)     w( 1)=0; wt( 1)=0; wtt( 1)=0;
+        elseif(i==nx)w(nx)=0; wt(nx)=0; wtt(nx)=0;
+</code>
+
+Also, since <math>w</math> is specified by BCs (<figref></figref>), the first and second derivatives in <math>t</math> of these
+boundary values are set to zero so that the integration in <math>t</math> does not move <math>w</math> from its
+zero values.
+
+* For the interior points in <math>x</math> (<math>x \neq -50, 50</math>), Eq (<figref></figref>) (discretized in <math>x</math>) is programmed.
+
+<code>
+        else wtt(i)=c^2*(w(i+1)-2*w(i)+w(i-1))/dx^2; end
+      end
+</code>
+
+The second <tt>end</tt> terminates the inner loop in <tt>i</tt>, so that all of the
+values of <math>x</math> are handled.
+
+* Euler's method (Eq (<figref></figref>)) is then used to advance the solution through <tt>nt=4000</tt> steps of length <math>h=0.0025</math> through the intermediate <tt>for</tt> loop in <tt>i2</tt> according to Eqs (<figref></figref>) and (<figref></figref>).
+
+<code>
+     w=w+wt*h; wt=wt+wtt*h; t=t+h;
+    end
+</code>
+
+Note the use of the matrix facility of MATLAB (<tt>w</tt>, <tt>wt</tt> and <tt>wtt</tt> are vectors of
+length <tt>nx = 201</tt>). The <tt>end</tt> completes the intermediate loop in <tt>i2</tt>.
+
+* The numerical and analytical solutions are then stored at <math>t=10,20,30</math> (three passes through the outer loop in <tt>i1</tt>) followed by plotting (of Figure 1).
+
+<code>
+  for i=1:nx
+    wplot (i1+1,i)=w(i);
+    waplot(i1+1,i)=0.5*(exp(-0.05*(x(i)-t)^2)+exp(-0.05*(x(i)+t)^2));
+    fprintf('\n %6.2f %6.2f,%8.4f %8.4f',t, x(i),wplot(i1+1,i),waplot(i1+1,i));
+  end
+  end
+  plot(x,wplot,'-',x,waplot,'o'); xlabel('x'); ylabel('w(x,t)');
+  title('w(x,t), t=0,10,20,30, solid - num, o - anal')
+</code>
+
+The final <tt>end</tt> terminates the outer loop in <tt>i1</tt>. Also, as a word of caution,
+the <tt>fprintf</tt> statement displays the complete numerical solution at <math>t=10,20,30</math>
+so that the numerical solution can be examined in detail (the peak values reported in
+Table 4 were taken from this output); if the program in Listing 2 is executed, the
+<tt>fprintf</tt> statement could be converted to a comment to reduce the numerical output.
+
+===Appendix 3===
+
+The MATLAB program that produced the results described in Section 3 for elliptic PDE
+(<figref></figref>) (and Eq (<figref></figref>)) follows.
+
+<code>
+  clear all; clc
+  nx=21; xl=1; dx=0.05; x=[0:0.05:xl]; nx2=11; mu=pi/xl;
+  ny=21; yl=1; dy=0.05; y=[0:0.05:yl]; ny2=11;
+  nt=200; nout=10; h=0.0005; t=0;
+  w=ones(nx,ny);
+  for i1=1:nout
+    for i2=1:nt
+      for i=1:nx
+        for j=1:ny
+          if(i== 1)      w( 1,j)=0; wt( 1,j)=0;
+            elseif(i==nx)w(nx,j)=0; wt(nx,j)=0;
+            elseif(j== 1)wt( i,1)=(w(i+1,j)-2*w(i,j)+w(i-1,j))/dx^2 ...
+                                 +2*(w(i,2)-w(i,1))/dy^2;
+            elseif(j==ny)wf=w(i,ny-1)+2*dy*mu*sin(mu*x(i))*sinh(mu*y(ny));
+                         wt(i,ny)=(w(i+1,ny)-2*w(i,ny)+w(i-1,ny))/dx^2 ...
+                                 +(wf-2*w(i,ny)+w(i,ny-1))/dy^2;
+            else wt(i,j)=(w(i+1,j)-2*w(i,j)+w(i-1,j))/dx^2 ...
+                        +(w(i,j+1)-2*w(i,j)+w(i,j-1))/dy^2;
+          end
+        end
+      end
+      w=w+wt*h;
+      t=t+h;
+    end
+    fprintf('t = %5.2f   w(xl/2,yl/2,t) = %7.4f \n',t,w(nx2,ny2))
+  end
+  fprintf('\n wa(xl/2,yl/2) = %7.4f\n',sin(mu*x(nx2))*cosh(mu*y(ny2)));
+</code>
+
+<samll>Listing 3: MATLAB program for the numerical solution of Eqs (<figref></figref>), (<figref></figref>), (<figref></figref>), and (<figref></figref>)</small>
+
+We can note the following points about this program:
+
+*  Any previous files are first cleared. Then the parameters for the numerical solution of Eq (<figref></figref>) are defined numerically as in Table 6. Note grids in <math>x</math> and <math>y</math> are set up as <math>x=0,0.05,0.10,\dots,1\ ,</math>\text{ }<math>y=0,0.05,0.10,\dots,1\ .</math>
+
+<code>
+  clear all; clc
+  nx=21; xl=1; dx=0.05; x=[0:0.05:xl]; nx2=11; mu=pi/xl;
+  ny=21; yl=1; dy=0.05; y=[0:0.05:yl]; ny2=11;
+  nt=200; nout=10; h=0.0005; t=0;
+</code>
+
+* IC (<figref></figref>) is then implemented as
+
+<code>
+  w=ones(nx,ny);
+</code>
+
+<math>k=1</math> in Eq (<figref></figref>) is programmed with the MATLAB utility <tt>ones</tt> over the entire
+grid in <math>x</math> and <math>y\ ,</math> a total of <tt>nx</tt> <math>\times</math> <tt>ny</tt> points.
+
+* Four nested <tt>for</tt> loops step Eq (<figref></figref>) through <math>x\ ,</math> <math>y</math> and <math>t</math>
+
+<code>
+  for i1=1:nout
+    for i2=1:nt
+      for i=1:nx
+        for j=1:ny
+</code>
+
+Specifically, the outer loop (in <tt>it</tt>) gives the <tt>nout = 10</tt> outputs in Table 5.
+Within each output interval (0.0005), 200 steps in <math>t</math> are taken by the loop in
+<tt>i2</tt> (in this way, the 2000 steps in <math>t</math> produce outputs at only 10 points as
+displayed in Table 5). Within the loop in <tt>i</tt>, <math>x</math> spans the interval
+<math>0\leq x\leq 1</math> and within the loop in <tt>j</tt>, <math>y</math> spans the interval
+<math>0\leq y\leq 1\ .</math>
+
+* BC (<figref></figref>) is programmed (at <tt>i=1</tt> for <tt>j=1</tt> to <tt>j=ny</tt>) as
+
+<code>
+          if(i== 1)      w( 1,j)=0; wt( 1,j)=0;
+</code>
+
+Also, since <math>w(x=0,y,t)</math> is specified by BC (<figref></figref>), the <math>t</math> derivative of this boundary value
+is set to zero so that the integration in <math>t</math> at <math>x=0</math> does not move <math>w(x=0,y,t)</math> from its
+prescribed value, i.e., <tt>wt(1,j)=0;</tt>).
+
+* BC (<figref></figref>) is programmed (at <tt>i=nx</tt> for <tt>j=1</tt> to <tt>j=ny</tt>) as
+
+<code>
+            elseif(i==nx)w(nx,j)=0; wt(nx,j)=0;
+</code>
+
+* Equation (<figref></figref>) (with subsequent application of Euler's method) is programmed using BC (<figref></figref>) (at <tt>i=1</tt> to <tt>i=nx</tt> for <tt>j=1</tt>) as
+
+<code>
+           elseif(j== 1)wt( i,1)=(w(i+1,j)-2*w(i,j)+w(i-1,j))/dx^2 ...
+                                +2*(w(i,2)-w(i,1))/dy^2;
+
+</code>
+
+Note that we have used a finite difference approximation of Eq (<figref></figref>), <tt>w(i,0)
+= w(i,2)</tt>, to eliminate the fictitious value <tt>w(i,0)</tt> in Eq (<figref></figref>).
+
+* Equation (<figref></figref>) (with subsequent application of Eulers'method) is programmed using BC (<figref></figref>) (at <tt>i=1</tt> to <tt>i=nx</tt> for <tt>j=ny</tt>) as
+
+<code>
+           elseif(j==ny)wf=w(i,ny-1)+2*dy*mu*sin(mu*x(i))*sinh(mu*y(ny));
+                         wt(i,ny)=(w(i+1,ny)-2*w(i,ny)+w(i-1,ny))/dx^2 ...
+                                 +(wf-2*w(i,ny)+w(i,ny-1))/dy^2;
+</code>
+
+Note that we have used a finite difference approximation of Eq (<figref></figref>) to eliminate the
+fictitious value <tt>w(i,ny+1)=wf</tt> in Eq (<figref></figref>).
+
+* For the interior points in <math>x</math> (<math>x \neq 0, 1</math>) and <math>y</math> (<math>x \neq 0, 1</math>), Eq (<figref></figref>)
+(with subsequent application of Euler's method) is programmed.
+
+<code>
+            else wt(i,j)=(w(i+1,j)-2*w(i,j)+w(i-1,j))/dx^2 ...
+                        +(w(i,j+1)-2*w(i,j)+w(i,j-1))/dy^2;
+          end
+        end
+      end
+</code>
+
+The second and third <tt>end</tt> statements terminate the inner loops in <tt>i</tt> and
+<tt>j</tt>, so that all of the values of <math>x</math> and <math>y</math> are handled.
+
+* Euler's method (Eq (<figref></figref>)) is then used to advance the solution through <tt>nt=200</tt> steps of length <math>h=0.0005</math> through the intermediate <tt>for</tt> loop in <tt>i2</tt>.
+
+<code>
+      w=w+wt*h;
+      t=t+h;
+    end
+</code>
+
+Note the use of the matrix facility of MATLAB (<tt>w</tt> and <tt>wt</tt> are arrays of
+dimensions <tt>nx = 21</tt>, <tt>ny = 21</tt>). The <tt>end</tt> completes the intermediate loop in
+<tt>i2</tt>.
+
+\item The numerical solution is displayed to produce the output in Table 5.
+
+<code>
+    fprintf('t = %5.2f   w(xl/2,yl/2,t) = %7.4f \n',t,w(nx2,ny2))
+  end
+</code>
+
+The <tt>end</tt> terminates the outer loop in <tt>i1</tt>.
+
+* The analytical solution, Eq (<figref></figref>), is then printed at the end (as reflected
+in Table 5).
+
+<code>
+  fprintf('\n wa(xl/2,yl/2) = %7.4f\n',sin(mu*x(nx2))*cosh(mu*y(ny2)));
+</code>
+
+The programs in Listings 1, 2 and 3 have an essential feature that should be pointed out
+- only the operations of storing and retrieving numbers, arithmetic and looping are used
+(which are done naturally and very efficiently by computers). In other words, the
+integration of the three PDEs was not done by the usual analytical mathematics, but
+rather, was done essentially with arithmetic. This is the essence of the numerical
+method, that is, to replace mathematics of differentiation and integration with something
+much simpler, but performed naturally by computers with extraordinary speed and precision.
+This simplification was accomplished by replacing the partial derivatives in the PDEs with
+algebraic approximations, in this case, finite differences.
+
+A central question then is how accurate the numerical solution is if approximations are
+used to compute it. We have observed the accuracy can be improved with more calculations
+(e.g., by reducing <math>\Delta x\ ,</math> <math>\Delta y</math> and <math>h</math>). In other words there is a tradeoff
+between accuracy and calculations, and we basically assume the computer can do enough
+calculations to achieve the required accuracy. Historically, the increasing speed
+of computers has produced solutions to PDE problems with acceptable accuracy and
+continually increasing complexity. Thus, for the future, we can expect to compute numerical
+solutions of PDEs with essentially unlimited complexity if sufficient computing power
+is available.

@@ -1,0 +1,224 @@
+<strong>Catalytic P systems</strong> (CP systems, for short) represent a branch of membrane computing, i.e., abstract computing models based mostly on operations with [http://en.wikipedia.org/wiki/Multiset multisets]. They are freely inspired by the structure of (eukaryotic) cells and by the regulatory role of their [http://en.wikipedia.org/wiki/Biological_membrane membranes] delimiting various compartments. CP systems primarily characterize the computational potential of certain abstract operations inspired by those in living cells and thus can help to understand information processes in the nature. They could also possibly serve for cellular modeling and [http://en.wikipedia.org/wiki/Synthetic_biology synthetic biology] purposes (including [http://en.wikipedia.org/wiki/Biocomputers biocomputers]). The most comprehensive recent monograph is [[#Paun09|The Oxford Handbook of Membrane Computing]], for up-to-date information please visit [http://ppage.psystems.eu/ the P Systems Webpage].
+
+[[Category:Molecular Computing]]
+
+==Description and function==
+
+<!-- ============= -->
+A CP system is formed by a hierarchical ''membrane structure'' with uniquely labeled membranes. The
+whole structure is embedded in a single ''skin membrane'', see
+the figure bellow. Each membrane contains a multiset of primitive abstract
+''objects''. The objects are members of a finite alphabet <math>O</math>
+which is divided into two parts: the set of ''catalysts'' <math>C,</math>
+and the set <math>O\setminus C</math> of ''non-catalytic'' objects. Each
+membrane has assigned an initial multiset of objects and a fixed set
+of ''evolution rules'' of two possible types: (1) <math>ca \rightarrow cv</math>
+(''catalytic rules''), (2) <math>a \rightarrow v</math> (''non-cooperative  rules''), where <math>c</math> is a catalyst, <math>a</math> is a non-catalyst, and <math>v</math> is
+a (possibly empty) multiset of non-catalysts. The rule transforms the
+object <math>a</math> into the multiset of objects <math>v</math> in one step. In the case
+of catalytic rules also the catalyst <math>c</math> participates in the rule application but it passes intact. A CP system
+is called ''purely catalytic'' if it contains only catalytic
+rules.
+
+Furthermore, each object resulting from an application of a rule 
+(i.e., an element of the multiset <math>v</math>) can be transported through a
+membrane. It has assigned a target
+''here'', ''out'' or ''in''<math>_j</math> denoting its target
+membrane after the rule application (<math>j</math> is a label of an inner
+membrane). The target ''here'' is usually omitted.
+
+The whole system evolves in discrete computational steps. Each
+object can evolve due to at most one rule at a given step. The rules
+are usually applied in the ''maximally parallel mode'' (click [[#other_modes|here]] for other modes): at each
+computational step and in each membrane, the selected multiset of
+applicable rules must be maximal, i.e., unused objects do not
+allow for an application of another rule. For example, let a
+membrane contain non-catalysts <math>a,b</math> and a catalyst <math>c.</math> Let there
+be rules <math>ca \rightarrow cu,</math> <math>cb \rightarrow cv</math> and <math>a \rightarrow w.</math> Then the selected
+multiset of rules can contain either (i) only the rule <math>ca \rightarrow cu</math>
+or (ii) both rules <math>cb \rightarrow cv</math> and <math>a \rightarrow w.</math>
+
+The computation continues until no rule can be applied in any of the membranes
+and the system halts (or it can compute ad infinitum).
+
+==Generation of number sets and languages==
+
+<!-- ============== -->
+Consider a CP system starting its computation from an ''initial  configuration'' where each membrane contains a pre-defined initial multiset of objects. After a sequence of parallel steps, the system eventually
+halts. The final number of objects present in a specific
+''output membrane'' is the ''result'' of the computation.
+Sometimes we take instead the ''Parikh vector'' of the
+multiset of objects present in the output membrane (i.e., a numerical vector whose components equal the multiplicity of individual objects in the multiset). Hence, the
+result is a non-negative integer or a vector of integers.
+As a CP system is generally non-deterministic, it can perform
+various computations with different results. The collection of all
+these results forms a set of numbers (or vectors) ''generated''
+by the system.
+
+[[Image:Cat_ex1.png|right|Fig1|A catalytic P system generating numbers]]
+
+Consider the CP system depicted on the right-hand side, working with alphabet 
+<math>O=\{a,b,c,d,e\}\ ,</math> where <math>c</math> is a catalyst and the remaining objects are non-catalysts. Objects <math>a,b,c</math> are initially present in membrane 1. At most one of the two catalytic rules can be used at each computational step. Hence, due to the maximal parallelism, the rule <math>a\rightarrow\lambda</math> or <math>b\rightarrow\lambda</math> (or both) must be also used in the first step. (Note that <math>\lambda</math> represents the empty multiset.) Then an arbitrary number of steps using the same catalytic rule can follow until a <math>\lambda</math>-rule is used second
+time and the system halts. Each application of a catalytic rule transports the multiset <math>\{d,e\}</math> (or <math>\{d,e,e\}\ ,</math> respectively) into membrane 2. Let membrane 2 be the output membrane. The system generates the set <math>\{2n\, |\, n\ge
+0\}\cup \{3n\, |\, n\ge 0\}.</math> If Parikh vectors were considered instead, the
+generated set would be <math>\{(0,0,0,n,n)\, |\, n\ge 0\}\cup \{(0,0,0,n,2n)\, |\,
+n\ge 0\}.</math>
+
+CP systems with a single membrane and only two catalysts wield the power of a [http://en.wikipedia.org/wiki/Computational_universality universal computer], i.e., they can generate all the
+[[Turing_machine#Computably_enumerable_sets|computably enumerable sets]] of (vectors of) 
+[http://en.wikipedia.org/wiki/Natural_number natural numbers]
+[[#Freund05|(Freund et al., 2005)]]. Three catalysts are needed in the case of purely catalytic
+systems. These CP systems can also compute any [[Turing_machine#Computable_functions|Turing-computable function]] over
+(vectors of) natural numbers. The CP systems with a single catalyst are not
+completely investigated yet but in several cases which have been studied yet,
+only [http://en.wikipedia.org/wiki/Regular_set regular sets] can be generated [[#Ibarra04|(Ibarra et al., 2004)]].
+
+If non-catalytic objects are interpreted as symbols of the
+alphabet <math>O\setminus C\ ,</math> CP systems can also be used to
+''generate [http://en.wikipedia.org/wiki/Formal_language formal languages]''. At each step, a multiset of symbols can
+be sent out through the skin membrane. We take all possible strings
+obtained by permutations of elements of this multiset as the result
+of this particular step. By [http://en.wikipedia.org/wiki/Concatenate concatenating] the results of all steps
+of a halting computation, we obtain a set of strings generated
+during this computation. Similarly as above, the union of results of
+all possible halting computations of a CP system gives the set of strings
+(i.e., a [http://en.wikipedia.org/wiki/Formal_language formal language]) it generates. CP systems with
+the parameters specified in the previous paragraph can generate all
+[http://en.wikipedia.org/wiki/Recursively_enumerable_language recursively enumerable languages].
+
+==Accepting catalytic P systems==
+
+<!-- ============== -->
+A CP system can also act as an accepting device (or [http://en.wikipedia.org/wiki/Automata_theory automaton]): 
+an input (a non-negative integer or a vector
+of integers) can be represented as the Parikh vector of a multiset of
+designated objects. This multiset is inserted into a specific input membrane at
+the beginning of computation. The input is ''accepted'' by a given CP system if
+there exists a halting computation with this input. [[#Freund05|Freund et al. (2005)]] showed that any
+computably enumerable set of natural numbers can be accepted by a CP system
+with a single membrane and two catalysts (or three catalysts for purely
+catalytic systems). CP systems can also accept all the computably enumerable
+sets of vectors of natural numbers. The minimal number of catalysts needed in
+this case equals the dimension of the input vector plus a constant.
+
+The situation is different when we consider ''deterministic'' CP
+systems (DCP systems), i.e., having exactly one computation for any
+given input. The computational power of DCP systems has to be
+investigated yet but it is known that any DCP system can accept only
+a [http://en.wikipedia.org/wiki/Semilinear_set#semilinear_set semilinear set] of (vectors of) natural numbers and its
+[http://en.wikipedia.org/wiki/Halting_problem halting problem] is decidable in polynomial time
+[[#Ibarra06|(Ibarra and Yen, 2006)]].
+
+To regain the universal computing power (i.e., that of the
+Turing machine), two extensions of DCP systems have been considered.
+[[#Paun00|Paun (2000)]] introduces priorities among rules, i.e., a
+[http://en.wikipedia.org/wiki/Partially_ordered_set#Strict_and_non-strict_partial_orders strict partial order]. 
+If two or more rules compete for object(s), the
+rule with the highest priority is chosen. DCP systems with
+priorities among rules can accept all computably enumerable sets.
+Further variants of priorities (strongly prioritized or statically
+prioritized DCP systems) have been also considered by [[#Ibarra06|Ibarra and Yen (2006)]].
+
+An interesting extension is the concept of <math>k</math>-''determinism'' introduced in
+[[#Oswald03|(Oswald, 2003)]]: a <math>k</math>-deterministic CP system behaves deterministically
+provided that it can, at each step, scan all the branches of its computational
+tree <math>k</math> steps ahead. It was shown that 4-deterministic CP systems can accept
+all computably enumerable set of (vectors of) natural numbers.
+
+==Further variants==
+<!-- ============== -->
+'''Bistable catalysts'''
+<!-- (Paun, Yu, 1999) -->
+
+A bistable catalyst has two forms and switches
+reversibly from one to another. Its rules are of the form
+<math>ca \rightarrow c'v</math> and <math>c'b \rightarrow
+cu,</math> where <math>c,c'</math> are two forms of a catalyst, <math>a, b</math> are
+non-catalysts and <math>u, v</math> are multisets of non-catalysts. Bistable
+catalysts are more powerful than the basic ones: one bistable
+catalysts grants to a CP system the power of universal computer [[#Alhazov06|(Alhazov, 2006)]].
+
+'''Mobile catalysts'''
+
+This variant of CP systems allows catalysts to migrate between membranes in the
+same manner as non-catalysts. Also this variant is more powerful than standard
+catalysts – one catalyst is enough to obtain the universal computing power
+provided that we use at least three membranes [[#Krishna04|(Krishna and Paun, 2004)]].
+
+'''Sequential and asynchronous mode'''
+<span id="other_modes"></span>
+
+Various derivation modes, as well as variants of halting, were systematically described first by 
+[[#Freund07|Freund and Verlan (2007)]].
+In the sequential mode, at each computational step only one randomly chosen
+rule is applied out of all applicable rules in the whole system. In the
+asynchronous mode, a randomly chosen multiset of applicable rules is used. CP systems can only generate semilinear sets in both
+these modes [[#Freund09|(Freund et al., 2009)]], pointing out the importance of synchronization. The P system described in
+the example above would generate the set of all natural numbers except 1 if it
+worked in the sequential or asynchronous (or minimally parallel) mode.
+
+'''Minimally parallel mode'''
+
+Similarly as in the asynchronous mode, a randomly chosen multiset of applicable
+rules is used in each step. However, for each membrane and each step the
+following condition must hold: if there are applicable rules in the membrane,
+then at least one of them must be used. These CP systems are computationally
+universal with least two membranes and an unlimited number of bistable
+catalysts [[#Freund09|(Freund et al., 2009)]]. It is not known whether an analogous result can be achieved with
+standard catalysts. Further refined variants have been also studied, as the
+<math>k</math>-restricted minimal parallelism [[#Freund08|(Freund and Verlan, 2008)]] where the set of all rules <math>R</math> is
+partitioned into disjoint subsets and at most <math>k</math>
+rules is used from each subset.
+
+'''Variants of halting'''
+
+Consider again a partitioning of <math>R</math> into disjoint subsets. The ''partial  halting'' condition states that during each derivation step, exactly one rule
+from each subset must be applied, otherwise the system halts. Interestingly
+enough, in the asynchronous and minimally parallel modes with partial halting,
+CP systems can generate only Parikh images of [http://en.wikipedia.org/wiki/Matrix_grammar matrix languages]. Other
+conditions of halting have been considered, as the appearance of certain
+objects in a certain membrane or a repeated cycle of configurations.
+Eventually, one can ignore halting at all and consider the set of all contents
+of the output membrane at all steps as the result of computation. More details of these and further variants can be found in [[#Freund09|(Freund et al., 2009)]].
+
+==References==
+<span id="sec:references"></span>
+*{{Bibitem book 1|Number of protons/bi-stable catalysts and membranes in P systems. Time-freeness.|Springer|Berlin|2006|Alhazov|A|series=Membrane Computing, 6th Intern. Workshop WMC 2005, LNCS 3850,|editors=Freund et al. editors.|pages=79-95.|label=Alhazov06}}
+
+*{{Bibitem book 5|Catalytic P systems.|Oxford University Press|Oxford|2009|Freund|R|Ibarra|O H|Paun|A|Sosík|P|Yen|H-C|series=[[#Paun09|The Oxford Handbook of Membrane Computing]],|editors=Paun et al. editors.|pages=Chapter 4.|label=Freund09}}
+
+*{{Bibitem article 4|Computationally universal P systems without priorities: two catalysts are sufficient.|Theoretical Computer Science|330|2005|251–266|Freund|R|Kari|L|Oswald|M|Sosík|P|label=Freund05|doi=10.1016/j.tcs.2004.06.029}}
+
+*{{Bibitem book 2|A formal framework for P systems.|SEERC|Thessaloniki|2007|Freund|R|Verlan|S|series=Pre-proc. Membrane Computing, Intern. Workshop WMC8,|editors=Eleftherakis et al. editors.|pages=317-330.|label=Freund07}}
+
+*{{Bibitem book 2|(Tissue) P systems working in the k-restricted minimally parallel derivation mode.|Osterreichische Computer Gesellschaft|Vienna|2008|Freund|R|Verlan|S|series=Proceedings of the International Workshop on Computing with Biomolecules,|editors= Csuhaj-Varjú et al. editors.|pages=43–52.|label=Freund08}}
+
+*{{Bibitem article 2|Results on catalytic and evolution-communication P systems.|New Generation Computing|22|2004|377-394|Krishna|S N|Paun|A|label=Krishna04|doi=10.1007/bf03037288}}
+
+*{{Bibitem article 3|Catalytic P systems, semilinear sets, and vector addition systems.|Theoretical Computer Science|312|2004|379–399|Ibarra|O|Dang|Z|Egecioglu|O|label=Ibarra04|doi=10.1016/j.tcs.2003.10.028}}
+
+*{{Bibitem article 2|Deterministic catalytic systems are not universal.|Theoretical Computer Science|363|2006|149–161|Ibarra|O|Yen|H|label=Ibarra06|doi=10.1016/j.tcs.2006.07.029}}
+
+*{{Bibitem book 1|P Automata.|Faculty of Computer Science|Vienna University of Technology|2003|Oswald|M|series=PhD thesis.|label=Oswald03}}
+
+*{{Bibitem article 1|Computing with Membranes|Journal of Computer and System Sciences|61(1)|2000|108–143|Paun|G|label=Paun00|doi=10.1006/jcss.1999.1693}}
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Gheorghe Paun (2010) [[Membrane Computing]]. Scholarpedia, 5(1):9259.
+
+* Paul M.B. Vitanyi (2009) [[Turing machine]]. Scholarpedia, 4(3):6240.
+
+== Further reading== 
+<!-- Provide a list of recent books that you recommend to read to learn more about your topic. This section may contain less formatted bibliography. It is a good place to cite introductory books, tutorials, and reviews. -->
+
+*{{Bibitem book 2|Computing with Cells and Atoms.|CRC Press|London|2000|Calude|C|Paun|G|isbn=ISBN 0-748-40899-1.}}
+
+*{{Bibitem book 1|Computing with Cells. Advances in Membrane Computing.|Oxford University Press|Oxford|2009|Frisco|P|isbn=ISBN 0-199-54286-4.}} 
+
+*{{Bibitem book 1|Membrane Computing. An Introduction.|Springer-Verlag|Berlin|2002|Paun|G|isbn=ISBN 3-540-43601-4.}} 
+
+*{{Bibitem book 3|The Oxford Handbook of Membrane Computing.|Oxford University Press|Oxford|2009|Paun|G|Rozenberg|G|Salomaa|A|label=Paun09|isbn=ISBN 0-199-55667-9.}}
+
+* [http://ppage.psystems.eu/ The P Systems Webpage].

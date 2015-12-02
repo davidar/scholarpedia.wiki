@@ -1,0 +1,736 @@
+__AUTOLINKER{1|Bayesian|learning|brain|optimization|memory|complexity}
+
+
+<strong> Ying-Yang learning</strong> considers a learning system featured with two pathways between the external observation domain <math> X </math> and its inner representation domain <math> R </math>. The domain  <math> R </math> and the pathway <math> R \to X </math> is modeled by one subsystem system, while the domain <math> X </math> and the pathway <math> X \to R </math> is modeled by another subsystem. From the view of the ancient Ying-Yang philosophy, the former is called Ying and the latter is called Yang, and the two coordinately form a Ying-Yang system, with the structure of Ying subject to a principle of compactness (least complexity) and the structure of Yang subject to a principle of proper vitality (matched dynamic range) with respect to the Ying. Moreover, all the rest unknowns in the Ying-Yang system are learned under the guidance of a Ying-Yang best harmony principle (''<strong> Notice </strong>: "Ying" is spelled "Yin" in Chinese Pin Yin. To keep its original harmony with Yang, we deliberately adopted the term "Ying-Yang" since 1995'').
+
+Under the framework of modern probability theory, the Ying consists of probabilistic structure <math>q(R) </math> for modeling the domain <math> R </math> and <math>q( X |R)</math> for modeling the pathway <math> R \to X </math>, while the Yang consists of  <math>p(X) </math> for the domain <math> X </math> and <math>p(R|X)</math> for the pathway <math> X \to R </math>. In other words, we have the following  two complementary [[Bayesian]] representations of the joint distribution on <math> X , R </math>:
+:<math>\label{two}
+ p({ X}, { R})=p({ R}| { X})p({ X}),   \  q({ X}, { R})=q({ X} | { R})q({ R}),
+</math>
+which is thus called ''Bayesian Ying-Yang (BYY) system''.  Moreover, the Ying-Yang best harmony principle is mathematically implemented by maximizing the following harmony measure
+:<math>\label{hmbyy}
+H(p \Vert q) = \int p({R}|{X})p({X}) \ln{[ q({X} | {R})q({R})]} d{X} d{R} </math>
+
+Firstly proposed in 1995 and systematically for many years,  Bayesian Ying-Yang learning provides not only a general framework that accommodates typical learning approaches from a unified perspective but also a new road that leads to improved model selection criteria, Ying-Yang alternative learning with automatic model selection, as well as coordinated implementation of Ying-based model selection and Yang-based learning regularization.
+
+
+==Three learning ingredients, three inverse problems, and one two-pathway system==
+
+Learning is a process of inductively inferring or statistically summarizing the regularity underlying a set of samples under the guidance of a learning theory and adaptively loading the regularity to a learner via iteratively modifying its structure and parameters, different learning approaches  are featured by differences in one or more of the following three ingredients :
+
+* '''Learner '''<math> \quad   </math>  It is usually a statistical model or system  featured  by both a set of unknown real parameters that specifies a mathematical function and a set of unknown integers that indicates the complexity and scale of this learner.
+
+* '''Theory '''<math> \quad   </math> It provides a principle that measures how good the learner describes reliable regularities underlying samples, typically in a mathematical measure or  objective function that can be optimized.
+
+* '''Implementation '''<math> \quad </math> It is featured by a dynamic process that implements the learning theory, usually featured by a mixed continuous and discrete optimization.
+
+Two-pathway approach has been adopted in the literature of modeling perception system for decades. One early example is the adaptive resonance theory developed in the 1970s (Grossberg, 1976; Grossberg  &  Carpenter, 2002), featured by a resonance between bottom-up input and top-down expectation in help of a mechanism motivated from a cognitive science view.  Efforts have further been made on multilayer-net featured two-pathway approaches under guidance of a statistical principle, e.g., either under the least mean square error criterion by auto-association (Bourlard & Kamp, 1988) and the LMSER self-organization (Xu, 1991 & 93) or  under the  Helmholtz energy by the Helmholtz machine and sleep-wake learning (Hinton, Dayan, Frey, & Neal, 1995; Dayan, 2002).  The basic spirit of LMSER self-organizing was further developed into the Bayesian Ying-Yang (BYY) learning in the mid-1990s, not only with multi-layer two pathways replaced by a general system via two complementary Bayesian representations but also with the least mean square error criterion replaced by a best Ying-Yang harmony criterion (Xu, 1995, 1997a&b&c, 1998a&b, 2000, 2001a&b, 2002, 2003, 2004a&b&c, 2005, 2007, 2008a&b&c).
+
+In the literature of statistics, the term representative or recognition model is used to refer to a bottom-up modeling, covering studies of not only various supervised learning models for regression or discriminative analyses and but also those unsupervised learning approaches such as best information transfer (Bell & Sejnowski, 1995) and minimum mutual information (Amari, Cichocki, Yang, 1996). On the other hand, the term generative model refers to a top-down modeling for a best fitting of observed samples, including minimum fitting errors, maximum likelihood, and maximum marginal likelihood, etc. Typically, a generative model is associated with latent variables, and its learning actually involves to estimate these latent variables by a bottom-up pathway, which is actually a Bayes inverse of the generative model during making maximum likelihood or maximum marginal likelihood. The BYY learning and the Helmholtz machine as well as variational Bayes (Hinton & Zemel, 1994;  Jordan, Ghahramani, Jaakkola, & Saul, 1999;  Jaakkola, 2001) are further developments of the Bayes inverse approaches. While sharing some common learner structures, these approaches are different from each other in the uses of different learning theories, as to be further addressed in the later  subsections.
+
+[[Image:fig3level.gif|thumb|700px|center|fig3level|  Three levels of inverse problems, where <math>G(x |\mu,\Sigma)\, </math> denotes a Gaussian density with the mean vector <math>\mu </math> and the covariance matrix <math>\Sigma</math>. ]]
+
+Systematically, the tasks of two-pathway learning actually consist of three levels of inverse problem. Taking  Gaussian mixture model illustrated in <figref>fig3leve1.gif</figref>1(d) as an example, the inner level is featured with a mapping <math>X \to Y </math> that classifies each sample <math>x_t </math> into a label <math> y_t=j_t </math>, based on <math>k </math>  given Gaussian components. Generally,  as illustrated in <figref>fig3leve1.gif</figref>1(a), this level probabilistically maps <math> X </math> into its inner representation <math> Y </math>, for making a decision, inferring something, or yielding a controlling signal, ..., eta, which may be all summarized under the term  '''problem solving '''.  The middle level aims at a mapping <math>X \to \theta </math> that estimates a set <math>\theta</math> of all the unknown parameters in this Gaussian mixture, which is usually called  '''parameter learning'''.
+Moreover, the top level targets at <math>X \to k </math>  to determine  <math>k </math>, i.e., the number of Gaussian components or clusters in a given data set, which is usually called  '''model selection'''.
+
+Summarizing into <math>R=\{Y, \theta, k \}</math>, three levels of   two-pathways  in <figref>fig3leve1.gif</figref>1 can be unified into the BYY system by eq.\eqref{two}  with
+:<math>\label{twospec}
+ q({R})=q(Y, \theta, k)= q(Y| \theta_k^{ y}) q(\theta_k) q(k), \  q({X} | {R})= q({X} | Y, \theta_k^{x|y}), \\
+p({ X} )= \prod_t G(x_t | x^*_t, h^2I), \ p({ R}| { X})= p(Y, \theta, k | { X})= p(Y| { X}, \theta_k) p(\theta_k| { X}) p(k | { X}),
+</math>
+where <math>x^*</math> denotes a specified value of the variable <math>x</math> that is an element of the  set  <math>X</math>. Then, all the unknowns in the BYY system are subsequently determined  via  maximizing the harmony measure by eq.\eqref{hmbyy}.
+
+For many practical tasks, e.g., Gaussian mixture illustrated in <figref>fig3leve1.gif</figref>1(d), <math>X</math> is a set of  i.i.d. variables <math>\{x_t\}_{t=1}^N \,</math>,  and also <math>Y</math>  is a set of  i.i.d. variables with each <math>y_t </math> as the inner representation of <math>x_t </math>. Accordingly,  we have
+:<math>\label{iid}
+\begin{array}{l}
+q(Y|\theta_k)= \prod_t q(y_t | \theta_k ^y), \ q({X} | Y, \theta_k)=\prod_t q(x_t | y_t, \theta_k^{x|y}), \\
+p(Y| { X}, \theta_k) =\prod_t p(y_t| x_t, \theta_k ).
+  \end{array}
+</math>
+The structures of <math> q(y_t | \theta_k ^y), q(x_t | y_t, \theta_k^{x|y}) </math> are  specified  task-dependently,   with a manual help called ''' design '''. For Gaussian mixture,  we have simply   <math> y_t =j, j=1, \cdots, k </math> and
+:<math>\label{gmying}
+q(y_t =j | \theta_k ^y)= \alpha_{j}, \ q(x_t | y_t=j, \theta_k^{x|y})= G(x_t|\mu_{j},\Sigma_{j}).
+</math>
+Moreover, the structure of <math> p(y_t| x_t, \theta_k ) </math>  is designed or/and  derived from the structures of  <math> q(y_t | \theta_k ^y),  q(x_t | y_t, \theta_k^{x|y})</math>, under the principle of matched dynamic range. As to be addressed in a later subsection, maximizing the harmony measure  by eq.\eqref{hmbyy} with respect to <math> p(y_t| x_t, \theta_k ) </math> in the designed structure by eq.\eqref{gmying} leads to <math> p(j | x, \theta_k ) =q(j | x, \theta_k )</math>. Additionally,  a design task  also includes  task-dependently choosing a priori  <math>q(\theta )</math>, which  may also be parametric with a set  <math>\Xi</math> of hyper-parameters to be determined together with <math>k </math> as illustrated in <figref>fig3leve1.gif</figref>1(c).
+
+For simplicity and clarity, we may subsequently drop the subscript  <math>k</math> in <math>\theta_k,  \theta_k ^y,  \theta_k^{x|y}</math> wherever it will not bring a confusion.
+
+
+== BYY algorithm versus EM algorithm for learning  Gaussian mixture ==
+
+The EM learning algorithm (Redner & Walker, 1984; Xu & Jordan, 1996) is widely used for implementing the ML learning and has also been extended for implementing Bayes learning and variational Bayes. Thus it is  a good starting point to understand how the BYY learning differs from these approaches via observing their learning implementations.
+
+In the case of  eq.\eqref{iid} and eq.\eqref{gmying},
+maximizing the harmony measure  by eq.\eqref{hmbyy}  becomes
+:<math>\label{byygm}
+\begin{array}{l}
+\max_{\theta, k} \  H(\theta, k), \  H(\theta, k) =\sum_{t=1}^{N}\sum_{\ell=1}^k
+  p(\ell | x, \theta_k ) L(x_t,\theta_{\ell}), \  \
+L(x_t,\theta_{\ell})=-\varepsilon_t(\theta_{\ell})-r_t(\theta_{\ell}), \\
+\varepsilon_t(\theta_{\ell})=-\ln{[\alpha_{\ell}G(x_t|\mu_{\ell},\Sigma_{\ell})]}, \
+r_t(\theta_{\ell})=r_{\pi,t}^x(\theta_{\ell})-\ln{q(\theta_{\ell})},  \\
+r_{\pi,t}^x(\theta_{\ell})=-h^2Tr[\frac{\partial^2 L(x,\theta_{\ell})}{\partial x\partial x^T}]=\frac{1}{2}h^2Tr[\Sigma_{\ell}^{-1}],
+\end{array}
+</math>
+where the term <math>\varepsilon_t(\theta_{\ell})</math> describes the error that the  <math>\ell</math>th component fits the sample <math>x_t</math>, and the term <math>r_t(\theta_{\ell})</math> aims at reducing the complexity of this fit, consisting of two parts.  One comes from a  priori <math>q(\theta_{\ell} )</math>, while the other comes from <math> p({ X} )</math>  with   <math>h\ne 0</math> in eq.\eqref{twospec} for  effectively seeking   a smoothness <math>L(x,\theta_{\ell})</math> with respect to <math>x</math>.
+
+For simplicity,   the  priori  <math>q(\theta_{\ell} )</math> is   ignored. Then, we maximize the above  <math> H(\theta, k)</math> by the following Ying-Yang alternation :
+* '''Y[[a]]ng step''' (shortly A-step):   with <math> p(j | x_t, \theta ) =  q(j|x_t, \theta) </math> given in <figref>fig3leve1.gif</figref>1(d) for each  sample in <math>X=\{x_t\}</math>, we get
+:<math>\label{yang}
+\begin{array}{l}
+   p_{j, t}= p(j|x_t, \theta^{old})[1+ \Delta_{j,t}(\theta^{old})], \,\,\, 
+ \Delta_{j,t}(\theta)= L(x_t,\theta_{j})-  \sum_{\ell } p(\ell|x_t, \theta) L(x_t,\theta_{\ell}). \\
+  \end{array}
+</math>
+* '''Y[[i]]ng step''' (shortly I-step):    get  <math>\theta_{\ell}^{new}, \ \ell=1, \cdots, k</math> by either
+:<math>\label{gradup}
+\begin{array}{l}
+\theta_{\ell}^{new}-\theta_{\ell}^{old} = \gamma (\theta_{\ell}^{*}-\theta_{\ell}^{old} )
+\end{array}
+</math>
+or
+:<math>\label{ggradup}
+\begin{array}{l}
+\theta_{\ell}^{new}-\theta_{\ell}^{old}  \propto \sum_{t\in T_t} G_t(\theta_{\ell}^{old}), \, \, \, G_t(\theta_{\ell})=\nabla_{\theta_{j}}\sum_{\ell=1}^k
+  p(\ell | x, \theta_k ) L(x_t,\theta_{\ell})
+  \end{array}
+</math>
+with an appropriate  step-size  <math>0 \le \gamma</math>, and discard the <math>\ell</math>th Gaussian component  if its corresponding <math>\alpha_l\to 0</math> or <math>\alpha_lTr[\Sigma_l]\to 0</math>, where <math>T_t</math> is a set of samples that are considered at the time <math>t</math>, with one extreme that <math>T_t</math> consists of only one current sample <math>x_t</math>  and the other extreme that <math>T_t</math>  consists of all of <math>N</math>  samples.
+
+In the above,   <math>\theta_{\ell}^{*}</math> is  the root of the equations <math>\sum_{t\in T_t} G_t(\theta_{j})=0, \forall j, </math>  with
+:<math>\label{grad}
+\begin{array}{l}
+G_t(\theta_{j})= - \sum_{\ell=1}^k
+  [p_{\ell, t}\nabla_{\theta_{j}}\varepsilon_t(\theta_{\ell})+ p(j|x_t, \theta^{old})\nabla_{\theta_{j}}r_t(\theta_{\ell}) ],
+  \end{array}
+</math>
+subject to <math>\theta_j^{new}\in D(\theta_j) </math> that usually  imposes certain constraints on  <math> \theta_{j}, \forall j</math>. In simple case of ignoring    the  priori  <math>q(\theta_{\ell} )</math>, we  get the root of <math>\sum_{t\in T_t}G_t(\theta_{j})=0, \forall j </math>  given as follows
+:<math>\label{ying-M}
+\begin{array}{l}
+\alpha_{j}^*={1 \over \#T_t} \sum_{t\in T_t} p_{j, t}, \, \, \,   \mu_{j}^*={1 \over  \#T_t\alpha_{j}^*} \sum_{t\in T_t} p_{j, t}x_t, \\
+ \Sigma_{j}^*=h^2I+{1 \over \#T_t\alpha_{j}^*}  \sum_{t\in T_t} p_{j, t}( x_t- \mu^{old}_{j})( x_t- \mu^{old}_{j})^T.
+\end{array}
+</math>
+We observe that the Ying Yang alternation actually becomes the well know EM algorithm for the ML learning if we consider   samples   directly (i.e.,   <math> p({ X} )</math>  with   <math>h=0</math> in eq.\eqref{twospec}), and then  force  <math>\Delta_{\ell,t}=0</math>,<math>\gamma =0,</math> where <math>\#T_t </math> denotes the cardinality of the set <math>T_t </math>.  
+
+The relative fitness <math>\Delta_{\ell,t}</math> makes  the BYY harmony learning become differ from the ML learning.    If  <math>\Delta_{\ell,t}>0,</math> updating goes along the same direction  of the ML learning but with an increased strength. If  <math>0>\Delta_{\ell,t}> - 1 </math>,   updating still goes along the ML  learning  direction but with a reduced strength. When <math>\Delta_{\ell,t}<-1</math> updating reverses to the opposite direction, i.e., becoming  de-learning. Interestingly, we are lead to a scenario similar to [[Rival penalized competitive learning]] (RPCL) and thus also have  a favorable nature of  automatic model selection, namely,  model selection is obtained automatically during parameter learning via  discarding the <math>\ell</math>th Gaussian component  as  <math>\alpha_l\to 0</math> or <math>\alpha_lTr[\Sigma_l]\to 0</math>, as illustrated in <figref>byy-gm.gif</figref>2, while RPCL can be explained as a bottom level simplified approximation of the BYY harmony learning. Generally,    <math>h\ne 0</math> may also be updated to seek a best smoothness of <math>L(x,\theta_{\ell})</math> with respect to <math>x</math>, with further details referred to Fig.7(b) in 
+[[#BYY10|a recent overview]] (Xu, 2010). 
+
+[[Image:byy-gm.gif|thumb|460px|right|figgm| an illustration of the BYY harmony learning on Gaussian mixture with automatic model selection (double click it to see animation). ]]
+
+Refer to  [[Rival_Penalized_Competitive_Learning#Two_stage.2C_stepwise.2C_and_automatic_model_selection |the page about RPCL]], typically model selection is made in a '''two stage implementation'''.  First,  the EM algorithm is used on a Gaussian mixture with  a fixed <math>  k  </math> for learning  parameters  <math>\theta^*_k</math>.  Second,  a best <math>k^*</math> is selected by using a model selection criterion <math>J(\theta^*_k)</math>, e.g., AIC(Akaike, 1974), BIC (Schwarz, 1978)/ MDL (Rissanen, 1986, 2007), and their extensions.  This two stage approach usually incurs a huge computing cost. Moreover, the parameter learning  performance deteriorates rapidly as <math>k</math>   increases, which makes the value of <math>J(\theta^*_k)</math>  evaluated unreliably.
+Efforts have been made on stepwise model selection either incrementally or in a decrement way, which may save computing costs, but usually leads to suboptimal performances. 
+
+Since the early effort on RPCL learning [[#RPCL93|(Xu,  Krzyzak, & Oja, 1992, 1993)]],  studies on '''automatic model selection'''  seek   a learning algorithm or a learning principle featured  with a mechanism that automatically  drives an indicator <math>\rho(\theta_e)\to 0</math>, if a particular structural component associated with a subset <math>\theta_e \in \theta_{\mathbf k}</math>, e.g., a Gaussian component is discarded if its corresponding <math>\alpha_l=0</math> or /and  <math>Tr[\Sigma_l]=0</math>.
+
+
+==Ying-Yang best harmony : Ying-Yang best matching in a least complexity ==
+
+We proceed to understand of the theory of Ying-Yang best harmony. We start to refer the  modern perspective on the Chinese ancient Yin-Yang theory introduced in the Appendix of  [[#BYY10|one recent overview]] (Xu, 2010) and then elaborated  in    Sect. 3.1 of  [[#BYY12|another  overview]] (Xu, 2012).  As illustrated in <figref>byy-yy.gif</figref>3,  a body or a system that survives and interacts with  its world can be regarded as  a Ying-Yang system that functionally composes of two complement parts. One is called Yang,  from its external world (called Yang domain  <math>X</math>) via one  pathway  (called Yang pathway  <math> X \to R </math>) that transforms what gathered in the Yang domain into inner representations in  its inside  domain (called Ying domain  <math> R </math>);  while the other is called Ying that consists of both the Ying domain  <math>R</math> that receives, accumulates, integrates, digests the inner representations provided by Yang, and a Yang pathway  <math> R \to X </math> that selects among the Ying domain to generate outputs to its external world.
+
+[[Image:byy-yy.gif|thumb|500px|right|figyy| BYY system from a perspective on Yin-Yang]]
+
+Referring to <figref>byy-yy.gif</figref> 3(b) & (c) & (d),  Ying is primary, featured with a compact capacity (i.e., in a least complexity) of accommodating and accumulating, as well as a good ability of integrating and digesting whatever supplied by Yang; while Yang is secondary, fetching from the outside and serving the demands of Ying, and thus is vigor in adapting to variety of not only external world but also the dynamic range of the Ying. A Ying-Yang system inputs by Yang and outputs by Ying, operating in a Wu-Xing circling flow during which  Ying and Yang adapt each other to cooperate under a best harmony principle, see <figref>byy-yy.gif</figref> 3(e) & (f).  In the probabilistic framework, we get the ''Bayesian Ying-Yang (BYY) system'' by eq.\eqref{two},  in which the Ying uses <math> q({X} )= \int q({X} | {R})q({R}) d{R} </math> to fit observed samples <math>\{x_t,  t=1, \cdots, N\}</math> with  help of <math> p({R}|{X})</math>, not in a maximum likelihood sense but maximizing the harmony measure by eq.\eqref{hmbyy}, such that all the unknowns  in this BYY system are determined. This maximization leads to not only a Ying-Yang best match but also a BYY system in a least complexity, which makes both   '''parameter learning''' and  '''model selection'''  by the same  measure  <math>H(p \Vert q)</math>.
+
+This nature can be further examined  from the following three information theoretic perspectives:
+
+* Considering the following relation
+:<math>\label{h-kl}
+\begin{array}{l}
+H(p \Vert q) = H(p \Vert p) - KL(p \Vert q), \\
+ H(p \Vert q) =\int p(u)\ln{q(u)}du, \  KL(p \Vert q)= \int p(u)\ln{ p(u) \over q(u)}du,
+\end{array}
+</math>
+where <math> KL(p \Vert q)</math> is  Kullback-Leibler divergence while  <math>- H(p \Vert p) </math> is entropy, we observe that  maximizing <math> H(p \Vert q) </math>  by eq.\eqref{hmbyy} consists of not only minimizing <math> KL(p({R}|{X})p({ X} )\Vert q({X} | {R})q({R}))</math> for a Ying-Yang best match but also minimizing the information <math>- H(p({R}|{X})p({ X})\Vert p({R}|{X})p({ X})) </math> of Yang, and thus in turn  the information of Ying,  due to the Ying-Yang best match nature. That is, ''Ying and Yang seeks a best agreement in a most tacit manner featured with a least amount of information communication in its operation flow''.
+
+* For a fixed <math> p</math>,  maximizing <math> H(p \Vert q) </math> with respect to a free <math> q</math> will force  <math> q=p</math>, which forces the Ying <math> q({X} | {R})q({R})</math> to best  match  the Yang <math> p({R}|{X})p({X})</math>.
+Due to a finite size <math>N </math> and other existing constraints (if any), the limit <math>q({X} | {R})q({R})= </math>  <math>p({R}|{X})p({ X} )</math> may not be really reached. Still there is a trend towards this equality by which <math> H(p \Vert q) </math> becomes the negative entropy, and thus  its further maximization will minimize the complexity of this  Ying-Yang system.
+
+* From  the following relation
+:<math>\label{h-qy}
+\begin{array}{l}
+H(p \Vert q) = \int p({R}|{X})p({ X} ) \ln{ q({X} | {R})} dR dX + H(p({R}) \Vert q({R})), \\
+ with \  p({R}) = \int p({R}|{X})p({ X} ) dX,
+\end{array}
+</math>
+we may observe that  maximizing <math> H(p \Vert q) </math>  by eq.\eqref{hmbyy} consists of not only maximizing  the  fit of observed samples <math>\{x_t,  t=1, \cdots, N\}</math> by  <math> q({X} | {R})</math> with the  help of <math> p({R}|{X})</math>, but also maximizing <math> H(p({R}) \Vert q({R}))</math> that tends to <math> q({R}) =p({R})</math> and thus approximately <math> H(q({R}) \Vert q({R}))</math>. Therefore, its  further maximization  will minimize the complexity of the inner representation by <math> q({R})</math>. Even without considering priors, i.e., ignoring <math> q(\theta_k) q(k)</math> in eq.\eqref{twospec}, we still have  <math> H(q({R}) \Vert q({R}))=</math>  <math>  H(q(Y|\theta_k^{ y}) \Vert q(Y|\theta_k^{ y}))</math> to be maximized for a least  complexity of  <math> q(Y|\theta_k^{ y})</math>, which actually enforces model selection. Moreover, with help of an appropriate priori  <math> q(\theta_k)</math>, model selection ability will be further improved via the maximization of <math> H(q(Y|\theta_k^{ y}) q(\theta_k)  \Vert q(Y|\theta_k^{ y}) q(\theta_k))</math>.
+
+Also, we may  get further insights on the nature of automatic model selection from observing  the gradient flow <math>\nabla_{ \theta} H(p \Vert q )</math>  for the maximization of <math> H(p \Vert q )</math>,  in comparison with  its counterpart for maximizing the likelihood. For simplicity but without losing generality,  we  ignore a priori  <math>q(\theta )</math> and maximize <math> H(p \Vert q )</math> by eq.\eqref{hmbyy}, resulting in
+:<math>\label{hmbyy1}
+\begin{array}{l}
+\max_{\theta, k} \  H(\theta, k), \  H(\theta, k) = \int p( {Y} | {X}, \theta) p({X})  \ln{[ q({X} | {Y}, \theta^{x|y})q({Y}|\theta^{y})]} d{X} d{Y}.
+\end{array}
+</math>
+As to be addressed in the next subsection, we further design
+:<math>\label{pyx}
+\begin{array}{l}
+p( {Y} | {X}, \theta)= q({X} | {Y}, \theta^{x|y})q({Y}|\theta^{y})/ q({X} | \theta), \  q({X} | \theta)=\int q({X} | {Y}, \theta^{x|y})q({Y}|\theta^{y})d{Y}.
+\end{array}
+</math>
+Then, we  obtain the following gradient
+: :<math>\label{flow}
+\begin{array}{l}
+\nabla_{\theta} H(\theta, k)= \int p( {Y} | {X}, \theta) [1+\Delta_L(X,Y)]\nabla_{\theta}L(X,Y) p({X}) d{X} d{Y},   \\
+\Delta_L(X,Y)= L(X,Y,\theta)- \int p( {Y} | {X}, \theta^{y|x}) L(X,Y,\theta) d{Y}, \\ L(X,Y,\theta)=\ln{[ q({X} | {Y}, \theta^{x|y})q({Y}|\theta^{y})]}.
+\end{array}
+</math>
+Noticing that <math> L(X,Y,\theta)</math> describes the fitness of an inner representation <math>Y</math> on the observation <math>X</math>,  <math>\Delta_L(X,Y)</math>  indicates whether the Ying with the currently considered <math> Y </math> fits <math> X </math> better than the average of ones with all the possible choices of <math>Y</math>.
+
+Thus, we get observations similar to what discussed after eq.\eqref{ying-M}. Letting <math>\Delta_L(X,Y)=0</math>, <math> \nabla_{\theta} H(\theta, k) </math> is simplified into <math>\int p( {Y} | {X}, \theta^{y|x})\nabla_{\theta}L(X,Y) p({X}) d{X} d{Y}, \ </math> which is  also be derived from <math>\nabla_{\theta} \int p({X}) \ln{ q({X} | \theta) } d{X} </math>  with <math>q({X} | \theta)</math> by eq.\eqref{pyx}. In other words, with <math>p({ X}  ) </math> at <math>h=0</math>, updating <math>\theta</math> along this  gradient flow  actually implements  the classic ML learning.  With <math>\Delta_L(X,Y)\ne 0</math>,  the gradient flow <math>\nabla_{\theta}L(X,Y)</math> with  all possible choices of <math>Y</math>  is integrated via weighting not just by <math> p({Y}|{X}, \theta^{y|x})</math>  but also by a modification of a relative fitness measure <math>1+\Delta_L(X,Y)</math>. If <math>\Delta_L(X,Y)> 0</math>, updating goes along the same direction of the ML learning but with an increased strength. If  <math>0>\Delta_L(X,Y)> -1</math>,  i.e., the fitness is worse than the average and thus this   <math>Y</math>  is doubtful, updating  still goes along the same direction of the ML  learning, but with a reduced strength. When <math>\Delta_L(X,Y)< -1</math>, updating reverses to the opposite direction, i.e., becoming  de-learning. That is, we again observe that the BYY harmony learning has a RPCL-like nature  and thus gets   a similar  nature of  automatic model selection.
+
+
+== Tri-relation theory versus bi-relation ones : harmony, matching, and Ying-Yang pointview==
+
+Learning is made under the guidance of a learning principle or theory that measures
+how the behavior of a learner (a parametric model) is close to what observed in its world, for which we need to measure a proximity between two entities, namely,  the regularity described by the model and  the regularity underlying samples.
+
+For learning by probabilistic models, we consider entities in a probability space or generally a measure space.  Let  <math> P,Q, \mu </math>  to be  <math>\sigma </math> -finite measures on the same measure space <math> (X, \Sigma)</math>, we observe the proximity between the changes of  <math> P,Q </math> on every differential piece of this space with respect to <math>\sigma </math> that describes a volume or capacity (e.g., a Lebesgue measure) about this
+space <math> (X, \Sigma)</math>,  with  help of the following Radon-Nikodym derivative:
+:<math>\label{har}
+\begin{array}{l}
+H_\mu ( P\Vert Q)= \int \frac{ dP}{d\mu}f ( \frac{d Q}{d \mu})d \mu =\int f (
+\frac{d Q}{d \mu})d P,
+\end{array}
+</math>
+where the product <math> \frac{ dP}{d\mu}f ( \frac{d Q}{d \mu})</math>  describes a  local harmoniousness  with a scale adjustment by  <math> f(r)</math> that is usually a monotonic increasing and concave function with  <math> f(1) = 0 </math>,  e.g., <math> f(r)=\ln r </math>,  such that <math> Q </math> takes a primary role with a large
+behaving range to  be evaluated in details.
+
+The above  <math> H_\mu ( P\Vert Q)</math> is a triple-relation
+among <math> dP, dQ,</math>   and <math> d\mu, </math>, which degenerates into one 
+bi-relation measure  <math> H_ P ( P\Vert Q)</math> at <math> \mu = P</math> and another
+bi-relation measure  <math> H_ \mu ( P\Vert P)</math> at <math> Q = P</math>. Particularly if <math> f(r)=\ln r </math> and  <math> \mu  </math> is Lebesque,  we echo   eq.\eqref{h-kl} with
+:<math>\label{har-ln}
+\begin{array}{l}
+H_\mu ( P\Vert Q)= H (p\Vert q) = H(p \Vert p) - KL(p \Vert q), \\
+H_ P ( P\Vert Q)= - KL(p \Vert q), \ H_ \mu ( P\Vert P)= H(p \Vert p), \ p=\frac{ dP}{d\mu}, \ q= \frac{d Q}{d \mu},
+\end{array}
+</math>
+where <math> H(p \Vert p)</math> is a negative entropy, and <math> KL(p \Vert q)</math>  is the Kullback-Leibler divergence, both of which are bi-relation measures, degenerated from the triple-relation measure <math> H(p \Vert q)</math>.  Maximizing this  triple-relation consists
+of both a least information <math> -H(p \Vert p)</math> and a best matching between <math>p</math> and <math>q</math>.
+
+In the conventional information theoretic studies, both  the above  bi-relation measures are two basis concepts that have been widely used, while investigation on the  triple-relation measure <math> H(p \Vert q)</math> has not been enough explored relatively. One well known scenario is considering <math> p</math> given from data samples by which  maximizing <math> H(p \Vert q)</math> and minimizing  <math> KL(p \Vert q)</math> become equivalent. Particularly, when <math> p=p({ X} )</math> is the empirical density given directly from  data samples, e.g.,  <math>p({ X} )</math>  with   <math>h=0</math> in eq.\eqref{twospec},  both become equivalent to maximizing the likelihood function  <math> \ln{q(X|\theta)}</math>. Another scenario ever explored but regarded as fruitless is that this   <math> H(p \Vert q)</math> is also sometimes called cross-entropy.  However, considering <math> q</math> given as the  fixed prior reference and  maximizing <math> H(p \Vert q)</math> to  optimize  <math>p</math> subject to some constraint does not  approach  to <math>p=q</math>. Instead,  <math> p</math> tends to be pushed towards a useless <math>\delta</math>  distribution. This scenario was regarded as unfavorable and thus the  term cross-entropy has been  actually re-defined   to refer  <math> KL(p \Vert q)</math>  rather than <math> H(p \Vert q)</math>. In fact, minimum cross-entropy (MCE) or Minxent in the engineering literature  means minimizing <math> KL(p \Vert q)</math>, rather than maximizing <math> H(p \Vert q)</math>. To avoid  ambiguity  and inconsistency,  we abandon the  term cross-entropy and term   <math> H(p \Vert q)</math> as harmony measure, which becomes even preferably when applied to the BYY system by eq.\eqref{two}. Readers are refereed to Sect.4.1 and particularly Fig.5 in [[#BYY12|one recent paper]] (Xu, 2012). and also Sect. 4.1 of [[#BYY10|another paper]] (Xu, 2010) for further details about the measures in eq.\eqref{har-ln}.
+
+When   these  measures are used to  those learning systems  with inner representations, e.g., ones  illustrated in <figref>fig3leve1.gif</figref>1,  there are more than two components in each of these learning systems, and thus there are  different choices among the components in a learning system to collectively act as <math>P,  Q </math>. In addition to choosing among three measures in eq.\eqref{har-ln}, studies have been made on  other learning principles. Also, we may  combine the measures of different pairs of <math>P,  Q </math> to form a measure to be  optimized eventually.
+
+Efforts on forming such a pair  <math>P,  Q </math> can  be  roughly summarized along two lines. One covers most of existing efforts,  featured by measuring an unidirectional proximity. From a top-down direction, the proximity between a  system and a set  of  samples is considered  via
+:<math>\label{top-down}
+\begin{array}{l}
+q(X|\Phi)=\int q(X|\Phi)q(\Phi)d\Phi, \ \Phi \subset  R,
+\end{array}
+</math>
+e.g., the likelihood in  <figref>fig3leve1.gif</figref>1(b) and  the marginal likelihood in  <figref>fig3leve1.gif</figref>1(c). From  a bottom-up direction,  the proximity is considered by either  using
+:<math>\label{bottom-up}
+\begin{array}{l}
+p(Y)=\int p(Y|X)p(X) dX,
+\end{array}
+</math>
+to  match <math> q(Y|\theta^y)</math>  or directly  <math> p(Y|X)</math> to  match a  paired samples of  <math> Y,X</math>, including minimum mutual information,  maximum information  transfer, and discriminative training MMI in speech recognition. Further details are referred to Sect.4.2 in  [[#BYY12| a recent paper]] (Xu, 2012).
+
+The other line is featured by measuring a  bidirectional proximity via the BYY system by eq.\eqref{two}, with   Yang as <math>P </math>  and    Ying as  <math> Q</math>. On one hand, minimizing <math> KL(p \Vert q)</math> performs Ying-Yang best matching, which interestingly acts as a general framework that unifies existing learning principles. As overviewed in Sect.4.2.2 of  [[#BYY12| the recent paper]] (Xu, 2012), <math> H(p \Vert q)</math> covers not only  the above top-down  unidirectional proximity and bottom-up unidirectional proximity, but also their various  variants,  especially Helmholtz machine and  variational Bayes.  As stated after eq.\eqref{har-ln}, maximizing <math> H(p \Vert q)</math> actually further covers  minimizing <math> KL(p \Vert q)</math> as  a degenerated case. Generally, Ying-Yang best harmony via  maximizing <math> H(p \Vert q)</math>  by eq.\eqref{hmbyy}  performs  Ying-Yang best matching plus minimizing the complexity of BYY system, as addressed  in the previous subsection from  three information theoretic perspectives. In sequel, we provide  more insights from two  additional information theoretic perspectives.
+
+As stated after eq.\eqref{har-ln}, the conventional information theoretic studies do not regard that  maximizing <math> H(p \Vert q)</math> takes  a fundamental role that is same  as the ones taken by its two degenerated bi-relation measures in eq.\eqref{har-ln}, because either its one case is equivalent to minimizing <math> KL(p \Vert q)</math> or its other case was regarded as unfavorable and thus replaced by <math> KL(p \Vert q)</math>. Therefore, it was misunderstood that  maximizing <math> H(p \Vert q)</math> is less useful than minimizing <math> KL(p \Vert q)</math>. Interestingly, such an unfavorable scenario disappears as  <math> p,  q</math> are given by the Ying-Yang pair in eq.\eqref{two}. Because <math> p = p(R|X)p(X)</math> includes  <math>p({ X} )</math>  in eq.\eqref{twospec},  <math>\max_p H(p \Vert q)</math> for a fixed <math>q</math> can not push <math> p(R|X)p(X)</math> to entirely become a useless <math>\delta</math>  distribution, but push <math> p(R|X) </math> into a most compact form under the constraints by <math>p({ X} )</math>  and also by some structure of <math> p(R|X) </math>  (if any). Moreover, <math>\max_q H(p \Vert q)</math> for a fixed <math>p</math> forces the Ying machine <math> q(X|R)q(R)</math> to  match <math> p(R|X)p(X)</math>  best and accordingly become more compact too, which provides another evidence that  maximizing <math> H(p \Vert q)</math> actually is more favorable.
+
+Another information-theoretic perspective of maximizing <math> H(p \Vert q)</math>  by eq.\eqref{hmbyy}   can be found in Sect. II(C), Sect.II(E), and Fig. 3 of [[#BYY04a|(Xu, 2004a)]],  which introduces a three level encoding scheme for optimal communication, being different from both the conventional MDL and the bit back MDL (Hinton & Zemel, 2004).
+
+
+==BYY system design : Ying-Yang coordination and all in one formulation==
+
+Taking a key role in the operating  flow within the BYY system,  <math>Y\,</math> is supported by a parametric substructure <math>q(Y|\theta^y)\,</math>. On one hand,  <math>Y\,\,</math> is the source of the operating flow to fit the observations <math> X</math> via the top-down pathway <math>q({ X} | Y, \theta^{x|y} ).</math>   On the other hand, this <math>Y\,</math> comes  via the bottom-up pathway <math>p(Y| { X}, \theta^{y|x})\,</math> from  a set of samples  <math>X=\{x_t\}_{t=1}^N \,</math> typically  as <math>p({ X} )</math>  in eq.\eqref{twospec}.
+
+Except <math>p({ X} )</math>, a design  is needed on other components of  the BYY system by eq.\eqref{two}. Referring to <figref>byy-yy.gif</figref> 3(b) & (c) & (d),  Ying is primary, featured with a compact capacity in a least complexity. Subject to the nature of learning tasks,  <math>q(Y|\theta^y)</math> should be in a structure such that  the inner representation of <math>X=\{x_t\}_{t=1}^N</math> is encoded with a redundancy as least as possible, while   <math> q(X | Y, \theta_k^{x|y})</math> is usually  a mixture of simple structures. Also, design is   featured by a trade-off consideration between <math>q(Y|\theta^y) </math> and <math> q({X} | Y, \theta_k^{x|y})</math>. Moreover, each component of a priori <math>q(\theta)</math>  is chosen  according to the roles of the corresponding parameters. Readers are referred to Sect.3.2.1 in the [[#BYY12|paper]] (Xu, 2012) for a number of topics about  designing  Ying structure.
+
+In addition to adopting those designing issues considered in a conventional latent or generative model, one particular point for the BYY system is that the complexity or scale of  <math>q(Y|\theta^y) </math>  can be simply trimmed down via a subset of parameters, e.g., a Gaussian mixture in eq.\eqref{gmying} is simply trimmed down to a scale  <math> k-1 </math> as some  <math>\alpha_{j} \to 0</math>. These parameters should be estimated via learning. Simply fixing them by design,  as encountered in some existing studies, will make the model selection performance unfavorable.
+
+Another example is the classic factor
+analysis that considers
+:<math>\label{faying-a}
+q(x_t | y_t, \theta ^{x|y})= G(x_t| Ay_t, D _{\sigma }), \  q(y_t | \theta ^y)= G(y_t|0,I), \   \  D _{\sigma }=diag[\sigma_1^2, \cdots, \sigma_d^2],
+</math>
+to model  samples of  <math> x_t </math>  by a  Gaussian <math> G(x|0, \Sigma)</math>   via <math> \Sigma= D _{\sigma }+AA^{ T}</math>. Alternatively, we may also have the following
+parameterization (Xu, 1997a):
+:<math>\label{faying-b}
+q(x_t | y_t, \theta ^{x|y})= G(x_t| Ay_t, D _{\sigma }), \ A^TA=I, \  q(y_t | \theta ^y)= G(y_t|0, \Lambda).
+</math>
+Shortly, we use FA-a to denote the classic factor analysis and  FA-b to denote this alternative. Two FA types  are equivalent in term of maximizing likelihood
+learning  as long as <math> A_aA_a^{
+T}=A_b\Lambda A_b^{ T} </math>    or  <math> A_a=A_b\Lambda^{0.5}</math>, where <math> A_a </math> and <math> A_b </math>  correspond to <math> A </math>  in FA-a and FA-b, respectively. However, the BYY harmony  learning  produces different model selection
+performances on two FA types, see Item 9.4 in Ref.(Xu, 1997a). Extensive empirical experiments have  further shown in [[#tsk-two|one recent paper]] (Tu & Xu, 2011)  that the BYY harmony  learning
+and  VB  perform reliably and robustly better on FA-b than on
+FA-a,  while BYY further outperforms VB considerably, especially on FA-b.
+
+<span id="matched dynamic"> Still referring to <figref>byy-yy.gif</figref> 3(b) & (c) & (d),  Yang is secondary, and  vigor in adapting to variety of not only external world but also the dynamic range of  Ying. Therefore, the Yang  <math> p({ R}| { X})p({ X})</math>  is designed  basing on  the Ying  <math> q({X} | {R})q({R})</math>,  under a principle of matched dynamic range or variety conversation between Ying-Yang. One rationale is that the representation of  <math>R</math> by Yang should be more versatile than one by Ying, from which we may examine each subset <math>\Phi\subseteq R</math> as follows
+:<math>\label{unc2a}
+\begin{array}{l}
+  p({ \Phi} |{ X})\le
+q({ \Phi} |{ X})={ q({X} | {\Phi})q({\Phi})\over \int_{ \Psi \in \mathcal{D}_q}  q({X} | {\Psi})q({\Psi})d\Psi}, \ \mbox{for each}  \ \Phi \in \mathcal{D}_p\subseteq  \mathcal{D}_q, \\
+   \mbox{subject to} \ q(\Phi^* |{ X})\le  \int_{ \Psi \in \mathcal{D}_p}  p({ \Psi} |{ X})d\Psi =s(X)\le 1,
+\end{array}
+</math>
+where <math>\Phi^* =arg\max_\Phi q(\Phi |{ X})</math> and  <math>\mathcal{D}_q</math> is the domain of <math>{ \Phi}</math> by the Ying. The strongest preservation between Ying and Yang is  <math>p({ \Phi} |{ X})=
+q({ \Phi} |{ X}), \forall  \Phi \in \mathcal{D}_q </math>, which is   achieved at <math>s(X)  =1</math> or equivalently at  <math>\mathcal{D}_p=\mathcal{D}_q</math>. With <math>s(X)  < 1</math>, maximizing <math> H(p \Vert q)</math>  by eq.\eqref{hmbyy} with respect to a free <math>p({ \Phi} |{ X}) </math>  leads to a relaxed preservation that <math>p({ \Phi} |{ X})=
+q({ \Phi} |{ X}), \  \forall  \Phi \in \mathcal{D}_p \subset\mathcal{D}_q.</math> 
+
+To be more specific, <math>\mathcal{D}_p </math> consists of an apex realm that  varies with the input <math>X</math> and focuses on those possible representations of <math>X</math>  with high probabilities.  At a given  <math>X\ ,</math> we have
+<math>\mathcal{D}_p=\mathcal{D}^{\rho}_{\Phi^*} </math> given  as follows:
+:<math>\label{unc2d}
+\begin{array}{l}
+  \mathcal{D}^{\rho}_{\Phi^*}=\{\Phi:  \Phi \in \mathcal{D}_q \ \mbox{with}\   q({ \Phi} |{ X}) +\rho  \ge  q({ \Phi^*} |{ X}) \ \mbox{for} \  \rho>0\},
+\end{array}
+</math>
+which may be called the <math>\rho</math>-'''apex zone''' that corresponds to <math>X\ .</math>  One degenerated case is <math>\mathcal{D}_p=\mathcal{D}^{\rho=0}_{\Phi^*} </math> that consists of only the apex point  <math>p({ \Phi} |{ X})=
+q({ \Phi^*} |{ X}),</math> e.g., occurred when  <math> s(X)=q(\Phi^* |{ X}).</math>
+
+Taking  Gaussian mixture in eq.\eqref{gmying} as an example, we have
+:<math>\label{yanggm}
+\begin{array}{l}
+ p(\ell |x_t) \le q(\ell |x_t, \theta) = {\alpha_{\ell}G(x_t|\mu_{\ell},\Sigma_{\ell}) \over  \sum_{j \in \mathcal{C}_{\kappa}(x_t)} \alpha_{j}G(x_t|\mu_{j},\Sigma_{j})}, \forall  \ell\in \mathcal{C}_{\kappa}(x_t)  \ with \  \kappa \le k,
+   \end{array}
+</math>
+where  <math>\mathcal{C}_{\kappa}(x_t) \subset  \{1,2,\dots, k\} </math> is the  <math>\kappa</math>- '''apex zone''' that  consists  of   <math>\kappa</math>    indices that  correspond the first  <math> \kappa </math>   largest  values of  <math>\alpha_{\ell}G(x_t|\mu_{\ell},\Sigma_{\ell}).</math>  When
+<math>\kappa=k</math>, <math> q(\ell|x_t, \theta)</math> is directly  the Bayesian posteriori. Generally, the pre-specified  <math> \mathcal{C}_{\kappa}(x_t)</math> makes <math> q(\ell|x_t, \theta)</math> focus on the  <math>\kappa</math>- apex zone  when  <math>\kappa<k</math>.
+
+For a subset <math>\Phi\subseteq R</math> consists of real numbers,  one usually encounters an implementing difficulty for  getting  <math> q({ X})\ ,</math>  except special cases that the integral over  <math>\Phi</math> is  analytically solvable.  In this case, the inequality in eq.\eqref{unc2a} implies that
+:<math>\label{unc2b}
+\begin{array}{l}
+ Var_{p({ \Phi} |{ X})}(\Phi) \ge \Pi^{-1}, \ \Pi=-\nabla^2_{\Phi\Phi^T} \ln{[ q({X} | {\Phi})q({\Phi})]},
+\end{array}
+</math>
+which is consistent to, as previously discussed in (Xu, 2004b, p889),   the celebrated Cramer-Rao inequality stating  that the inverse of the Fisher information provides a lower bound on the covariance matrix of any unbiased estimator of   <math> { \Phi} \ ,</math> where    <math>\nabla^2_{uu^T} f(u)={\partial ^2 f(u)/\partial u \partial u^T}\ </math> and   <math>Var_{p(u)}(u)</math> denotes the covariance matrix of <math>u\ .</math>  
+
+For two positive definite matrices <math>A, B\ ,</math>   <math>A \ge  B</math> means   <math>u^tAu \ge  u^tBu </math> for any <math>u\ .</math> A simple example is
+:<math>\label{unc2c}
+\begin{array}{l}
+  A=B+\rho, \ for \ \rho=diag[\rho_1, \cdots, \rho_m] \ with \ \rho_j \ge 0, \forall j.
+\end{array}
+</math>
+
+Taking  the  factor analysis in eq.\eqref{faying-b} as an example, we have
+:<math>\label{pyxfa}
+\begin{array}{l}
+ p(y_t | x_t, \theta)= G(y_t| Wx_t, \Pi^{-1}+\rho), \   \Pi=A^T D _{\sigma }^{-1}A + \Lambda^{-1}.
+\end{array}
+</math>
+
+[[Image:byymani.gif|thumb|350px|right|fig3| Manifold factor analysis]]
+
+Both Gaussian mixture in eq.\eqref{gmying}  and   factor analysis by   eq.\eqref{faying-a} or eq.\eqref{faying-b} are simple examples of eq.\eqref{iid}, i.e.,  the BYY system on those learning  tasks with  a set <math>X</math>  of  i.i.d.  samples. For the tasks with dependence across samples, we consider the BYY system by eq.\eqref{twospec} with  a set of samples expressed in a <math>d \times N </math> data matrix  <math>X=\{x_t, t=1, \cdots, N\}</math> and accordingly  its inner representation <math>Y=\{y_t, t=1, \cdots, N\} </math>  as an <math>m \times N </math> data matrix. One simple but  widely studied example  is the  generalization of   sample-wise linear   system  <math>x_t=Ay_t +e_t</math> into its  matrix counterpart as  illustrated in <figref>byy-mani.gif</figref>4.  The columns of <math>A </math>   forms  a coordinate system for  a manifold of the latent factors  <math>Y=\{y_t, t=1, \cdots, N\},</math>  and thus  we    call it  ''' manifold factor analysis'''. Readers are referred to  Fig. 1 of  [[#BYY11|a recent paper]] (Xu, 2011) for a family of learning tasks  summarized under  this  model.
+
+The column-wise dependence among <math>Y</math> are assumed to preserve local topological structure across the columns of <math>X</math>,  with help of what is called   Laplacian Eigenmap  <math>L</math> (Belkin & Niyogi, 2003;  He &  Niyogi, 2003). In the manifold learning literature, the aim is minimizing  <math> Tr[YLY^{T}]</math>  to get  a locality preserving projection  <math> Y = WX. </math> Using  the Laplacian  <math>L</math> for modeling the distribution of <math>Y</math>, both the previous  FA-a and FA-b can be  generalized into their manifold FA counterparts, featured with whether the diagonal matrix <math>\Lambda </math> is added to take  an automatic model selection role via  deleting the row dimension of <math>Y</math>,   see Sect.3.2 of [[#BYY11|a recent paper]] (Xu, 2011)  and  Sect.5.3.2 of [[#BYY12|another paper]] (Xu, 2012).
+
+Considering that  elements of <math>Y</math> are Gaussian and also the i.i.d. noise <math> q(E) =\prod_t G(e_t|0, D _{\sigma }) </math> are Gaussian, we  have the following Ying system
+:<math>\label{Gaussmatrix}
+\begin{array}{l}
+q(Y| \theta_k^{ y}) = G(Y|\Lambda)=\frac{|L |^{0.5m} }{(2\pi)^{0.5mN}|\Lambda |^{0.5N}}\exp\{-\frac{1}{2}Tr[
+Y^{T}\Lambda^{-1}YL]\},   \\
+q({X} | {R})=G(X|AY, D _{\sigma })=\frac{ 1}{(2\pi)^{0.5mN}| D _{\sigma } |^{0.5N}}\exp\{-\frac{1}{2}Tr[
+ (X-AY)^{T} D _{\sigma } ^{-1}(X-AY)]\}, \\
+  \Lambda =diag[\lambda_1, \cdots, \lambda_m],  \, \, \,   D _{\sigma }=diag[\sigma_1^2, \cdots, \sigma_d^2].
+\end{array}
+</math>
+Again, from eq.\eqref{hmbyy}  we may extend  the  Yang system by eq.\eqref{pyxfa} into
+:<math>\label{pyxMFA}
+\begin{array}{l}
+ G(vec[Y]\ |\ vec[WX], \Pi^{-1}+\rho), \, \, \,   \Pi= I \otimes (A^TD _{\sigma }^{ -1}A)  +  L\otimes \Lambda^{ -1},
+\end{array}
+</math>
+where <math>\otimes</math> denotes the Kronecker product and <math>vec[A]</math> denotes the vectorization of a matrix <math>A</math>. Also, we may  obtain <math>p(Y| { X}, \theta_k)</math> with <math>Y</math> in a  matrix format  by a  vector-matrix mapping, though it is usually  not explicitly needed during a learning implementation introduced in the next subsection.
+
+Last but not least, readers are referred to Sect.3.2.2 in  [[#BYY12|the paper]] (Xu, 2012) for a number of topics on Yang structure design, and also further to its  Sect.3.3.2  for insights on how  the above introduced BYY system are directly applicable to supervised learning and semi-supervised learning, Actually, the BYY system provides a unified framework
+to accommodate unsupervised, supervised, and semisupervised
+learning all in one formulation, with four typical
+scenarios summarized in  Table 2 in  [[#BYY12|the paper]] (Xu, 2012) and each scenario differing from others simply  in special settings on one or more of ingredients.
+
+
+==Learning implementation, apex approximation,  and manifold FA algorithm ==
+
+To implement the maximization of <math> H(p \Vert q)</math>  by eq.\eqref{hmbyy}, one key task is handling the integrals of types <math>\int[\cdot]{ d}\theta</math> and <math> \int[\cdot]{ d}{Y}</math>. One direction is directly solving the integrals manually in  those cases that the structures of components in eq.\eqref{twospec} make the integrals   analytically trackable, especially  when the  components of Yang and components of Ying take structures in conjugate pairs. After removing the integrals analytically, we get <math> H(p \Vert q)</math>  expressed in  an objective function <math>H(k, \Xi)</math>  with respect  discrete variables in <math>k</math>  and continuous variables in <math>\Xi</math>, where  <math>\Xi</math> consists of hyper-parameters  <math>\Xi_q</math>  in <math>q(\theta|\Xi_q)</math>  and <math>\Xi_p</math>  in <math>p(\theta|X, \Xi_p)</math>. Its maximization is made by the  following  two stages of iteration 
+* Stage  I:  enumerate <math>k</math>  and get :<math>\label{byytwo-stage}\Xi^*_k=\arg\max_{\Xi} H(k, \Xi;)</math>
+* Stage  II:  get <math> k^*=\arg\max_k H(k, \Xi^*_k).</math>
+Usually, <math>\Xi^*_k</math> is estimated via a gradient ascent updating based on <math>\nabla_{\Xi}H(k, \Xi)</math>.
+
+In many tasks,  solving the integrals analytically is not trackable, and thus some approximation is implemented.  One  technique is called '''apex approximation'''.   Given a distribution <math>p(u)</math>  and a concave function <math>Q(u|\theta)</math>, we consider the following approximation
+:<math>\label{apex}
+\begin{array}{l}
+ \int p(u)Q(u|\theta)du \approx Q(u^*|\theta)- R_Q^u(\theta), \, \, \,  u^*=arg\max_u \ Q(u|\theta).
+\end{array}
+</math>
+When <math>u</math> is discrete, the integral is a summation, and <math>R_Q^u(\theta)</math> could be simply
+:<math>\label{apex-zone}
+\begin{array}{l}
+  R_Q^u(\theta)=-\sum_{u \in {D}^{\rho}_{u^*}}Q(u|\theta).
+\end{array}
+</math>
+One simple example of <math>{D}^{\rho}_{u^*}</math> is <math>\mathcal{C}_{\kappa}(x_t)</math> in eq.\eqref{yanggm}, and the other example is <math>C_t^\kappa ( x_t )</math> by Eq.(20) in [[#BYY12|the paper]] (Xu, 2012), where each element <math>u</math> is a binary vector and thus <math>C_t^\kappa </math> consists of those ones  that differ from <math>u^*</math> by
+merely one bit.
+
+When <math>u</math> is continuous, with help of  the following Taylor expansion of <math>Q(u|\theta)</math> around <math>u^{*}</math> up
+to the second order, we get
+:<math>\label{taylor}
+\begin{array}{l}
+ R_Q^u(\theta)=\frac{1}{2}{\rm
+Tr}[(\varepsilon _u\varepsilon_u^{\rm
+T}+\Gamma^u)\Pi(u^{*})], ~\varepsilon _u =\eta_u -u^*,  \, \, \,
+\Pi(u)=-\frac{\partial^2Q(u|\theta)}{\partial u\partial u^{\rm T}},
+\end{array}
+</math>
+where <math>\eta_u,\Gamma ^{u}</math> are the mean  and the covariance of <math>p(u)</math>.
+
+With the notation <math>H(\theta, k)</math> in eq.\eqref{hmbyy1} and <math>L(X,Y,\theta)</math> in eq.\eqref{flow},   we   rewrite eq.\eqref{hmbyy} into <math>H(p \Vert q) = \int p(\theta | {X}) H(p \Vert q, \theta, \Xi )d\theta</math> and  put it into eq.\eqref{taylor}, resulting in
+:<math>\label{hmbyy2}
+\begin{array}{l}
+H(p \Vert q) = H(\theta^*,  k) -R_H^{\theta}(\Xi, k)-R_q^{\theta}(\Xi, k), \, \, \, \theta^*=arg\max_{\theta}\ H(p \Vert q, \theta,  \Xi ),
+\end{array}
+</math>
+where <math>R_H^{\theta}(\Xi, k)</math> is  the counterpart of  <math>R_u^Q(\theta)</math>,  and we have 
+:<math>\label{compete}
+R_q^{\theta}(\Xi, k)= \begin{cases} -\ln{q( \theta|\Xi)}, & \mbox{ Choice (a),} \\ -\int p(\theta | {X}) \ln{q( \theta^*|\Xi)}d\theta, & \mbox{Choice (b).}\end{cases} 
+</math>
+When <math>Y</math> only consists of discrete variables, <math>H(\theta,  k)</math> consists of a summation over <math>Y</math>, we can  either use apex approximation by  eq.\eqref{apex} and eq.\eqref{apex-zone} or simply do not consider apex approximation when the summation only involves a few terms. One example is <math>H(\theta, k) </math> in   eq.\eqref{byygm}.  When <math>Y</math> is continuous, <math>H(\theta, k)</math> in eq.\eqref{hmbyy1} still contains an integral over <math>Y</math>, for which we may still use the  apex approximation by eq.\eqref{apex} and thus  get
+:<math>\label{hmbyy3}
+\begin{array}{l}
+H(p \Vert q) = L(X,Y^*,\theta^*) -R(\Xi, k), \, \, \, \ Y^*=arg\max_{Y} \ L(X,Y,\theta), \\
+R(\Xi, k)=R_H^{\theta}+R_q^{\theta}(\Xi, k)+R_L^Y(\theta^*,\Xi, k)+R_L^X(\theta^*,\Xi, k), \\
+R_L^X(\theta^*,\Xi, k)=-\frac{1}{2}Tr[h^2 \frac{\partial^2 L(X,Y,\theta)}{\partial vec[X] \partial vec^T[X]}]=    Nh^2Tr[D _{\sigma }^{-1}],
+\end{array}
+</math>
+where <math>R_L^Y(\theta^*,\Xi, k)</math> is  the counterpart of  <math>R_Q^u(\theta)</math> in eq.\eqref{taylor}. Similar to the term <math>\varepsilon_t(\theta_{\ell})</math>  in eq.\eqref{byygm}, the term <math>L(X,Y^*,\theta^*)</math> describes the fit of data <math>X</math> aided with the inner representation  <math>Y^*</math>. The term <math>R(\Xi, k)</math> takes a same role as the term <math>r_t(\theta_{\ell})</math> in eq.\eqref{byygm}. In addition to the contributions from a priori and the smoothness of <math> L(X,Y,\theta)</math>  with respect to <math> X</math>,  there are also  additionally a term   <math>R_H^{\theta}</math> for the smoothness of <math>H(p \Vert q, \theta, \Xi )</math> with respect to <math>\theta</math> and a term   <math>R_L^Y(\theta^*,\Xi, k)</math> for the smoothness of <math> L(X,Y,\theta)</math>  with respect to <math>Y</math>.
+
+In implementation,  we maximize   <math>H(  \Xi, k)=H( \theta^*, \Xi, k)</math> for  ''parameter learning'' that consists of alternatively updating  real parameters  <math>\theta^*, \Xi^*</math>. When <math>Y</math> is continuous, parameter learning also includes updating  real variables <math>Y^*</math>.  Moreover,  there could be no updating on <math>\Xi^*</math> in many cases. ''Model selection'' occurs not only by Stage II in  eq.\eqref{byytwo-stage} by  a discrete optimization but also via ''automatic model selection'' during parameter learning.
+
+The  Y[[a]]ng-Y[[i]]ng alternation  in eq.\eqref{yang} for learning Gaussian mixture is one  simplest example of implementing  eq.\eqref{hmbyy2} with  <math>H(\theta, k)</math> given by   eq.\eqref{byygm}.  As an example  to handle <math>H(\theta, k) </math> by eq.\eqref{hmbyy3}, in sequel  we consider the  ''manifold factor analysis''. It follows from eq.\eqref{Gaussmatrix} that eq.\eqref{hmbyy3} becomes
+:<math>\label{hmbyymfa}
+\begin{array}{l}
+L(X,Y,\theta)=\ln[G(X|AY, D _{\sigma }) G(Y|\Lambda)], \, \, \,  R_L^Y(\theta^*,\Xi, k)=\frac{1}{2}Tr[\Gamma \Pi], \\
+\Gamma =  \Pi^{-1}(\theta)+vec[\delta_Y] vec^T[\delta_Y], \, \, \, \delta_Y =Y^*-WX.
+\end{array}
+</math>
+Particularly,  with <math>\Pi</math> given by  eq.\eqref{pyxMFA} at   <math>\rho=0</math>, we have
+:<math>\label{trMFA}
+\begin{array}{l}
+Tr[\Gamma \Pi(\theta)] =  mN+ Tr[\delta_Y^T A^TD _{\sigma }^{ -1}A \delta_Y]+ Tr[\delta_Y ^{T}\Lambda^{ -1}\delta_Y L].
+  \end{array}
+</math>
+
+The  maximization  of  <math>\theta^*=arg\max_{\theta}\ H(p \Vert q, \theta, \Xi)</math> can be implemented by  the following Ying-Yang alternation:
+
+* ''' Yang  step''':    get <math> Y^*=arg\min_Y L(X,Y,\theta^{old}) </math> by  solving  the root <math> Y^* </math>  of the following  equation
+:<math>\label{yangMFAs}
+\begin{array}{l}
+\Lambda^{old }A^{old \ T } D _{\sigma }^{old \ -1}X = Y L+ (\Lambda^{old }A^{old \ T } D _{\sigma }^{old \ -1}A^{old})  Y,
+  \end{array}
+</math>
+which is a  Sylvester equation that can be solved by one of the exiting techniques (Bartels  &  Stewart,  1972).
+
+* ''' Ying  step''':   update each  <math> \theta \in \{ A, D _{\sigma }, \Lambda, W, h\} </math> by either
+:<math>\label{lgradFA}
+\begin{array}{l}
+\theta^{new}-\theta^{old} = \gamma (\theta^{*}-\theta^{old} ),
+  \end{array}
+</math>
+or
+:<math>\label{gradFA}
+\begin{array}{l}
+\theta^{new}-\theta^{old}  \propto G(\theta^{old})= \nabla_{\theta} H(p \Vert q, \theta,  \Xi ),
+  \end{array}
+</math>
+during which we  delete the <math>\ell</math>th row of <math>Y</math> and the <math>\ell</math>th column <math>a_\ell</math>  of <math>A</math>   if its corresponding
+:<math>\label{detectFA}
+\begin{array}{l}
+\lambda_\ell\Vert a_\ell\Vert \to 0.
+  \end{array}
+</math>
+Ignoring  a priori  <math>q( \theta|\Xi)</math>,  we may even  get  <math>\theta^{*}</math> analytically solved by   the root of the equation <math>G(\theta) =0</math>, resulting in
+:<math>\label{solMFA}
+\begin{array}{l}
+A^{new}=XY^{*\ T}( Y^{* }Y^{*\ T}+\delta_Y \delta_Y ^T )^{-1}, \  \delta_Y =Y^*-W^{old}X, \ W^{new}= Y^{*}X^T(XX^T)^{-1}, \\
+D _{\sigma }^{new}=h^2I+\frac{1}{N}diag[EE^{T} +A^{old}\delta_Y \delta_Y^T A^{old \ T}],  \  E=X-A^{old}Y,  \\
+\Lambda^{new}= \frac{1}{N}diag[ Y^{*}L Y^{*\ T}+\delta_YL \delta_Y ^T],
+  \end{array}
+</math>
+where <math>diag[B]</math> denotes the diagonal part of the matrix <math>B</math>. We may turn the above Ying-Yang alternation into one  EM algorithm for the ML learning  by simply  letting <math>\Gamma =  \Pi^{-1}(\theta)+vec[\delta_Y] vec^T[\delta_Y] </math> in Eq.\eqref{hmbyymfa} replaced with <math>\Gamma = \Pi^{-1}(\theta^{old})</math>. 
+
+In general, the   implementation is made by Eq.\eqref{gradFA},
+because  solving the root of <math>G(\theta) =0</math> may become  not as easy as in Eq.\eqref{solMFA}. Moreover, the term <math>\delta_YL \delta_Y ^T </math> in getting <math>\Lambda^{new} </math> will be also replaced by a full rank term that makes <math>\Lambda^{new} </math> keep to be full rank. In contrast,  both the term  <math> Y^{*}L Y^{*\ T}</math> and  the term  <math>\delta_YL \delta_Y ^T </math> in Eq.\eqref{solMFA} can become    lower rank during the  Ying Yang alternation, which makes  automatic model selection possible via  deleting  the <math>\ell</math>th row of <math>Y</math> and the <math>\ell</math>th column <math>a_\ell</math>  of <math>A</math>   as  long as Eq.\eqref{detectFA} holds.
+
+The Ying-Yang alternation can be extended to the cases that elements of <math>Y</math> are discrete and thus the Yang step is modified to tackle a discrete optimization  <math> Y^*=arg\min_Y L(X,Y,\theta^{old}) </math> instead of  solving eq.\eqref{yangMFAs}. Moreover, learning can be  implemented similarly when we have   either a non-informative prior (e.g., Jeffreys prior) or a parametric prior <math>q( \theta|\Xi)</math>. What needs to do is simply  letting <math>G(\theta)= \nabla_{\theta} H(\theta,  k)</math> to be replaced by <math>G(\theta)= \nabla_{\theta} H(p \Vert q, \theta,  \Xi )</math> for  deriving the updating equations, e.g.,  eq.\eqref{solMFA}.
+
+The scenario of considering  <math>p({ X} )</math> in eq.\eqref{twospec} can be handled similarly too, with one additional  term added to <math>ln{q( \theta|\Xi)}</math>, with details referred to the last part of  Sect. 4.3.1 of [[#BYY12|one recent overview]] (Xu, 2012), where we  further  observe how   <math>H( \theta^*, \Xi, k)</math> in Eq.\eqref{hmbyy2} can be used  to replace <math> H(p \Vert q, \theta,  \Xi )</math> and how   <math>H(  \Xi, k)=H( \theta^*, \Xi, k)</math> is put  into   eq.\eqref{byytwo-stage} for learning hyper-parameters <math>\Xi</math> (if any).
+
+Last but not the least, not only  maximizing <math>H(\theta,  k)</math> with or without a priori and maximizing <math>H( \theta^*, \Xi, k)</math> for optimizing hyper-parameters both contributes   the task of model selection, but also making   Stage II in  eq.\eqref{byytwo-stage} by  a discrete optimization will  further improve model selection, because  <math>J(k)=-H( \theta^*, \Xi, k)</math> usually  contains some  terms that consists of integers that are not differentiable to be used in a gradient based updating  but still  useful to model selection, e.g., a term <math>mN</math> in eq.\eqref{trMFA}. For Gaussian mixture, such a <math>J(k)</math> is given by  Eq.(19) of [[#BYY12|the paper]] (Xu, 2012). For the above manifold factor analysis,  we   have
+:<math>\label{jmfa}
+\begin{array}{l}
+\frac{2}{N}J(m)=\ln{| D _{\sigma }|} +h^2Tr[ D _{\sigma }^{-1}]-\frac{2}{N}\ln{[G(Y^*|\Lambda)q(A)]}+m +\frac{1}{N}(md+m),
+\end{array}
+</math>
+which is actually equivalent to  <math>J(m)</math>  by  Eq.(29) in [[#BYY11|the paper]] (Xu, 2011) where <math>m</math> was missing due to  a typo and <math>q(A)</math> was given by a matrix normal distribution.
+
+
+==Learning regularization, sparse learning,  and automatic model selection==
+
+There  are several concepts  that are closely related to the efforts of  reducing the complexity of  an oversized  model to be used for learning  a finite set of samples  <math>X=\{x_t\}_{t=1}^N</math>. Recently, a brief overview on differences and relations of these concepts have been made in   Sect.2.1 (particularly see its second half) in [[#BYY11|the paper]] (Xu, 2011). The key points about these concepts are summarized below:
+
+* The concept '''model complexity''' can be backtracked to efforts started in the 1960s  on what later called Kolmogorov complexity (Solomonoff, 1963;  Kolmogorov, 1964). These efforts aim at   the counts of a unit complexity by a universal gauge, e.g.,  VC dimension (Vapnik, 1995) or the  yardstick (Rissanen, 1986, 2007), and then a mathematical relation is built between this complexity and either indirectly the code length  (Rissanen, 1986, 2007) or directly the model generalization  performance, e.g., the structural risk minimization (Vapnik,1995).
+
+* The concept '''model selection'''  came from decades ago on linear regression studies  for selecting the number of variables (Gorman, 1966; Mallows,1973),  of clustering analysis for the number of clusters (Wallace&  Boulton,1968), of times series modeling for the order of autoregressive model (Akaike,1974). Also, these studies aim at     a mathematical relation between model complexity and  model performance. Differently, the studies count  the model complexity by a task-dependent intrinsic number of components that compose of  the model, e.g., the number <math>k</math> of Gaussian components in a Gaussian mixture or the dimension  <math>m</math> in a factor analysis model by eq.\eqref{faying-b}. The resulted complexity is actually a function of  <math>k</math> or   <math>m</math>, which avoids the difficulty of computing the complexity of each component by a  universal gauge and thus makes model selection  more practically.
+
+[[Image:byy-lfa0.gif|thumb|550px|right|fig6| BYY learning system for local factor analysis (LFA)]]
+
+* The concept '''automatic model selection'''  refers to a learning procedure during which model selection occurs automatically. One early effort is the RPCL learning [[#RPCL93|(Xu,  Krzyzak, & Oja, 1992, 1993)]].  The nature of automatic model selection comes from not only RPCL like mechanism but also BYY learning,  as well as Bayes learning with an appropriate priori. Generally,  it is associated  with  two features. First,   each of model components is associated with a subset <math>\theta_e</math> of parameters and  an indicator <math>\rho(\theta_e)</math> such that  this component is effectively discarded if its <math>\rho(\theta_e)=0</math>, e.g., a Gaussian component is discarded if either or both of its corresponding <math>\alpha_l=0</math>  and  <math>Tr[\Sigma_l]=0</math>. Second, the learning approach has a  mechanism that automatically  drives <math>\rho(\theta_e)\to 0</math> if the corresponding model component is redundant and thus can be effectively discarded. Further details are referred to Page 287 of [[#BYY10|one recent overview]] (Xu, 2010). Automatic model selection is a sub-category of model selection. Usually, a learning measure may contain some integer terms that are not differentiable for making automatic model selection but being still  useful to  model selection via   a discrete optimization. E.g., typical criteria,  such as AIC, BIC, etc.,  can be used for model selection but unable to make automatic model selection.
+
+* The concept '''learning regularization''' came from decades ago on the studies of ill-posed problem solving (Tikhonov & Arsenin, 1977). The key point is making the modeling function  more smooth such that model complexity is effectively reduced but  without necessarily discarding extra parameters. Also,  such a regularization may be implemented via Bayes learning with an appropriate priori  <math>q(\theta)</math>. Learning regularization  behaves ifferently from  model selection, E.g.,   if we use a polynomial  to fit a set of samples from <math>y=x^{2}+3x+2</math>,  model selection desires to force all the terms <math>a_{i}x^{i},~i>2</math>, to be zero, while   minimizing <math>\sum_i a_{i}^{2}</math>  makes  a polynomial become  more smooth but fails to treat the parameters <math>a_{i},~i>2</math> differently from <math>a_{i},~i\le 2</math>.
+
+* The concept  '''sparse learning''' or Lasso shrinkage is featured by pruning away each of extra parameters in a model (Williams, 1995;  Tibshirani, 1996;  Hansen & Goutte, 1997), which is also implemented via  Bayes learning with an appropriate priori  <math>q(\theta)</math>, e.g., a Laplace. Actually, sparse learning and automatic model selection share some  common points. For  a mixture of Gaussian components with known means and covariances,  Bayes learning on the  coefficients <math>\alpha_l</math> with Dirichlet priori <math>q(\alpha_l)</math> can be regarded as both sparse learning and automatic model selection, featured with each redundant <math>\alpha_l \to 0</math>. Generally,  if the  means and covariances are unknown to learn, this learning implements automatic model selection rather than sparse learning. For the factor analysis  by eq.\eqref{faying-b}, the concept of model selection is selecting the  dimension <math>m</math> of <math>y_t</math> via pushing  <math>\lambda_l\to 0</math> or  equivalently to selecting the column dimension <math>m</math> of <math>A</math> via pruning away extra individual columns of <math>A</math>; while sparse learning focuses on pruning away each of elements in <math>A</math>, though it  can be  regarded as implementing a type of automatic model selection if the parameters of one entire column of <math>A</math> has been all pruned away.
+
+Favorably, the BYY harmony learning accommodates all the above concepts in one system consistently. Similar to the  Bayes learning  approaches, either the nature of learning regularization or the nature of model selection / automatic model selection / sparse learning (shortly MS-AMS-SL)  may come from an appropriate priori  <math>q(\theta_k)</math> in eq.\eqref{twospec}. Additionally, the BYY harmony learning has  a least  complexity nature via  <math>q(Y|\theta_k)</math> that leads to the MS-AMS-SL nature, even without considering priories. Also,   the BYY harmony learning gets  learning  regularization  via  <math>p(X)</math> with <math>h \ne 0</math> in eq.\eqref{twospec} under the name of  ''data smoothing ''. In sequel, some further details are obtained from observing  local factor analysis (LFA) shown in <figref>byy-lfa0.gif</figref>5(a).
+
+For each given value of  <math>\ell</math>, we  encounter  a variant of FA-b, i.e., a degenerated case  <math>L=I</math> of manifold FA  in <figref>byy-mani.gif</figref>4, while <math>y_{t,\ell}</math> is a simplified version of <math>Y^*</math> by eq.\eqref{hmbyy3} and   <math>p(y|x, \ell)</math> becomes  a simplified version of eq.\eqref{pyxMFA} with <math>\Sigma_{ \ell}=D _{\sigma }</math>. Being different from FA-b by eq.\eqref{faying-b},  the constraint  <math>A_{\ell}^TA_{\ell}=I</math> is abandoned for  simplifying  computation while scale indeterminacy is tackled by checking  eq.\eqref{detectFA}, with details  further  referred to Sect.2.2 in [[#BYY11|a recent paper]] (Xu, 2011). For an easy computing, we consider the priories in <figref>byy-lfa0.gif</figref>5(b). Particularly, we extend the use of Gaussian-Jeffreys priories on principal component analysis (PCA) by (Guan & Dy 2009) to the ones here in  <figref>byy-lfa0.gif</figref>5(b)(3) for the LFA.
+
+[[Image:byy-lfa1.jpg|thumb|700px|center|fig6| BYY harmony learning algorithm for LFA]]
+
+Specifically,  <math>A_{\ell}</math> is  element-wisely independent and each element  comes from a Gaussian with each variance as a hyper-parameter  in  a Jeffreys priori. The Gaussian nature of <math>a_{\ell}^{(ij)}</math> makes learning regularization, while a Jeffreys priori of <math>\eta^A_{\ell,ij}</math> prunes an extra <math>a_{\ell}^{(ij)}</math> via pushing <math>\eta^A_{\ell,ij}\to 0</math>, which leads to sparse learning. Moreover, a  Jeffreys priori of <math>\lambda_{\ell,i}</math> discards an extra dimension of <math>y</math> via pushing <math>\lambda_{\ell,i}\to 0</math>, which leads to automatic model selection. Even without these priories, the BYY harmony learning includes maximizing <math>G(y|0,\Lambda_{\ell})</math> that  drives an extra <math>\lambda_{\ell,i}\to 0</math> and thus  leads to automatic model selection too. Furthermore,  the BYY harmony learning also gets  learning  regularization  via  <math>p(X)</math> with <math>h \ne 0</math> in eq.\eqref{twospec}, like  adding <math>h^2I</math> to <math>D _{\sigma }^{new}</math>  in  eq.\eqref{solMFA}.
+
+Putting all such  local FA models together, we get a structural  Gaussian mixture with each component <math>\alpha_{\ell}G(x_t|\mu_{\ell},A_{\ell}\Lambda_{\ell}A_{\ell}^T+\Sigma_{\ell}) </math>    <math>=\alpha_{\ell}\int G(x_t|A_{\ell}y+\mu_{\ell},\Sigma_{\ell})G(y|0,\Lambda_{\ell})dy </math> or alternatively expressed as <math>exp[-\varepsilon_t(y_{t,\ell},x_t,\theta_{\ell})-0.5\ln\{|\Pi_{\ell}^y|/(2\pi)^{m_{\ell}}\}]</math>, by which  we encounter  a situation similar to  eq.\eqref{byygm}. Actually,  the special case <math>A=0</math> and <math>y=0</math> makes <math>\varepsilon(y, x_t, \theta_{\ell})</math> reduce to <math>\varepsilon_t(\theta_{\ell})</math> and <math>q(\ell|x, \theta)</math> to  the one in  <figref>fig3leve1.gif</figref>1(d), that is,   learning Gaussian mixture by eq.\eqref{yang},   eq.\eqref{gradup} or  eq.\eqref{ggradup}. Topping on the RPCL-like  nature introduced after eq.\eqref{ying-M},  we may also consider <math>\alpha_{\ell}</math> in a Gaussian mixture with a Dirichlet prior as shown in <figref>byy-lfa.gif</figref>5(b)(1), which helps to push   each redundant <math>\alpha_l \to 0</math> for automatic model selection. Moreover, as shown in <figref>byy-lfa.gif</figref>5(b)(3), using  a joint Gaussian-Jeffreys priori on <math>\mu_{\ell}</math>  helps to push Gaussian components located more compactly.
+
+Conceptually,  those priories studied in the literature of  Bayes approaches may be directly adopted. In addition to Jeffreys priories, we may also consider another type of improper priories called induced bias cancelation (IBC) that intents to cancel a biased   prior implicitly
+imposed by  a finite size of samples. Readers are referred to
+Sect. 3.4.3 in Ref. (Xu, 2007a) for a recent overview.
+
+Learning LFA  shown in <figref>byy-lfa1.jpg</figref>6 can  be implemented also with help of  the Ying-Yang algorithm by   eq.\eqref{yang},  eq.\eqref{ggradup}, and    eq.\eqref{grad}, via  the following modifications:
+
+* ''' Ying-step''': instead of  <math> p(j | x_t, \theta ) =  q(j|x_t, \theta) </math> given in <figref>fig3leve1.gif</figref>1(d), <math> p(j | x_t, \theta ) </math> is given in <figref>byy-lfa.gif</figref>6, where <math> p(j | x_t, \theta ) </math>  is equal to <math> q(j | x_t, \theta ) </math> only on an apex zone  <math>C_{\kappa}(x_t)</math>.  Also, we need to   get <math>y_{t,\ell}</math> in addition to getting <math>p_{j, t}</math> by eq.\eqref{yang}.
+
+* '''Yang-step''':  as shown at the right-bottom of <figref>byy-lfa1.jpg</figref>6, we still  update  <math>\theta_{\ell}^{new}, \ \ell=1, \cdots, k</math> by  eq.\eqref{ggradup}, but  with <math>G_t(\theta_{\ell})=\{\delta c_{j},\delta \mu_{j},\delta \Sigma_{j},\delta  \Lambda_{j},\delta  A_{j}, \delta  W_{j}\} </math> given as follows:
+:<math>\label{LFA-M}
+\begin{array}{l}
+\delta c_{j}=p_{j, t}-\alpha_{j}^{old}s_{\cdot t}+\eta_{j}^{\alpha \ old}(p(j|x_t, \theta^{old})-\alpha_{j}^{old}), \\
+ s_{\cdot  t}=\sum_{j} p_{j, t}, \,\, s_{j \cdot}=\sum_{t\in T_t} p_{j, t}, \,\, s^o_{j \cdot}= \sum_{t\in T_t} p(j|x_t, \theta^{old}), \\
+\delta \mu_{j}=\sum_{t\in T_t} p_{j, t} e_{t,j}-\Sigma_{j}^{old}(\mu_{j}^{old}\oslash \eta_{j}^{\mu old}),
+\, \, \, e_{t,j}=x_t-A^{old}_{j}y_{t,j}- \mu^{old}_{j}, \\
+\delta \Sigma_{j}=diag[\sum_{t\in T_t} p_{j, t}e_{t,j}e_{t,j}^T+ A^{old}_{j} R_{j}^{\delta} A^{old \ T}_j]+s^o_{j \cdot} h^2I-(s_{j \cdot}+s^o_{j \cdot})\Sigma_{j}^{old}, \\
+\delta_{t,j}=y_{t,j}-W^{old}_{j}(x_t- \mu^{old}_{j}), \, \, \, R_{j}^{\delta}=\sum_{t\in T_t} p(j|x_t, \theta^{old})\delta_{t,j}\delta_{t,j}^T,\\
+\delta  \Lambda_{j}= diag[R_{j}^{\delta}+R_{j}^{y}]-(s_{j \cdot}+s^o_{j \cdot})\Lambda_{j}^{old}, \\ 
+\delta A_{j}=R_{j}^{xy}-A(R_{j}^{\delta}+R_{j}^{y})-\Sigma_{j}^{old}(A_{j}^{old}\oslash \eta_{j}^{A old}), \\
+R_{j}^{y}=\sum_{t\in T_t}  p_{j, t}y_{t,j}y_{t,j}^T,  \, \, \,
+R_{j}^{xy}=\sum_{t\in T_t}  p_{j, t}(x_t- \mu^{old}_{j})y_{t,j}^T,\\
+\delta W_{j}=R_{j}^{xy\ T}-R_{j}^{x}-\Sigma_{j}^{old}(W_{j}^{old}\oslash \eta_{j}^{W old}), \, \, \, R_{j}^{x}=\sum_{t\in T_t}  p_{j, t}(x_t- \mu^{old}_{j})(x_t- \mu^{old}_{j})^T,\\
+\delta a_{ij}=a_{ij}^{old\ 2}-2\eta_{ij}^{A\ old}, \, \, \delta w_{ij}=w_{ij}^{old\ 2}-2\eta_{ij}^{W\ old}, \, \, \delta \mu_{j}=\mu_{j}^{old\ 2}-2\eta_{j}^{\mu\ old},
+\end{array}
+</math>
+where <math>\delta \phi =P \nabla_{\phi} f(\phi)</math> with either <math>P=I</math> or <math>P</math> being a positive definite matrix. Given two matrices <math>A=[a_{ij}]</math> and  <math>B=[b_{ij}]</math>, we have the  Kronecker product <math>A\odot B=[a_{ij}b_{ij}]</math> and the  Kronecker division <math>A\oslash B=[a_{ij}/b_{ij}]</math>. Moreover,   <math>h\ne 0</math> may also be updated to seek a best value via  a data sensitive  priori  <math> q(h|{\mathcal X}_N)</math>, with further details referred to Fig.7(b) in [[#BYY10|one recent overview]] (Xu, 2010).
+
+Furthermore, extending  <math>J(k)</math>  given by  Eq.(19) in  [[#BYY12| the paper]] (Xu, 2012) for Gaussian mixture and  <math>J(m)</math>  by  Eq.(29) in [[#BYY11| another paper]] (Xu, 2011) for factor analysis, we have the counterpart of eq.\eqref{jmfa} modified as follows:
+:<math>\label{jlfa}
+\begin{array}{l}
+J(k, \{m_{\ell}\})={ 1 \over 2}\sum_{\ell=1}^k \alpha_{\ell}\{\ln{|\Sigma_{\ell}|}+h^2Tr[\Sigma_{\ell}^{-1}]
+- 2\ln{\alpha_{\ell}}  +2 m_{\ell}+ \ln{|\Lambda_{\ell}|}+ m_{\ell}  \ln{(2\pi)}\}+
+{ n_f(\Theta_{\mathbf k}) \over 2N},
+\end{array}
+</math>
+where   <math>n_f(\Theta_{\mathbf k})=dk+k-1+ { 1 \over 2}d(d+1)k+ \sum_{\ell=1}^{k}(m_{\ell}+d_{U_{\ell}})
+</math> and <math> d_{U_{\ell}}= m_{\ell}d-{ 1 \over 2}m_{\ell}(m_{\ell}+1)\ .</math>
+
+In a recent paper (Shi, Tu, & Xu,2012), comparative investigations  have been conducted not only  on both a mixture of FA-b models   by eq.\eqref{faying-b} (i.e., LFA) and  a mixture of FA-a models   by eq.\eqref{faying-a}(called MFA), but also Variational Bayes
+(VB) and Bayesian Ying-Yang (BYY) harmony learning with  conjugate Dirichlet-Normal-
+Gamma priories  for the problem of automatically determining the component number and the local hidden dimensionalities (i.e., the number of factors of FA in each component). A wide range of synthetic experiments shows that LFA is  superior to MFA in model selection by either of  VB and BYY, while BYY outperforms VB reliably on both MFA and LFA.
+These empirical findings are consistently observed from real applications not only on
+face image clustering and handwritten digit image clustering, but also on unsupervised
+image segmentation.
+
+
+== Road-maps:  relations to other approaches   and typical learning tasks ==
+
+Shown in <figref>relat-map.jpg</figref>7 is a road map that indicates how the BYY harmony learning  relates to  existing typical learning  approaches. On this map  there are four regions in different background colors.  
+
+Colored with grey,  the first region outlines  typical learning  approaches that model a finite size of samples from a top-down perspective, as previously introduced by eq.\eqref{top-down}, and further addressed thereafter. Learning is feature by optimizing an objective function that combines a fitting error measure <math>F</math>  and a modeling complexity measure <math>C</math>. Though such a combination could be nonadditive or nonlinear, e.g., VC dimension based empirical risk (Vapnik, 1995), most approaches consider additive combination, i.e., simply add up two measures. As introduced in the previous subsection,   Tikhonov regularization (Tikhonov & Arsenin, 1977) is featured by  a mean square error  <math>F</math> while <math>C</math> comes from Tikhonov  smoothing operator. For a Bayes formulation for learning regularization / model selection / automatic model selection / sparse learning,  <math>F</math> is a likelihood function while  <math>C</math> simply comes from a priori. Such a combination also includes typical model selection criteria such as AIC, CAIC, BIC/MDL (Akaike,1974; Rissanen, 1986, 2007; Schwarz, 1978), etc. Moreover, the Helmholtz machine (Hinton, Dayan,   Frey,  & Neal, 1995;  Hinton  &  Zemel, 1994) is featured also by such a combination. However,  minimizing   <math>KL(p(Y|X_N)\vert q(Y|X_N))</math> as <math>C</math> has little help on reducing modeling complexity. Instead,  minimizing   <math>KL(p(Y|X_N)\vert q(Y|X_N))\to 0</math> makes that the Helmholtz machine learning  tends to maximizing likelihood function. 
+
+There are also some cases slightly beyond additive combination, e.g., those  list in <figref>relat-map.jpg</figref>7 under the name of quasi-additive combination. A typical example  is marginal likelihood or also called marginal Bayes, which involves an integral over  <math>\theta</math>. Two types of approximation are usually used to handle the integral. One is the BIC criterion, and the other is variational Bayes that tends to make  <math>KL(p(\theta|X_N)\vert q(\theta|X_N))=0</math> and thus becomes a marginal likelihood.
+
+From the bottom up on <figref>relat-map.jpeg</figref>7, the BYY harmony learning can be classified into two streams, featured by    <math>p({ X} )</math> in eq.\eqref{twospec} with <math>h=0</math> and <math>h \neq 0 </math>, respectively. The stream with  <math>h=0</math> directly uses  samples in making  the  BYY harmony learning studies, and all these studies can be extended to consider  <math>p({ X} )</math> in eq.\eqref{twospec} with  <math>h\neq 0</math> that indirectly uses samples via a smoothing regularization. Generally, the BYY harmony learning differs from  the approaches in the above first region. In some special cases,  we may still observe certain  relations. Along the Line 1, <math>H(p\vert q)</math> includes <math>H(p\vert q, X_N)</math> and  some special cases of   <math>H(p\vert q, X_N)</math> degenerate to either  the  Bayes learning (see the dotted red line) or  the marginal Bayes (see the dotted blue line). Generally, <math>H(p\vert q, X_N)</math> differs from Bayes learning, marginal Bayes, and variational Bayes. Along the Line 2, <math>H(p\vert q)</math> includes <math>H(p\vert q, \theta)</math> from which we  observe its difference from the likelihood and the Helmholtz energy (Hinton, Dayan,   Frey,  & Neal, 1995;  Hinton  &  Zemel, 1994), i.e.,  <math>H_{Y|X}(X_N)</math> is maximized for reducing modeling complexity.
+
+[[Image:relat-map.jpg|thumb|720px|center|byy-rel|  Relations to Other Approaches]]
+
+It is straightforward to consider a linear combination between   <math>H(p\Vert q, \theta)</math> and the Helmholtz energy <math>KL(p(Y|X_N)\Vert q(X_N|Y)q(Y))</math> or equivalently <math>KL(p(Y|X_N)p(X|X_N)\Vert q(X_N|Y)q(Y)),</math> that is, considering
+:<math>\label{klh}
+\begin{array}{l}
+KL(p(Y|X_N)p(X|X_N)\Vert q(X_N|Y)q(Y))-\gamma H_{Y|X}(X_N), \, \, \gamma >0,  \\
+H_{Y|X}(X_N)=\int p(Y|X_N)\ln{p(Y|X_N)}dY,
+\end{array}
+</math>
+which covers  the following special case
+:<math>\label{klhl}
+\begin{array}{l}
+-\ln{ q(X_N|\theta)}-\gamma H_{Y|X}(X_N), \\\
+ at \,\,  p(Y|X_N)=\frac{ q(X_N|Y)q(Y) }{ q(X_N|\theta)}, \,\, q(X_N|\theta)=\int q(X_N|Y)q(Y)dY,
+\end{array}
+</math>
+
+Further details  are referred to Eq. (22) in Ref.(Xu, 1998a) and Eq. (49) in
+Ref. (Xu, 1998b), as well as an overview made in  Sect.23.4.2 of  Ref.(Xu, 2004c). Following these previous  studies, either or both of   eq.\eqref{klh} and eq.\eqref{klhl} have been revisited in recent years under the name "entropy regularization", coming from  that <math>-H_{Y|X}(X_N)</math> is an entropy and takes the position of the  regularization term <math>C</math>. Actually,  this  different name  brings  some confusion, it is  nothing more than either  <math>H(p\Vert q, \theta)</math> when <math>\gamma=1</math> or    a  straightforward extension of <math>H(p\Vert q, \theta)</math> when <math>\gamma\ne 1</math> that  incurs an unknown parameter <math>\gamma</math> to be determined. Though we may consider to use cross-validation (Stone,1978) to estimate <math>\gamma</math>,  it is just a heuristic technique  that makes a  theory lost a beauty of clarity. 
+
+From the bottom up on <figref>relat-map.jpg</figref>7 along the Line 2 toward the left, we enter the third region that outlines the relations of the BYY harmony learning  to those  learning  approaches  from a bottom up  perspective, as previously introduced by eq.\eqref{bottom-up} and  addressed thereafter. Interestingly, <math>H(p\vert q, \theta)</math> at  <math> q(X_N |Y)=q(X_N)</math>  degenerates separately a top-town type  maximum likelihood learning and a bottom-up type minimum entropy learning, including minor component analysis  (MCA) and minor ICA, see Fig.1 & Fig.2 in (Xu, 2008c). Also, letting  <math> q(X_N |Y)=p(Y|X_N)p(X|X_N)/p(Y)</math> makes   <math>H(p\vert q, \theta)</math> become a sum of three terms. Ignoring a constant term  <math>H(X_N)</math>, maximizing <math>H(p\vert q, \theta)</math> consists of   minimizing  <math>-H_{Y|X}(X_N)</math>  leads to <math>p(Y|X_N)=\delta(Y-Y^*)</math>. Then,   minimizing  <math>KL(p(Y)\vert q(Y))</math>   leads to
+minimum mutual information and   maximum information  transfer (Amari,  Cichocki,  & Yang, 1996; Bell & Sejnowski, 1995). Beyond these existing studies, extensions may also be  obtained by <math>p(Y|X_N)</math> of  specific  structures and by <math>p({ X} )</math> in eq.\eqref{twospec} with  <math>h\neq 0</math>.
+
+Furthermore, readers are referred to Appendix A and the road map on Fig. A2 of   [[#BYY10|one recent overview]] (Xu, 2010)  for a more detailed overview on how the  BYY harmony learning relates to other learning approaches. Also,  readers are referred to  Sect.II(C) for its relation to  the minimum message length (MML) (Wallace & Boulton, 1968; Wallace & Dowe, 1999) and  the minimum description length (MDL) (Rissanen, 1986, 2007) in a viewpoint of  optimal communication.
+
+Last but not the least, learning algorithms have been developed for a number of   learning tasks, for which readers are referred to the road map on Fig.1 and Sect.1 of [[#BYY10|the paper]] (Xu, 2010)  for several typical unsupervised learning tasks, to the road map on  Fig.11 and Sect.4.4 of the same paper for their supervised counterparts,  and further  to the road map on Fig.1 and Sect.1 of [[#BYY11| another paper]] (Xu, 2011) for a family of bilinear matrix system based  tasks.  Additionally, readers are referred to Sect.7 in  [[#BYY12| the paper]] (Xu, 2012)  for  a systematic outline on important topics about the  BYY harmony learning.
+
+
+
+==References==
+
+* Akaike, H (1974), <nowiki>"A new look at the statistical model identification"</nowiki>, ''IEEE Tr. Automatic Control''   19: 714-723.
+
+* Amari, S (1995), <nowiki>"Information geometry   of the EM and em algorithms for neural networks"</nowiki>, ''Neural Networks''  8(9): 1379-1408.
+
+* Amari, S, Cichocki, A, & Yang, H (1996),  <nowiki>"A new learning algorithm for blind separation of sources"</nowiki>,  In Touretzky, Mozer, & Hasselmo (Eds.), ''Advances in Neural Information Processing System''  8,  MIT Press, 757-763.
+
+*  Bartels, R. H &  Stewart, G. W. (1972),  <nowiki>"Solution of the matrix equation AX+XB=C, "</nowiki>   Comm. ACM, 15, pp. 820 - 826.
+
+*  Belkin M & Niyogi P (2003),  <nowiki>"Laplacian eigenmaps for dimensionality
+reduction and data representation"</nowiki>, ''Neural Computation'', 15(6): 1373-1396.
+
+* Bell, A & Sejnowski, T (1995),  <nowiki>"An information-maximization approach to blind separation and blind deconvolution"</nowiki>, ''Neural Computation'' 7, 1129-1159.
+
+* Bourlard, H  &  Kamp, Y (1988), <nowiki>"Auto-association by multilayer Perceptron and singular value decomposition"</nowiki>, ''Biological Cybernetics'' 59: 291-294.
+
+* Bozdogan, H  &  Ramirez, DE (1988),  <nowiki>"FACAIC: Model selection algorithm for the orthogonal factor model using AIC and FACAIC"</nowiki>, ''Psychometrika'' 53 (3): 407-415.
+
+* Xu L. Independent subspaces. In: Ram¡äon J, Dopico R, Dorado J, Pazos A, eds. Encyclopedia of Artificial Intelligence, Hershey (PA): IGI Global. 2008, 903-912
+
+* Cavanaugh, JE (1997), <nowiki>"Unifying the derivations for the Akaike and corrected Akaike information criteria"</nowiki>, ''Statistics & Probability Letters'' 33: 201-208.
+
+* Dayan, P., (2002),  <nowiki>" Helmholtz machines and sleep-wake learning"</nowiki>,  ''The Handbook of Brain Theory and Neural Networks'', Second edition, (MA Arbib, Ed.), Cambridge, MA: The MIT Press, pp522-525.
+
+* He X &  Niyogi P (2003), <nowiki>"Locality Preserving Projections"</nowiki>, in Advances in Neural Information Processing Systems 16. Cambridge, MA: MIT Press, 152-160.
+
+* Ghahramani, Z  &  Beal, MJ (2000), <nowiki>"Variational inference for
+Bayesian mixtures of factor analyzers"</nowiki>, in Solla,  Leen, & Muller (eds),  ''Advances in Neural Information Processing Systems 12'',   449-455.
+
+* Grossberg, S (1976), <nowiki>"Adaptive pattern classification and universal recording: I &II"</nowiki>, ''Biological Cybernetics'' 23: 121-134 and 23: 187-202.
+
+* Grossberg, S  & Carpenter, GA (2002), <nowiki>"Adaptive Resonance Theory"</nowiki>, ''The Handbook of Brain Theory and Neural Networks'', Second edition, (MA Arbib, Ed.), Cambridge, MA: The MIT Press, 87-90.
+
+* Guan, Y  & Dy, JG (2009), <nowiki>"Sparse probabilistic principal component analysis"</nowiki>, ''Proceedings of the Twelfth International Conference on Artificial Intelligence and Statistics (AISTATS’09)'', Vol.5 : 185–192.
+
+* Hinton, GE, Dayan, P.,  Frey, BJ, & Neal, RN (1995), <nowiki>"The wake-sleep algorithm for unsupervised learning neural networks"</nowiki>,  ''Science'',  268:1158-1160.
+
+* Hinton, GE  &  Zemel, RS (1994), <nowiki>"Autoencoders, minimum description length and Helmholtz free energy"</nowiki>, in Cowan, Tesauro, & Alspector (eds),  ''Advances in Neural Information Processing Systems'', 6, 3-10.
+
+* Jaakkola, TS (2001), <nowiki>"Tutorial on variational approximation methods"</nowiki>,  in Opper & Saad (eds),   ''Advanced Mean Field Methods: Theory and Practice'', MIT press, 129-160.
+
+* Jordan, MI,    Ghahramani, Z, Jaakkola, TS  &  Saul, LK  (1999), <nowiki>"An Introduction to Variational Methods for Graphical Models "</nowiki>, ''Machine Learning''   37(2): 183-233.
+
+* Jacobs,  RA.,  et al.  (1991), <nowiki>"Adaptive mixtures of local experts"</nowiki>, ''Neural Computation''  3: 79-87.
+
+* Jordan, MI  &  Xu,  L  (1995),  <nowiki>"Convergence results for the EM approach to mixtures of experts"</nowiki>, ''Neural Networks''  8: 1409-1431.
+
+* Lange, K & Sinsheimer, J (1993). <nowiki>"Normal/independent distributions and their applications in robust regression"</nowiki>, ''Journal of Computational and Graphical Statistics,'' Vol.2, No.2:175-198.
+
+* Mackey, D (1992), <nowiki>"A practical Bayesian framework for backpropagation"</nowiki>, ''Neural Computation''  4,  448-472.
+
+* MacKay, D (2003),  ''Information Theory, Inference, and Learning Algorithms'', Cambridge University Press.
+
+* Poggio, T  &   Girosi, F (1990), <nowiki>"Networks for approximation and learning"</nowiki>, ''Proc. of IEEE''   78: 1481-1497.
+
+* Redner, RA  &  Walker, HF (1984), <nowiki>"Mixture densities, maximum likelihood, and the EM algorithm"</nowiki>, ''SIAM Review''   26: 195-239.
+
+* Rissanen, J (1986), <nowiki>"Stochastic complexity and modeling"</nowiki>, ''Annals of Statistics''   14 (3): 1080-1100.
+
+* Rissanen, J  (2007), ''Information and Complexity in Statistical Modeling'',  Springer, 2007.
+
+* Rivals, I  &  Personnaz, L (1999),   <nowiki>"On Cross Validation for Model Selection"</nowiki>, ''Neural Computation''   11: 863-870.
+
+* Schwarz, G (1978),  <nowiki>"Estimating the dimension of a model"</nowiki>, ''Annals of Statistics''   6: 461-464.
+
+*  Shi, L,   Tu, SK,  & Xu, L, (2012)  <nowiki>"Automatic Model Selection with help of Conjugate Priors: A Comparative Study on Learning Local Factor Analysis versus Mixture of Factor Analyzers"</nowiki>, to appear on a  special  issue submission''Neurocomputing''.
+
+* Stone, M (1978),  <nowiki>"Cross-validation: A review"</nowiki>, ''Math. Operat. Statist. ''  9: 127-140.
+
+* Tibshirani, R (1996),  <nowiki>"Regression shrinkage and selection via the lasso"</nowiki>, ''Journal of the Royal Statistical Society B'', Vol.1, No.58:267–288.
+
+* Tikhonov, AN  &  Arsenin, VY  (1977),  ''Solutions of Ill-posed Problems'', Winston and Sons.
+
+* Vapnik, VN (1995),  ''The Nature of Statistical Learning Theory'', Springer.
+
+* Wallace, CS &  Boulton, DM (1968), <nowiki>"An information measure for classification"</nowiki>, ''Computer Journal''   11, 185-194.
+
+* Wallace,  CS &  Dowe, DR  (1999),  <nowiki>"Minimum message length and Kolmogorov complexity"</nowiki>, ''Computer Journal''   42 (4): 270-280.
+
+* Williams, PM. (1995),  <nowiki>"Bayesian regularization and pruning using a laplace prior
+"</nowiki>, ''Neural Computation''  Vol.7, No.1 :117–143.
+
+* Xu, L (2008a),  <nowiki>"Bayesian Ying Yang System, Best Harmony Learning, and Gaussian Manifold Based Family"</nowiki>,  In Zurada et al. (eds.),  ''Computational Intelligence: Research Frontiers'', WCCI2008 Plenary/Invited Lectures, LNCS5050,  48-78.
+
+* Xu, L (2008b),  <nowiki>"Machine learning problems from optimization perspective"</nowiki>,   A special issue for CDGO 07,  Journal of Global Optimization,   DOI10.1007/s10898-008-9364-0 electronically in 2008, printed version  47(3): 369–401 in 2010.
+
+* Xu, L (2008c),  <nowiki>"Independent Subspaces"</nowiki>,     in Ramon, Dopico, Dorado &  Pazos (Eds.), ''Encyclopedia of Artificial Intelligence'',  IGI Global (IGI)  publishing company,  903-912.
+
+* Xu, L (2007), <nowiki>"A Unified Perspective and New Results on RHT Computing, Mixture Based Learning, and Multi-learner Based Problem Solving"</nowiki>, ''Pattern Recognition'', 40,  2129-2153.
+
+* <span id="BYY04a">,[http://www.cse.cuhk.edu.hk/~lxu/papers/journal/IEEEtrITS04.pdf  Xu, L (2004a)], <nowiki>"Temporal BYY  Encoding, Markovian State Spaces, and Space Dimension Determination"</nowiki>, ''IEEE Trans on Neural Networks''  15( 5):  1276-1295.
+
+* Xu, L (2004b), <nowiki>"Advances   on BYY  harmony learning: information theoretic  perspective, generalized projection geometry, and independent factor auto-determination"</nowiki>, ''IEEE Trans on Neural Networks'' 15(4):  885-902.
+
+* Xu, L (2004c),   <nowiki>"Bayesian Ying Yang Learning"</nowiki>, ''Intelligent Technologies for Information Analysis", N. Zhong and J.  Liu (eds), Springer, 615-706.
+
+* Xu, L (2003), <nowiki>"Data smoothing regularization, multi-sets-learning, and problem
+solving strategies"</nowiki>,      ''Neural Networks'',    Vol. 15,  No.5-6,    817-825.
+
+* Xu, L (2002), <nowiki>"Bayesian Ying Yang Harmony Learning"</nowiki>, ''The Handbook of Brain Theory and Neural Networks'', Second edition, (MA Arbib, Ed.), Cambridge, MA: The MIT Press, pp1231-1237.
+
+* Xu, L (2001a),  <nowiki>"Best Harmony, Unified RPCL   and Automated Model Selection for Unsupervised and Supervised Learning on Gaussian Mixtures, Three-Layer Nets  and  ME-RBF-SVM Models"</nowiki>, ''Intl J   of Neural Systems'' 11(1):43-69.
+
+* Xu, L (2001b),  <nowiki>"BYY harmony learning, independent state space and generalized APT financial analyses"</nowiki>, ''IEEE Trans. Neural Networks'' 12(4):822-849.
+
+* Xu, L (2000),  <nowiki>"BYY learning system and theory for parameter estimation,
+data smoothing based regularization and model selection"</nowiki>, ''Neural, Parallel and Scientific Computations'' 8(1): 55–82
+
+* Xu, L (1998a), <nowiki>" Bayesian Kullback Ying-Yang dependence reduction
+theory"</nowiki>, ''Neurocomputing''  22(1–3): 81–111.
+
+* Xu, L (1998b), <nowiki>"RBF nets, mixture experts, and Bayesian Ying-Yang learning"</nowiki>, ''Neurocomputing''  19(1-3):  223-257.
+
+*  Xu, L (1997a), <nowiki>"Bayesian Ying Yang system and theory  as a unified statistical learning approach: (I) Unsupervised and semi-unsupervised learning,"</nowiki>  In: Amari S, Kassabov N, eds. Brain-like Computing and Intelligent Information Systems, Springer-Verlag, 1997, 241-274
+
+*  Xu, L (1997b), <nowiki>"Bayesian Ying Yang system and theory as a unified statistical learning approach (II): from unsupervised learning to supervised learning and temporal modeling"</nowiki>,  ''Theoretical Aspects of Neural Computation : A Multidisciplinary Perspective (TANC97) '', in Wong, KM, et al,  eds,  Springer, pp25-42.
+
+*  Xu, L (1997c), <nowiki>"Bayesian Ying-Yang machine, clustering and number
+of clusters"</nowiki>,  ''Pattern Recognition Letters'', 18(11–13):1167–1178, 1997
+
+* Xu, L (1995), <nowiki>"Bayesian-Kullback coupled YING-YANG Machines: unified learning and new results on vector quantization"</nowiki>, ''Proc. Intl. Conf. on Neural Information Processing (ICONIP95)'', Beijing, Oct 30-Nov.3, 1995, pp.977-988. Moreover, a further version in: Touretzky DS, et al. eds. ''Advances in Neural Information Processing Systems 8'', Cambridge: MIT Press, 444–450.
+
+* Xu, L, Jordan, MI, &  Hinton, GE (1995), <nowiki>"An Alternative Model for Mixtures of Experts"</nowiki>, in Cowan,  Tesauro, and Alspector, eds., ''Advances in Neural Information Processing Systems 7'', MIT Press, 633-640.
+
+* <span id="RPCL93"> [http://www.cse.cuhk.edu.hk/~lxu/papers/journal/IEEETNNrpcl93.PDF  Xu,  L,  Krzyzak, A  &  Oja, E (1992&93),]    <nowiki>"Rival Penalized Competitive Learning for Clustering Analysis, RBF net and Curve Detection"</nowiki>,  ''IEEE Trans on Neural Networks '' 4: 636-649, An early version on Proc. 1992 IJCNN, Nov.3-6, 1992, Beijing,  665-670.
+
+* Xu,  L (1991&93) <nowiki>"Least mean square error reconstruction for self-organizing neural-nets"</nowiki>, ''Neural Networks ''  6: 627-648, 1993. Its  early version on ''Proc. IJCNN91'Singapore'', 2363-2373, 1991.
+
+
+== Additional References (after 2007) ==
+
+* <span id="three-shi"> [http://www.cse.cuhk.edu.hk/~lxu/papers/journal/11FEE-shl.pdf L. Shi, S. Tu, & Xu, L (2011)], <nowiki>" Learning Gaussian mixture with automatic model selection:A comparative study on three Bayesian related approaches </nowiki>, '' A special issue on Machine learning and intelligence science: IScIDE2011 (B), Journal of Frontiers of Electrical and Electronic Engineering in China '' 6(2): 215–244.
+
+* [http://www.cse.cuhk.edu.hk/~lxu/papers/journal/11FEE-tsk-sev.pdf  Tu, SK & Xu, L (2011)], <nowiki>" Parameterizations make different model selections: Empirical findings from factor analysis</nowiki>, ''A special issue on Machine Learning and Intelligence Science: IScIDE2010 (B). Frontiers of Electrical and Electronic Engineering in China", 2011, 6(2): 245–255.
+
+* <span id="tsk-two"> [http://www.cse.cuhk.edu.hk/~lxu/papers/journal/11FEE-tsk-two.pdf  Tu, SK & Xu, L (2011)], <nowiki>" An investigation of several typical model selection criteria for detecting the number of signals</nowiki>, ''A special issue on Machine Learning and Intelligence Science: IScIDE2010 (B). Frontiers of Electrical and Electronic Engineering in China", 2011, 6(2): 256–274
+
+* [http://www.cse.cuhk.edu.hk/~lxu/papers/overview/rbf-sbf09.pdf Xu, L (2009)], <nowiki>"Learning Algorithms for RBF Functions and Subspace Based Functions"</nowiki>, Ch.3 in "Handbook of Research on Machine Learning Applications and Trends: Algorithms, Methods and Techniques", eds. by Olivas, Guerrero, Sober, Benedito, \& Lopez, IGI Global publication,  pp60-94.
+
+* <span id="BYY10">[http://www.cse.cuhk.edu.hk/~lxu/papers/journal/byy10.pdf Xu, L (2010)], <nowiki>" Bayesian Ying-Yang system, best harmony learning, and five action circling </nowiki>, '' A special issue on Emerging Themes on Information Theory and Bayesian Approach, Journal of Frontiers of Electrical and Electronic Engineering in China '' 5(3):281–328.
+
+* <span id="BYY11">[http://www.cse.cuhk.edu.hk/~lxu/papers/journal/byy11.pdf Xu, L (2011)], <nowiki>" Codimensional matrix pairing perspective of BYY harmony learning: hierarchy of bilinear systems, joint decomposition of data-covariance, and applications of network biology "</nowiki>, '' A special issue on Machine learning and intelligence science: IScIDE2010 (A), Journal of Frontiers of Electrical and Electronic Engineering in China '' 6(1): 86–119.
+
+* <span id="BYY12">[http://www.cse.cuhk.edu.hk/~lxu/papers/journal/byy12.pdf Xu, L (2012)], <nowiki>" On essential topics of BYY harmony learning: Current status, challenging issues, and gene analysis applications "</nowiki>, '' A special issue on Machine learning and intelligence science: IScIDE (C), Journal of Frontiers of Electrical and Electronic Engineering '' 7(1): 147–196.
+
+
+== Some links ==
+
+* The subpage of [[/APPENDIX]]
+* [[Rival Penalized Competitive Learning]]
+* [http://www.cse.cuhk.edu.hk/~lxu/ Lei Xu's website]
+
+[[Category:Computational Intelligence]]
+[[Category: Information Theory]]
+[[Category:Unsupervised learning]]
+[[Category:Supervised learning]]
+[[Category:Statistics]]

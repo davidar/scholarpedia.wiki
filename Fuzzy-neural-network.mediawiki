@@ -1,0 +1,167 @@
+A <strong>fuzzy <nowiki>neural network</nowiki></strong> or <strong>neuro-fuzzy system</strong> is a [[machine learning | learning machine]] that finds the parameters of a [[fuzzy systems | fuzzy system]] (i.e., [[fuzzy sets]], [[fuzzy control|fuzzy rules]]) by exploiting approximation techniques from [[artificial neural network|neural networks]].
+
+==Combining fuzzy systems with neural networks==
+
+Both neural networks and fuzzy systems have some things in common.  They can be used for solving a problem (e.g. pattern recognition, regression or density estimation) if there does not exist any mathematical model of the given problem.  They solely do have certain disadvantages and advantages which almost completely disappear by combining both concepts.
+
+Neural networks can only come into play if the problem is expressed by a sufficient amount of observed examples.  These observations are used to train the ''black box''.  On the one hand no prior knowledge about the problem needs to be given.  On the other hand, however, it is not straightforward to extract comprehensible rules from the neural network's structure.
+
+On the contrary, a fuzzy system demands linguistic rules instead of <nowiki>learning</nowiki> examples as prior knowledge.  Furthermore the input and output variables have to be described linguistically.  If the knowledge is incomplete, wrong or contradictory, then the fuzzy system must be tuned.  Since there is not any formal approach for it, the tuning is performed in a heuristic way.  This is usually very time consuming and error-prone.
+
+{| class="wikitable" | border="1" | align="center"
+|+ '''Table 1:''' Comparison of [[neural network | neural control]] and [[fuzzy control]]
+|-
+! Neural Networks
+! Fuzzy Systems
+|-
+| no mathematical model necessary
+| no mathematical model necessary
+|-
+| <nowiki>learning</nowiki> from scratch
+| apriori knowledge essential
+|-
+| several <nowiki>learning algorithms</nowiki>
+| not capable to learn
+|-
+| black-box behavior
+| simple interpretation and implementation
+|}
+
+It is desirable for fuzzy systems to have an automatic adaption procedure which is comparable to neural networks.  As it can be seen in Table 1, combining both approaches should unite advantages and exclude disadvantages.
+
+==Characteristics==
+
+Compared to a common neural network, connection weights and propagation and activation functions of fuzzy neural networks differ a lot.  Although there are many different approaches to model a fuzzy neural network (Buckley and Hayashi, 1994, 1995; Nauck and Kruse, 1996), most of them agree on certain characteristics such as the following:
+
+[[Image:nfc_architecture.gif|thumb|200px|right|F1|The architecture of a neuro-fuzzy system]]
+
+* A neuro-fuzzy system based on an underlying fuzzy system is trained by means of a data-driven <nowiki>learning</nowiki> method derived from neural network theory.  This heuristic only takes into account local information to cause local changes in the fundamental fuzzy system.
+* It can be represented as a set of fuzzy rules at any time of the <nowiki>learning</nowiki> process, i.e., before, during and after.
+** Thus the system might be initialized with or without prior knowledge in terms of fuzzy rules.
+* The <nowiki>learning</nowiki> procedure is constrained to ensure the semantic properties of the underlying fuzzy system.
+* A neuro-fuzzy system approximates a n-dimensional unknown function which is partly represented by training examples.
+** Fuzzy rules can thus be interpreted as vague prototypes of the training data.
+* A neuro-fuzzy system is represented as special three-layer feedforward neural network as it is shown in  <figref>Nfc_architecture.gif</figref>.
+** The first layer corresponds to the input variables.
+** The second layer symbolizes the fuzzy rules.
+** The third layer represents the output variables.
+** The fuzzy sets are converted as (fuzzy) connection weights.
+** Some approaches also use five layers where the fuzzy sets are encoded in the units of the second and fourth layer, respectively.  However, these models can be transformed into a three-layer architecture.
+
+One can basically distinguish between three different kinds of fuzzy neural networks, i.e., cooperative, concurrent and hybrid FNNs (Nauck et al., 1997).
+
+==Cooperative Fuzzy Neural Network==
+
+[[Image:cooperative_fnn.png|400px|right|thumb|F2|Different cooperative fuzzy neural networks]]
+
+In the case of cooperative neural fuzzy systems, both artificial neural network and fuzzy system work independently from each other.  The ANN tries to learn the parameters from the fuzzy system.  This can be either performed offline or online while the fuzzy system is applied.   <figref>Cooperative_fnn.png</figref> depicts four different kinds of cooperative fuzzy neural networks.
+
+The upper left fuzzy neural network learns fuzzy set from given training data.  This is usually performed by fitting membership functions with a neural network.  The fuzzy sets are then determined offline.  They are then utilized to form the fuzzy system by fuzzy rules that are given (not learned) as well.
+
+The upper right neuro-fuzzy system determines fuzzy rules from training data by a neural network.  Here as well, the neural networks learns offline before the fuzzy system is initialized.  The rule learning usually done by clustering on self-organizing feature maps (Bezdek et al., 1992; Vuorimaa, 1994).  It is also possible to apply fuzzy clustering methods to obtain rules.
+
+In the lower left neuro-fuzzy model, the system learns all membership function parameters online, i.e., while the fuzzy system is applied.  Thus initially fuzzy rules and membership functions must be defined beforehand.  Moreover, the error has to be measured in order to improve and guide the learning step.
+
+The lower right one determines rule weights for all fuzzy rules by a neural network.  This can be done online and offline.  A rule weight is interpreted as the influence of a rule (Kosko, 1992).  They are multiplied with the rule output.  In (Nauck et al., 1997) the authors argue that the semantics of rule weights are not clearly defined.  They could be replaced by modified membership functions.  However, this could destroy the interpretation of fuzzy sets.  Moreover, identical linguistic values might be represented differently in dissimilar rules.
+<!--
+
+==Concurrent Fuzzy Neural Networks==
+
+A neural network can be also used as preprocessor or as postprocessor to a fuzzy system.  These fuzzy neural networks that are called ''concurrent'' try to improve the performance of the fuzzy system.  The fuzzy systems does not change whereas the neural network is learning.  The only advantage of such systems compared to standard neural networks is the fact that prior knowledge can be implemented easily.  Concurrent fuzzy neural networks are usually used when the input variables cannot be measured directly
+-->
+
+==Hybrid Fuzzy Neural Network==
+
+[[Image:hybrid_fnn.png|400px|right|thumb|F3|A hybrid fuzzy neural network]]
+
+Hybrid neuro-fuzzy systems are homogeneous and usually resemble neural networks.  Here, the fuzzy system is interpreted as special kind of neural network.  The advantage of such hybrid NFS is its architecture since both fuzzy system and neural network do not have to communicate any more with each other.  They are one fully fused entity.  These systems can learn online and offline.   <figref>Hybrid_fnn.png</figref> shows such a hybrid FNN.
+
+The rule base of a fuzzy system is interpreted as a neural network.  Fuzzy sets can be regarded as weights whereas the input and output variables and the rules are modeled as neurons.  Neurons can be included or deleted in the learning step.  Finally, the neurons of the network represent the fuzzy knowledge base.  Obviously, the major drawbacks of both underlying systems are thus overcome.
+
+In order to build a fuzzy controller, membership functions which express the linguistic terms of the inference rules have to be defined.  In fuzzy set theory, there does not exist any formal approach to define these functions.  Any shape (e.g., triangular, Gaussian) can be considered as membership function with an arbitrary set of parameters.  Thus the <nowiki>optimization</nowiki> of these functions in terms of generalizing the data is very important for fuzzy systems.  Neural networks can be used to solve this problem.
+
+By fixing a distinct shape of the membership functions, say triangular, the neural network must optimize their parameters by gradient descent (Nomura et al., 1992).  Thus, aside information about the shape of the membership functions, training data must be available as well.
+
+Another approach (Hayashi et al., 1992) is to group the training data <math>\{(\mathbf x_i, y_i)\; |\; x_i \in \mathcal X,\; y_i \in \mathcal Y,\; i = 1, 2, \ldots, l\}</math> into <math>M</math> clusters.  Every cluster represents a rule <math>R_m</math> where <math>m = 1, 2, \ldots, M\ .</math>  Hence these rules are not defined linguistically but rather by crisp data points <math>\mathbf x = (x_1, x_2, \ldots, x_n)\ .</math>  Thus a neural network with <math>n</math> input units, hidden layers and <math>M</math> output units might be applied to train on the pre-defined clusters.  For testing, an arbitrary pattern <math>x</math> is presented to the trained neural network.  Every output unit <math>m</math> will return a degree to which extend <math>x</math> may fit to the antecedent of rule <math>R_m\ .</math>
+
+To guarantee the characteristics of a fuzzy system, the <nowiki>learning algorithm</nowiki> must enforce the following mandatory constraints:
+* Fuzzy sets must stay normal and convex.
+* Fuzzy sets must not exchange their relative positions (they must not ''pass'' each other).
+* Fuzzy sets must always overlap.
+
+Additionally there do exist some optional constraints like the following:
+* Fuzzy sets must stay symmetric.
+* The membership degrees must sum up to 1.
+<!--
+By definition the FNN's first and third layer, i.e., the input and output variables, are given.  If the rules for the controller (i.e., the second layer of the fuzzy neural network) are not known yet, fuzzy rules can also be induced from the given training data.  Such a fuzzy rule base can be created by
+* using prior knowledge
+* fuzzy cluster analysis (every found cluster corresponds to a rule)
+* fuzzy decision trees
+* genetic algorithms
+* grid-based rule induction
+* neural networks
+* or other rule induction techniques that are not listed here.
+
+As an example for <nowiki>learning</nowiki> fuzzy rules, an initial fuzzy partition for all input variables might be given.  This is shown in   <figref>Nfc_partition.gif</figref>.  Then, <nowiki>algorithms</nowiki> like in (Wang and Mendel, 1992) can be run to induce a rule base.  The resulting network and the rules are shown in  <figref>Nfc_rule_base.gif</figref>.
+
+[[Image:nfc_partition.gif|thumb|400px|left|F4|On the left side the first and third layer of a neuro-fuzzy system is shown.  The right side shows a user partitioning of the input space.]]
+
+[[Image:nfc_rule_base.gif|thumb|400px|none|F5|Having a rule base (shown on the right hand side) also determines the second layer of a neuro-fuzzy system (left hand side).]]
+-->
+An important hybrid fuzzy neural network has been introduced in (Berenji, 1992). The ARIC (approximate reasoning-based intelligent control) is presented as a neural network where a prior defined rule base is tuned by updating the network's prediction.  Thus the advantages of fuzzy systems and neural networks are easily combined as presented in Table 1.
+
+The ARIC is represented by two feed-forward neural networks, the action-state evaluation network (AEN) and the action selection network (ASN).  The ASN is a multilayer neural network representation of a fuzzy system.  It then again consists of two separate.  The first one represents the fuzzy inference and the second one computes a confidence measure based on the current and next system state.  Both parts are eventually combined to the ASN's output.
+
+As it is shown in  <figref>Nfc_architecture.gif</figref>, the first layer represents the rule antecedents, whereas the second layer corresponds to the implemented fuzzy rules and the third layer symbolized the system action.  The network flow is at follows.  In the first layer the system variables are fuzzified.  In the next step these membership values are multiplied by the attached weights of the connections between the first and second layer.  In the latter layer, every rule's input corresponds to the minimum of its input connections.
+
+A rule's conclusion is installed as membership function.  This function maps the inverse rule input value.  Its output values is then multiplied by the weights of the connections between second and third layer.  The final output value is eventually computed by the weighted average of all rules' conclusions.
+
+The AEN (which is as three-layer feed-forward neural network as well) aims to forecast the system behavior.  The hidden layer obtains as input both the system state and an error signal from the underlying system.  The output of the networks shall represent the prediction of the next reinforcement which depends on the weights and the system state.  The weights are changed by a reinforcement procedure which takes into consideration the outputs of both networks ASN and AEN, respectively.  ARIC was successfully applied to the cart-pole balancing problem.
+
+Whereas the ARIC model can be easily interpret as a set of fuzzy-if-then rules, the ASN network to adjust the weights is rather difficult to understand.  It is a working neural network architecture that utilizes aspects of fuzzy systems.  However, a semantic interpretation of some <nowiki>learning</nowiki> steps is not possible.
+
+Berenji and Khedkar (1992) introduced an improvement of the their former approach named GARIC (generalized ARIC).  This idea does not suffer from dif­ferent interpretations of the linguistic values anymore by refraining from weighted connections in the ASN.  Instead the fuzzy sets are represented as nodes in the network.  Moreover the <nowiki>learning</nowiki> procedure changes parameters of these nodes and thus the shape of the membership functions.  GARIC is also able to use any kind of membership functions in the conclusion since a different defuzzifier and a differentiable soft-minimum function are used.
+
+Note that the ANFIS model (Jang, 1993) also implements a Sugeno-like fuzzy system in a network structure.  Here a mixture of plain backpropagation and least mean squares procedure is used to train the system.  Both the ANFIS and the GARIC model are not so easy to interpret as, e.g., Mamdani-type fuzzy systems.  Therefore models like NEFCON (Nauck, 1994), NEFCLASS (Nauck and Kruse, 1996) and NEFPROX (Nauck and Kruse, 1997) have been developed for neuro-fuzzy control, classification and regression, respectively.  They all implement Mamdani-type fuzzy systems and thus use special <nowiki>learning algorithms</nowiki>.
+
+== References ==
+
+* Berenji, H.R. (1992). A Reinforcement Learning­ Based Architecture for Fuzzy Logic Con­trol. ''International Journal of Approximate Reasoning'' '''6''', 267-­292.
+* Berenji, H. R. and Khedkar, P. (1992). <nowiki>Learning</nowiki> and Tuning Fuzzy Logic Controllers Through Reinforcements, ''IEEE Trans. Neural Networks'', '''3''', pp. 724-740.
+* Bezdek, J. C., Tsao, E. C.-K. and Pal, N. R. (1992). Fuzzy Kohonen Clustering Networks, in ''Proc. IEEE Int. Conf. on Fuzzy Systems 1992'' (San Diego), pp. 1035-1043.
+* Buckley, J. J. and Hayashi, Y. (1994). Fuzzy neural networks: A survey, ''Fuzzy Sets and Systems'' '''66''', pp. 1-13.
+* Buckley, J. J. and Hayashi, Y. (1995). Neural networks for fuzzy systems, ''Fuzzy Sets and Systems'' '''71''', pp. 265-276.
+* Hayashi, I., Nomura, H., Yamasaki, H. and Wakami, N. (1992).  Construction of Fuzzy Inference Rules by NFD and NDFL. ''International Journal of Approximate Reasoning'', '''6''', pp. 241-­266.
+* Jang, J.-S. R. (1993). ANFIS: Adaptive-Network-Based Fuzzy Inference Systems, ''IEEE Transaction on Systems, Man, and Cybernetics'' '''23''', pp. 665-685.
+* Kosko, B. (1992). ''Neural Networks and Fuzzy Systems. A Dynamical Systems Approach to Machine Intelligence'' (Prentice-Hall, Englewood Cliffs).
+* Nauck, D. (1994).  A Fuzzy Perceptron as a Generic Model for Neuro-Fuzzy Approaches, in ''Proc. Fuzzy-Systeme 94'' (Munich).
+* Nauck, D. and Kruse, R. (1996).  Neuro-Fuzzy Classification with NEFCLASS, in P. Kleinschmidt, A. Bachem, U. Derigs, D. Fischer, U. Leopold-Wildburger and R. M&ouml;hring (eds.), ''Operations Research Proceedings 1995'', (Berlin), pp. 294-299.
+* Nauck, D. and Kruse, R. (1997).  Function Approximation by NEFPROX, in ''Proc. Second European Workshop on Fuzzy Decision Analysis and Neural Networks for Management, Planning, and Optimization (EFDAN'97)'', (Dortmund), pp. 160-169.
+* Nomura, H., Hayashi, I. and Wakami, N. (1992). A Learning Method of Fuzzy Inference Rules by Descent Method, in ''Proc. IEEE Int. Conf. on Fuzzy Systems 1992'' (San Diego), pp. 203­-210.
+* Vuorimaa, P. (1994). Fuzzy Self-Organizing Map, ''Fuzzy Sets and Systems'' '''66''', pp. 223-231.
+<!--* Wang, L.-X. and Mendel, J. M. (1992). Generating Fuzzy Rules by Learning from Examples, ''IEEE Transaction on Systems, Man, and Cybernetics'' '''22''', pp. 1414-1427.-->
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Tony J. Prescott (2008) [[Action selection]]. Scholarpedia, 3(2):2705.
+
+* Robert Babuska and Ebrahim Mamdani (2008) [[Fuzzy control]]. Scholarpedia, 3(2):2103.
+
+* Milan Mares (2006) [[Fuzzy sets]]. Scholarpedia, 1(10):2031.
+
+* Teuvo Kohonen and Timo Honkela (2007) [[Kohonen network]]. Scholarpedia, 2(1):1568.
+
+* Rodolfo Llinas (2008) [[Neuron]]. Scholarpedia, 3(8):1490.
+
+
+==Recommended reading==
+
+* Klawonn, F. Nauck D. and Kruse, R. (1997). ''Foundations of Neuro-Fuzzy Systems'' (Wiley, Chichester, United Kingdom).
+* Klawonn, F., Kruse R., Nauck, D. and Borgelt, C. (2003). ''Neuro-Fuzzy-Systeme'' (Vieweg, Wiesbaden).
+
+[[Category: Computational Intelligence]]
+[[Category: Pattern Recognition]]
+[[Category: Machine Learning]]
+[[Category: Neural Networks]]
+[[Category: Fuzzy Systems]]

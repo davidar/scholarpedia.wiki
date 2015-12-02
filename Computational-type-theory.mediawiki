@@ -1,0 +1,706 @@
+<strong>Computational type theory</strong> answers questions such as: What is a type?
+What is a natural number? How do we compute with types? How are
+types related to sets?  How are data types for numbers, lists,
+trees, graphs, etc. related to the corresponding notions in
+mathematics? Do paradoxes arise in formulating a theory of types as
+they do in formulating a theory of sets?
+
+What is the origin of the notion of a type? What distinguishes
+''computational'' type theory from other type theories?  In
+computational type theory, is there a type of all computable
+functions from the integers to the integers? If so, is it the same
+as the set of ''Turing computable functions'' from integers to
+integers? Do the notations of an ''implemented'' computational
+type theory include programs in the usual sense? What does it mean
+that type theory is a ''foundational theory'' for both
+mathematics and computer science?  There have been controversies
+about the foundations of mathematics, does computational type theory
+resolve any of them, do these controversies impact a foundation for
+computing theory? This article answers some of these questions and
+points to literature answering all of them.
+
+
+==Type Theories==
+
+===Overview===
+
+Computational type theory was assembled concept by concept over the
+course of the 20th century as an explanation of how to compute with
+the objects of modern mathematics, how to relate them to data types,
+and how to reason about properties of computations such as
+termination, structure, and complexity. Among the many building
+blocks of computational type theory are some mentioned here dating
+back to Aristotle, Kant, and Leibniz. This account features insights
+of four notable figures who have had a major impact on this theory
+in the past forty years; they are Alonzo Church, N.G. de Bruijn,
+Errett Bishop, and Per Martin-Löf. Their contributions are cited
+by name.
+
+A salient feature of computational type theory is that it has been
+publicly implemented and used to do hard work, especially in
+computer science. What does this mean? To say that a logical theory
+has been ''publicly implemented'' means that the following were
+accomplished: 
+(1) Every detail of the theory was programmed, creating
+a ''software system'' (called by various names such as: a theorem
+prover, prover, proof assistant, proof checker, proof development
+system, logical programming environment, logic engine).
+(2) Many people used the system to find, check, and publish hundreds of proofs 
+(3) Articles and books were published about the formal theory, its
+system, and how to use it. This kind of ''formalization in  extremis'' 
+became possible only in the 20th century and will be common in the 
+21st century as such theories advance computer assisted thought.
+
+The scientific work done using an implemented computational type
+theory (''CTT'') includes finding new algorithms, building
+software systems that are ''correct-by-construction'', solving
+open problems in mathematics and computing theory, providing formal
+semantics for modern programming languages (including modules,
+dependent records, and objects) and for natural languages,
+automating many tasks needed to verify and explain protocols,
+algorithms, and systems, and creating courseware that is grounded in
+fully formalized and computer checked explanations of key computing
+concepts. In addition computational type theory sheds light on
+philosophical disputes in the foundations of mathematics.
+
+Computational type theory is distinguished as a publicly implemented
+''theory of computation'' already advancing science and
+technology. Among the other implemented theories are first-order
+logic, a theory of numbers and lists, set theory, domain theory, and
+other type theories. Numerous computer systems implement type
+theories including Agda, Alf, Automath, B-tool, Coq, GDLO, HOL,
+HOL-Light, Isabelle-HOL, LCF, Lego, MinLog, MetaPRL, Nuprl, PVS, and
+Twelf. Both Nuprl (Constable et al., 1986; Cornell PRL Group) and MetaPRL (Hickey, Nogin et al., 2003)
+were used to implement a specific formalization of computational
+type theory that is referenced here as ''CTT''.
+
+===Origins===
+
+Computational type theory, like all type theories, is related to a
+foundational theory for mathematics originating with Bertrand
+Russell (Russell, 1908 a,b) as an attempt to deal with
+certain contradictions such as ''Russell's Paradox'' about the
+set <math>R</math> of all sets that are not members of themselves, denoted
+<math>\{x| x\notin x \}\ ,</math> a circular definition. The paradox arises from
+asking whether <math>R</math> belongs to <math>R\ .</math> Russell's theory of ''logical  types'' was designed to prevent so called ''vicious circles'' in
+definitions which led to contradictions in mathematical reasoning.
+''Principia Mathematica'' (''PM'') (Whitehead and Russell, 1925) is a type
+theory designed by Bertrand Russell and Alfred North Whitehead to
+consistently develop classical mathematics. It was never completely
+formalized and could not be implemented because in 1925 there were no
+computers nor high-level programming languages. ''PM'' was the
+prototype for Church's 1940 simplification to the ''Simple  Theory of Types'' (''STT'') (Church, 1940). A variant of this theory
+was implemented as HOL (Gordon and Melham, 1993); it was not designed to formalize
+all classical mathematics, but rather ''applied classical  mathematics''. In contrast to ''PM'', ''STT'' is an elegantly
+small theory whose semantics can either be taken as intuitive or
+modeled in simple axiomatic set theories such as Zermelo set theory
+(''Z'').
+
+In ''PM ''and ''STT'', types are used to render the notions of
+class and ''propositional function'' free from vicious circles. A
+type is the ''domain of significance'' of a propositional
+function, i.e. those objects that the proposition is about, and
+that domain can not include the proposition itself. What Russell
+believed is that there can't be a single universal type of all
+meaningful objects on which propositions are defined because that
+type would include the propositions being defined, creating a
+vicious circle. Instead, the universe must be divided into
+categories, Aristotle's terminology, or ''types''. If <math>P(x)</math> is a
+propositional function on a type <math>T\ ,</math> then those objects for which
+it is true form a ''class'' denoted <math>\{x | P(x)\}</math> or <math>\{x : T|
+P(x)\}\ .</math> Classes are fundamental in ''PM'' and are even used to
+define the natural numbers. For example <math>0</math> can be defined as the
+empty class, and the natural number <math>1</math> is defined in paragraph *52
+of ''PM'' as "the class of all unit classes", that is, the
+class of all classes which have exactly one element. The natural
+number <math>2</math> is the class of all classes with exactly two elements,
+and so forth.  These definitions can be made non-circular by first
+defining the idea of a ''correspondence'', but we will not go
+into these details, which are now part of the standard mathematical
+curriculum.
+
+===Philosophical issues===
+
+''Principia Mathematica'' was also designed to demonstrate that
+mathematics could be reduced to logic, say to ''truth values''
+and higher-order functions over them – specifically to
+''predicative logic'' which avoids the concept of all functions
+or all propositions. This is one reason that ''PM'' did not start
+with a primitive notion of natural numbers nor with a notion of
+individuals as in HOL, namely, Russell and Whitehead wanted to
+derive mathematical concepts such as natural numbers and real
+numbers from more basic logical concepts. Unfortunately, the core
+''PM'' foundation is inadequate for classical mathematics, even
+for natural numbers, without an ''axiom of reducibility'' in the typing rules, which is a
+way to introduce so called ''impredicative notions'', those whose definition quantifies over a
+collection including the concept being defined. The
+axiom of reducibility proved to be unpopular among mathematicians
+and other logicians. Poincare wrote harshly about it and about the
+cumbersome nature of ''PM''. There were no computer scientists around to
+make the case that machines could fill in vast amounts of detail and
+present a version of ''PM'' that would look much more like ordinary
+mathematics than the raw formalism. 
+
+It is noteworthy that computational type theory resolves some of the
+philosophical disputes about the foundations of mathematics –
+summarized well in Dummett's book on Intuitionism (Dummett, 1977). For
+example, the formalized theory ''CTT'' illustrates David
+Hilbert's belief that mathematical truth can be reduced to
+mechanically checkable claims in a formal system, a belief called
+''Formalism''. Founding ''CTT'' on the irreducible concepts of
+natural numbers and computation validates Brouwer's claim, to be
+discussed below, that these are the fundamental intuitions on which
+meaningful mathematics rests. These are the beliefs of
+''Intuitionism'' as adjusted by Bishop's ''constructivism''.
+''CTT'' also follows Brouwer in equating mathematical truth with
+proof. Finally, the fact that among the primitive constructions of
+computational type theory are those that validate the laws of logic
+shows that logic is inseparable from mathematics, not quite in the
+way Russell imagined in his belief called ''Logicism'', but in a
+way that makes his notion of type fundamental to both logic and
+mathematics. Thus through the lens of ''CTT'' we recognize that
+each of the major philosophical schools contributed part of the
+underlying foundations of mathematics and computing.  We see the
+interplay of these philosophical ideas in the next section.
+
+==Computation and Data Types==
+
+===Building computation into the basic primitives===
+
+The small set of irreducible primitive notions in Church's Simple
+Type Theory does not include primitive concepts from ''effective  mathematics'', ''recursive mathematics'', ''computational  mathematics'', ''Intuitionistic mathematics'', ''constructive  mathematics'', or ''computer science'' – these labels refer to
+different ways in which computational ideas have been systematically
+integrated into mathematical reasoning. Computational ideas have
+been an integral part of mathematics since the Greeks with their
+stress on ruler and compass constructions and since the Arabs with
+their stress on written algorithmic processes executed by humans;
+this is the tradition of effective mathematics. Computer science is
+the systematic body of knowledge built up about computing with
+digital information using a variety of physical machines from
+personal computers to the Internet.
+
+Intuitionistic mathematics is based on a specific philosophy of
+mathematics originating ''circa'' 1907 with L.E.J.Brouwer (Brouwer, 1975; Heyting 1971),
+and related to Kant's understanding of synthetic ''a  priori'' knowledge. A key principle of this philosophy is that the
+primitive truths of mathematics are based on innate human intuitions
+about natural numbers and constructions on them, that logical
+reasoning is justified by the most general constructions, and that
+propositions are true only if we can prove them by these general
+constructions from the primitive truths. This Intuitionistic
+mathematics includes among its primitive concepts effective
+computation on the natural numbers. Brouwer developed this
+mathematics beyond law-like computation on numbers to include other
+''mental constructions'' encompassing infinite sets and free
+choice sequences as objects of mathematics. He used free choice
+sequences to define real numbers (the continuum).
+
+Recursive mathematics (Ershov, Goncharov, Nerode, Remmel, 1998) includes as primitive computations those that
+can be done by humans or machines executing the concept of an
+algorithm formalized by Church and Turing and referenced in the
+famous ''Church-Turing Thesis'' from 1936 that effective
+procedures over the natural numbers are precisely the ''Turing  computable functions'' over the natural numbers. Any computing
+formalism equivalent to the Turing computable functions is said to
+be ''universal''.
+
+===Constructive mathematics===
+
+Constructive mathematics is closely related to effective
+mathematics, recursive mathematics, and Intuitionistic mathematics.
+It shares the idea that computational concepts belong to the
+primitive foundation of mathematics and asserts that to understand
+recursive mathematics, one must know these intuitions.  One of the
+seminal publications in constructive mathematics is the book
+''Foundations of Constructive Analysis'' by Errett Albert Bishop
+(Bishop, 1967). In philosophical remarks in this book, Bishop
+disagreed with Brouwer about the continuum and defined real numbers
+using standard data types, in the way that they are now implemented
+as "infinite precision numbers" in some programming languages. For
+Bishop, a real number <math>r</math> is a computable function from the natural
+numbers to the rational numbers such that the absolute value of the
+difference between <math>r(n)</math> and <math>r(m)</math> is less or equal to <math>1/n +
+1/m\ .</math> Bishop also believed that constructive mathematics should be
+consistent with classical mathematics, something Brouwer denied. For
+example, in Brouwer's theory of real numbers, all functions from
+reals to reals are continuous, in Bishop's account they are not, and
+indeed one can read Bishop's book as a valid account of the
+classical real numbers, but one that inherently provides information
+about how to compute with them. One of the goals of computational
+type theory is to formalize the concepts in Bishop's book and to
+formalize all of mathematics constructively in such a way that the
+account can be understood classically yet there is enough
+information provided to enable practical computation. This approach
+fails only when it comes to understanding the partial computable
+functions on a type in the sense that computer scientists prefer
+versus the sense in which mathematicians prefer. To the computer scientist, a partial function from
+<math>A</math> to <math>B</math> is a computing procedure that applies to elements of type 
+<math>A</math> but might fail to terminate on some (or all) elements.  To a mathematician, a
+partial function with this typing is a ''total function'' from a subset of <math>A</math> into B. 
+
+
+Like Intuitionistic and constructive mathematics, computational type
+theory axiomatizes digital computation on natural numbers and other
+recursive data types, but it does not adopt the Church-Turing
+thesis; instead the theory relies on Bishop's insight that unless a
+person is interested in studying ''what cannot be computed'', it
+is sufficient to specify a natural universal computing formalism and
+leave it ''open-ended'' allowing the possibility of extending the
+underlying programming framework yet preserving the mathematical
+theorems. Many logical questions can be explored starting from
+''CTT'' because it can be extended in many directions, toward
+classical mathematics by adding the axiom <math>P \ or \ not P\ ,</math> toward
+recursive mathematics by adding the Church-Turing Thesis as a
+logical principle, toward Intuitionistic mathematics by axiomatizing
+free choice sequences, and towards ''domain theory'' (Scott, 1976) by typing partial
+functions in the sense of computer science as total functions into a ''domain''
+which includes an element denoting nonterminating computations (sometimes called
+a Scott ''bottom'' element in a partial order on the domain).
+
+In computational type theory, the collection of ''all types'' is
+also left open-ended, and it is understood that the types include
+the standard data types such as numbers, strings, tuples, arrays,
+lists, trees, etc. (the ''first-order types'') as well as the
+''higher-order'' types such as functions from one type to
+another, infinite lists (streams), infinite trees, and so forth. The
+delicate point from a foundational point of view is whether to
+include the ''partial types'' such as all partially computable
+functions from a type to a type.  Nuprl implements partial types
+using its concept of a ''bar type'' (Constable and Smith, 1993), and that
+extension provides a constructive domain theory.  However, this
+extension of ''CTT'' is not consistent with classical
+mathematics, just as Intuitionistic mathematics is not. The extension is not classically
+consistent because it is possible to show that the halting problem for partial functions on 
+nontrivial types, say the natural numbers, is ''undecidable'' by any function of the theory; classically
+it is decidable by a noncomputable function.
+
+===A foundation for computer science===
+
+The challenge of computational type theory is to provide an
+integrated foundational account of all varieties of computational
+mathematics and to account for computing on all types needed in such
+mathematics, which will include all types in modern programming
+languages, but no programming language contains all types needed in
+mathematics as ''CTT'', the Calculus of Inductive Constructions ''CIC'', and  Intuitionistic Type Theory ''ITT'' strive to
+include. To meet that challenge, computational type theory builds in
+a universal computation system, i.e. a programming language and the
+computation rules that animate it, and a logic of computation, i.e.,
+the rules of reasoning about algorithms. Thus the specific
+implemented theory ''CTT'' will include a universal programming
+language and "all" data types. That language can be compared to
+standard programming languages. Subsets of it resemble languages
+like O'Caml, <math>F^\sharp\ ,</math> and other dialects of ML such as Classic ML
+(Gordon, Milner, and Wadsworth, 1979).
+
+Beyond providing a programming language among the irreducible
+notions of type theory, ''CTT'' contains an automated
+''programming logic'' based on its rules for reasoning about
+programs and relating them to assertions. This is a key feature of
+''CTT'', and we discuss it below. The programming logic subsumes
+the richest type systems known for programming languages.
+
+In the extension of ''CTT'' with a logic of events (Bickford and Constable, 2005),
+say ''CTT-E'', the programs include ''distributed systems'';
+thus the programming logic applies to virtually all known important
+classes of programs. This connection to programming explains why
+''CTT'' has been used extensively in important areas of computer
+science, namely formal methods and mathematical software
+engineering.  ''CTT-E'' also connects to the logic of knowledge
+and the theory of agents in AI.
+
+''CTT'' is expressive enough to account for the idea of
+computational complexity of algorithms; so it is possible to express
+the ideas of complexity theory such as the famous <math>P \stackrel{?}{=}
+NP</math> problem. It can also account for libraries of theorems and thus
+for systems (Allen et al., 2006).
+
+It thus emerges that ''computational type theory is a plausible  foundation for computer science as well as for computational  mathematics''. The famous unsolvability results, such as the
+unsolvability of the ''halting problem'', are formulated in
+''CTT'' by defining a specific formalism, such as Turing
+machines, inside the theory. Thus in ''CTT'' it has been proved
+that no Turing machine can solve the halting problem for Turing
+machines. In cases where it is important to express classical
+mathematical concepts that are not also naturally constructive,
+there are several accepted ways to do this. One is to assume an
+''oracle'' for solving a problem; such an assumption is
+consistent because the computation system is open ended. Another
+approach is to extend the ''evidence-based semantics'' to
+classical mathematics that allows us to state the ''propositions  as types principle'' in a classical form (Allen et al., 2006). This idea is used in Morse set theory (Morse, 1965).
+
+==Logic and Propositions-as-Types==
+
+===Constructive existence===
+
+It might seem straight forward to achieve the goals of computational
+type theory by adding computational primitives to Church's Simple
+Type Theory and thus into HOL because the theories include a
+fragment of Church's famous ''Lambda Calculus'' (Church, 1951), one
+of the fundamental models of Church-Turing computability and the
+standard model for the semantics of programming languages. Adding
+computation rules for computable terms of HOL would define a
+programming language and a programming logic. The theory ''LCF''
+(''Logic of Computable Functions'') (Gordon, Milner, and Wadsworth, 1979) is an effort to
+add both the computation rules and the logical rules based on domain
+theory, and it served as a paradigm for ''CTT''.
+
+However, the ''LCF'' approach does not account for the fact that
+computational mathematics and Intuitionistic mathematics require a
+stronger notion of mathematical existence and truth than does
+''STT'' or ''LCF''. This was the insight of Brouwer. In both
+''STT'' and ''LCF'', to prove that an object exists, it is
+sufficient to show that it is contradictory for it not to exist. But
+in computational mathematics, and in much of computer science, to
+say that an object exists, is to say that we know how to construct
+it and that programs as well as people can manipulate the object.
+For example, in ''STT'' it is possible to define a number <math>c</math>
+that is <math>0</math> if ''STT'' is consistent and <math>1</math> otherwise. We cannot
+decide in ''STT'' whether <math>c</math> is <math>0</math> or not, contrary to what we
+expect of the natural numbers.  We expect to be able to compute with
+numbers and decide for any natural number whether or not it is <math>0\ .</math>
+
+To capture constructive existence, type theory needs a different
+logic, so called Intuitionistic or ''constructive'' logic.
+Changing the logical basis of ''STT'' is a radical revision
+requiring justification.  Finding that justification was a serious
+problem in logic, and the solution adopted in ''CTT'' came from a
+partnership of logic, mathematics, and computer science, leading to
+one of the profound 20th century contributions to logic and
+computing theory, a new principle called the
+''propositions-as-types principle''. In some computer science
+literature, this principle is called the ''Curry-Howard  Isomorphism'', e.g. see the book ''Lectures on the Curry-Howard  Isomorphism'' (Sorensen and Urzyczyn, 2006). That is a poor name for at least three
+reasons: it stresses the notion of an isomorphism, when
+''identification'' is a natural interpretation as well (see
+below), it fails to mention two of the most important contributors
+to the idea, N.G. de Bruijn and Per Martin-Löf, and it
+diminishes the philosophical and foundational nature of the
+principle.
+
+===Semantics of evidence===
+
+The propositions-as-types principle asserts that the meaning of a
+proposition is the type of terms that provide evidence for its
+truth. For axiomatically true atomic assertions such as <math>0=0\ ,</math> the
+evidence is trivial and does not convey any more information than
+the belief that the assertion is true.  So the type corresponding to
+<math>0=0</math> is a non-empty collection of terms.  In ''CTT'' <math>\{axiom\}</math>
+is that collection.
+
+For a compound proposition such as <math>(0=0) \land (1=1)</math>, the
+evidence is an ordered pair, <math>\langle axiom, axiom \rangle</math>.  In general if <math>A</math> and
+<math>B</math> are propositions and <math>\{A\}</math> and <math>\{B\}</math> are the ''evidence  sets'', then the evidence set for <math>A \land B</math> is the cartesian product of <math>\{A\}</math> and <math>\{B\}</math>, namely <math>\{A\} \times \{B\}</math>. The evidence set for <math>A \lor B</math> is the disjoint union <math>\{A\} + \{B\}</math>. This semantics
+for disjunction requires that when we are proving <math>A \lor B</math>, we
+prove one of either <math>A</math> or <math>B</math>, and we know which one we proved.
+
+The evidence set for <math>A \Rightarrow B</math> is the (computable)
+function space <math>\{A\} \rightarrow \{B\}</math>.  Intuitively this means
+that <math>A \Rightarrow B</math> is constructively true when we can exhibit a
+function <math>f</math> that takes any evidence of <math>A</math> and converts it to
+evidence of <math>B</math>.  Thus an evidence of <math>A \Rightarrow A</math> is the
+''identity function'', call it <math>id</math>. Note that if <math>a</math> is any
+evidence in <math>\{A\}</math>, then <math>id(a)</math> is an evidence of <math>A</math> because <math>id(a)
+= a</math>.
+
+The evidence for the assertion that for any element <math>a</math> of type <math>T</math>,
+the propositional function <math>P(x)</math> is true of <math>a</math>, is a function <math>f</math>
+from <math>\{T\}</math> to <math>\{P(x)\}</math>. Notice that the type of the function <math>f</math>
+is a so-called ''dependent function type'' because the type of
+the element <math>f(t)</math> for <math>t</math> in <math>\{T\}</math> is <math>\{P(t)\}</math> which depends on
+<math>t</math>.
+
+The rule for existence of mathematical objects clearly shows its
+constructive character. The evidence for the statement that there is
+an element <math>t</math> of type <math>T</math> such that the propositional function
+<math>P(x)</math> is true of <math>t</math> is a pair of elements <math>\langle t, p_t \rangle</math> where <math>p_t</math> is
+an element of the type <math>\{P(t)\}</math>.  The type of these ordered pairs
+is denoted <math>\{x : T\} \times P(x)</math> and called a ''dependent product''.
+In some literature this is called a ''dependent sum'' because a
+disjoint sum (or union) is also a set of ordered pairs, <math>\langle t, p_t \rangle</math>
+where <math>t</math> is considered a ''tag'' telling to which member of the
+union <math>p_t</math> belongs. We see clearly that to prove that an object of
+a type <math>T</math> exists with a certain property, we must actually
+construct a witness <math>t</math> of that type. Symbolically this existence
+statement is written with an existential quantifier as follows
+<math>\exists x : T . P(x)</math>; it has the same meaning as the dependent
+product.
+
+The implemented type theories ''CTT'', ''CIC'', and ''ITT''
+adopt a strong form of propositions-as-types by taking any proposition
+<math>A</math> to be the type <math>\{A\}</math>. Based on this identification, the
+definitions of the logical operators reduce logic to mathematics in
+a precise way, confirming an intuition of Brouwer and implementing
+what is also called the Brouwer-Kolmogorov-Heyting (BKH) semantics
+for constructive logic. On the other hand, we will notice below that
+to fully express the ideas of type theory, we need to understand how
+to prove judgements, and that is a matter for deductive logic.
+
+==Elements of ''CTT''==
+
+===Terms and programs===
+
+To explain constructive truth and to justify rules of inference, we
+must know more about types. What is a type?  To answer this
+question, we must first be more precise about computation; we will
+see that the notion of a type is ultimately grounded in computation,
+specifically in concrete linguistic expressions because computation
+in the physical world is ultimately symbolic. We are only interested
+in computation that is physically realizable by explicit, verifiable
+human actions and by machines that humans understand. Thus to
+explain types, we first need to explain ''terms'' and how to
+compute with them.
+
+In this short article, it is taken for granted that readers have
+seen some systematic syntax for terms such as for expressions in a
+programming language. In ''CTT'' all terms have a simple uniform
+syntax which is essentially an ''operator identifier'' followed
+by a list of subterms each of which is in the scope of a list of
+''binding variables''.  For example, the notation for functions
+has the form <math>\lambda(\bar{x}.body)</math> where the body can use the
+binding variables in the list <math>\bar{x}\ .</math>  Here is the identity
+function in this notation, <math>\lambda(x.x)\ .</math> Notice that this function
+is ''untyped'' and thus ''polymorphic'', meaning that it
+belongs to many types, in particular to all types <math>A \rightarrow A\ .</math>
+This feature of starting with an untyped programming language that
+includes ''all algorithms'' (even nonterminating ones) is unique
+to ''CTT'' and Martin-Löf's Intuitionistic Type Theory
+(''ITT'') (Martin-Löf 1973, 1982, 1984). In ''CIC'' and HOL, all
+terms are typed – as in programming languages such as ML and Java,
+and unlike the terms of Lisp and Scheme. In ''CTT'', even the
+famous '''Y''' combinator is allowed in assertions and used to
+define recursive functions.
+
+The application of a function <math>f</math> to an argument <math>a</math> is <math>ap(f;a)\ .</math>
+To make the official syntax readable, the Nuprl implementation of
+CTT uses ''display forms'' that allow terms to be displayed in a
+variety of ways, e.g. we could display the identity function as
+<math>\lambda x.x</math> if we wished, and display function application as
+<math>f(a)</math> or even as <math> f a\ ,</math> the ML notation.
+
+CTT takes the decimal numerals as basic terms, they are officially
+written in the uniform syntax and displayed in the standard way,
+<math>0,1,2,3,4,5,...\ .</math> There are also terms for two basic arithmetic
+operations, <math>+</math> and <math>\times</math> on integers, and a computable term for
+the ''induction principle''.
+
+Before we can define types, we need to introduce a computation
+system on the terms, and that is provided by a reduction relation in
+the style of ''operational semantics''.  We write <math>t \rightarrow
+t^\prime</math> to mean that term <math>t</math> reduces to the term <math>t^\prime</math> in
+some finite number of steps. For example <math>ap(\lambda(x.x+1);0)</math>
+reduces to <math>1\ .</math> The terms which are irreducible in the reduction
+relation serve as the ''canonical'' elements to be used in
+defining types.
+
+===Defining a type===
+
+To define a type we specify a collection of canonical terms which
+are the ''canonical elements'' of the type, and we define an
+equality relation declaring when two canonical terms denote the same
+abstract object. The equality relation creates ''abstract  objects'' out of terms. Moreover, any term <math>t</math> which reduces to a
+canonical term of the type is itself a term of the type. For
+example, the type of ''integers'' includes the decimal numbers
+with the normal equality, and it also includes terms such as
+<math>ap(\lambda(x.x+1);0)</math> which reduces to the canonical interger <math>1\ .</math>
+Likewise, <math>10 + 7</math> is an integer whose canonical form is <math>17\ .</math>
+
+A short version of this definition is to say that a type is a
+collection of equivalence classes of terms. These equivalence
+classes are understood in a computational way, not as sets of sets,
+but as types distinguished by their equality relations. This concept
+is formalized in ''CTT'' as the ''quotient type'', a type that
+overcomes the computational limitations of the standard definition
+of equivalence classes to which Bishop objected. Instead of defining the elements of the quotient type as equivalence classes, they are simply elements of the type on which a new equality is imposed. The role of
+equality leads to the so-called ''PER'' semantics, for
+''partial equivalence relation semantics''. Stuart F. Allen
+(Allen, 1987) gave a very elegant and precise semantics for
+''CTT'' and ''ITT'' using this approach, and Robert W. Harper generalized the
+method (Harper, 1992).
+
+==Judgements and Propositions==
+
+===Asserting propositions===
+
+How do we make logical claims in computational type theory?  A
+simple logical claim is to assert that <math>(1+1) = 2\ .</math> In ''CTT''
+this is trivial because <math>1+1</math> reduces to <math>2</math> and thus is <math>2\ .</math>  As
+noted above, the ''equality judgement'' is part of the type
+definition, and for any type <math>A\ ,</math> it is written <math>a = b \  in \  A\ .</math>
+The other kind of logical claim made in ''CTT'' is the
+''judgment'' that <math>a</math> belongs to <math>A\ .</math>  This can be reduced to the
+equality claim by writing <math>a=a \ in \  A\ .</math> Now according to the
+propositions-as-types principle, propositions are types, thus to
+assert a proposition <math>A</math> is to claim that there is an element in its
+evidence set, and if the proposition is <math>A\ ,</math> then this claim is <math>a=a
+\  in \  A</math> for some term <math>a\ .</math>
+
+The basic form of logical judgment in ''CTT'' is to assert that a
+type is inhabited under the assumption that other types are in
+habited. The form of this judgement in the Nuprl implementation of
+''CTT'' is in the style of ''sequents''.  Here is an example,
+<math>A: Type, B:Type, y: B \vdash (A \Rightarrow B)\ .</math>  To prove this
+sequent, we need to find an element of <math>A \Rightarrow B</math> using the
+assumption that <math>y</math> is an element of <math>B</math> and the assumptions that
+<math>A</math> and <math>B</math> are types. The proof of this claim is to exhibit the
+witness in type <math>A \Rightarrow B\ .</math> One good witness is the function
+<math>\lambda(x.y)\ ,</math> and we can express this by putting the witness after
+the goal of the sequent, calling it the witness or the
+''extract''.  So here is a true sequent which we could build
+using Nuprl rules: <math>A: Type, B:Type, y: B \vdash (A \Rightarrow B)</math>
+<math>ext</math> <math>\lambda(x.y)\ .</math> Note, this is valid evidence even if <math>A</math> is
+empty.  The canonical empty type is <math>void\ ,</math> and any empty type is
+evidence for an unprovable, hence ''false'', proposition.
+
+===Proofs===
+
+Proofs in ''CTT'' are finite trees whose nodes are sequents and
+whose leaves are axiomatically true sequents.  In Nuprl the root of
+the tree is the goal to be proved, and it is presented at the top,
+so the tree is "upside down". The proof is built by ''refining  the goal'' into subgoals until all subgoals are axiomatic sequents,
+for example <math>\vdash 0<1 \  ext \  axiom</math> is axiomatic.
+
+Once the proof tree is built, it is possible to fill in the extracts
+for every sequent of the proof.  At the top level this extract will
+be the ''computational content'' of the proof.  If the goal has
+the form ''For all x:A we can find y:B such that R(x,y)'', then the extract will be a computable function from
+type <math>A</math> to type <math>y:B \times R(x,y)\ .</math> Thus the proof of the goal can
+be seen as creating a program to compute a function meeting a
+certain specification.  We say that the ''proof acts as a  program''. This ''proofs-as-programs'' principle is a consequence
+of the propositions as types principle. Systems like Nuprl and
+MetaPRL ''extract'' programs from constructive proofs in
+''CTT''. The Coq system does this for proofs in the type theory
+''CIC'', and Agda does it for proofs in ''ITT''.
+
+
+==Applications of ''CTT'' Using Nuprl==
+
+===Developing mathematical theories and computing systems===
+
+Proof systems for ''CTT'', ''CIC'', and ''ITT'' have been
+used as programming environments for specifying and developing
+verified algorithms for a variety of problems in computer science
+and computational mathematics thereby realizing a dream of Leibniz.
+The most famous example from mathematics is [http://research.microsoft.com/~gonthier/ Georges Gonthier's] proof
+of the Four Color Theorem in the Coq implementation of ''CIC''. Peter Aczel
+shows how to use ''ITT ''to define constructive set theory
+(Aczel, 1978) and Jason Hickey implemented this definition in
+''CTT'' (Hickey, 2001). One of the most practical examples from
+computer science is the automatic optimization of protocol stacks in
+the Ensemble system (Liu et al., 1999) which was taken up by industry.
+
+===Solving open problems===
+
+Proof systems such as Nuprl (Constable et al., 1986; Cornell PRL Group) have been used
+to solve open problems in mathematics by finding constructive proofs
+in cases where they were not known – one by Douglas Howe for the
+Girard Paradox, (Howe, 1987), and one for a constructive proof of
+Higman's Lemma by Chetan Murthy (Murthy, 1991).
+
+
+==Further Reading==
+
+There are several books and articles about computational type theory that contain extensive bibliographies and present the subject from different points of view and at different levels.
+
+* The book ''Implementing Mathematics with the Nuprl Proof Development System '' is on-line at the [http://www.nuprl.org/ Nuprl] home page. 
+
+* The text book of Simon Thompson from 1991 relates computational type theory, specifically ''CTT'', to functional programming. ''Type Theory and Functional Programming'', Addison-Wesley, New York, 1991.
+
+* The article Do-it-yourself Type Theory by Backhouse, Chisholm, and Saaman is a very readable introduction to the ideas behind ''CTT'' and ''ITT''.  It appears in ''Formal Aspects of  Computing'', Vol 1, 1989, 19-84.
+
+* The 1994 research monograph of Aarne Ranta includes a very clear explanation of logic in computational type theory. ''Type-Theoretical Grammar'', Clarendon Press, Oxford, 1994.
+
+* The monograph of Bengt Nordström, Kent Petersson, and Jan Smith presents functional programming in the context of Intuitionistic Type Theory (''ITT''). ''Programming in Martin-Löf's  Type Theory'', Clarendon Press, Oxford, 1990.
+
+* ''Naive Computational Type Theory'' is a forty six page expository article on computational type theory available in the [http://www.cs.cornell.edu/info/projects/nuprl/html/publication.html publications section] of the [http://www.nuprl.org/ Nuprl] home page. A published version appears in ''Proof and System Reliability'', edited by Helmut Schwichtenberg and Ralf Steinbruggen, Nato Science Series, \#62, Kluwer Academic Publishers, Boston, 2002, 213-259.
+
+* A detailed technical account of ITT from the viewpoint of constructive logic appears in the research monograph of A.S. Troelstra and D. van Dalen, ''Constructivism in Mathematics, An  Introduction, Volume II'', North-Holland, Amsterdam, 1988.
+
+* A technical survey of computational type theory in the setting of proof theory is the long expository article on Types in Logic, Mathematics and Programming by Robert Constable that is chapter X in ''Handbook of Proof Theory'' edited by Sam Buss and published by Elsevier Science, New York, 1998, 683-786.
+
+* Numerous formal articles on topics in mathematics and computer science appear in the ''Formal Digital Library ''(''FDL'') appear as "books" written in Nuprl and some in HOL. These can be accessed at the [http://www.nuprl.org/ Nuprl] home page under [http://www.cs.cornell.edu/Info/Projects/NuPRL/Nuprl4.2/Libraries/Welcome.html Math Library (selected parts)].
+
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Olaf Sporns (2007) [[Complexity]]. Scholarpedia, 2(10):1623.
+
+
+==Bibliography==
+
+* Aczel, P. 1978. The type theoretic interpretation of constructive set theory, ''Logic Colloquium '77'', Editors A. MacIntyre, L. Pacholski, and J. Paris, North Holland, Amsterdam.
+
+* Allen, S.F. 1987. A Non-Type-Theoretic Definition of Martin-Löf's Types, ''Proceedings of the Second Annual IEEE Symposium on Logic in  Computer  Science'', IEEE Computer Society Press, Washington, 215-224.
+
+* Allen, S.F., Bickford, M., Constable, R.L., Eaton, R., Kreitz, C., Lorigo, L., and Moran, E. 2006. Innovations in Computational Type Theory using Nuprl, ''Journal of Applied Logic'', Elsevier Science, New York, 428-469.
+
+* Bickford, M., and Constable, R.L. 2008. Formal Foundations of Computer Security, ''NATO Science for Peace and Security Series, D: Information and Communication Security'', Vol 14, 29-52.
+
+* de Bruijn, N.G. 1970. The Mathematical Language Automath: its Usage and Some of its Extensions, ''Symposium on Automatic Demonstration'', Editors J. P. Seldin and J. R. Hindley, ''Lecture Notes in Mathematics, Vol 125'', Springer-Verlag, New York, 29-61.
+
+* Bishop, E. 1967. ''Foundations of Constructive Analysis'', McGraw Hill, New York.
+
+* Brouwer, L.E.J. 1975. ''L.E.J. Brouwer, Collected Works, Volume 1'', Editor A. Heyting, North-Holland, Amsterdam.
+
+* Bertot, Y., and Pierre, C. 2004. ''Interactive Theorem Proving and Program Development; Coq'Art: The Calculus of Inductive Constructions'', Texts in Theoretical Computer Science, Springer-Verlag, New York.
+
+* Church, A. 1940. A Formulation of the Simple Theory of Types, ''Journal of Symbolic Logic'', 5, 55–68.
+
+* Church, A. 1951. ''The Calculi of Lambda-Conversion'', ''Annals of Mathematical Studies'', Vol 6, Princeton University Press, Princeton.
+
+* Constable, R.L., Allen, S.F., Bromley, H.M., Cleaveland, W.R., Cremer, J.F., Harper, R.W., Howe, D.J., Knoblock, T.B., Mendler, N.P., Panangaden, P., Sasaki, J.T., and Smith, S.F. 1986. ''Implementing Mathematics with the Nuprl Proof Development System'', Prentice-Hall, Englewood Cliffs (available at the Nuprl Home page under The Book on the first page).
+
+* Constable, R.L., and Smith, S.F. 1993. Computational Foundations of Basic Recursive Function Theory, ''Theoretical Computer Science'', Vol 121, 89–112.
+
+* Dummett, M. 1977. ''Elements of Intuitionism'', Clarendon Press, Oxford.
+
+*Ershov, Y.L., Goncharov, S.S., Nerode, A., Remmel, J.B. 1998. ''Handbook of Recursive Mathematics, Volume 2. Recursive Algebra, Analysis and Combinatorics'', North-Holland, Amsterdam.
+
+* Gordon, M., and Melham, T. 1993. ''Introduction to HOL: A Theorem Proving Environment for  Higher-Order Logic'', Cambridge University Press, Cambridge.
+
+* Gordon, M., Milner, R., and Wadsworth, C. 1979. ''Edinburgh LCF: a mechanized logic of  computation'', ''Lecture Notes in Computer Science 78'', Springer-Verlag, New York.
+
+* Harper, R.W. 1992. Constructing type systems over operational semantics, ''J. of Symbolic Computation'', 14(1), 1992, 71-84.
+
+* Heyting, A. 1971. ''Intuitionism'', North Holland, Amsterdam.
+
+* Hickey, J.Y. 2001. ''The MetaPRL Logical Programming Environment'', PhD Thesis, Cornell University, Ithaca, New York.
+
+* Hickey, J.Y., Nogin, A., et al. 2003. MetaPRL – Modular Logical Environment, ''Proceedings of the 16<math>^{th}</math> International Conference on  Theorem  Proving in Higher Order Logics (TPHOLs 2003)'', ''Lecture Notes in Computer Science, Vol 2758'', Springer-Verlag, New York, 287-303.
+
+* Howe, D.J. 1987. The Computational Behaviour of {Girard's} Paradox, ''Proceedings of the Second Annual IEEE Symposium on Logic in  Computer  Science'', IEEE Computer Society Press, Washington, 205-214.
+
+* Kleene, S.C. 1945. On the interpretation of Intuitionistic number theory, ''J. Symbolic Logic'', 10, 109-124.
+
+* Liu, X., Kreitz, C., van Renesse, R., Hickey, J.Y., Hayden, M., Birman, K., and Constable, R.L. 1999. Building Reliable, High-Performance Communication Systems from Components, ''ACM Symposium on Operating Systems Principles  (SOSP'99)'', ''Operating Systems Review'', 33, 5 Editors David Kotz and John Wilkes, ACM Press, New York, 80-92.
+
+* Martin-Löf, P. 1973. An Intuitionistic Theory of Types: Predicative Part, ''Logic Colloquium '73'', North-Holland, Amsterdam, 73-118.
+
+* Martin-Löf, P. 1982. Constructive Mathematics and Computer Programming, ''Proceedings of the Sixth International Congress for Logic,  Methodology, and Philosophy of Science'', North Holland, Amsterdam, 153-175.
+
+* Martin-Löf, P. 1984. ''Intuitionistic Type Theory'', ''Studies in Proof Theory, Lecture Notes'' 1, Bibliopolis, Napoli.
+
+* Morse, A. 1965. ''A Theory of Sets'', Academic Press, New York.
+
+* Murthy, C. 1991. Classical Proofs as Programs : {H}ow, {W}hat, and {W}hy, ''Lecture Notes in Computer Science Vol 613'', Springer-Verlag, New York, 71-88.
+
+* Nederpelt, R.P., Geuvers, J.H., and de Vrijer, R.C. 1994. ''Selected Papers on Automath'', ''Studies in Logic and The Foundations of  Mathematics Volume 133'', Elsevier, Amsterdam.
+
+* Cornell PRL Group. See http://www.nuprl.org or http://www.cs.cornell.edu/Info/Projects/NuPRL/
+
+* Russell, B. 1908a. ''The Principles of Mathematics'', Cambridge University Press, Cambridge.
+
+* Russell, B. 1908b. Mathematical logic as based on a theory of types, ''American. J. Math'', Vol 30, 222-62.
+
+* Scott, D. 1970. Constructive Validity, ''Symposium on Automatic Demonstration'', Editors M. Laudelt and D. Lacombe, ''Lecture Notes in Mathematics Vol 125'', Springer-Verlag, New York, 237-275.
+
+* Scott, D. 1976. Data types as lattices, ''SIAM Journal of Computing, 5(3), 1976, 522-587.
+
+* Sorensen, M.H., and Urzyczyn, P. 2006. ''Lectures on the Curry-Howard Isomorphism'', Elsevier, New York.
+
+* Whitehead, A.N., and Russell, B. 1925. ''Principia Mathematica'', 2nd Edition, Volumes 1, 2, 3, Cambridge University Press.
+
+==External Links==
+
+* [http://www.cs.cornell.edu/Info/Projects/NuPRL/ Cornell PRL Group]
+
+[[Category: Computational Intelligence]]
+[[Category: Logic]]
+[[Category: Information Theory]]
+[[Category: Computer Science]]

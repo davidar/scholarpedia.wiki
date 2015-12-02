@@ -1,0 +1,134 @@
+[[Image:Slepian-Wolf_Coding-Fig1.png|thumb|400px|right|F1|Block diagram for Slepian-Wolf coding: independent encoding of two correlated data streams <math>\underline X_1</math> and <math>\underline X_2\ .</math>]]
+ 
+The <strong>Slepian-Wolf theorem</strong> deals with the lossless compression of two or more correlated data streams [[#Slepian1973|(Slepian and Wolf, 1973)]].  In the best-known variation, each of the correlated streams is encoded separately and the compressed data from all these encoders are jointly decoded by a single decoder as shown in  <figref>Slepian-Wolf_Coding-Fig1.png</figref> for two correlated streams.  Such systems are said to employ <strong>Slepian-Wolf coding</strong>, which is a form of <strong>distributed source coding</strong>. Lossless compression means that the source outputs can be constructed from the compression version with arbitrary small error probability by suitable choice of a parameter in the compression scheme.
+
+An important aspect of the Slepian-Wolf theorem is that, compared to an encoder that assumes the data streams are independent, the separate encoders can achieve better compression rates by exploiting the fact that the data streams are correlated. The surprising result is that Slepian-Wolf coding can in fact achieve the same compression rate as the optimal single encoder that has all correlated data streams as inputs.
+
+The Slepian-Wolf theorem has practical consequences for systems where the correlated data streams are physically separated or where the encoder has limited computational ability.  It can be applied to sensor networks such as those for monitoring temperature or seismic activity where wireless transmitters, distributed over some environment, collect data and transmit it to a central location [[#Chong2003|(Chong and Kumar, 2003)]]. Two transmitters that are near each other sense similar values and thus produce correlated outputs.  Because transmitter resources such as battery power are limited, transmitting at higher compression rates improves the system’s performance.  The Slepian-Wolf theorem has practical application even when the encoder has access to the multiple correlated data streams.  For example, to reduce complexity for image and video compression for mobile telephones, the streams may be encoded separately without reducing the compression rate [[#Girod| (Girod et al. 2005)]].
+
+== Example ==
+
+Suppose the weather in two neighboring towns, Janestown and Thomasville, is correlated, and that a resident of one town, Jane, wants to send the weather history for a year to a resident of the other town, Thomas.  Suppose further  that each day the weather in each town is equally likely to be either “good” or “bad” independently of the past weather, but that the weather in the two towns each day is different with probability <math>p\ .</math>
+
+Assume that Jane records the daily weather in Janestown for a year.  Similarly, Thomas does the same for the weather in Thomasville.  At the end of the year, Jane wants to send a message to Thomas that will allow Thomas to determine the weather for the year in Janestown.  Jane is frugal and wants to send the shortest message possible. It is clear that all that Jane needs to transmit is the difference between the two daily weather sequences, that is, a “1” if the weather is different, and a “0” if the weather is the same.  This difference sequence has 365 digits, of which 365<math>p</math> are “1”s and 365<math>(1-p)</math> are “0”, on average. If Jane knew the weather in both towns, she could use a fundamental result from source coding theory that states that the difference sequence can be losslessly compressed to a transmitted binary message of length approximately
+:<math>
+(365)h_2(p)
+</math>
+where <math>h_2(p) = -[p \log_2(p) + (1-p)\log_2(1-p)]</math> is the entropy of the difference sequence. What is surprising is that Jane can use this same length message even if she doesn't know the weather in Thomasville and hence doesn't know the difference sequence.  This follows from the Slepian-Wolf theorem.
+
+== Slepian-Wolf Theorem ==
+
+The efficiency of the system is measured by the rates in encoded bits per source symbol of the compressed data streams that are output by the encoders. The Slepian-Wolf Theorem specifies the set of rates that allow the decoder to reconstruct these correlated data streams with arbitrarily small error probability.
+
+Although the theorem holds for much more general classes of inputs, the special case stated below is for two correlated data streams, <math>\underline X_1\ ,</math> and <math>\underline X_2\ ,</math> which are formed from making <math>n</math> independent drawings from a joint probability distribution <math>P(X_1=x_1,X_2=x_2)\ .</math> 
+
+As shown in  <figref>Slepian-Wolf_Coding-Fig1.png</figref>, encoder 1, observes <math>\underline X_1</math> and then sends a message to the decoder which is a number from the set <math>\{1, 2,\cdots, 2^{nR_1} \}\ .</math>  Similarly, encoder 2, observes <math>\underline X_2</math> and then sends a message to the decoder which is a number from the set <math>\{1, 2,\cdots, 2^{nR_2}\}\ .</math> The outputs from the two encoders are the inputs to the single decoder.  The decoder, upon receiving these two inputs, outputs two <math>n</math>-vectors <math>\underline X^*_1</math> and <math>\underline X^*_2</math> which are estimates of <math>\underline X_1</math> and <math>\underline X_2\ ,</math> respectively.
+
+The systems of interest are those for which the probability that <math>\underline X^*_1</math> does not equal <math>\underline X_1</math> or <math>\underline X^*_2</math> does not equal <math>\underline X_2</math> can be made as small as desired by choosing <math>n</math> sufficiently large.  Such a system is said to be an <strong>admissible system</strong> and the rate pair <math>(R_1,R_2)</math> for an admissible system is said to be an <strong>admissible rate pair</strong>.  The <strong>admissible rate region</strong> is the closure of the set of all admissible rate pairs.
+
+The following entropies can be calculated for the pair of random variables <math>X_1</math> and <math>X_2</math> with joint probability distribution <math>P(X_1=x_1,X_2=x_2)\ :</math>  
+:<math> 
+H(X_1,X_2), H(X_1|X_2), H(X_2|X_1), H(X_1)</math> and <math> H(X_2).
+</math>
+When calculating entropies, all logarithms will be taken to the base 2.
+
+[[Image:Slepian-Wolf_Coding-Fig2.png|thumb|400px|right|F2|Admissible rate region.]]
+
+'''Slepian-Wolf Theorem''' The admissible rate region for the pair of rates, <math>(R_1,R_2)\ ,</math> is the set of points that satisfy the three inequalities:
+:<math>
+\begin{array}{rcl}
+  R_1 &\geq& H(X_1|X_2),\\
+  R_2 &\geq& H(X_2|X_1),\\
+  R_1 + R_2 &\geq& H(X_1,X_2).
+\end{array} 
+</math>
+This admissible rate region is shown in  <figref>Slepian-Wolf_Coding-Fig2.png</figref>.
+
+The significance of the Slepian-Wolf theorem is seen by comparing it with the entropy bound for compression of single sources.   Separate encoders which ignore the source correlation can achieve rates only <math>R_1 + R_2 \geq H(X_1) + H(X_2)\ .</math>  However, for Slepian-Wolf coding, the separate encoders exploit their knowledge of the correlation to achieve the same rates as an optimal joint encoder, namely, <math>R_1 + R_2 \geq H(X_1,X_2)\ .</math>
+
+== Proof of Slepian-Wolf Theorem ==
+
+The necessity of the three inequalities follows by considering a modified system in which the pair of source sequences, <math>\underline X_1</math> and <math>\underline X_2\ ,</math> are input to a single encoder.  The output of this single encoder must have a rate at least <math>H(X_1,X_2)\ .</math>  Thus, <math>R_1 + R_2 \geq H(X_1,X_2)\ .</math>  Furthermore, if the single encoder knows both <math>\underline X_1</math> and <math>\underline X_2</math> and the decoder somehow already knows <math>\underline X_2\ ,</math> the single encoder would require a code whose rate is at least <math>H(X_1|X_2)\ .</math>  Thus, <math>R_1 \geq H(X_1|X_2)\ .</math>  The remaining inequality <math>R_2 \geq H(X_2|X_1)</math> follows from symmetry.
+
+[[Image:Slepian-Wolf_Coding-Fig3.png|thumb|400px|right|F3|Block diagram when <math>R_2 = H(X_2)\ .</math>]]
+
+[[Image:Slepian-Wolf_Coding-Fig4.png|thumb|400px|right|F4|Block diagram equivalent to  <figref>Slepian-Wolf_Coding-Fig3.png</figref>.]]
+
+To show the sufficiency of the inequalities, first consider the particular rate pair <math>R_1= H(X_1|X_2)\ ,</math> <math>R_2=H(X_2)</math> on the boundary of the admissible rate region. Note that if <math>R_2=H(X_2)\ ,</math> then the output of Encoder 2 suffices to reconstruct <math>\underline X_2</math> so that the block diagram shown in  <figref>Slepian-Wolf_Coding-Fig3.png</figref> reduces to that shown in  <figref>Slepian-Wolf_Coding-Fig4.png</figref>.
+
+For <math>R_2=H(X_2)\ ,</math> an admissible system will be demonstrated for which <math>R_1 = H(X_1|X_2)\ .</math>  Once the admissibility of the rate pair <math>R_1=H(X_1|X_2),</math> <math>R_2=H(X_2)</math> has been demonstrated, then the admissibility of the entire rate region is established because: 1) the admissibility of the rate pair <math>R_1=H(X_1), </math> <math>R_2=H(X_2|X_1)</math> follows from symmetry; 2) the admissibility of all rate pairs on the straight line connecting the rate pair <math>R_1=H(X_1|X_2),</math> <math>R_2=H(X_2)</math> with the rate pair <math>R_1=H(X_1),</math> <math>R_2=H(X_2|X_1)</math> follows from time-sharing; and 3) the admissibility of all rates within the admissibility region but not on the boundaries follows from wasting bits.
+
+The original construction of an admissible system at the rate point <math>R_1=H(X_1|X_2),</math> <math>R_2=H(X_2)</math> was found for a particular model of the statistics of the correlated source pair called the twin binary symmetric source.  This is the construction that will be sketched here.  The paper that was published [[#Slepian1973|(Slepian and Wolf, 1973)]] used a different construction that applies to much more general sources.
+
+A twin binary symmetric source is a memoryless source whose outputs <math>X_1</math> and <math>X_2</math> are binary random variables (taking on the values 0 and 1) described by
+:<math>
+\begin{array}{rcl}
+   P(X_1=0) = P(X_1=1)&=&1/2,\\ 
+   P(X_2=0|X_1=1) = P(X_2=1|X_1=0) &=& p,\\
+  P(X_2=0|X_1=0) = P(X_2=1|X_1=1) &=& (1-p)
+\end{array}
+</math>
+where <math>p</math> is a parameter satisfying <math>0 \leq p \leq 1\ .</math>  Note that 
+:<math>
+P(X_2=0) = P(X_2=1)=1/2.
+</math>Define <math>h_2(p) = -[p\log_2(p) + (1-p)\log_2(1-p)]\ .</math>
+For the twin binary symmetric source:
+:<math>
+\begin{array}{rcl}  H(X_1) &=& 1,\\
+		H(X_2) &=& 1,\\ 
+		H(X_2|X_1) &=& h_2(p),\\
+		H(X_1|X_2) &=& h_2(p),\\
+		H(X_1, X_2) &=& 1 + h_2(p).
+\end{array}
+</math>
+For the twin binary symmetric source, the rate point of interest has <math>R_1= H(X_1|X_2) = h_2(p)</math> and <math>R_2= H(X_2) = 1\ .</math>
+
+The key to the problem of compressing <math>\underline X_1</math> is to think of the model of the twin binary symmetric source as if <math>\underline X_1</math> were passed through a binary symmetric channel (BSC) with bit error probability <math>p</math> to obtain <math>\underline X_2\ .</math>  It is well known that for large <math>n\ ,</math> a parity-check code (or linear code) exists for the BSC with approximately <math>2^{n(1-h_2(p))}</math> codewords such that a decoder that sees the output of the channel, <math>\underline X_2\ ,</math> would be able to tell reliably which code word was at the input of the channel.  The problem with applying this idea directly to this source coding problem is that the input to the channel, <math>\underline X_1\ ,</math> is not necessarily one of the <math>2^{n(1-h_2(p))}</math> codewords of the parity check code since <math>\underline X_1</math> can in fact be any of <math>2^{n}</math> binary <math>n</math>-vectors.  Thus, another idea is needed.
+
+The missing idea comes from the so-called coset decomposition of the group of <math>2^n</math> binary <math>n</math>-vectors in terms of the subgroup of the codewords.  A coset of this subgroup is formed by taking any binary <math>n</math>-vector that is not in the subgroup and adding it bit-by-bit-modulo-2 to each vector in the subgroup to form a new set of <math>2^{n(1-h_2(p))}</math> vectors.  This process is repeated, each time choosing as the vector to be added, a binary vector that has not appeared before, either in the original subgroup or any of the previously constructed cosets. The process ceases when all <math>2^{n}</math> binary vectors have appeared in either the original subgroup or in one of the cosets.  It is easy to show that cosets are either identical or disjoint and thus that every binary <math>n</math>-vector appears in one and only one coset when one considers the subgroup itself also to be a coset.
+
+For a code of block length <math>n</math> with <math>2^{n(1-h_2(p))}</math> codewords, there will be <math>2^{nh_2(p)}</math> cosets since
+:<math>
+2^{nh_2(p)}  = 2^n/ 2^{n(1-h_2(p))}.
+</math>
+Furthermore, the set of vectors in each coset have the same error correction properties as the original linear code because the vectors in any coset are just translated versions of the code words in the original code.  Such a translated code is called a coset code. 
+
+Applying this construction to the problem at hand, <math>\underline X_1</math> must be in one of the cosets of the group code.  If the source encoder transmits to the decoder the identity of the coset containing <math>\underline X_1\ ,</math> the decoder can determine <math>\underline X_1</math> from this knowledge and its knowledge of <math>\underline X_2</math> by using a decoder for the coset code that operated on the "received" word <math>\underline X_2\ .</math>  Since there are <math>2^{nh_2(p)}</math> cosets, the encoder must transmit <math>nh_2(p)</math> binary digits.
+The rate of transmission is <math>h_2(p) = H(X_1|X_2)\ .</math>   This establishes the admissibility of the rate point
+:<math>
+R_1= H(X_1|X_2) = h_2(p) \ \textrm{ and } \ R_2= H(X_2) = 1.
+</math>
+The entire admissible rate region then follows from symmetry, time-sharing and wasting bits.
+
+The Slepian-Wolf theorem applies to a much wider class of problems than that described here. The statistical description of the source sequences can be of a much more general nature, there can be more than two correlated source sequences, and the configuration of the encoders and decoder can be of many different types.
+
+== References ==
+
+*{{Bibitem article 2|Noiseless coding of correlated information sources.|IEEE Transactions on information Theory |19|1973|471-480|Slepian|D|Wolf|J K|label=Slepian1973|doi=10.1109/tit.1973.1055037}}
+
+*{{Bibitem article 1|Recent results in the Shannon theory.|IEEE Transactions on information Theory|20|1974|2-10|Wyner|A D|Author|A|label=Wyner1974}}
+
+*{{Bibitem article 2|Sensor Networks: Evolution, Opportunities, and Challenges.| Proceedings of the IEEE |91(8)|2003|1247-1256|Chong|C-Y|Kumar|S P|label=Chong2003|doi=10.1109/jproc.2003.814918}}
+
+* Cover, T M  (1975) A Proof of the Data Compression Theorem of Slepian and Wolf for Ergodic Sources, ''IEEE Transactions on Inform. Theory'', IT-21, No.3, 226-228
+
+*{{Bibitem article 4|Distributed video coding.|Proceedings of the IEEE|93(1)|2005|71-83|Girod|B|Aaron|A M|Rane|S|Rebollo-Monedero|D|label=Girod2005|doi=10.1109/jproc.2004.839619}}   
+
+<!-- 1. D. Slepian and J.K. Wolf, “Noiseless coding of correlated information sources,” IEEE Transactions on information Theory, vol. 19, pp. 471-480, July 1973.
+
+2. A.D. Wyner, “Recent results in the Shannon theory,” IEEE Transactions on information Theory, vol. 20, pp. 2-10, January 1974.
+
+3. C-Y Chong and S. P. Kumar,  “Sensor Networks: Evolution, Opportunities, and Challenges,” Proceedings of the IEEE, Vol. 91, No. 8, August 2003. 
+
+4. R. Puri and K. Ramchandran, “PRISM: A new robust video coding architecture based on distributed compression principles,” In Proc. 40th Allerton Conf. on Commun., Control and Comput., Monticello, IL, October 2002.-->
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Tomasz Downarowicz (2007) [[Entropy]]. Scholarpedia, 2(11):3901.
+
+
+==See also==
+
+[[Category:Telecommunications]]
+[[Category:Multiple_Curators]]

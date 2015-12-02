@@ -1,0 +1,258 @@
+[[Category:Numerical Analysis]]
+
+__AUTOLINKER{1|oscillate|finite volume scheme|stability|oscillations}
+
+
+The '''Finite Volume Method (FVM)''' is a discretization method for the approximation of a single or a system of partial differential equations expressing the conservation, or balance, of one or more quantities. 
+These partial differential equations (PDEs) are often called conservation laws; they may be of different nature, e.g.  elliptic, parabolic or hyperbolic, and they are used as models in a wide number of fields, including physics, biophysics, chemistry, image processing, finance, dynamic reliability.
+They describe the relations between partial derivatives of unknown fields such as temperature, concentration, pressure, molar fraction, density of electrons or  probability density function, with respect to variables within the domain (space, time,...) under consideration.
+
+As in the finite element method, a mesh is constructed, which consists in a partition of the domain where the space variable lives. 
+The elements of the mesh are called control volumes.
+The integration of the PDE over each control volume results in a balance equation. 
+The set of balance equations is then discretized with respect to a set of discrete unknowns.
+The main issue is the discretization of the fluxes at the boundaries of each control volume: in order for the FVM to be efficient, the numerical fluxes are generally
+
+*''conservative'', ''i.e.''   the flux entering a control volume from its neighbour must be the opposite of the one entering the neighbour from the control volume,
+
+*''consistent'',  ''i.e.''    the numerical flux of a regular function interpolation tends to the continuous flux as the mesh size vanishes. 
+
+It is sometimes possible  to discretize the fluxes at the boundaries of the control volume by the finite difference method (FDM). 
+In this case, the method has often been referred to as a finite difference method or conservative finite difference method (see [[#sam-01-the|Samarskii 2001]]).
+The specificity of the FVM with respect to the FDM is that the discretization is performed on the local balance equations, rather than the PDE: 
+the fluxes on boundaries of the control volumes are discretized, rather than the continuous differential operator.
+ 
+The resulting system of discrete equations depends on a discrete (finite) set of unknowns, and may be either linear or non linear, depending on the original problem itself; 
+this system  is then solved exactly or approximately, using for example direct or iterative solvers in the case of linear equations and fixed point or Newton type methods in the case of nonlinear equations.  
+
+Let us emphasize that there is no systematic way to derive the discrete system from the continuous one; in fact,  the physical or engineering knowledge of the problem is in many cases the key ingredient in order to obtain a scheme which satisfies the expected properties of accuracy, robustness, and computational cost. 
+Let us mention that in some cases, the engineering problem is initially set at a discrete level: the model consists of a set of discrete balance equations and therefore written as a finite volume scheme, and the continuous model of the problem is not explicitly given.
+
+Many of these issues have often been addressed  in computational fluid mechanics. 
+A review of the schemes for the discretization of the  compressible and incompressible Navier-Stokes and Euler  equations may be found in e.g. [[#wes-01-pri|Wesseling 2001]], [[#fei-03-mat|Feistauer et al. 2003]]. The FVM has also been very early introduced in the framework of oil reservoir engineering (see [[#pea-91-fun|Peaceman 1991]]).
+
+=Fundamental principles=
+Consider the following PDE under conservative form:
+
+ <math>\label{eqcons}
+{\partial_t A}(x,t) + \nabla\cdot F(x,t) = S(x,t),</math>
+
+
+where the space variable <math>x</math> belongs to the domain <math>\Omega \subset {\mathbb R}^d</math> (<math>d</math> is the space dimension, greater or equal to 1), and the time variable <math>t</math> belongs to some time interval <math>[0,T]\ ,</math> with <math>T>0\ .</math> 
+The scalar function <math>A\ ,</math> defined in  <math>\Omega\times [0,T]\ ,</math> expresses the density of some quantity, and <math>\partial_t A</math> denotes its time derivative.
+The function <math>F\ ,</math> defined in  <math>\Omega\times [0,T]</math> and valued in <math>\mathbb R^d\ ,</math> expresses the flux of this quantity, and <math>\nabla \cdot F</math> denotes its space divergence. 
+The function <math>S\ ,</math> defined in  <math>\Omega\times [0,T]</math> and valued in <math>\mathbb R\ ,</math> denotes some source term. 
+Some initial condition <math>A(x,0) = A_{\rm ini}(x)</math> for <math>x\in\Omega</math> is imposed, where the function  <math>A_{\rm ini}</math> is defined in  <math>\Omega</math> and valued in <math>\mathbb R\ ,</math> as well as some boundary conditions, which depend on the considered equation.
+Note that the functions <math>A</math> and <math>F</math> are not necessarily regular, so that the derivatives involved in \eqref{eqcons} may be weak derivatives.
+
+These functions <math>A\ ,</math> <math>F\ ,</math> <math>S</math> are assumed to be related to a set of unknown fields <math>(u_j)_{j=1,\ldots,N}\ ,</math> where <math>u_j</math> is an unknown function defined from  <math>\Omega\times [0,T]</math> to <math>\mathbb R\ .</math>
+Such relationships may for instance be written as:
+ 
+<math>\label{eqdepunk}
+\begin{matrix}
+A(x,t) = {\mathcal A}(u_1(x,t),\ldots,u_N(x,t),x,t), \\
+S(x,t) = {\mathcal S}(u_1(x,t),\ldots,u_N(x,t),x,t), \\
+F(x,t) = {\mathcal F}(u_1(x,t),\ldots,u_N(x,t),\nabla u_1(x,t),\ldots,\nabla u_N(x,t),x,t),
+\end{matrix}</math>
+
+
+where the functions <math>{\mathcal A}\ ,</math> <math>{\mathcal S}</math> and <math>{\mathcal F}</math> are given.
+Classical examples with <math>N=1</math> (we then denote by <math>u</math> the unique component <math>u_1</math>), are:
+    
+* the heat equation which corresponds to <math>A(x,t) = u(x,t)\ ,</math> and <math>u</math> is the temperature;    <math>F(x,t) = -\Lambda(x)\nabla u(x,t)</math> (where for any <math>x \in \mathbb R^d\ ,</math> <math>\Lambda(x)</math> is a linear operator from <math>\mathbb R^d</math> to <math>\mathbb R^d</math>), <math>S(x,t) = {\mathcal S}(x,t)\ ;</math>   
+* the Poisson equation, which is the steady version of the heat equations <math>A(x,t) = 0\ ,</math> <math>F(x,t) = -\Lambda(x)\nabla u(x)\ ,</math> <math>S(x,t) = {\mathcal S}(x)\ ;</math>    
+* the linear convection equation <math>A(x,t) = u(x,t)\ ,</math> <math>F(x,t) = u(x,t)V(x,t)</math>  where <math>V</math> is a function defined from <math>\overline\Omega\times[0,T]</math> to <math>{\mathbb R}^d\ ,</math> <math>u</math> is, say, a concentration, and <math>V</math> its transport velocity.  
+ 
+The domain <math>\Omega</math> is partitioned into a mesh, denoted by <math>{\mathcal M}\ .</math> 
+In general, the mesh <math>\mathcal M</math> is a finite family of nonoverlapping subsets of <math>\Omega\ ,</math> which satisfy a number of regularity properties; 
+some of these properties are needed for the definition of the scheme, while others are required to establish the precision and the convergence of the method, depending on the type of term that needs to be discretized. 
+The elements of  <math>{\mathcal M}\ ,</math> denoted by <math>K\ ,</math> <math>L\ ,</math> are called the control volumes; the measure of a control volume <math>K</math> (its length if <math>d=1\ ,</math> area if <math>d=2\ ,</math> volume if <math>d=3</math>) is denoted by <math>|K|\ .</math> 
+The boundary <math>\partial K</math> of each control volume <math>K</math> is partitioned into the finite set <math>{\mathcal E}_K\ ,</math> called the set of the faces (<math>d=3</math>) or edges (<math>d=2</math>)  or extremities   (<math>d=1</math>) of <math>K\ .</math> 
+An element <math>\sigma</math> of <math>{\mathcal E}_K</math> is either located on the boundary of <math>\Omega\ ,</math> or belongs to <math>{\mathcal E}_K\cap {\mathcal E}_L</math> where  <math>K</math> and <math>L</math> are two adjacent control volumes.
+
+[[Image:twocv.jpg|thumb|250px|right|F1|Two control volumes with a common face]]
+
+The <math>(d-1)</math>-dimensional measure of a face <math>\sigma\in{\mathcal E}_K</math> (its length if <math>d=2\ ,</math> area if <math>d=3</math>) is denoted by <math>|\sigma|\ .</math>  
+A strictly increasing finite sequence <math>t^{(0)} = 0 <t^{(1)} <\ldots <t^{(N)} = T</math> is defined for the time discretization, and one denotes <math>\delta t^{(n)} = t^{(n)} - t^{(n-1)}\ ,</math>
+for <math>n=1,\ldots,N\ .</math> 
+The classical finite volume approximation of (1) relies on the approximation of the balance equations on the control volumes between time <math>t^{(n-1)}</math> and <math>t^{(n)}</math> (in fact, the balance equations usually precede the continuous equation \eqref{eqcons} in the derivation of the model; this is the reason why, in several engineering applications, the FVM is applied directly to the discrete balance equations without any knowledge of the continuous equations). 
+These balance equations may be obtained by integrating (1) on <math>K\times [t^{(n-1)},t^{(n)}]</math> and using the divergence formula:
+
+<math> \int_K   ( A (x,t^{(n)})- A (x,t^{(n-1)})) {\mathrm d}x + \sum_{\sigma\in {\mathcal E}_K}\int_{t^{(n-1)}}^{t^{(n)}} \int_{\sigma}  F(x,t) \cdot
+\boldsymbol n_{K,\sigma}(x) {\mathrm d}s(x) {\mathrm d}t = \int_{t^{(n-1)}}^{t^{(n)}}  \int_K S(x,t) {\mathrm d}x {\mathrm d}t, </math>
+
+where  <math>{\mathrm d}s(x)</math> denotes the integration with respect to the <math>(d-1)</math>-dimensional measure of the boundary and <math>\boldsymbol n_{K,\sigma}(x)</math> the unit vector normal to <math>\sigma</math> at point <math>x\ ,</math> outward to <math>K\ .</math>
+The FV scheme is a discretization of the above balance equation, and may be written as:
+ <math>
+|K|(A_K^{(n)} - A_K^{(n-1)}) + \delta t^{(n)} \sum_{\sigma\in {\mathcal E}_K} \vert \sigma \vert \,F_{K,\sigma}^{(n)} = \delta t^{(n)} |K| \, S_K^{(n)},
+</math>
+
+where:
+
+<math>
+A_K^{(n)} \,  (\hbox{ resp. } A_K^{(0)} \hbox{) is an approximation of } 
+\frac 1 {|K|}\int_K A(x,t^{(n)}) {\rm d}x\hbox{ (resp. }
+\frac 1 {|K|}\int_K A_{\rm ini}(x){\rm d}x\hbox{)},
+</math>
+
+<math>
+F_{K,\sigma}^{(n)} \hbox{ is an approximation of } \phi^{(n)}_{K,\sigma} = \frac 1 {\delta t^{(n)} \vert \sigma \vert }\int_{t^{(n-1)}}^{t^{(n)}}\int_\sigma F(x,t)\cdot \boldsymbol n_{K,\sigma}(x) {\mathrm d}s(x){\mathrm d}t,
+</math>
+
+and
+
+<math>
+S_K^{(n)} \hbox{ is an approximation of } \frac 1 {\delta t^{(n)}|K|} \int_{t^{(n-1)}}^{t^{(n)}}\int_K S(x,t){\rm d}x{\rm d}t.
+</math>
+
+For a face <math>\sigma</math> common to two control volumes <math>K</math> and <math>L\ ,</math> since <math>\boldsymbol n_{K,\sigma}(x) +\boldsymbol n_{L,\sigma}(x) =0</math> for <math>x\in\sigma\ ,</math> the 
+normal fluxes in the original problem satisfy the conservation property  <math>\phi^{(n)}_{K,\sigma} + \phi^{(n)}_{L,\sigma} = 0\ .</math>
+A discrete version of this property of conservation is then required:
+ <math>
+F_{K,\sigma}^{(n)} + F_{L,\sigma}^{(n)}= 0.
+</math>
+This relation is one of the pillars of the classical FVM; moreover, it is crucial in the mathematical analysis for proving convergence properties.
+
+Discrete expressions in terms of discrete unknowns must then be provided for the terms <math>A_K^{(n)}\ ,</math> <math>F_{K,\sigma}^{(n)}</math> and <math>S_K^{(n)}\ .</math>
+These discrete unknowns are usually expected to be approximations of the unknown functions <math>(u_j)_{j=1,\ldots,N}</math>  at different locations (grid blocks, faces, vertices,...) and times: 
+hence <math>u_{j,K}^{(n)}</math> (resp.  <math>u_{j,\sigma}^{(n)}</math>) denotes the approximation of function <math>u_j</math> in control volume <math>K</math> (resp. at face  <math>\sigma</math>) at time <math>t^{(n)}\ .</math> 
+For example, considering the case given in \eqref{eqdepunk}, it is generally possible to simply use the function <math>{\mathcal A}</math> to define <math>A_K^{(n)}\ ,</math> using an expression such as
+
+<math>
+A_K^{(n)} =  \frac 1 {|K|} \int_K{\mathcal A}(u_{1,K}^{(n)},\ldots,u_{N,K}^{(n)},x,t^{(n)}){\rm d}x.
+</math>
+
+It is generally less simple to derive from \eqref{eqdepunk} an expression for  <math>F_{K,\sigma}^{(n)}</math> with respect to the discrete variables, since there is no systematic method to use the function <math>{\mathcal F}</math> which ensures accuracy and stability on general grids; the discretization of diffusion and convection fluxes are discussed below. 
+
+The arguments for the discrete expression of <math>S_K^{(n)}</math> are generally <math>u_{j,K}^{(m)}\ ,</math>..., <math>m=n</math> or <math>n-1\ .</math>  
+
+
+=Discretization of diffusion fluxes=
+We consider here a diffusive flux <math>F(x,t)</math> of the form  <math>F(x,t) = -\Lambda(x,t) \nabla u(x,t)\ ,</math> where <math>\Lambda(x,t)</math> is a linear operator from <math>{\mathbb R}^d</math> to <math>{\mathbb R}^d\ ,</math> and <math>u</math> is one of the continuous unknowns <math>(u_j)_{j=1,\ldots,N}</math> of the problem. 
+Such an expression of the flux is encountered when using e.g.  Fourier's law (heat conduction), Darcy's law (flow in porous media) or Fick's law (chemical diffusion).
+
+In some cases, a simple, conservative and consistent discrete expression for <math>F_{K,\sigma}^{(n)}</math> may be obtained. 
+This is the case when  <math>\Lambda(x,t)</math> is the identity operator and when the grid satisfies the following "orthogonal property": in each control volume <math>K\in{\mathcal M}\ ,</math> there exists a particular point <math>x_K\ ,</math> called the "center" (or centroid) of the control volume, such that, for any adjacent control volume <math>L</math> to <math>K</math> with common face <math>\sigma\ ,</math> the straight line <math>(x_K,x_L)</math> is orthogonal to  <math>\sigma\ .</math> 
+
+[[Image:twocvadm.jpg|thumb|250px|right|F1|Two control volumes with a common face, satisfying an orthogonality property]]
+
+This orthogonality property is satisfied by several types of  meshes, such as triangles, 
+rectangles, Voronoï boxes.
+Then a simple finite difference expression for the approximation of <math>\phi_{K,\sigma}^{(n)} =-\frac 1 {\delta t^{(n)} \vert \sigma \vert }\int_{t^{(n-1)}}^{t^{(n)}}\int_\sigma \nabla u(x,t)\cdot n_{K,\sigma}(x) {\rm ds}(x){\rm d}t</math> is given by
+ <math>
+F_{K,\sigma}^{(n)} = \frac {u_K^{(m)} - u_L^{(m)}} {d(x_K,x_L)},
+</math>
+where <math>d(x_K,x_L)</math> denotes the Euclidean distance between the points <math>x_K</math> and <math>x_L\ ,</math> and provides an implicit (resp. explicit) approximation if <math>m=n</math> (resp. <math>m=n-1</math>). 
+This is the famous "two-point flux approximation" scheme, which has been widely used. 
+It is simple, and also much appreciated because it respects a discrete version of the maximum principle; in particular, the approximate solution does not oscillate and stays within its physical bounds.
+The convergence analysis of the FVM for diffusion equations in this particular case is thoroughly performed in [[#book|Eymard et al. 2000]]. 
+The error analysis relies on the conservativity and consistency of the numerical flux.
+
+In the general case of unstructured meshes and general (possibly anisotropic and heterogeneous) linear operators <math>\Lambda(x,t)\ ,</math>  a two point flux formula is not consistent in general, and yields an approximation which might not converge to the appropriate solution. 
+
+There are several ways to derive expressions for <math>F_{K,\sigma}^{(n)}</math> in the general case (intensive research is going on for the analysis of these schemes and their implementation, see the proceedings of the conferences on [[#fvca5|Finite Volume for Complex Applications]]):
+
+*The flux may for instance be approximated by a consistent formula using several points and respecting the conservativity property, such as in the MPFA (multiple point flux approximation) scheme. 
+*Expressions for <math>F_{K,\sigma}^{(n)}</math>  may also be obtained thanks to an identification procedure, using a variational expression and discrete gradients. Such a technique is used in mixed finite volume, hybrid finite volumes (and the SUSHI scheme) and the mimetic method. These three methods can in fact be viewed as elements of one unified family of schemes. 
+*Another way to express <math>F_{K,\sigma}^{(n)}</math> in  the anisotropic case is to partition the domain <math>\Omega</math> in more than one mesh (typically two in 2D and three in 3D), and use the differences of the unknowns in the different meshes to reconstruct an expression for  <math>F_{K,\sigma}^{(n)}\ .</math> This is the principle of the discrete duality FVM.
+*The expression of <math>F_{K,\sigma}^{(n)}</math> may also be inspired by the finite element framework, as in the example of Finite Element-Finite Volume methods (see [[#fei-03-mat|Feistauer et al. 2003]]). 
+*<math>\ldots</math>
+
+Unfortunately, all the linear schemes devised in the general case of unstructured meshes and general linear operators  do not seem to satisfy a discrete version of the maximum principle; for severely distorted meshes or for highly anisotropic operators, the risk of oscillations and violation of the physical bounds is high. 
+Ongoing research using in particular nonlinear schemes for linear problems is under way to avoid these drawbacks (see the proceedings of [[#fvca5|Finite Volume for Complex Applications V]]).
+
+=Approximation of convection terms=
+==Nonlinear scalar convection equations==
+Consider the partial differential equation:
+
+<math>
+{\partial_t u}   (x,t) + \nabla\cdot {\mathcal F}(u(x,t),x,t) = 0.
+</math>
+
+This is the conservation equation \eqref{eqcons} with <math>A(x,t) = u(x,t) \ ,</math> <math>F(x,t) = {\mathcal F}(u(x,t),x,t)</math> and <math>S(x,t) =0\ .</math>
+The linear transport equation is a particular case, with  <math>{\mathcal F}(u,x,t) = u V(x,t)\ ,</math> and <math>V</math> is defined from <math>\Omega\times[0,T]</math> to <math>{\mathbb R}^d\ .</math>  
+The discrete unknowns are the values <math>u_K^{(n)}\ ,</math> which are expected to be approximations of <math>u</math> in the control volumes <math>K\in {\mathcal M}</math>
+at time <math>t^{(n)}\ .</math> 
+Since the convection flux is of order 0 (no derivative involved) its approximation does not require any assumption on the mesh, contrary to the diffusion flux. 
+Nevertheless, the fluxes must be carefully approximated in order to ensure the stability (and convergence) of the scheme.
+Consider the flux <math>\phi^{(n)}_{K,\sigma}</math> through an interface <math>\sigma</math> at time <math>t^{(n)}\ ,</math> seen
+as a function of the solution <math>u\ :</math> <math>\phi^{(n)}_{K,\sigma}(u) =  \frac 1 {\delta t^{(n)}\vert \sigma \vert}\int_{t^{(n-1)}}^{t^{(n)}}\int_\sigma {\mathcal F}(u(x,t),x,t)\cdot\boldsymbol n_{K,\sigma}(x) {\rm ds}(x){\rm d}t\ .</math> 
+
+ A numerical ''monotone flux''  associated to <math>\phi^{(n)}_{K,\sigma}(u)</math> is a function <math>G_{K,\sigma}^{(n)}</math> from <math>{\mathbb R}^2</math> to <math>\mathbb R</math> such that:
+ *<math>G_{K,\sigma}^{(n)}(a,b) = - G_{L,\sigma}^{(n)}(b,a)\ ,</math> for an interface <math>\sigma\in {\mathcal E}_K\cap {\mathcal E}_L\ ,</math>
+ *<math>G_{K,\sigma}^{(n)}</math> is  non-decreasing with respect to  its first variable  and non-increasing with respect to
+ its second variable,  
+ *<math>G_{K,\sigma}^{(n)}</math> is locally Lipschitz-continuous with respect to its variables,  
+ *<math>G_{K,\sigma}^{(n)}(a,a) =  \phi_{K,\sigma}^{(n)}(a),</math> for any <math>a</math> respecting the bounds of the solution.  
+
+Then FV schemes are obtained by approximating <math> \phi^{(n)}_{K,\sigma}(u)</math> by 
+
+*<math>F_{K,\sigma}^{(n)} = G_{K,\sigma}^{(n)}(u_K^{(m)}, u_L^{(m)})\ ,</math> for an interface <math>\sigma\in {\mathcal E}_K\cap {\mathcal E}_L\ ,</math>
+*<math>F_{K,\sigma}^{(n)} = G_{K,\sigma}^{(n)}(u_K^{(m)}, u_\sigma^{(n)})\ ,</math> for  an interface  <math>\sigma\subset\partial\Omega\ ,</math> where <math>u_\sigma^{(n)}</math> is a suitable approximation of the boundary condition on <math>\sigma\times]t^{(n-1)},t^{(n)}[\ ,</math>
+with <math>m = n-1</math> (explicit scheme) or <math>m = n</math> (implicit scheme).
+
+Provided that, for an explicit scheme, the so-called CFL condition be satisfied (this condition prescribes a bound for the time step with respect to the size of the mesh), these schemes satisfy the following properties (see [[#book|Eymard et al. 2000]], [[#godlewski-springer|Godlewski et al. 1996]]):
+* they are <math>L^\infty</math>-stable, in the sense that the bounds of the initial and boundary data are preserved,
+* they are Total Variation Diminishing (TVD), in the case of structured meshes.
+
+==Hyperbolic systems==
+We now consider a system of <math>N</math> one-dimensional conservation laws <math>{\partial_t A_j}   (x,t) + {\partial_x F_j}(x,t) = 0\ ,</math> where, for <math>j=1,\ldots,N,</math> <math>A_j(x,t) = u_j(x,t)</math> and   the scalar flux <math>F_j(x,t)</math> is given by <math>F_j(x,t) = {\mathcal F}_j(u_1(x,t), u_2(x,t),\ldots,u_N(x,t),x,t)\ .</math> 
+The continuous problem itself is not easy to study from a mathematical point of view, and open questions include existence and uniqueness of a physically relevant solution in the general system case. 
+The continuous fluxes <math>(\phi_j)^{(n)}_{K,\sigma}</math> between times <math>t^{(n-1)}</math> and <math>t^{(n)}</math> through an interface <math>\sigma</math>
+(which is a real point in the one-dimensional framework) read:
+
+<math>
+ (\phi_j)^{(n)}_{K,\sigma} = \frac {n_{K,\sigma}} {\delta t^{(n)} }\int_{t^{(n-1)}}^{t^{(n)}} {\mathcal F}_j(u_1(\sigma,t),\ldots,u_N(\sigma,t),\sigma,t){\rm d}t,\ j=1,\ldots,N,
+</math>
+
+with <math>n_{K,\sigma} = 1</math> or <math>n_{K,\sigma} = -1\ ,</math> depending on the position of <math>\sigma</math> with respect to <math>K\ .</math>
+A time-explicit FVM approximation reads:
+ <math>
+|K|(u_{j,K}^{(n)} - u_{j,K}^{(n-1)}) + \delta t^{(n)} \sum_{\sigma\in {\mathcal E}_K} (F_j)_{K,\sigma}^{(n)} = 0, \, j = 1, \ldots,N,
+</math>
+where <math>(F_j)_{K,\sigma}^{(n)}</math> is an approximation of <math> (\phi_j)^{(n)}_{K,\sigma}.</math> 
+Such an approximation may be performed by the very famous Godunov scheme (presented here in its explicit version, which is the most often used). 
+The idea is, for given <math>K,\sigma,n\ ,</math> to approximate  the flux <math>(\phi_j)^{(n)}_{K,\sigma}</math> by <math>(F_j)_{K,\sigma}^{(n)} =  f_j(w^R_1,\ldots,w^R_N),</math> where <math>f_j</math> is the function defined from <math>\mathbb R^N</math> to <math>\mathbb R</math> by:
+ <math>
+ f_j(v_1,\ldots,v_N)  = \frac {n_{K,\sigma}} {\delta t^{(n)} }\int_{t^{(n-1)}}^{t^{(n)}} {\mathcal F}_j(v_1,\ldots,v_N,\sigma,t) {\rm d}t,\ j=1,\ldots, N, \, \forall (v_1,\ldots,v_N) \in \mathbb R^N, </math>
+and <math>(w^R_1,\ldots,w^R_N)</math> is solution at <math>\xi=0</math> for all <math>\tau>0</math> of the so-called one-dimensional Riemann problem, defined by: 
+ <math>\begin{matrix}
+{\partial_\tau} w_j (\xi,\tau) + \partial_\xi f_j(w_1(\xi,\tau), w_2(\xi,\tau),\ldots,w_N(\xi,\tau)) = 0,& \\
+w_j(\xi,0)= u_{j,K}^{(n-1)}, \hbox{ if } \xi < 0,& \\
+w_j(\xi,0)= u_{j,L}^{(n-1)}, \hbox{ if } \xi > 0,&\  j=1,\ldots,N.
+\end{matrix}</math>
+
+The Godunov scheme is a very efficient scheme when the above solution of the Riemann problem is easily constructed. 
+When the solution of the Riemann problem becomes too complex or expensive, 
+alternative schemes based on approximate Riemann solvers can be used (see [[#book|Eymard et al. 2000]], [[#fei-03-mat|Feistauer et al. 2003]], [[#godlewski-springer|Godlewski et al. 1996]], [[#wes-01-pri|Wesseling 2001]]). See also these references for some extensions to multi-dimensional problems.
+
+= References =
+
+<span id="book">
+'''R. Eymard, T. Gallouët, and R. Herbin.''' Finite volume methods. In P.G. Ciarlet and J.L. Lions, editors, ''Techniques of Scientific Computing, Part III'', Handbook of Numerical Analysis, VII, pages 713--1020. North-Holland, Amsterdam, 2000.
+</span>
+
+<span id="fvca5">
+R. Eymard and J.-M. Hérard, editors. '' Finite volumes for complex applications V''. ISTE, London, 2008.
+</span>
+
+<span id="fei-03-mat">
+'''M. Feistauer, J. Felcman, and I. Straskraba.''' '' Mathematical and computational methods for compressible flow''. Numerical Mathematics and Scientific Computation. The Clarendon Press Oxford University Press, Oxford, 2003.
+</span>
+
+<span id="godlewski-springer">
+'''E. Godlewski and P.-A. Raviart.''' '' Numerical approximation of hyperbolic systems of conservation laws'', volume 118 of '' Applied Mathematical Sciences''. Springer-Verlag, New York, 1996.
+</span>
+
+<span id="pea-91-fun">
+'''D.W. Peaceman.''' '' Fundamentals of Numerical Reservoir Simulation''. Elsevier Science Inc., New York, NY, USA, 1991.
+</span>
+
+<span id="sam-01-the">
+'''A.A. Samarskii.''' '' The theory of difference schemes'', volume 240 of '' Monographs and Textbooks in Pure and Applied Mathematics''. Marcel Dekker Inc., New York, 2001.
+</span>
+
+<span id="wes-01-pri">
+'''P. Wesseling.''' '' Principles of computational fluid dynamics'', volume 29 of ''Springer Series in Computational Mathematics''. Springer-Verlag, Berlin, 2001.
+</span>
+[[Category:Multiple Curators]]

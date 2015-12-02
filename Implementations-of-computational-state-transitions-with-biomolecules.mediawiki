@@ -1,0 +1,392 @@
+Various attempts have been made to implement state machines with
+biomolecules.  In particular, those using DNA molecules have been
+successful.
+
+==State Machine and State Transitions==
+
+The phrase ''state machine'' denotes either a mathematical object with
+some internal states among which it takes its ''current state'', or a
+physical implementation of such a mathematical object.  For the
+former, the phrases ''state transition system'' and ''automaton'' are
+also used.  If the number of states is finite, a state machine is
+called a ''finite state machine'' or a ''finite automaton''.  The
+current state of a state machine is changed to another internal state
+either spontaneously or by an input to the state machine.  There may
+also be an output from a state machine.  A change of the current state
+is called a ''state transition''.  Mathematically, a relation called a
+''state transition relation'' is defined as a set of tuples consisting
+of the current state, the next state, an optional input, and an
+optional output.
+
+Such a state machine is a part of a molecular system that observes its
+external environment, makes judgment, and produces some effect on the
+environment, where the state machine plays the role of a computer for
+making judgment.  For example, so-called ''smart drug'' is a molecular
+system that is put into body, detects a cause of a disease by making
+judgment on signals from its sensors, and finally emits drug.  This
+kind of molecular system is called ''autonomous'', and is currently
+one of the main targets of the research in the field of
+''molecular computing'', including ''DNA computing''.
+
+This article focuses on the problem of physically implementing a state
+machine by DNA molecules.  Given a mathematical definition of a state
+machine, as mentioned above, is it possible to systematically design
+its physical implementation by DNA molecules?
+
+==Implementation of State Transitions==
+
+In general it is possible to implement a state transition by a
+molecular reaction of the following form.
+:<math>
+M + I + C \rightarrow M' + C'
+</math>
+The molecule <math>M</math> implements a state machine in the current
+state, and <math>M'</math> implements the same machine in the next
+state.  It is assumed that there is only a slight difference between
+<math>M</math> and <math>M'\ ,</math> and the main part of
+<math>M</math> is not changed.  That is, the part of <math>M</math>
+that encodes the current state is changed to the corresponding part of
+<math>M'</math> that encodes the next state.  In the reaction,
+<math>I</math> denotes an input.  It may be a single molecule or a
+group of molecules.  It may also be a physical signal such as light or
+heat.  <math>I</math> is not present in the case of a spontaneous
+state transition.  <math>C</math> and <math>C'</math> denote the
+context before and after the reaction.  They are usually omitted in
+the reaction, because the context consists of the entire solution in
+which the reaction takes place, and its change is negligible.  It may
+contain enzymes that are necessary for but not consumed by the
+reaction, or substrates that are abundant in the solution.  So, the
+reaction is usually written as follows.
+:<math>
+M + I \rightarrow M'
+</math>
+If there exists an output in a state transition, it is implemented by a
+reaction of the following form.
+:<math>
+M + I \rightarrow M' + O
+</math>
+Therefore, the problem of designing an implementation of a state
+machine reduces to the problem of designing the structure of the
+molecules <math>M</math> and <math>M'\ ,</math> and the reactions that
+implement state transitions.
+
+In the following, implementations of state machines by DNA are
+classified according to how internal states are encoded and how state
+transitions take place.  As for inputs, the cases where inputs are
+represented by DNA molecules are first explained.  It is then briefly
+described how inputs other than DNA can be implemented.  How to
+implement outputs are finally discussed.
+
+===Terminal Encoding and Growing Strands===
+
+In this classification, a terminal sequence of a DNA strand encodes
+the current state, and a state transition is implemented by addition
+of a new terminal sequence to the DNA strand.  In this approach,
+therefore, a DNA strand grows as state transitions are made.
+
+====DNA====
+
+A single-stranded DNA molecule is a polymer consisting of four bases
+<nowiki>A</nowiki>, <nowiki>T</nowiki>, <nowiki>G</nowiki> and
+<nowiki>C</nowiki> that are connected by the backbone of phosphate
+groups and sugars called deoxyribose.  Different sequences of
+bases define different DNA molecule species.  ''Complementarity'' is defined
+between bases (and sequences): <nowiki>A</nowiki> and
+<nowiki>T</nowiki> are ''complementary'', and so are
+<nowiki>G</nowiki> and <nowiki>C</nowiki>.
+
+A double strand of DNA is formed by two single-stranded DNA
+molecules that are complementary to each other.  For example,
+<nowiki>A-T-C-T-A-G-C-C-T-T</nowiki> and
+<nowiki>A-A-G-G-C-T-A-G-A-T</nowiki> are complementary to each other
+and form a double strand by hybridization as follows.
+
+  A-T-C-T-A-G-C-C-T-T
+  | | | | | | | | | |
+  T-A-G-A-T-C-G-G-A-A
+
+Note that the two ends of a single strand of DNA are called the
+<math>5'</math>-end and the <math>3'</math>-end.  A single strand is
+usually written from the <math>5'</math>-end to the
+<math>3'</math>-end.  For example, in
+<nowiki>A-T-C-T-A-G-C-C-T-T</nowiki>, the leftmost <nowiki>A</nowiki>
+is at the <math>5'</math>-end.  When a double strand is formed,
+strands with opposition directions hybridize together.  In the above
+double strand, therefore, <nowiki>T-A-G-A-T-C-G-G-A-A</nowiki> is
+written from the <math>3'</math>-end to the <math>5'</math>-end.
+
+====Ligation====
+
+Let <math>M</math> denote the following double strand of DNA.
+
+  A-T-C-T-A-G-C-C-T-T
+  | | | | | |
+  T-A-G-A-T-C
+
+This is not a complete double strand, but has a single-stranded part,
+<nowiki>C-C-T-T</nowiki>, called a ''sticky end''.  Let <math>I</math>
+be the following DNA complex (or hybrid).
+
+          A-G-A-T-G-A-A-C
+          | | | |
+  G-G-A-A-T-C-T-A
+
+This also has sticky ends.  Mixing <math>M</math> and <math>I</math>
+together yields the following complex by hybridization.
+
+  A-T-C-T-A-G-C-C-T-T A-G-A-T-G-A-A-C
+  | | | | | | | | | | | | | |
+  T-A-G-A-T-C G-G-A-A-T-C-T-A
+
+By the reaction called ''ligation'', the covalent bond between
+<nowiki>T</nowiki> and <nowiki>A</nowiki> and that between
+<nowiki>C</nowiki> and <nowiki>G</nowiki> are made with the help of
+the enzyme called ''ligase'' as follows.
+
+  A-T-C-T-A-G-C-C-T-T-A-G-A-T-G-A-A-C
+  | | | | | | | | | | | | | |
+  T-A-G-A-T-C-G-G-A-A-T-C-T-A
+
+This is the double strand <math>M'</math> after the state transition.  In
+this example, the sticky end <nowiki>C-C-T-T</nowiki> of
+<math>M</math> is thought to encode the current state of the machine
+and the new sticky end <nowiki>G-A-A-C</nowiki> of <math>M'</math> the
+next state, because hybridization with an input depends only on these
+sticky ends.  In the above transition, the current state is changed
+from <nowiki>C-C-T-T</nowiki> to <nowiki>G-A-A-C</nowiki>.
+
+In this approach, computation proceeds as the state machine <math>M</math>
+hybridizes with an input <math>I\ .</math>  The resulting DNA complex
+further hybridizes with another input.  Therefore, if all inputs are
+present from the beginning, a chain of hybridization occurs.  Such a
+process is called ''self-assembly''.  In DNA computing, self-assembly
+of structures made of DNA has been one of the most active research
+topics.
+
+====Polymerization====
+
+The reaction called ''polymerization'' (or ''extension'') can also be
+used to extend a DNA molecule.  In this approach, <math>M</math> is
+the single-stranded DNA molecule <nowiki>A-T-C-T-A-G-C-C-T-T</nowiki>,
+and <math>I</math> is the single-stranded DNA molecule
+<nowiki>G-T-T-C-A-A-G-G</nowiki>.  After hybridization,
+
+  A-T-C-T-A-G-C-C-T-T
+              | | | |
+              G-G-A-A-C-T-T-G
+
+is obtained, and polymerization yields the following.
+
+  A-T-C-T-A-G-C-C-T-T-G-A-A-C
+  | | | | | | | | | | | | | |
+  T-A-G-A-T-C-G-G-A-A-C-T-T-G
+
+This reaction is executed by the enzyme called ''polymerase'', which
+adds bases to the <math>3'</math>-end of a single-stranded DNA
+molecule to form a double strand.  In contrast to ligation,
+polymerization can only add new bases at the <math>3'</math>-end.  In
+order to promote the next transition, the above double strand should
+be broken into single strands, e.g., by raising the temperature.
+
+====Whiplash Machine====
+
+The '''Whiplash Machine''' proposed by [[#whiplash|Hagiya et al. 1999]] 
+is an example of a state machine taking this approach of
+polymerization (Fig.[[#F1]]).  The Whiplash Machine is a
+single-stranded DNA molecule that forms a hairpin.  The
+<math>3'</math>-end of the single strand is extended by polymerase
+until the new state is added to the <math>3'</math>-end when
+polymerization stops due to the machinery called ''polymerization stop''.
+In this way, the Whiplash Machine makes a spontaneous state
+transition, i.e., a state transition without any input.  The rules for
+spontaneous transitions are encoded inside the machine itself, and can
+be thought of as a program of the machine. By using this machine, 
+program-parallel computation was experimentally implemented by 
+[[#whipexpe|Komiya et al. 2006]]. 
+
+[[image:whiplash.gif|F1|Whiplash Machine]]
+
+===Shrinking Strands===
+
+In this classification, a DNA strand implementing a state machine gets
+shorter and shorter as more and more state transitions are made.
+
+====Restriction Enzyme====
+
+A ''restriction enzyme'' can be used to cut existing covalent bonds
+in a double-stranded DNA.  For example, let <math>M</math> be
+the following DNA complex.
+
+  A-T-C-T-A-G-C-C-T-T
+  | | | | | | | | | |
+  T-A-G-A-T-C-G-G-A-A-C-T-T-G
+
+The sequence <nowiki>G-T-T-C</nowiki> is single-stranded.  Let
+<math>I</math> be the following complex.
+
+  G-A-A-C------------
+          | | | | | |
+          -----------
+
+The unspecified part is assumed to contain the recognition site of a
+restriction enzyme.  After hybridization and ligation, the following
+double strand is obtained.
+
+  A-T-C-T-A-G+C-C-T-T-G-A-A-C------------
+  | | | | | | | | | | | | | | | | | | | |
+  T-A-G-A-T-C-G-G-A-A+C-T-T-G------------
+
+It is assumed that the restriction enzyme recognizes the site
+mentioned above and cuts the covalent bonds specified by the plus
+symbols.  This kind of restriction enzyme is called ''Type IIS'' and
+cuts DNA strands at positions away from the recognition site.  After
+the double strand is broken,
+the following complex <math>M'</math> is obtained.
+
+  A-T-C-T-A-G
+  | | | | | |
+  T-A-G-A-T-C-G-G-A-A
+
+The positions at which covalent bonds are cut can be controlled by the
+input <math>I\ .</math>  For example, the following complex
+<math>M''</math> might have been obtained.
+
+  A-T-C-T-A
+  | | | | |
+  T-A-G-A-T-C-G-G-A
+
+====DNA Automaton====
+
+This approach is taken by the DNA automaton proposed by
+[[#automaton|Benenson et al. 2001]],
+although in the original proposal, the double strand <math>M</math> is
+regarded as an input string while the double strand <math>I</math>
+represents a state transition and is called a ''transition molecule''.  In
+their second proposal in [[#flowchart|Benenson et al. 2004]],
+the double strand <math>M</math> is regarded as a state machine executing a
+simple flowchart program.  More concretely, each transition molecule
+becomes active when a specific mRNA exists or does not exist, and
+<math>M</math> encodes a flowchart computing a conjunction of such
+conditions.  They proposed that this machine could be used for
+smart drug.
+
+===Conformational Encoding===
+
+Another approach to encoding internal states by DNA molecules would be
+called conformational encoding.  It is possible to construct a
+molecular complex consisting of many single-stranded DNA molecules
+hybridizing with one another.  It is usually the case that if a new
+single strand is added to the solution, it hybridizes with an existing
+complex and the complex gets bigger.  However, due to the reaction
+called ''strand exchange'' (traditionally called ''branch migration'' 
+or ''strand displacement''),
+a new single strand can also be used to make the complex
+smaller by removing a single strand from the complex.
+
+====DNA Tweezers====
+
+The DNA tweezers developed by [[#tweezers|Yurke et al. 2000]]
+are the first machine that takes this approach, and has two internal
+states (Fig.[[#F2]]).  After the single strand <math>F</math> is added
+to the solution, it hybridizes with the tweezers and closes them.
+After the single strand <math>\overline{F}\ ,</math> which is
+complementary to <math>F\ ,</math> is added to the solution, it
+hybridizes with <math>F</math> and removes <math>F</math> from the
+tweezers, which are opened again.  In this way, <math>F</math> and
+<math>\overline{F}</math> form a double strand and become inactive in
+the solution, because the double strand does not have any
+single-stranded part and cannot react with other strands.
+
+[[Image:tweezers.gif|F2|DNA Tweezers]]
+
+After the DNA tweezers were publicized, many DNA machines that make
+use of strand exchange have been proposed.  For example, Yurke et
+al. soon developed a three-state machine while the DNA tweezers are a
+two-state machine.
+
+==Inputs==
+
+So far, inputs to a state machine implemented by DNA molecules are
+also DNA molecules.  In some implementations inputs are
+single-stranded DNA molecules, while in other implementations inputs
+are DNA complexes consisting of several single strands.  If DNA
+molecules or DNA complexes are used as inputs in a reaction, they
+should not interfere with other reactions, because not all molecules
+or complexes are consumed by the reaction.  Outputs of the reaction
+should also be independent from other reactions.  If inputs or outputs
+of a reaction interfere with other reactions, they should be removed
+from the solution after the completion of the reaction.
+
+If physical signals such as light and heat are used as inputs to a
+state machine, they need not be removed after a state transition.  In
+the case of light, for example, simply turning off irradiation shuts
+off the signal.  In order to allow such physical signals, modified DNA
+molecules have been used to implement a state machine.  In particular,
+azobenzene-tethered DNA molecules, developed by Asanuma, et al., have
+been used to implement a state machine that receives light as an
+input.
+
+Azobenzene molecules have two conformations: trans and cis.  The trans
+conformation promotes hybridization of DNA while the cis conformation
+prohibits it.  Irradiation of ultraviolet light changes the
+conformation of azobenzene molecules from trans to cis while visible
+light changes the conformation from cis to trans.  Therefore, by
+introducing azobenzenes into DNA molecules, it is possible to
+control their hybridization by ultraviolet light or visible light.
+For example, [[#light|Liang et al. 2008]]
+showed that DNA tweezers can be opened and closed by ultraviolet light
+or visible light.  This is a direct application of azobenzene-tethered
+DNA molecules.  In any of the above approaches to implementing state
+machines by DNA molecules, by introducing azobenzenes into some
+strand(s) in the input <math>I\ ,</math> it is possible to control the
+reaction between the state machine M and I because it is based on
+hybridization between them.
+
+Any kinds of signals that influence hybridization between
+<math>M</math> and <math>I</math> can be used as inputs to state
+machines.  In this sense, such signals should be called (real) inputs,
+and <math>I</math> should be called a transition molecule.  Input
+signals make the transition molecule active.  For example,
+[[#flowchart|Benenson et al. 2004]]
+used RNA molecules to control the activity of transition
+molecules.  In their application, mRNAs from specific genes are used as
+input signals to their state machine.  Other possibilities of inputs
+include heat and pH change.
+
+==Outputs==
+
+In the terminal encoding, since the DNA molecule implementing the
+state machine is only extended, another operation is needed to produce
+outputs.  For example, in the case of Whiplash Machine, outputs can be
+produced by cutting the machine at a specific position by a
+restriction enzyme.  On the other hand, in the approach of shrinking
+strands, the part removed from the double strand of DNA can be
+naturally regarded as the output of the state transition.
+
+In the conformational encoding, strands may be removed from the DNA
+complex of the state machine in a state transition.  Those strands can
+be regarded as outputs.  While complete double strands are inactive,
+single strands can also be produced and they can be fed as inputs to
+another state machine.
+
+In general, DNA molecules produced as outputs of a state machine can
+hybridize with other machines and initiate their state transitions.
+In addition to becoming inputs to state machines, DNA molecules may
+trigger various phenomena.  For example, DNA molecules having special
+sequences have chemical activities.  They can bind to molecules other
+than DNA, or show enzymatic activities such as those of restriction
+enzymes.  In other words, they produce physical signals as outputs.
+
+==References==
+
+* M. Hagiya, M. Arita, D. Kiga, K. Sakamoto, and S. Yokoyama (1999) Towards Parallel Evaluation and Learning of Boolean <math>\mu</math>-Formulas with Molecules, DNA Based Computers III, DIMACS Series in Discrete Mathematics and Theoretical Computer Science, Vol.48, pp.57-72 <span id="whiplash"></span>
+* K. Komiya, K. Sakamoto, A. Kameda, M. Yamamoto, A. Ohuchi, D. Kiga, S. Yokoyama, and M. Hagiya (2006) DNA polymerase programmed with a hairpin DNA incorporates a multiple-instruction architecture into molecular computing, BioSystems, Vol.83, pp.18-25 <span id="whipexpe"></span>
+* Y. Benenson, T. Paz-Elizur, R. Adar, E. Keinan, Z. Livneh, and E. Shapiro (2001) Programmable and autonomous computing machine made of biomolecules. Nature 414, pp.430-434 <span id="automaton"></span>
+* Y. Benenson, B. Gil, U. Ben-Dor, R. Adar, and E. Shapiro (2004) An autonomous molecular computer for logical control of gene expression. Nature 429, pp.423-429 <span id="flowchart"></span>
+* B. Yurke, A.J. Turberfield, A.P. Mills, Jr, F.C. Simmel, and J.L. Neumann (2000) A DNA-fuelled molecular machine made of DNA, Nature 406, pp.605-608 <span id="tweezers"></span>
+* X. Liang, H. Nishioka, N. Takenaka, H. Asanuma (2008) A DNA Nanomachine Powered by Light Irradiation, ChemBioChem, Volume 9, Issue 5, pp.702-705  <span id="light"></span>
+
+==see also==
+
+
+[[Category:Molecular Computing]]

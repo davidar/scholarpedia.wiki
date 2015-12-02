@@ -1,0 +1,70 @@
+To understand the formula 
+
+:<math>\label{approx}
+R(B) \approx \frac{\frac 1nH_{\mu_B}(\Lambda^n)}{\log_2(\#\Lambda)}, 
+</math>
+
+
+consider a lossless compression algorithm applied to a message <math>B</math> 
+of a finite length <math>N\ .</math> 
+To save on the output length, the decoding instruction must be relatively short compared to <math>N\ .</math> This is easily 
+achieved in codes which refer to relatively short components of the messages only. For example, the instruction of the code 
+may consist of the complete list of appearing in <math>B</math> subwords <math>A</math> of some carefully chosen length 
+<math>n</math> and their images <math>\Phi(A)\ .</math> The images may have different lengths (as short as possible). The 
+image of <math>B</math> is obtained by cutting <math>B</math> into subwords <math>B=A_1A_2\dots A_k</math> of length 
+<math>n</math> and concatenating the images of these subwords: <math>\Phi(B)=\Phi(A_1)\Phi(A_2)\cdots\Phi(A_k)\ .</math> 
+(There are additional issues here: in order for such code to be invertible, the images <math>\Phi(A)</math> must form a 
+[[prefix free family]], so that there is always a unique way of cutting <math>\Phi(B)</math> back into the images <math>\Phi(A_i)\ .</math> But this does not affect essentially the computations.) For best compression results, it is 
+reasonable to assign shortest images to the subwords appearing in <math>B</math> with highest frequencies. It can be proved, 
+with help of the Shannon-McMillan-Breiman theorem, that such code realizes the compression rate as in 
+\eqref{approx} for nearly all sufficiently long messages <math>B\ .</math> 
+
+For example, consider a very long binary message 
+
+:<math>
+B \ = \ 001111001...110 \ = \ 001,111,001,...,110.
+</math>
+
+On the right, <math>B</math> is shown divided into subwords of length 3. Suppose that the frequencies of the subwords 
+in this division are: 
+
+:<math>
+\begin{matrix}
+000 - 0 &
+001 - 0.4 &
+010 - 0.1 &
+011 - 0.1 \\
+100 - 0 &
+101 - 0\ \ \ &
+110 - 0.1 &
+111 - 0.3 
+\end{matrix}
+</math>
+
+The theoretical value (obtained using the formula \eqref{approx} for <math>n=3</math>) of the best compression 
+rate is 
+
+:<math>
+-0.4\log_2(0,4)-0.3\log_2(0,3)-3\cdot 0.1\log_2(0.1)\approx 68,2\%. 
+</math>
+
+A binary prefix free code giving shortest images to most frequent subwords is
+
+:<math>
+\begin{matrix}
+001 &\mapsto& 0, \\
+111 &\mapsto& 10, \\
+010 &\mapsto& 110, \\
+011 &\mapsto& 1110, \\
+110 &\mapsto& 1111.
+\end{matrix}
+</math>
+
+The compression rate achieved on <math>B</math> using this code equals 
+
+:<math>
+(0.4\times 1+0.3\times 2+0.1\times 3 +0.1\times 4+0.1\times 4)/3 = 70\%
+</math> 
+
+(ignoring the finite length of the instruction, which is simply the recording of the 
+above prefix free code). This means that the code is quite efficient on <math>B\ .</math>

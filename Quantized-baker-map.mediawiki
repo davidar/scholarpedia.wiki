@@ -1,0 +1,410 @@
+<strong>Quantized baker map</strong>
+
+ 
+
+
+[[Category:Quantum Chaos]]
+
+The '''baker's transformation''' is one of the simplest models where all features of chaos are present.
+It was devised by E. Hopf in 1937 in the context of [[ergodic theory]] [[#ref1|[1]]].
+It is defined geometrically, just like the [[Smale horseshoe|horseshoe map]] and the
+[[cat map]].  Unlike other simple chaotic models coming 
+from [[Hamiltonian systems]] as the [[Chirikov Standard map]] and 
+[[Kicked Harper model]] all its classical structures can be described analytically.
+The '''quantum''' version of the map is used to explore the relationship between classical 
+and quantum mechanics in the semiclassical limit, when the [[dynamics]] is 
+[[chaotic]] (i.e. [[quantum chaos]]). 
+The relative simplicity of the 
+classical description - provided by [[symbolic dynamics]] - 
+and the elegant and flexible quantization scheme devised by Balazs and Voros allow very detailed analytical
+and/or numerical studies of central open questions in the semiclassical description of chaotic systems, like the 
+commutativity of quantization with time propagation and the
+comparison of classical and quantum invariant structures [[#ref2|[2]]],[[#ref3|[3]]],[[#ref4|[4]]].
+This scheme is sufficiently general to be applied to most piecewise linear maps like the tri-baker and the non-dissipative horseshoe map.
+When implemented on tensor product Hilbert spaces (in particular on a system of qubits) it provides a 
+simple implementable model of unitary propagation in the circuit model of quantum computation. 
+It has also been used to study the emergence of fractal Weyl laws in the quantum theory of open systems.
+
+
+=The Classical Map=
+
+[[Image:QBakerMfig1.jpg|thumb|500px|right|The geometrical action of the baker's map on a basket of bread in the unit square phase space.]]
+
+
+The phase space coordinates <math>p,q\in[0,1)\times[0,1)</math> are transformed as 
+\begin{eqnarray}
+p^\prime&=&\frac{p+[2q]}{2}\\
+ q^\prime&=&2q-[2q]
+\end{eqnarray}
+where the bracket indicates the integer part.
+The action of the map is that of the baker compressing the dough (in <math>p</math>) and stretching it (in <math>q</math>).
+The additional action of ''cutting and putting on top'' is what brings in the mixing character - and the only non-linear feature - 
+of the transformation. 
+The map is area-preserving, uniformly [[Hyperbolic dynamics|hyperbolic]] 
+with [[Lyapunov exponent]] <math>\lambda=\log{2}</math>
+and with the coordinate axes providing the stable (<math>p=</math>cst) and unstable (<math>q=</math>cst) foliations. 
+The definition of the baker transformation can be found in [[#ref5|[5]]].
+
+The classical map can be described geometrically as in  <figref>QBakerMfig1.jpg</figref>. 
+In all figures the unit square has coordinates <math>(q,p)</math>, 
+where <math>q</math> and <math>p</math> are the horizontal and vertical axis respectively.
+
+==Symbolic dynamics==
+
+The baker map can be easily represented as a Bernoulli shift in a doubly infinite sequence of binaries.
+If <math>p,q\in[0,1)\times[0,1)</math> are represented as binaries 
+:<math>q=\sum_{i=1}^\infty \varepsilon_{i-1} \left(\frac{1}{2}\right)^{i}, \ \ \ 
+ p=\sum_{i=1}^\infty \varepsilon_{-i} \left(\frac{1}{2}\right)^{i}</math>
+then the action of the map upon symbols is
+:<math>
+(p\bullet q)=\ldots\varepsilon_{-2}\varepsilon_{-1}\bullet\varepsilon_{0}\varepsilon_{1}\varepsilon_{2}\ldots \xrightarrow{\mathcal{B}}
+(p^\prime\bullet q^\prime)=\ldots\varepsilon_{-2}\varepsilon_{-1}\varepsilon_{0}\bullet\varepsilon_{1}\varepsilon_{2}\ldots
+</math>
+
+===Periodic orbits===
+
+[[Image:QBakerMfig2.jpg|thumb|500px|right|
+Prime periodic orbits of the baker map.
+Left panel shows periodic orbits with <math>L\leq5</math>. 
+Right panel corresponds to <math>L=6</math>.]]
+
+Invariant structures are especially simple to describe in the symbolic picture.
+[[Periodic orbits]] are obviously obtained by infinitely repeating a finite binary pattern <math>\nu</math> of <math>L</math> bits 
+<math>(\ldots\nu\nu\nu\ldots)</math>.
+The coordinates <math>p</math> and <math>q</math> of the periodic trajectories can be obtained explicitly as follows:
+* An integer number <math>n_\nu</math> can be associated to a given pattern <math>\nu=\varepsilon_0\ldots\varepsilon_{L-1}</math> as <math>n_\nu=\sum_{i=0}^{L-1}\varepsilon_{i}2^{L-1-i}</math> (with <math>0\le n_\nu< 2^L</math>).
+The same can be done for <math>n_{\bar{\nu}}</math> where <math>\bar{\nu}</math> is constructed reversing the 
+order of the bits of <math>\nu</math>.
+* The coordinates of the initial periodic point are obtained as <math>q=n_\nu/(2^L-1)</math> and <math>p=n_{\bar{\nu}}/(2^L-1)</math>.
+* The other points on the trajectory are obtained by cyclical shifts of the bits (i.e. map iterations).
+
+The periodic orbits excluding repetitions (i.e. prime periodic orbits) up to period <math>L=6</math> and their corresponding patterns <math>\nu</math> are shown in <figref>QBakerMfig2.jpg</figref>. 
+
+Symbolic picture is also useful for describing other structures like [[Homoclinic orbit| homoclinic]] and 
+[[Heteroclinic orbit| heteroclinic]] manifolds.
+Description of orbits in the stable and unstable manifold of the periodic orbit <math>\nu</math> can be represented as 
+<math>(</math>anything <math>\nu\nu\nu\ldots)</math> and <math>(\ldots\nu\nu\nu</math> anything<math>)</math> respectively.
+A trajectory is homoclinic to a periodic trajectory if it comes arbitrarily close 
+to it in the distant past and in the far future. Its symbolic dynamics is given
+by the periodic sequence <math>\nu</math> broken by a finite nonperiodic <math>h</math> as 
+<math>(\ldots\nu\nu\nu h\nu\nu\nu\ldots)</math>.
+The same can be done for the heteroclinic case where past and future of the trajectory converge asymptotically to different 
+periodic trajectories  as <math>(\ldots\nu\nu\nu h\nu^\prime\nu^\prime\nu^\prime\ldots)</math>.
+Periodic orbits, homoclinic and heteroclinic trajectories all have rational coordinates, while generic chaotic trajectories have irrational coordinates.
+
+===Symmetries===
+
+The baker map has two basic [[symmetry in dynamics|symmetries]]
+
+* Time reversal: An anticanonical symmetry related to the interchange of <math>p</math> and <math>q</math> and the reversal <math>t\rightarrow -t</math>. It means geometrically that each trajectory will have a partner reflected on the main diagonal of the square.
+* Parity: Phase space symmetry given by the interchange <math>p\rightarrow1-p</math> and <math>q\rightarrow1-q</math>.
+
+Periodic orbits can be self-symmetric or appear as distinct symmetric pairs related by parity or time reversal.
+
+===Generating function=== 
+
+[[Image:QBakerMfig3.jpg|thumb|500px|right|
+Allowed regions of the generating function (in blue) for the first three iterates of the map.]] 
+
+Like any symplectic transformation the baker's map can be specified in terms of a generating function which, 
+because of the alignment of the stable and unstable manifolds with the coordinate axes, must be of the mixed type 
+:<math>
+ W_{\epsilon_0}(p_1,q_0).=2p_1 q_0-\epsilon_0 p_1 -\epsilon_0 q_0
+</math>
+\begin{eqnarray}
+\frac {\partial W}{\partial p_1}&=&q_1 =2q_0-\epsilon_0\\
+\frac {\partial W}{\partial q_0}&=&p_0 =2p_1-\epsilon_0 
+\end{eqnarray}
+<math>\epsilon_0</math> is the leading bit of <math>q_0</math> 
+(and of <math>p_1</math>). <math>W</math> has two allowed components <math>W_0, W_1</math> and a classically forbidden region. 
+
+The great advantage of the map is that this generating function is very simple to iterate <math>T</math> times leading to the explicit form
+:<math>
+W^T(p_{_T},q_0).=2^Tp_{_T} q_0-\nu p_T -\nu^\dagger q_0
+</math>
+where now <math>\nu=\varepsilon_0\ldots\varepsilon_{T-1}</math> is the leading string of length 
+<math>L=T</math> of <math>q_0</math> and  
+<math>\nu^\dagger=\varepsilon_{T-1}\ldots\varepsilon_0</math> is the leading string of <math>p_T</math>. 
+The allowed region now has <math>2^T</math> disconnected pieces of size <math>2^{-T}\times2^{-T}</math> 
+as shown in <figref>QBakerMfig3.jpg</figref>.
+
+=Quantization procedure=
+
+There is no unique prescription for the quantization of a finite canonical transformation. 
+Basic requirements are that the resulting map be unitary (if the dynamics is closed), 
+that the symmetries be preserved, and that appropriate boundary conditions
+are established. Then semiclassical arguments lead to the form
+<math>\exp {\rm i}W/\hbar</math> where <math>W</math> is the generating function of 
+the transformation in appropriate coordinates.
+
+The Balazs-Voros-Saraceno quantization follows this general route [[#ref2|[2]]], [[#ref3|[3]]] and [[#ref4|[4]]]. 
+Quasi periodic boundary conditions both in coordinate and momentum are imposed thus turning the phase space into a torus.
+:<math>
+\psi(q+1)=e^{2\pi i \chi_q}\psi(q), \ \ \ \ \ \ 
+\tilde{\psi}(p+1)=e^{-2\pi i \chi_p}\tilde{\psi}(p)
+</math>
+where <math>\psi(q)</math> and <math>\tilde{\psi}(p)</math> are the wavefunctions in position and momentum spaces respectively. 
+As a consequence the value of <math>\hbar</math> can only take discrete values 
+according to <math>\hbar=1/(2\pi N)</math> where <math>N</math> is the integer dimension of the Hilbert space. 
+Moreover position and momenta become discrete as
+:<math> \vert q_n\rangle=\left\vert\frac{n+\chi_p}{N}\right\rangle, \ \ \ \ \ \
+ \vert p_m\rangle=\left\vert\frac{m+\chi_q}{N}\right\rangle
+</math>
+with <math>n,m=0,1,\ldots,N-1</math>.
+The transformation kernel is given by the unitary discretized Fourier transform
+:<math> 
+\langle p_m\vert q_n\rangle=\frac{1}{\sqrt{N}}e^{-2\pi i (m+\chi_q)(n+\chi_p)/N}\equiv\left(F_{N}^{\chi_q,\chi_p}\right)
+</math>
+Two Floquet parameters <math>\chi_q,\chi_p</math> characterize the quantization procedure.
+In the semiclassical limit the torus - of 
+unit area - is spanned by <math>N\to\infty</math> quantum states.
+
+The quantization of the map then proceeds directly (for <math>N</math>= even), discretizing the generating function in the mixed 
+representation, setting forbidden matrix elements to zero and Fourier transforming back to coordinate representation to obtain the <strong>quantum map</strong>
+:<math>
+\boxed{B=\left(F_{N}^{\chi_q,\chi_p}\right)^{-1}\left(\begin{array}{cc}
+F_{N/2}^{\chi_q,\chi_p}& 0 \\ 0&F_{N/2}^{\chi_q,\chi_p}\end{array}
+\right)}
+</math>
+The only choice of Floquet angles for which the map preserves ''time reversal'' and ''parity'' is given by antiperiodic 
+boundary conditions <math>\chi_q=\chi_p=1/2</math>, and this choice has been retained in almost all applications with the following 
+simplification in notation <math>G_N\equiv F_{N}^{1/2,1/2}</math>. 
+Time reversal is implemented by <math>G_N</math> followed by complex conjugation and leads to the 
+antiunitary symmetry <math>G_N B G_N^{\dagger}=\left(B^{-1}\right)^*</math>. The parity operator is <math>R\equiv-G^2_N</math> and commutes with the map.
+
+The map is thus constructed from two non-commuting Fourier matrices and in spite of its simplicity it cannot be diagonalized exactly. 
+Unlike the extensively studied cat maps the eigenvalues are non-degenerate and follow quite well the random matrix [[Bohigas-Giannoni-Schmit conjecture]]. 
+Some anomalies occur when <math>N</math> is proportional to a high power of 2 [[#ref6|[6]]], [[#ref7|[7]]].
+
+
+Moreover the simplicity of the iterated generating function allows also the direct quantization of the iterates of the map, 
+resulting in the following matrices
+\begin{eqnarray}
+W^{(0)} \to B^{(0)}&=& G^{-1}_N G_N    ~~~~~~~~~~~~~\text{(identity)}\\ \label{semiq}
+W^{(1)} \to B^{(1)}&=& G^{-1}_N\left( \begin{array}{cc}
+           G_{N/2}&0 \\ 
+            0&  G_{N/2}   \end{array}\right)\\ 
+W^{(2)} \to B^{(2)}&=& G^{-1}_N\left( \begin{array}{cccc}
+           G_{N/4}&0&0&0 \\
+           0&0&G_{N/4}&0 \\
+           0&G_{N/4}&0&0 \\
+	   0&0&0&G_{N/4}   \end{array}\right)\\
+               \cdots &.&  \cdots 
+\end{eqnarray}
+The Fourier blocks in the mixed matrix elements precisely mimic the allowed regions of the mixed generating function in <figref>QBakerMfig3.jpg</figref>
+(note that p-axis in the matrix representation is reversed compared to the one in phase-space plots). 
+Provided <math>2^T</math> divides <math>N</math> this procedure provides valid quantizations 
+of the iterates of the baker's map respecting unitarity, 
+time reversal and parity symmetries and the discrete nature of coordinate and momenta required for the compact phase space.
+Because they retain these essential quantum features, but use the classical generating function for their construction they were 
+called semiquantum propagators.
+
+==Quantum propagation==
+[[Image:QBakerMfig4.jpg|thumb|500px|right|
+Mixed propagators for <math>B^1,B^2,B^3</math>. Top row <math>N=128</math>, bottom row <math>N=190</math>. 
+The phase and amplitude of matrix elements are coded as hue (color) and brightness 
+with zero coded as black (from [[#ref8|[8]]]).]] 
+
+One of the central problems in the semiclassical description of chaotic systems is to understand 
+the differences between classical and quantum evolution and how the accumulation of errors arising 
+from the stationary phase calculation of path integrals spoil the long time description of quantum 
+dynamics in terms of classical elements. For the baker dynamics this question can be given very 
+precise answers testable analytically or numerically. The quantization of the one step map provides 
+the short time propagator which is then iterated exactly by simple matrix multiplication and compared 
+with the direct quantization of the propagated classical map as given by <math>B^{(T)}</math>. One is then 
+probing the non-commutativity of time propagation and quantization,which is an essential feature 
+of generic systems. The main features of the differences can be seen in <figref>QBakerMfig4.jpg</figref> for the mixed 
+propagators for <math>T=1,2,3</math>. The matrix arrays are plotted with hue and brightness coding the phase 
+and amplitude of each matrix element. 
+The close correspondence with the allowed and forbidden regions in <figref>QBakerMfig3.jpg</figref> is apparent, with the 
+main difference being the presence of real and decaying amplitudes in the forbidden regions and 
+anomalies along  the discontinuities of the map. For longer times the correspondence remains close 
+up to times <math>T\approx\log_2 N</math>, where the allowed regions shrink to pixel size and all 
+correspondence with the classical propagator is lost.
+
+A more detailed analysis of the semiclassical description of the map can be found in 
+[[#ref9|[9]]], [[#ref10|[10]]], [[#ref11|[11]]], [[#ref12|[12]]], [[#ref13|[13]]], [[#ref8|[8]]] and [[#ref14|[14]]].
+
+==Spectral properties==
+[[Image:QBakerMfig5.jpg|thumb|340px|right|
+Smoothed density of quasienergies calculated exactly (full line) and semiclassically (dotted line). 
+The full spectrum involves <math>N=1024</math> quasienergies with average spacing <math>2\pi/N</math> 
+smoothed with a width <math>2\pi/5</math> (from [[#ref9|[9]]]).]] 
+
+The spectral features of the unitary map consist of quasienergies on the unit circle and the corresponding 
+eigenfunctions 
+:<math>
+B\vert\psi_i\rangle=\mathrm{e}^{\mathrm{i}\theta_i}\vert\psi_i\rangle
+</math>
+The semiclassical link between classical invariant properties and the quantum spectrum arises 
+from the [[Gutzwiller trace formula]], which provides a semiclassical representation 
+of the density of states as a sum over periodic orbits of the classical system. 
+In our case it takes the form
+:<math>
+ \rho^k_{sc}(\epsilon)=\frac{1}{2\pi}\sum^{\infty}_{T=-\infty}{\rm Tr}(B^T)_{sc}
+\mathrm{e}^{-\mathrm{i} \epsilon T}\mathrm{e}^{-\frac{1}{2}(T/k)^2}
+</math>
+where <math>{\rm Tr}(B^T)_{sc}</math> are the traces of the propagator, evaluated semiclassically in terms of periodic orbits as
+:<math>
+{\rm Tr}(B^T)_{sc}= \sum_{\nu=0}^{2^T-1}\frac{ 2^{T/2}}{2^T-1}\mathrm{e}^{2\pi{\rm i}NS_\nu}
+</math>
+
+Here <math>k</math> is a smoothing parameter which on the time side of the sum limits the amount of traces involved, 
+while on the quasienergy side it smoothes the spectrum with a Gaussian width <math>2\pi/k</math>. In <figref>QBakerMfig5.jpg</figref>
+we show the excellent agreement between the exact and semiclassical densities obtained for a very smoothed spectrum. 
+The broad oscillations in the density are very well explained by the actions and stabilities of a small number of 
+periodic orbits. However, any attempt to increase the resolution up to the point where individual quasienergies 
+are resolved (<math>k\approx N</math>) will face the fact - inescapable for chaotic maps - that the number of periodic orbits 
+that contribute  to the computation of the traces increase with <math>T</math> as <math>\mathrm{e}^{\lambda T}</math> with <math>\lambda=\log{2}</math> in line with the 
+[[topological entropy]] of the map. Thus the calculations become rapidly unmanageable, 
+quite independently of issues of accuracy. The problem can be partially alleviated by resummation techniques involving the spectral determinant.
+
+[[Image:QBakerMfig6.jpg|thumb|500px|right|
+Eigenstates of the quantum baker map in the Husimi representation for <math>N=130</math>.]]
+
+The relationship of the eigenfunctions with classical structures is best revealed in the Husimi representation, which displays a wave function in phase space. It is defined as <math>\vert\langle q,p \vert\psi_i\rangle\vert^2</math> where <math>\vert q,p \rangle</math> is a [[Coherent state (Quantum mechanics)|coherent state]] centered at <math>(q,p)</math>. 
+<figref>QBakerMfig6.jpg</figref> shows three eigenstates in Husimi representation: on the left with a clear [[Quantum scars|scar]] of an orbit pair of period three, on the center an irregular eigenfunction, and on the right a state with an enhancement on the homoclinic neighbourhood of the fixed point.
+The eigenstates of the map have been described in a periodic orbit state basis in [[#ref15|[15]]]
+
+==Other quantization schemes==
+
+[[Image:QBakerMfig7.jpg|thumb|400px|right|Circuit representation of the semiquantum propagator. Notice the close correspondence with <figref>QBakerMfig3.jpg</figref>. The allowed regions of the generating function now are replaced by Fourier blocks of the appropriate dimensions. Thin lines are qubits.]] 
+
+Although quite natural, the BVS quantization is not the only possible one, nor is there any compelling 
+reason to be preferred to others (an alternative quantization of the baker transformation can be found in [[#ref16|[16]]]). 
+The inverse map is also symplectic, has a generating function, which 
+can be discretized and yields a different unitary matrix, which has all the same classical features, 
+but differs quantum mechanically. Another possibility  stems from the fact that <math>(B^{(1)})^T\neq B^{(T)}</math>, 
+so that for example the product <math>B^{(2)}{B^{(1)}}^\dagger</math> is also a one step map that is not the same as <math>B^{(1)}</math>. Of course many other combinations yield a multiplicity of possibilities.
+To analyze the common features of these different quantizations it is convenient to resort to the language of quantum circuits that arise in the fields of quantum information and [[quantum computation]]. 
+
+An even dimensional Hilbert space can be considered as the tensor product of a qubit of dimension <math>2</math>  
+and an <math>N/2</math>-dimensional Hilbert space. Likewise spaces of dimension <math>M2^T</math> where the semiquantum 
+propagators are defined are tensor products of <math>T</math> qubits with a space of dimension <math>M</math>. With this in 
+mind we obtain a very simple circuit representation of the mixed propagators in equation \eqref{semiq} as shown in <figref>QBakerMfig7.jpg</figref>.
+
+By combining these different maps and using some elementary circuit algebra we arrive at the conclusion 
+that all maps in the coordinate representation can be factored as a product of an "essential baker map" 
+common to all the quantizations and an almost diagonal "diffraction kernel" where all the differences reside [[#ref7|[7]]]. 
+The essential baker has a simple matrix propagator but in general its spectral properties are as intractable 
+as the original one. There is one exception when the Hilbert space is a space of qubits of dimension <math>2^T</math>. 
+In that case the essential baker can be exactly diagonalized by a Hadamard transformation, 
+and constitutes the only instance where the full spectral properties are analytically known [[#ref6|[6]]], [[#ref17|[17]]], [[#ref18|[18]]].
+When the baker eigenfunctions are expanded in the Hadamard basis very interesting multifractal structure are uncovered [[#ref19|[19]]], [[#ref20|[20]]].
+ 
+
+<!--
+[[Image:QBakerMfig8.jpg|thumb|400px|right|
+Circuit representation of the quantum baker map in terms of the quantum Fourier transform <math>G_N</math>.]]
+-->
+
+==Other directions==
+
+The quantum baker map was simulated using wave-optical methods [[#ref21|[21]]] and applying linear optics [[#ref22|[22]]]. 
+Other simulation was proposed in a 3-qubit
+[[Nuclear magnetic resonance|NMR]] quantum computer in [[#ref23|[23]]], where the quantum Fourier transform was successfully performed [[#ref24|[24]]].
+The efﬁcient realization of the map in terms of quantum gates was shown in [[#ref25|[25]]].
+
+The initial usefulness of the  model as a probe for quantum chaos in closed systems (e.g. hypersensitivity to perturbations in [[#ref26|[26]]]) 
+has been significantly extended in several new directions. 
+The main one is the incorporation of techniques of quantum information and issues of decoherence and nonunitary evolution. 
+The fact that the Fourier blocks used in the construction of the map when <math>N=2^L</math> can be easily factorized into one and 
+two qubit unitary gates allow a very natural representation of the operation of the map in terms of efficient quantum circuits [[#ref7|[7]]]. 
+The generation of entanglement between different components of the circuit has been studied [[#ref27|[27]]], 
+as well as the rate of entropy production when the map is coupled to a diffusive environment.
+The map has also been used as a model for a complex environment in interaction with simple qubit systems and also with a 
+quantum walker [[#ref28|[28]]]. 
+
+The quantum baker map was also used in the study of classical and quantum transport properties in a 
+chains of coupled maps [[#ref29|[29]]], [[#ref30|[30]]], [[#ref31|[31]]], [[#ref32|[32]]] and [[#ref33|[33]]].
+
+The other direction where the map and its generalizations has been useful is in the study of open quantum maps as models of 
+chaotic scattering [[#ref34|[34]]], [[#ref17|[17]]], [[#ref18|[18]]], [[#ref35|[35]]] and [[#ref36|[36]]]. 
+The advantage here is that openings that coincide with Markov partitions for the map are easily engineered and lead to 
+tractable numerical and analytical tests for the distribution of resonances in the semiclassical limit. 
+Some analytical results concerning the distribution of resonances according to a fractal Weyl law have been obtained 
+using a version of the map where the Fourier blocks are replaced by Walsh-Hadamard matrices. 
+
+
+
+
+
+<!--
+ 
+-->
+
+==References==
+
+
+<!-- The References section should contain a list of citable academic references, preferably to peer reviewed journals, proceedings or books. The Scholarpedia's Harvard referencing style should be used. The list should contain  only the most essential references. Usage of the bibitem templates (as below) is recommended, but not mandatory outside the physics category of Scholarpedia; see http://www.scholarpedia.org/article/Scholarpedia:Instructions_for_authors_%28Physics%29 for updated help on the bibitem template. 
+ *{{Bibitem book 1|La Pizza!|Food Publishers|Genoa|1999|Alto|Antony|series=Mangiare bene, Volume 3.|editors=Albero and Bacca editors.}}
+*{{Bibitem article 1|Pizza Margherita.|Journal of pizza eaters|19(3)|1999|13|Albero|Antony|preprint=arXiv:0808.000|label=albero1999}}
+{{Bibitem article N |TITLE|JOURNAL|VOLUME(NUMBER)|YEAR|PAGES|SURNAME1|FORNAME1|...|SURNAMEN|FORNAMEN|letter=LETTER|label=LABEL|preprint=PREPRINT}} 
+{{Bibitem book N |TITLE|PUBLISHER|ADDRESS|YEAR|SURNAME1|FORNAME1|...|SURNAMEN|FORNAMEN|letter=LETTER|label=LABEL|series=SERIES|editors=EDITORS|pages=PAGES|isbn=ISBN}}
+*{{Bibitem article 3|Pizza Quattro Stagioni.|Journal of pizza eaters|34(4)|2003|12|Albero|Antonio|Bocca|Bill|Cuoco|C T}}
+-->
+
+
+
+*{{Bibitem book 1|'Ergodentheorie'|Springer Verlag|Berlin|1937|[1]  Hopf|E|label=ref1}}
+*{{Bibitem article 2|'The Quantized Baker's transformation'|Europhysics Letters|4|1987|1089|[2]  Balazs|NL|Voros|A| label=ref2|doi=10.1209/0295-5075/4/10/001}}
+*{{Bibitem article 2|'The Quantized Baker's transformation'|Annals of Physics|190|1989|1-31|[3]  Balazs|NL|Voros|A| label=ref3|doi=10.1016/0003-4916(89)90259-5}}
+*{{Bibitem article 1|'Classical Structures in the Quantized Baker Transformation'|Annals of Physics|199|1990|37-60|[4] Saraceno|M|label=ref4|doi=10.1016/0003-4916(90)90367-w}} 
+*{{Bibitem book 2|'Ergodic Problems of Classical Mechanics'|Benjamin|New York|1968|[5]  Arnold|VI|Avez|A|label=ref5}}
+*{{Bibitem article 2|'Shifts on a Finite Qubit String: A Class of Quantum Baker's Maps'|AAECC|10|2000|525-528|[6] Schack|R|Caves|CM|label=ref6|doi=10.1007/s002000050133}}
+*{{Bibitem article 2|'Generalized quantum baker maps as perturbation of a simple kernel'|Phys. Rev. E|74|2006|046295|[7] Ermann|L|Saraceno|M|label=ref7|doi=10.1103/physreve.74.046205}}
+*{{Bibitem article 2|'Towards a semiclassical theory of the quantum baker's map'|Physica D|79|1994|206-268|[8] Saraceno|M|Voros|A|label=ref8|doi=10.1016/s0167-2789(05)80007-7}}
+*{{Bibitem article 2|'Periodic orbit theory for the quantized baker's map'|Annals of Physics|210|1991|1-15|[9] Ozorio de Almeida|AM|Saraceno|M| label=ref9|doi=10.1016/0003-4916(91)90274-c}}
+*{{Bibitem book 1|'The Quantum Baker's Map' (Doctoral Dissertation)|University of Washington|Seattle, WA|1991|[10] O'Connor|PW|label=ref10}}
+*{{Bibitem article 2|'The unusual nature of the quantum Baker's transformation'|Annals of Physics|207|1991|218-264|[11] O'Connor|PW|Tomsovic|S| label=ref11|doi=10.1016/0003-4916(91)90184-a}}
+*{{Bibitem article 3|'Accuracy of semiclassical dynamics in the presence of chaos'|J. Stat. Phys|68|1992|131-152|[12] O'Connor|PW|Tomsovic|S|Heller|EJ|label=ref12|doi=10.1007/bf01048839}}
+*{{Bibitem article 3|'Semiclassical dynamics in the strongly chaotic regime: breaking the log time barrier'|Physica D|55|1992|340-357|[13] O'Connor|PW|Tomsovic|S|Heller|EJ|label=ref13|doi=10.1016/0167-2789(92)90064-t}}
+*{{Bibitem article 1|'On the Quantum Baker's Map and its Unusual Traces'|Annals of Physics|239|1995|272-295|[14] Lakshminarayan|A|label=ref14|doi=10.1006/aphy.1995.1035}} 
+*{{Bibitem article 2|'Periodic orbit basis for the quantum baker map'|Phys. Rev. E|78|2008|036221|[15] Ermann|L|Saraceno|M|label=ref15|doi=10.1103/physreve.78.036221}}
+*{{Bibitem article 2|'A Canonical Quantization of the Baker's Map'|Annals of Physics|269|1998|159-181|[16] Rubin|R|Salwen|N|label=ref16|doi=10.1006/aphy.1998.5845}}
+*{{Bibitem article 2|'Entropy of Semiclassical Measures of the Walsh-Quantized Bakers Map'|Ann. Henri Poincaré|8|2007|37-74|[17]  Anantharaman|N|Nonnenmacher|S|label=ref17|doi=10.1007/s00023-006-0299-z}}
+*{{Bibitem article 4|'On the resonance eigenstates of an open quantum baker map'|Nonlinearity|21|2008|2591-2624|[18] Keating|JP|Nonnenmacher|S|Novaes|M|Sieber|M|label=ref18|doi=10.1088/0951-7715/21/11/007}}
+*{{Bibitem article 1|'Shuffling cards, factoring numbers and the quantum baker's map'|J. Phys. A: Math. Gen.|38|2005|L597|[19] Lakshminarayan|A|label=ref19}}
+*{{Bibitem article 2|'Multifractal eigenstates of quantum chaos and the Thue-Morse sequence'|Phys. Rev. E|71|2005|065303(R)|[20] Meenakshisundaram|N|Lakshminarayan|A|label=ref20|doi=10.1103/physreve.71.065303}}
+*{{Bibitem article 3|'Optical realization of the baker’s transformation'|Nonlinearity|7|1994|1327-1342|[21] Hannay|JH|Keating|JP|Ozorio de Almeida|AM|label=ref21|doi=10.1088/0951-7715/7/5/003}}
+*{{Bibitem article 2|'Linear optics simulations of the quantum baker’s map'|Phys. Rev. A|61|1999|012304|[22] Howell|JC|Yeazell|JA| label=ref22|doi=10.1103/physreva.61.012304}}
+*{{Bibitem article 2|'Realizing the quantum baker’s map on a NMR quantum computer'|Phys. Rev. A|59|1998|2649-2658|[23] Brun|TA|Schack|R|label=ref23|doi=10.1103/physreva.59.2649}}
+*{{Bibitem article 4|'Experimental Implementation of the Quantum Baker’s Map'|Phys. Rev. Lett.|89|2002|157902|[24] Weinstein|YS|Lloyd|S|Emerson|S|Cory|DG|label=ref24|doi=10.1103/physrevlett.89.157902}} 
+*{{Bibitem article 1|'Using a quantum computer to investigate quantum chaos'|Phys. Rev. A|57|1998|1634–1635|[25] Schack|R|label=ref25|doi=10.1103/physreva.57.1634}}
+*{{Bibitem article 2|'Hypersensitivity to Perturbations in the Quantum Baker's Map'|Phys. rev. Lett.|71|1993|305-310|[26] Schack|R|Caves|CM|label=ref26|doi=10.1103/physrevlett.71.525}}
+*{{Bibitem article 2|'Entangling power of the quantum baker’s map'|Journal of Physics A: Math. and Gen.''|36|2003|9553|[27] Scott|AJ|Caves|CM| label=ref27|doi=10.1088/0305-4470/36/36/308}} 
+*{{Bibitem article 3|'Decoherence induced by a chaotic environment: A quantum walker with a complex coin'|Phys. Rev. A|73|2006|012302|[28] Ermann|L|Paz|JP|Saraceno|M|label=ref28|doi=10.1103/physreva.73.012302}}
+*{{Bibitem article 2|'Relaxation and localization in interacting quantum maps'|Jour. Stat. Phys.|77|1994|311-344|[29] Lakshminarayan|A|Balazs|NL|label=ref29|doi=10.1007/bf02186844}}
+*{{Bibitem article 2|'Quantum multibaker maps: Extreme quantum regime'|Phys. Rev. E|66|2002|036110|[30] Wojcik|DK|Dorfman|JR|label=ref30|doi=10.1103/physreve.66.036110}} 
+*{{Bibitem article 2|'Diffusive-Ballistic Crossover in 1D Quantum Walks'|Phys. Rev. Lett.|90|2003|230602|[31] Wojcik|DK|Dorfman|JR|label=ref31|doi=10.1103/physrevlett.90.230602}}
+*{{Bibitem article 4|'Transient features of quantum open maps'|Phys. Rev. E|85|2012|066204|[32]  Ermann|L|Carlo|GG|Pedrosa|JM|Saraceno|M| label=ref32|doi=10.1103/physreve.85.066204}}
+*{{Bibitem article 3|'Transport phenomena in the asymmetric quantum multibaker map'|Phys. Rev. E|77|2008|011126|[33]  Ermann|L|Carlo|GG|Saraceno|M|label=ref33|doi=10.1103/physreve.77.011126}}
+*{{Bibitem article 2|'Fractal Weyl laws in discrete models of chaotic scattering'|J. Phys. A|38|2005|10683-10702|[34] Nonnenmacher|S|Zworski|M|lanel=ref34}}
+*{{Bibitem article 3|'Localization of Resonances Eigenfunctions on Quantum Repellers'|Phys. Rev. Lett.|103|2009|054102|[35]  Ermann|L|Carlo|GG|Saraceno|M|label=ref35|doi=10.1103/physrevlett.103.054102}}
+*{{Bibitem article 3|'Behavior of the current in the asymmetric quantum multibaker map'|Phys. Rev. E|79|2009|056201|[36]  Ermann|L|Carlo|GG|Saraceno|M|label=ref36|doi=10.1103/physreve.79.056201}}
+
+<!-- == Further reading== 
+Provide a list of recent books that you recommend to read to learn more about your topic. This section may contain less formatted bibliography. It is a good place to cite introductory books, tutorials, and reviews.
+
+* {{Bibitem book 1|Pizza: a danger for health?|Food Publishers|Paris|2008|Magro|C T|isbn=ISBN 1-234-90929-0.|pages=page 22.|label=this work is stupid}} This reference is unreliable in conclusions, but quite accurate in its introduction.
+* {{Bibitem book 1 |Dynamical Systems in Neuroscience: The Geometry of Excitability and Bursting|The MIT Press|Cambridge, MA|2007|Izhikevich|E M|isbn=ISBN 0262090430}}. This book offers an introduction to nonlinear dynamical systems theory for researchers and graduate students in neuroscience.
+
+-->
+
+==External links==
+
+<!-- make links online tutorials, author websites, etc.    
+-->
+
+[http://en.wikipedia.org/wiki/Baker_map Classical Baker map]
+
+[http://en.wikipedia.org/wiki/Quantum_Fourier_transform Quantum Fourier transform] 
+
+<!-- ==See also==
+Provide an alphabetical list of links to other relevant articles in Scholarpedia 
+
+[[Brain]], [[Neuron]], [[Scholarpedia:Instructions for authors]]
+
+-->
+
+[[Category:Scholarpedia]]                    <!-- one or more categories are assigned to articles by editors; Copy this from the original article stub.-->

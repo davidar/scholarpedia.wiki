@@ -1,0 +1,367 @@
+<strong><nowiki>K-nearest-neighbor</nowiki></strong> '''(kNN)''' classification is one of the most fundamental and simple classification methods and should be one of the first choices for a classification study when there is little or no prior knowledge about the distribution of the data.  K-nearest-neighbor classification was developed from the need to perform discriminant analysis when reliable parametric estimates of probability densities are unknown or difficult to determine.  In an unpublished US Air Force School of Aviation Medicine report in 1951, Fix and Hodges introduced a non-parametric method for pattern classification that has since become known the k-nearest neighbor rule (Fix & Hodges, 1951).  Later in 1967, some of the formal properties of the k-nearest-neighbor rule were worked out; for instance it was shown that for <math>k = 1</math> and <math>n\rightarrow \infty</math> the k-nearest-neighbor classification error is bounded above by twice the Bayes error rate (Cover & Hart, 1967).  Once such formal properties of k-nearest-neighbor classification were established, a long line of investigation ensued including new rejection approaches (Hellman, 1970), refinements with respect to Bayes error rate (Fukunaga & Hostetler, 1975), distance weighted approaches (Dudani, 1976; Bailey & Jain, 1978), soft computing (Bermejo & Cabestany, 2000) methods and fuzzy methods (Jozwik, 1983; Keller et al., 1985).
+
+==Characteristics of kNN==
+===Between-sample geometric distance===
+[[Image:knn_voronoi.png|thumb|300px|right|Voronoi tessellation showing Voronoi cells of 19 samples marked with a "+". 
+The Voronoi tessellation reflects two characteristics of the example 2-dimensional coordinate system: i) all possible points within a sample's Voronoi cell are the nearest neighboring points for that sample, and ii) for any sample, the nearest sample is determined by the closest Voronoi cell edge.]]
+
+The k-nearest-neighbor classifier is commonly based on the Euclidean distance between a test sample and the specified training samples.  Let <math>{\textbf x}_i</math> be an input sample with <math>p</math> features <math>(x_{i1}, x_{i2}, \ldots, x_{ip})\ ,</math> <math>n</math> be the total number of input samples (<math>i=1,2,\ldots,n</math>) and <math>p</math> the total number of features <math>(j=1,2,\ldots,p)\ .</math>  The Euclidean distance between sample <math>{\textbf x}_i</math> and <math>{\textbf x}_l</math> (<math>l=1,2,\ldots,n</math>) is defined as
+
+<math>
+ d({\textbf x}_i,{\textbf x}_l) = \sqrt{(x_{i1}-x_{l1})^2 + (x_{i2}-x_{l2})^2 + \cdots + (x_{ip}-x_{lp})^2} .
+</math>
+
+A graphic depiction of the nearest neighbor concept is illustrated in the Voronoi tessellation (Voronoi, 1907) shown in Figure 1.  The tessellation shows 19 samples marked with a "+", and the Voronoi cell, <math>R\ ,</math> surrounding each sample.  A Voronoi cell encapsulates all neighboring points that are nearest to each sample and is defined as 
+
+<math>R_i = \{ \textbf{x} \in \R^p : d(\textbf{x},\textbf{x}_i) \leq d(\textbf{x},\textbf{x}_m), \quad \forall \quad i \neq m \}\ ,</math>
+
+where <math>R_i </math> is the Voronoi cell for sample <math>\textbf{x}_i\ ,</math> and <math>\textbf{x}</math> represents all possible points within Voronoi cell <math>R_i \ .</math>  Voronoi tessellations primarily reflect two characteristics of a coordinate system: i) all possible points within a sample's Voronoi cell are the nearest neighboring points for that sample, and ii) for any sample, the nearest sample is determined by the closest Voronoi cell edge.   Using the latter characteristic, the k-nearest-neighbor classification rule is to assign to a test sample the majority category label of its k nearest training samples.  In practice, k is usually chosen to be odd, so as to avoid ties.  The k = 1 rule is generally called the nearest-neighbor classification rule.
+
+===Classification decision rule and confusion matrix===
+
+Classification typically involves partitioning samples into training and testing categories. 
+Let <math>\textbf{x}_i</math> be a training sample and <math>\textbf{x}</math> be a test sample, and 
+let <math>\omega</math> be the true class of a training sample and <math>\hat{\omega}</math> be the predicted class for a test sample 
+<math>(\omega,\hat{\omega}=1,2,\ldots,\Omega)\ .</math>  Here, <math>\Omega</math> is the total number of classes.
+
+During the training process, we use only the true class <math>\omega</math> of each training sample to train the classifier, while during testing we predict the class <math>\hat{\omega}</math> of each test sample.  It warrants noting that kNN is a "supervised" classification method in that it uses the class labels of the training data.  ''Unsupervised'' classification methods, or "clustering" methods, on the other hand, do not employ the class labels of the training data.    
+
+With 1-nearest neighbor rule, the predicted class of test sample <math>\textbf{x}</math> is set equal to the true class <math>\omega</math> of its nearest neighbor, where <math>\textbf{m}_i</math> is a nearest neighbor to <math>\textbf{x}</math> if the distance 
+
+<math>d( \textbf{m}_i, \textbf{x})={\min}_j\{ d(\textbf{m}_j, \textbf{x})\}.</math>  
+
+For k-nearest neighbors, the predicted class of test sample <math>\textbf{x}</math> is set equal to the most frequent true class among <math>k</math> nearest training samples.  This forms the decision rule <math>D:\textbf{x}\rightarrow \hat{\omega}\ .</math>   
+
+The confusion matrix used for tabulating test sample class predictions during testing is denoted as <math>\textbf C</math> and has dimensions <math>\Omega \times \Omega\ .</math>  During testing, if the predicted class of test sample <math>\textbf{x}</math> is correct (i.e., <math>\hat{\omega}=\omega</math>), then the diagonal element <math>c_{\omega \omega}</math> of the confusion matrix is incremented by 1.  However, if the predicted class is incorrect (i.e., <math>\hat{\omega} \neq \omega</math>), then the off-diagonal element <math>c_{\omega \hat{\omega}}</math> is incremented by 1.  Once all the test samples have been classified, the classification accuracy is based on the ratio of the number of correctly classified samples to the total number of samples classified, given in the form
+
+<math>Acc = \frac{\sum_{\omega} ^ {\Omega} c_{\omega \omega}} {n_{total}}</math> 
+
+where <math>c_{\omega \omega}</math> is a diagonal element of <math>\textbf C</math> and 
+<math>n_{total}</math> is the total number of samples classified.
+
+Consider a machine learning study to classify 19 samples with 2 features, <math>X</math> and <math>Y\ .</math>  Table 1 lists the pairwise Euclidean distance between the 19 samples.  Assume that sample <math>{\textbf x}_{11}</math> is being used as a test sample while all remaining samples are used for training.  For k=4, the four samples closest to sample  <math>{\textbf x}_{11}</math> are sample  <math>{\textbf x}_{10}</math> (blue class label), sample  <math>{\textbf x}_{12}</math> (red class label),  <math>{\textbf x}_{13}</math> (red class label), and  <math>{\textbf x}_{14}</math>(red class label).   
+
+{| class="wikitable" style="text-align:center" border="1"
+|+Table 1.  Euclidean distance matrix '''D''' listing all possible pairwise Euclidean distances between 19 samples.   
+|-
+! !! <math>{\textbf x}_1\ </math> !!  <math>{\textbf x}_2\ </math>  !!  <math>{\textbf x}_3\ </math> !! <math>{\textbf x}_4\ </math> !! <math>{\textbf x}_5\ </math> !!  <math>{\textbf x}_6\ </math>  !!  <math>{\textbf x}_7\ </math>  !!  <math>{\textbf x}_8\ </math>  !!  <math>{\textbf x}_9\ </math> !!  <math>{\textbf x}_{10}\ </math>  !!  <math>{\textbf x}_{11}\ </math>  !!  <math>{\textbf x}_{12}\ </math>  !!  <math>{\textbf x}_{13}\ </math>  !!  <math>{\textbf x}_{14}\ </math>  !!  <math>{\textbf x}_{15}\ </math>  !!  <math>{\textbf x}_{16}\ </math>  !!  <math>{\textbf x}_{17}\ </math>  !!  <math>{\textbf x}_{18}</math>  
+|-style="color:blue"
+! <math>{\textbf x}_2</math>
+| 1.5  
+|-style="color:blue"
+! <math>{\textbf x}_3</math>
+| 1.4|| 1.6
+|-style="color:blue"
+! <math>{\textbf x}_4</math>
+| 1.6 || 1.4 || 1.3 
+|-style="color:blue"
+! <math>{\textbf x}_5</math>
+| 1.7 || 1.4 || 1.5 || 1.5 
+|-style="color:blue"
+! <math>{\textbf x}_6</math>
+| 1.3|| 1.4|| 1.4|| 1.5 || 1.4 
+|-style="color:blue"
+! <math>{\textbf x}_7</math>
+| 1.6 || 1.3 || 1.4 || 1.4 || 1.5 || 1.8
+|-style="color:blue"
+! <math>{\textbf x}_8</math>
+| 1.5 || 1.4 || 1.6 || 1.3 || 1.7 || 1.6 || 1.4
+|-style="color:blue"
+! <math>{\textbf x}_9</math>
+| 1.4 || 1.3 || 1.4 || 1.5 || 1.2 || 1.4 || 1.3 || 1.5
+|-style="color:blue"
+! <math>{\textbf x}_{10}</math>
+| 2.3 || 2.4 || 2.5 || 2.3 || 2.6 || 2.7 || 2.8 || 2.7 || 3.1
+|-style="color:green"
+! <math>{\textbf x}_{11}</math>
+| 2.9 || 2.8 || 2.9 || 3.0 || 2.9 || 3.1 || 2.9 || 3.1 || 3.0 || style="background:blue" | <span style="color:yellow"> 1.5
+|-style="color:red"
+! <math>{\textbf x}_{12}</math>
+| 3.2 || 3.3 || 3.2 || 3.1 || 3.3 || 3.4 || 3.3 || 3.4 ||3.5 ||3.3 ||  style="background:red" | <span style="color:yellow"> 1.6 </span> 
+|-style="color:red"
+! <math>{\textbf x}_{13}</math>
+| 3.3 || 3.4 || 3.2 || 3.2 || 3.3 || 3.4 || 3.2 || 3.3 ||3.5 ||3.6 ||  style="background:red" | <span style="color:yellow"> 1.4 </span> ||1.7
+|- style="color:red"
+! <math>{\textbf x}_{14}</math>
+| 3.4 || 3.2 || 3.5 || 3.4 || 3.7 || 3.5 || 3.6 || 3.3 ||3.5 ||3.6 ||  style="background:red" | <span style="color:yellow"> 1.5 </span> ||1.8 ||0.5
+|-style="color:red"
+! <span style="color:red"><math>{\textbf x}_{15}</math></span>
+| 4.2 || 4.1 || 4.1 || 4.1 || 4.1 || 4.1 || 4.1 || 4.1 ||4.1 ||4.1 || <span style="color:green"> 1.7 </span> ||1.6 ||0.3 ||0.5
+|-style="color:red"
+! <math>{\textbf x}_{16}</math>
+| 4.1 || 4.1 || 4.1 || 4.1 || 4.1 || 4.1 || 4.1 || 4.1 ||4.1 ||4.1 || <span style="color:green"> 1.6 </span> ||1.5 ||0.4 ||0.5 ||0.4
+|-style="color:red"
+! <math>{\textbf x}_{17}</math>
+| 5.9 || 6.2 || 6.2 || 5.8 || 6.1 || 6.0 || 6.1 || 5.9 ||5.8 ||6.0 || <span style="color:green"> 2.3 </span> ||2.3 ||2.5 ||2.3 ||2.4 ||2.5 
+|-style="color:red"
+! <math>{\textbf x}_{18}</math>
+| 6.1 || 6.3 || 6.2 || 5.8 || 6.1 || 6.0 || 6.1 || 5.9 ||5.8 ||6.0 || <span style="color:green"> 3.1 </span> ||2.7 ||2.6 ||2.3 ||2.5 ||2.6 ||3.0 
+|-style="color:red"
+! <math>{\textbf x}_{19}</math>
+| 6.0 || 6.1 || 6.2 || 5.8 || 6.1 || 6.0 || 6.1 || 5.9 ||5.8 ||6.0 || <span style="color:green"> 3.0 </span> ||2.9 ||2.7 ||2.4 ||2.5 ||2.8 ||3.1 || 0.4 
+|}
+
+Figure 2 shows an X-Y scatterplot of the 19 samples plotted as a function of their <math>X</math> and <math>Y</math> values.  One can notice that among the four samples closest to test sample <math>{\textbf x}_{11}</math> (labeled green), 3/4 of the class labels are for Class A (red color), and therefore, the test sample is assigned to Class A. 
+
+[[Image:Knn sample plot.png|thumb|300px|right|X-Y Scatterplot of the 19 samples for which pairwise Euclidean distances are listed in Table 1.  Among the 4 nearest neighbors of the test sample, the most frequent class label color is red, and thus the test sample is assigned to the red class.]]
+
+===Feature transformation ===
+
+Increased performance of a classifier can sometimes be achieved when the feature values are transformed prior to classification analysis.  Two commonly used feature transformations are standardization and fuzzification.  
+
+'''''Standardization''''' removes scale effects caused by use of features with different measurement scales.  For example, if one feature is based on patient weight in units of kg and another feature is based on blood protein values in units of ng/dL in the range [-3,3], then patient weight will have a much greater influence on the distance between samples and may bias the performance of the classifier.  Standardization transforms raw feature values into ''z-scores'' using the mean and standard deviation of a feature values over all input samples, given by the relationship
+
+<math>
+z_{ij}=\frac{x_{ij} - \mu_j}{\sigma_j},
+</math>
+
+where <math>x_{ij}</math> is the value for the ''i''th sample and ''j''th feature,  <math>\mu_j</math> is the average of all <math>x_{ij}</math> for feature ''j'', <math>\sigma_j</math>  is the standard deviation of all <math>x_{ij}</math> over all input samples.  If the feature values take on a Gaussian distribution, then the histogram of z-scores will represent a standard normal distribution having a mean of zero and variance of unity.  Once standardization is performed on a set of features, the range and scale of the z-scores should be similar, providing the distributions of raw feature values are alike.  
+
+'''''Fuzzification''''' is a transformation which exploits uncertainty in feature values in order to increase classification performance.  Fuzzification replaces the original features by mapping original values of an input feature into 3 fuzzy sets representing linguistic membership functions in order to facilitate the semantic interpretation of each fuzzy set (Klir and Juan, 1995; Dubois and Prade, 2000; Pal and Mitra, 2004).  First, determine <math>x_{min}</math> and <math>x_{max}</math> as the minimum and maximum values of <math>x_{ij}</math> for feature ''j'' over all input samples and <math>q_1</math> and <math>q_2</math> as the quantile values of <math>x_{ij}</math> at the 33rd and 66th percentile.  Next, calculate the averages <math>Avg_1=(x_{min}+q_1)/2\ ,</math> <math>Avg_2=(q_1+q_2)/2\ ,</math> and <math>Avg_3=(q_2+x_{max})/2\ .</math> Next, translate each value of <math>x_{ij}</math> for feature ''j'' into 3 fuzzy membership values in the range [0,1] as <math>\mu_{low,i,j}\ ,</math> <math>\mu_{mid,i,j}\ ,</math> and <math>\mu_{high,i,j}</math> using the relationships
+
+
+<math>
+\mu_{low,i,j}=
+\begin{cases}
+1 & x < Avg_1 \\
+\frac{q_2 - x}{q_2 - Avg_1} & Avg_1 \leq x < q_2\\
+0 & x \geq q_2,
+\end{cases}
+</math>
+
+<math>
+\mu_{med,i,j}=
+\begin{cases}
+0 & x < q_1 \\
+\frac{Avg_2 - x}{Avg_2 - q_1} & q_1 \leq x < Avg_2\\
+\frac{q_2 - x}{q_2 - Avg_2} & Avg_2 \leq x < q_2\\
+0 & x \geq q_2,
+\end{cases}
+</math>
+
+<math>
+\mu_{high,i,j}=
+\begin{cases}
+0 & x < q_1 \\
+\frac{x - q_1}{Avg_3 - q_1} & q_1 \leq x < Avg_3\\
+1 & x \geq Avg_3.
+\end{cases}
+</math>
+
+The above computations result in 3 fuzzy sets (vectors) <math>\boldsymbol{\mu}_{low,j}\ ,</math> <math>\boldsymbol{\mu}_{med,j}</math> and <math>\boldsymbol{\mu}_{high,j}</math> of length ''n'' which replace the original input feature.  
+
+The statistical significance of class discrimination for each ''j''th feature can be assessed by using the F-ratio test, given as 
+
+<math>
+F(j)=\frac{\sum_{\omega=1}^\Omega n_\omega (\bar{y}_\omega - \bar{y})^2 /(\Omega-1)}{\sum_{\omega=1}^\Omega \sum_{i=1}^{n_\omega} (y_{\omega i} - \bar{y}_\omega)^2 /(n-\Omega)},
+</math>
+
+where <math>n_\omega</math> is the number of training samples in class <math>\omega</math> <math>(\omega=1,2,\ldots,\Omega)\ ,</math> <math>\bar{y}_\omega</math> is the mean feature value among training samples in class <math>\omega\ ,</math> <math>\bar{y}</math> is the mean feature value for all training samples, and <math>y_{\omega i}</math> is the feature value among training samples in class <math>\omega\ ,</math> <math>(\Omega-1)</math> is the numerator degrees of freedom and <math>(n-\Omega)</math> is the denominator degrees of freedom for the F-ratio test.  Tail probabilities, i.e., <math>Prob_j\ ,</math> are derived for values of the F-ratio statistic based on the numerator and denominator degrees of freedom.  A simple way to quantify simultaneously the total statistical significance of class discrimination for ''p'' independent features is to sum the minus natural logarithm of feature-specific p-values using the form
+
+<math>
+\textrm{sum[-log(p-value)]}=\frac{\sum_j^p Prob_j}{p}.
+</math>
+
+High values of sum[-log(p-value)] for a set of features (>1000) suggest that the feature values are heterogeneous across the classes considered and can discriminate classes well, whereas low values of sum[-log(p-value)] (<100) suggest poor discrimination ability of a feature.
+
+===Performance assessment with cross-validation===
+
+A basic rule in classification analysis is that class predictions are not made for data samples that are used for training or learning.  If class predictions are made for samples used in training or learning, the accuracy will be artificially biased upward.  Instead, class predictions are made for samples that are kept out of training process.   
+
+The performance of most classifiers is typically evaluated through ''cross-validation'', which involves the determination of classification accuracy for multiple partitions of the input samples used in training.  For example, during 5-fold <math>(\kappa=5)</math> cross-validation training, a set of input samples is split up into 5 partitions <math>\mathcal{D}_1, \mathcal{D}_2, \ldots, \mathcal{D}_5</math> having equal sample sizes to the extent possible.  The notion of ensuring uniform class representation among the partitions is called ''stratified cross-validation'', which is preferred.  To begin, for 5-fold cross-validation, samples in partitions <math>\mathcal{D}_2, \mathcal{D}_3, \ldots, \mathcal{D}_5</math> are first used for training while samples in partition <math>\mathcal{D}_1</math> are used for testing.  Next, samples in groups <math>\mathcal{D}_1, \mathcal{D}_3, \ldots, \mathcal{D}_5</math> are used for training and samples in partition  <math>\mathcal{D}_2</math> used for testing.  This is repeated until each partitions have been used singly for testing.  It is also customary to re-partition all of the input samples e.g. 10 times in order to get a better estimate of accuracy.
+
+==Pseudocode (algorithm)==
+
+''Pseudocode'' is defined as a listing of sequential steps for solving a computational problem.  Pseudocode is used by computer programmers to mentally translate each computational step into a set of programming instructions involving various mathematical operations (addition, subtraction, multiplication, division, power and transcendental functions, differentiation/integration, etc.) and resources (vectors, arrays, graphics, input/output, etc.) in order to solve an analytic problem.  Following is a listing of pseudocode for the k-nearest-neighbor classification method using cross-validation.         
+
+----
+'''Algorithm 1. (PseudoCode for <math>\kappa</math>-Fold Cross-Validation)
+'''
+----
+'''begin'''
+
+initialize the <math>n \times n</math> distance matrix <math>\textbf{D}\ ,</math> initialize the 
+<math>\Omega \times \Omega</math> confusion matrix <math>\textbf{C}\ ,</math> set <math>t \leftarrow 0\ ,</math> <math>TotAcc \leftarrow 0\ ,</math> and set <math>NumIterations</math> equal to the desired number of iterations (re-partitions). 
+
+calculate distances between all the input samples and store in <math>n \times n</math> matrix <math>\textbf{D}\ .</math>  (For a large number of samples, use only the lower or upper triangular of <math>\textbf{D}</math> for storage since it is a square symmetric matrix.)
+
+'''for''' <math>t \leftarrow </math> 1 '''to''' <math>NumIterations</math> '''do'''
+
+:set <math>\textbf{C} \leftarrow </math>0, and <math>n_{total} \leftarrow 0\ .</math>
+
+:partition the input samples into <math>\kappa</math> equally-sized groups.  
+     
+:'''for''' <math>fold \leftarrow</math> 1 '''to''' <math>\kappa</math> '''do'''
+   
+::assign samples in the <math>fold</math>th partition to testing, and use the remaining samples for training.  Set the number of samples used for testing as <math>n_{test}\ .</math>
+
+::set <math>n_{total} \leftarrow n_{total}+n_{test}\ .</math>
+
+::'''for''' ''i'' <math> \leftarrow </math> 1 '''to''' <math>n_{test}</math> '''do'''
+
+:::for test sample <math>\textbf{x}_i</math>determine the <math>k</math> closest training samples based on the calculated distances.
+
+:::determine <math>\hat{\omega}\ ,</math> the most frequent class label among the <math>k</math> closest training samples.
+
+:::increment confusion matrix <math>\textbf{C}</math> by 1 in element <math>c_{\omega,\hat{\omega}}\ ,</math> where <math>\omega</math> is the true and <math>\hat{\omega}</math> the predicted class label for test sample <math>\textbf{x}_i\ .</math>  If <math>\omega =\hat{\omega}</math> then the increment of <math>+1</math> will occur on the diagonal of the confusion matrix, otherwise, the increment will occur in an off-diagonal.   
+
+:determine the classification accuracy using <math>Acc = \frac{\sum_j^{\Omega}c_{jj}}{n_{total}}</math> where <math>c_{jj}</math> is a diagonal element of the confusion matrix <math>\textbf{C}\ .</math>
+
+:calculate <math>TotAcc = TotAcc + Acc\ .</math>  
+
+calculate <math>AvgAcc = TotAcc/NumIterations</math>
+
+'''end'''
+
+The above pseudocode was applied to several commonly used data sets (see next section) where the fold value varied in order to asses s performance (accuracy) as a function of the size of the cross validation partitions.
+
+==Commonly Employed Data Sets==
+
+Nine data sets from the [http://mlearn.ics.uci.edu/MLRepository.html Machine Learning Repository] of the University of California - Irvine (UCI) were used for several k-nearest neighbor runs (Newman et al., 1998).  Table 2 lists the data sets, number of classes, number of samples, and number of features (attributes) in each data set.
+
+{| class="wikitable" style="text-align:center" border="1"
+|+Table 2.  Data sets used.   
+|-
+!  Data set || #Samples || #Classes|| #Features || Reference
+|-
+|Cancer	(Wisconsin)|| 699	|| 2|| 9 || Wolberg & Mangasarin, 1990
+|-
+| Dermatology	|| 	366	|| 	6  || 34 || Guvenir et al., 1998 
+|-
+|Glass	|| 	214	|| 	6|| 9 ||Evett & Spiehler, 1987
+|-
+|Ionosphere	|| 	351	|| 	2|| 32||Sigillito et al., 1989
+|-
+|Fisher Iris	|| 	150	|| 	3|| 4 || Fisher, 1936
+|-
+|Liver	|| 	345	|| 2|| 	8 || Forsyth, 1990
+|-
+|Pima Diabetes	|| 	768	||  2||  	8|| Smith et al., 1988
+|-
+|Soybean	|| 	266	|| 	15|| 38 || Michalski & Chilausky, 1980
+|-
+|Wine	|| 	178	|| 	3|| 13||Aeberhard et al., 1992
+|}
+
+==Performance Evaluation==
+
+Figure 3 shows the strong linear relationship between 10-fold cross-validation accuracy for the 9 data sets as a function of the ratio of the feature sum[-log(p)] to number of features.  The liver data set resulted in the lowest accuracy, while the Fisher Iris data resulted in the greatest accuracy.  The low value of sum[-log(p-value)] for features in the liver data set will on average result in lower classification accuracy, wheres the greater level of sum[-log(p-value)] for the Fisher Iris data and cancer data set  will yield much greater levels of accuracy.  
+
+[[Image:Acc_vs_slp2feat.png|thumb|300px|right|Linear relationship between classification accuracy and the ratio sum[-log(p)]/#features.  5NN used with feature standardization.]]
+
+Figure 4 reflects k-nearest neighbor performance (k=5, feature standardization) for various cross validation methods for each data set.  2- and 5-fold cross validation ("CV2" and "CV5") performed worse than 10-fold ("CV10") and leave-one-out cross validation ("CV-1").   10-fold cross validation ("CV10") was approximately the same as leave-one-out cross validation ("CV-1").  Bootstrapping resulted in slightly lower performance when compared with CV10 and CV-1.  
+
+Figure 5 shows that when averaging performance over all data sets (k=5), that both feature standardization and feature fuzzification resulted in greater accuracy levels when compared with no feature transformation.   
+
+Figures 6, 7, and 8 illustrates the CV10 accuracy for each data set as a function of k without no transformation, standardization, and fuzzification, respectively.  It was apparent that feature standardization (Figure 7) and fuzzification (Figure 8) greatly improved the accuracy of the dermatology and wine data sets.  Fuzzification (Figure 8) slightly reduced the performance of the Fisher Iris data set.   Interestingly, performance for the soybean data set did not improve with increasing values of k, suggesting overlearning or overfitting.  
+
+[[Image:kNN_cv_data.png|thumb|300px|right|Bias as a function of various cross-validation methods for the data sets used.  Feature values standardized and k=5.]]
+
+Average accuracy as function of k is shown for feature standardization and fuzzification for all data sets combined is shown in Figure 9.  Again, feature standardization and fuzzification resulted in improved accuracy values over the range of k.   
+Finally, in Figures 10, 11, and 12 are shown the bootstrap accuracy as a function of training sample size when (k=5), i.e. 5NN, with and without feature standardization and fuzzification.  The use of feature standardization and fuzzification resulted in substantial performance gains for the dermatology and wine data sets.  Feature fuzzification markedly improved performance for the dermatology data set, especially at lower sample size.  Standardization also improved the dermatology date set performance at smaller sample sizes.  Performance for the liver, glass, and soybean data sets was not improved by feature standardization or fuzzification.   
+
+
+[[Image:kNN_cv_avg.png|thumb|300px|right|Bias as a function of cross validation method averaged over all training sets as a function of feature transformation.  K=5 used.]]
+
+
+[[Image:kNN_k_data.png|thumb|300px|right|Bias as a function of ''k'' without feature transformation.  10-fold cross validation used.]]
+
+[[Image:kNN_k_data_std.png|thumb|300px|right|Bias as a function of ''k'' with feature standardization.  10-fold cross validation used.]]
+
+[[Image:kNN_k_data_fuzzy.png|thumb|300px|right|Bias as a function of ''k'' with feature fuzzification.  10-fold cross validation used.]]
+
+[[Image:kNN_k_avg.png|thumb|300px|right|Bias as a function of ''k'' averaged over all training sets as a function of feature transformation.]]
+
+[[Image:5NN_bb.png|thumb|300px|right|Bootstrap bias as a function of the number of training instances sampled randomly with replacement. No feature transformation used.]]
+
+[[Image:5NN_bb_std.png|thumb|300px|right|Bootstrap bias as a function of the number of training instances sampled randomly with replacement. Feature standardization used.]]
+
+[[Image:5NN_bb_fuzzy.png|thumb|300px|right|Bootstrap bias as a function of the number of training instances sampled randomly with replacement.  Feature fuzzification used.]]
+
+Performance of the unsupervised k-nearest neighbor classification method was assessed using several data sets, cross validation, and bootstrapping.  All methods involved initial use of a distance matrix and construction of a confusion matrix during sample testing, from which classification accuracy was determined.  With regard to accuracy calculation, for cross-validation it is recommended that the confusion matrix be filled incrementally with results for all input samples partitioned into the various groups, and then calculating accuracy -- rather than calculating accuracy and averaging after each partition of training samples is used for testing.  In other words, for e.g. 5-fold cross-validation, it is not recommended to calculate accuracy after the first 4/5ths of samples are used for training and the first 1/5th of samples are used for testing.  Instead, it is better to determine accuracy after all 5 partitions have been used for testing to fill in the confusion matrix for each input sample considered along the way.  Then, re-partition the samples into 5 groups again and repeat training and testing on each of the partitions.  Another example would be to consider an analysis for which there are 100 input samples and 10-fold cross-validation is to be used.  The suggestion is not to calculate average accuracy every time 10 of the samples are used for testing, but rather to go through the 10 partitions in order to fill in the confusion matrix for the entire set of 100 samples, and then calculate accuracy.  This should be repeated e.g. 10 times during which re-partitioning is done.   
+
+The ''hold-out'' method of accuracy determination is another approach to assess the performance of k-nearest neighbor.  Here, input samples are randomly split into 2 groups with 2/3 (~66%) of the input samples assigned to the training set and 1/3 (~33%) of the samples (remaining) assigned to testing.  Training results are used to classify the test samples.  A major criticism of the hold-out method when compared with cross-validation is that it makes inefficient use of the entire data set, since date are split one time and used once in this configuration to assess classification accuracy.  It is important to recognize that the hold-out method is not the same as predicting class membership for an independent set of supplemental experimental ''validation'' samples.  Validation sets are used when the goal is to confirm the predictive capabilities of a classification scheme based on the results from an independent set of supplemental samples not used previously for training and testing.  Laboratory investigations involving molecular biology and genomics commonly use validation sets raised independently from the original training/testing samples.  By using an independent set of validation samples, the ability of a set of pre-selected features (e.g. mRNA or microRNA transcripts, or proteins) to correctly classify new samples can be better evaluated.  The attempt to validate a set of features using a new set of samples should be done carefully, since processing new samples at a later date using different lab protocols, buffers, and technicians can introduce significant systematic error into the investigation.  As a precautionary method, a laboratory should plan on processing the independent validation set of samples in the same laboratory, using the same protocol and buffer solutions, the same technician(s), and preferably at the same time the original samples are processed.  Waiting until a later phase in a study to generate the independent validation set of samples may seriously degrade the predictive ability of the features identified from the original samples, ultimately jeopardizing the classification study.  
+
+The data sets used varied over the number of classes, features, and statistical significance for class discrimination based on the feature-specific F-ratio tests.  An important finding during the performance evaluation of k-nearest neighbor was that feature standardization improved accuracy for some data sets and did not reduce accuracy.  On the other hand, while feature fuzzification improved performance for several data sets, it nevertheless resulted in decreased performance for one data set (Fisher Iris).  The effect of feature standardization and fuzzification varies depending on the data set and the classifier being used.  In an independent analysis of 14 classifiers applied to 9 large DNA microarray data sets, it was found that feature standardization or fuzzification improved performance for all classifiers except naive Bayes classifier, quadratic discriminant analysis, and artificial neural networks (Peterson and Coleman, 2007).  While standardization reduced performance of only quadratic discriminant analysis, fuzzification reduced the performance of the naive Bayes, quadratic discriminant analysis, and artificial neural networks classifiers.   
+
+In light of the transformations explored in this study of k-nearest neighbor classification, it is recommended that at least the effects of feature standardization be performed and comparatively assessed when using k-nearest neighbor classification.  In addition, the effects of values of k should also be determined in order to identify regions where overlearning or overfitting may occur.  Lastly, there may be unique characteristics of the sample and feature space being studied, which may cause other classifiers to result in better (worse) performance when compared with k-nearest neighbor classification.  Hence, a full evaluation of K-nearest neighbor performance as a function of feature transformation and k is suggested.
+
+==Acknowledgments==
+
+We are grateful to the current and past librarians of the University of California-Irvine (UCI) Machine Learning Repository, namely, Patrick M. Murphy, David Aha, and Christopher J. Merz.  
+
+==References==
+
+* Aeberhard, S., Coomans, D., de Vel, O. Comparison of Classifiers in High Dimensional Settings. Tech. Rep. no. 92-02, (1992), Dept. of Computer Science and Dept. of Mathematics and Statistics, James Cook University of North Queensland, 1992.
+
+* Bailey, T.,  Jain, A. A note on distance-weighted k-nearest neighbor rules.  IEEE Trans. Systems, Man, Cybernetics, Vol. 8, pp. 311-313, 1978.
+
+* Bermejo, S. Cabestany, J.  Adaptive soft k-nearest-neighbour classifiers. Pattern Recognition, Vol. 33, pp. 1999-2005, 2000.
+
+* Cover, T.M., Hart, P.E. Nearest neighbor pattern classification. IEEE Trans. Inform. Theory, IT-13(1):21–27, 1967.
+
+* Dubois, D., Prade, H. Fundamentals of Fuzzy Sets, Boston (MA), Kluwer, 2000.
+
+* Dudani, S.A. The distance-weighted k-nearest-neighbor rule. IEEE Trans. Syst. Man Cybern., SMC-6:325–327, 1976.
+
+* Evett, I.W., Spiehler, E.J., Rule Induction in Forensic Science.  Central Research Establishment, Home Office Forensic Science Service, Aldermaston, Reading, Berkshire RG7 4PN, 1987.   
+
+* Fisher, R.A. The use of multiple measurements in taxonomic problems. Annals Eugenics, 7, Part II, 179-188, 1936.
+
+* Fix, E., Hodges, J.L. Discriminatory analysis, nonparametric discrimination: Consistency properties. Technical Report 4, USAF School of Aviation Medicine, Randolph Field, Texas, 1951.
+
+* Forsyth, R.S., BUPA Liver Disorders.  Nottingham NG3 5DX, 0602-621676, 1990.
+
+* Fukunaga, K., Hostetler, L. k-nearest-neighbor bayes-risk estimation.  IEEE Trans. Information Theory, 21(3), 285-293,  1975.
+
+* Guvenir, H.A., Demiroz, G., Ilter, N. Learning differential diagnosis of erythemato-squamous diseases using voting feature intervals.  Artificial Intelligence in Medicine.  13(3):147-165; 1998.
+
+* Hellman, M.E. The nearest neighbor classification rule with a reject option. IEEE Trans. Syst. Man Cybern., 3:179–185, 1970.
+
+* Jozwik, A. A learning scheme for a fuzzy k-nn rule. Pattern Recognition Letters, 1:287–289, 1983.
+
+* Keller, J.M., Gray, M.R., Givens, J.A. A fuzzy k-nn neighbor algorithm. IEEE Trans. Syst. Man Cybern., SMC-15(4):580–585, 1985.
+
+* Klir, G.J., Yuan, B.  Fuzzy Sets and Fuzzy Logic,  Upper Saddle River(NJ), Prentice-Hall, 1995.
+
+* Michalski, R.S., Chilausky R.L. Learning by Being Told and Learning from Examples: An Experimental Comparison of the Two Methods of Knowledge Acquisition in the Context of Developing an Expert System for Soybean Disease Diagnosis. International Journal of Policy Analysis and Information Systems. 4(2), 1980.
+
+* Newman, D.J. & Hettich, S. & Blake, C.L. & Merz, C.J. (1998). UCI Repository of machine learning databases [http://www.ics.uci.edu/~mlearn/MLRepository.html]. Irvine, CA: University of California, Department of Information and Computer Science.
+
+* Pal, S.K., Mitra, P. Pattern Recognition Algorithms for Data Mining: Scalability, Knowledge Discovery and Soft Granular Computing. Boca Raton (FL), Chapman & Hall, 2004.
+
+* Peterson, L.E., Coleman, M.A.  Machine learning-based receiver operating characteristic (ROC) curves for crisp and fuzzy classification of DNA microarrays in cancer research.  Int. J. of Approximate Reasoning.   47, 17-36; 2008.
+
+* Sigillito, V.G., Wing, S.P., Hutton, L.V., Baker, K.B. Classification of radar returns from the ionosphere using neural networks. Johns Hopkins APL Technical Digest, 10, 262-266; 1989.
+
+* Smith,J.W., Everhart, J.E., Dickson,W.C., Knowler, W.C., Johannes, R.S. Using the ADAP learning algorithm to forecast the onset of diabetes mellitus.  Proceedings of the Symposium on Computer Applications and Medical Care} (pp. 261--265).  IEEE Computer Society Press, 1988.
+
+* Voronoi, G. Nouvelles applications des paramètres continus à la théorie des formes quadratiques. Journal für die Reine und Angewandte Mathematik. 133, 97-178; 1907.
+
+* Wolberg, W.H., Mangasarian, O.L. Multisurface method of pattern separation for medical diagnosis applied to breast cytology. PNAS.   87: 9193-9196; 1990.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Jan A. Sanders (2006) [[Averaging]]. Scholarpedia, 1(11):1760.
+
+* Milan Mares (2006) [[Fuzzy sets]]. Scholarpedia, 1(10):2031.
+
+
+==Recommended reading==
+
+* [http://www.cs.cmu.edu/~zhuxj/courseproject/knndemo/KNN.html k Nearest Neighbor Demo (Java)]
+
+* [http://www.statsoft.com/textbook/stknn.html k Nearest Neighbor - Electronic Statistical Textbook (Statsoft, Inc.)]
+
+* [http://www.amazon.com/Nearest-Neighbor-Pattern-Classification-Techniques/dp/0818689307/ Dasarthy, B.V. Nearest Neighbor Classification Techniques.  IEEE Press, Hoboken(NJ), 1990.]
+
+* [http://www.amazon.com/Machine-Learning-Mcgraw-Hill-International-Edit/dp/0071154671/ Mitchell, T.M.  Machine Learning.  McGraw-Hill, Columbus(OH), 1997.]
+
+* [http://www.amazon.com/Pattern-Classification-2nd-Richard-Duda/dp/0471056693/  Duda, R.O, Hart, P.G., Stork, D.E. Pattern Classification.  John Wiley & Sons, New York(NY), 2001.]
+
+* [http://www.amazon.com/Elements-Statistical-Learning-T-Hastie/dp/0387952845/ Hastie, T., Tibshirani, R., Friedman, J.H.  The Elements of Statistical Learning.  Berlin, Springer-Verlag, 2001.]
+
+
+
+[[Category:Computational Intelligence]]

@@ -1,0 +1,435 @@
+A <strong><nowiki>Boundary value problem</nowiki></strong> is a system of ordinary differential equations with solution and derivative values specified at more than one point. Most commonly, the solution and derivatives are specified at just two points (the boundaries) defining a two-point boundary value problem.
+
+==Introduction==
+
+A two-point boundary value problem (BVP) of total order <math>n</math> on a
+finite interval <math>[a,b]</math> may be written as an explicit first order
+system of ordinary differential equations (ODEs) with boundary
+values evaluated at two points as
+:<math>\label{one}
+y'(x)=f(x, y(x)), \,\, x\in(a,b), \quad
+g(y(a),y(b))=0</math>
+ 
+Here, <math>y,f,g \in R^n</math> and the system
+is called explicit because the derivative <math>y^\prime</math> appears
+explicitly. The <math>n</math> boundary conditions defined by <math>g</math> must be
+independent; that is, they cannot be expressed in terms of each
+other (if <math>g</math> is linear the boundary conditions must be linearly
+independent).
+
+In practice, most BVPs do not arise directly in the form
+\eqref{one} but instead as a combination of equations defining
+various orders of derivatives of the variables which sum  to <math>n\ .</math>
+In an explicit BVP system, the boundary conditions and the right
+hand sides of the ordinary differential equations (ODEs) can
+involve the derivatives of each solution variable up to an order
+one less than the highest derivative of that variable appearing on
+the left hand side of the ODE defining the variable. To write a
+general system of ODEs of different orders in the form
+\eqref{one}, we can define <math>y</math> as a vector made up of all the
+solution variables and their derivatives up to one less than the
+highest derivative of each variable, then add trivial ODEs to
+define these derivatives. See the section on initial value
+problems for an example of how this is achieved. See also Ascher
+et al.(1995)  who show techniques for rewriting boundary
+value problems of various orders as first order systems. Such
+rewritten systems may not be unique and do not necessarily provide
+the most efficient approach for computational solution.
+
+The words ''two-point'' refer to the fact that the boundary
+condition function <math>g</math> is evaluated at the solution at the two
+interval endpoints <math>a</math> and <math>b</math> unlike for initial value problems
+(IVPs) where the <math>n</math> initial conditions are all evaluated at a
+single point. Occasionally, problems arise where the function <math>g</math>
+is also evaluated at the solution at other points in <math>(a,b)\ .</math> In
+these cases, we have a multipoint BVP. As shown in Ascher et al. (1995), a
+multipoint problem may be converted to a two-point problem by
+defining separate sets of variables for each subinterval between
+the points and adding boundary conditions which ensure continuity
+of the variables across the whole interval. Like rewriting the
+original BVP in the compact form \eqref{one}, rewriting a
+multipoint problem as a two-point problem may not lead to a
+problem with the most efficient computational solution.
+
+Most practically arising two-point BVPs have separated boundary
+conditions where the function <math>g</math> may be split into two parts (one
+for each endpoint):
+:<math>g_a(y(a))=0,\quad g_b(y(b))=0.</math> 
+Here, <math>g_a\in R^s</math> and <math>g_b\in
+R^{n-s}</math> for some value <math>s</math> with <math>1<s<n</math> and where each of the
+vector functions <math>g_a</math> and <math>g_b</math> are independent. However, there
+are well-known, commonly arising, boundary conditions which are
+not separated; for example, consider periodic boundary conditions
+which, for a problem written in the form of equation \eqref{one},
+are
+:<math>y(a)-y(b)=0.</math>
+
+==Existence and uniqueness==
+
+Questions of existence and uniqueness for BVPs are much more
+difficult than for IVPs. Indeed, there is no general theory. However, there is a vast literature on
+individual cases; see Bernfeld and Lakshmikantham (1974) for a survey of a variety of
+techniques that may be used.  Consider the IVP
+:<math>\label{two}
+y'(x)=f(x,
+y(x)), \,\, y(a)=s </math>
+ 
+corresponding to the ODE in
+\eqref{one}. If this IVP has a solution for all choices of initial
+vectors <math>s</math> then the existence of a solution to \eqref{one} hinges
+on the solvability of the nonlinear system of equations
+:<math>\label{three}
+g(s, y(b;s))=0</math>
+ 
+where <math>y(b;s)</math> is the solution of
+the IVP \eqref{two} evaluated at <math>x=b</math>  for the initial value
+<math>y(a)=s\ .</math> If there is a solution then it is the unique solution
+(among solutions of this type) if the nonlinear system <math>g(s,
+y(b;s))=0</math> has just one solution <math>s\ .</math>
+
+For linear BVPs, where the ODEs and boundary conditions are both
+linear, the equation <math>g(s, y(b;s))=0</math> is a linear system of
+algebraic equations. Hence, generally there will be none, one or
+an infinite number of solutions, analogously to the situation with
+systems of linear algebraic equations.
+
+In addition to the possibilities for linear problems, nonlinear
+problems can also have a finite number of solutions. Consider the
+following simple model of the motion of a projectile with air
+resistance:
+:<math>\label{ballistic_problem}
+\begin{array}{rcl}
+y^\prime&=&\tan(\phi),\\
+v^\prime&=&-\frac{g}{v}\tan(\phi) - \nu v\sec(\phi),\\
+\phi^\prime&=&-\frac{g}{v^2}.
+\end{array}
+</math>
+
+These equations may be viewed as describing the planar motion of a
+projectile fired from a cannon. Here,  <math>y</math> is the height of the
+projectile above the level of the cannon, <math>v</math> is the velocity of
+the projectile, and <math>\phi</math> is the angle of the
+trajectory of the projectile with the horizontal. The independent
+variable <math>x</math> measures the horizontal distance from the cannon. The
+constant <math>\nu</math> represents air resistance (friction) and <math>g</math> is the
+appropriately scaled gravitational constant. This model neglects
+three–dimensional effects such as cross winds and the rotation of
+the projectile. The initial height is <math>y(0)=0</math> and the muzzle
+velocity <math>v(0)</math> for the cannon is fixed. The standard projectile
+problem is to choose the initial angle of the cannon and hence of
+the projectile, <math>\phi(0)\ ,</math> so that the projectile will hit a
+target at the same height as the cannon at a distance <math>x=x_{end}\ ;</math>
+that is, we require <math>y(x_{end})=0\ .</math> Altogether the boundary
+conditions are
+:<math>
+y(0)=y(x_{end})=0, \quad v(0)\,\, {\rm given.}
+</math>
+Does this BVP have a solution? Physical intuition suggests that it
+certainly does not for <math>x_{end}</math> beyond the range of the cannon
+for the fixed muzzle velocity <math>v(0)\ .</math> On the other hand, if
+<math>x_{end}</math> is small enough, we do expect a solution, but is there
+only one? To see that there is not, consider the case when the
+target is very close to the cannon. We can hit the target by
+shooting with an almost flat trajectory or by shooting high and
+dropping the projectile mortar-like on the target. That is, there
+are (at least) two solutions that correspond to initial angles
+<math>\phi(0)= \phi_{low} > 0</math> and <math>\phi(0)= \phi_{high} < \pi/2\ .</math> It
+turns out that there are exactly two solutions; see  
+<figref></figref> for an example.
+
+[[Image:ch1fig13.gif|F1|thumb|300px|right|Two ways to hit a target at <math>x_{end} = 5</math> with initial velocity <math>v(0)=0.5\ ,</math> friction <math>\nu=0.02</math> and gravitational
+constant <math>g=0.032</math>]]
+
+Now, let <math>x_{end}</math> increase. There are still two solutions, but
+the larger the value of <math>x_{end}\ ,</math> the smaller the angle
+<math>\phi_{high}</math> and the larger the angle <math>\phi_{low}\ .</math> If we keep
+increasing <math>x_{end}\ ,</math> eventually we reach the maximum range with
+the given muzzle velocity. At this distance there is just one
+solution;, that is, <math>\phi_{low} = \phi_{high}\ .</math> In summary, there
+is a critical value of <math>x_{end}</math> for which there is exactly one
+solution. If <math>x_{end}</math> is smaller than this critical value, there
+are exactly two solutions and if it is larger, there is no
+solution.
+
+==Shooting or marching methods== <span id="sec-shoot"></span> 
+
+The approach to proving existence exemplified by the projectile
+model suggests a computational method of solution. This is to
+compute the unknown initial value <math>\phi(0)</math> to satisfy the
+nonlinear equation <math>y(x_{end};\phi(0))=0\ .</math> This approach requires
+the (computational) solution of an IVP for the ODEs for each value
+of the angle <math>\phi(0)</math> attempted. Also, the nonlinear equation may
+be solved by any suitable method. Since there are quality codes
+for both tasks this suggests an approach that can be useful in
+practice. Physical intuition suggests exploiting the relationship
+between the angle chosen and the range achieved in a
+bisection-like algorithm but, in more complex cases, such simple
+''physical'' relationships are usually not available and a general
+purpose method such as a Newton iteration is often used. The
+shooting method can be very successful on simple problems such as
+the projectile problem. It can be extended easily to suggest  a
+method of solution for almost any boundary value problem based on
+solving equation \eqref{three} and it has been automated in many
+pieces of mathematical software. However, its success depends on a
+number of factors the most important of which is the stability of
+the initial value problem that must be solved at each iteration.
+(An ODE problem is stable if a small change to the ODE and/or the
+the initial or boundary conditions leads to a small change
+in the solution.) Unfortunately, it is the case that for many
+stable boundary value problems the corresponding initial value
+problems (beginning from either endpoint and integrating towards
+the other endpoint) are insufficiently stable for shooting to
+succeed. So, shooting methods are not computationally suitable for
+the whole range of practical boundary value problems, particularly
+those on very long or infinite intervals. A second difficulty,
+sometimes interconnected with the aforementioned stability
+problem, is that  methods such as Newton iteration for solving
+equation \eqref{three} may require a far more accurate initial
+estimate for the initial value <math>s</math> than is readily available.
+
+==Infinite intervals==
+
+Many ODE BVPs  arise from the analysis of partial differential
+equations through the computation of similarity solutions or via
+perturbation methods. These problems are often defined  on
+semi-infinite ranges. For example, the Blasius problem
+:<math>\label{Blasius}
+f'''=\frac{f^{\prime\prime}f}{2}, \,\,\,f(0)=f'(0)=0, \,
+f'(\infty)=1
+</math>
+
+arises from a similarity solution of partial differential
+equations describing fluid flow over a flat plate. Of course, the
+boundary condition at infinity is asymptotic. It should be read as
+<math>f'(x)\rightarrow 1</math> as <math>x\rightarrow\infty\ ,</math> and it implies that
+<math>f(x)\sim x+C</math> as <math>x\rightarrow\infty</math> where the constant <math>C</math> is
+''a priori'' unknown.
+
+This problem is easy to solve computationally — shooting from
+the origin and using a standard nonlinear equation solver works
+without difficulty. Of course, we can't integrate the equations to
+''infinity'' but we can replace the boundary condition at infinity
+by a corresponding one at a finite point, <math>L\ ,</math> and that point <math>L</math>
+need not be chosen very large because the asymptotic expansion of
+the solution has <math>f(x)\sim x+C</math> exponentially fast as
+<math>x\rightarrow\infty\ .</math> So, for example, using the boundary
+condition <math>f'(L)=1</math> with <math>L=10</math> provides a quite accurate
+solution. There are no fast increasing solutions to the equation
+''near'' the desired solution so there is no unstable growth of
+computational solutions on quite long ranges of integration as
+long as the guess for the unknown initial value <math>f''(0)</math> is not
+chosen too far away from the correct value.
+
+In the Blasius problem, the location and type of boundary
+conditions  are determined ''physically'' and give us a stable
+(well-conditioned) problem. In general, matters are more
+complicated though physical principles remain an essential guide.
+For simplicity of exposition (and understanding) consider the
+linear problem
+:<math>\label{3rdorder1}
+y^{\prime\prime\prime} + 2y^{\prime\prime}-y^\prime -2y=0.
+</math>
+
+Its general solution is
+:<math>y(x)=Ae^{x}+Be^{-x}+Ce^{-2x}.</math> 
+Note that there are three
+components of the solution, two that decay as <math>x</math> increases from
+the origin towards  infinity and one that grows. Suppose that we
+solve this equation on the interval <math>[0,\infty)</math> with boundary
+conditions
+:<math>y(0)=1, \; y^\prime(0) =1, \; y(\infty)= 0. </math> 
+The last boundary
+condition implies that <math>A = 0\ .</math> Then, the other boundary
+conditions imply that <math>B=3</math> and <math>C=-2\ .</math> So, there is a unique
+solution of this BVP. On the other hand, if the boundary
+conditions are
+:<math>\label{infBC}
+y(0)=1, \; y(\infty) = 0, \; y^\prime(\infty)= 0,</math>
+
+the boundary condition <math>y(\infty) = 0</math> again implies that <math>A=0\ ,</math>
+but now the third condition places no constraint on the
+coefficients, and the remaining condition tells us only that <math>C =
+1 - B\ ,</math> so any value of <math>B</math> results in a solution; that is, this BVP
+has infinitely many solutions. This problem provides an example of
+the requirements of ''exponential dichotomy''; Ascher et al.
+(1995) and Mattheij and Molenaar (2002) discuss these
+requirements in detail. For a problem to
+be well-posed the boundary conditions must be set appropriately.
+For the simple equation \eqref{3rdorder1}, if the boundary
+conditions are separated, essentially we must have two boundary
+conditions at the origin and one at infinity matching the two
+decaying and one increasing (towards infinity) basis functions in
+the solution.
+
+If a BVP with boundary conditions at infinity is not well–posed,
+it is natural to expect numerical difficulties when those boundary
+conditions are imposed at a large but finite point <math>L</math> even
+though, in this case, a solution may always be defined. Suppose then
+that we solve the equation \eqref{3rdorder1} with boundary
+conditions
+:<math> y(0)=1, \; y(L) = 0, \; y^\prime(L)= 0</math> 
+replacing \eqref{infBC}. For large values of <math>L\ ,</math> the system of linear
+equations for the coefficients <math>A\ ,</math> <math>B\ ,</math> and <math>C</math> in the general
+solution is extremely ill–conditioned reflecting the poor
+stability (conditioning) of equation \eqref{3rdorder1} with boundary
+conditions \eqref{infBC}; see Shampine et al. (2003) for more details.
+
+==Numerical methods==
+
+We described shooting methods above and we
+explained there that there are inherent problems in this approach.
+These problems may be overcome, at least partially, using variants
+on the shooting method which broadly come under the heading of
+''multiple shooting''; see Ascher and Petzold (1998).
+
+Most general purpose software packages for BVPs are based on ''global methods'' 
+which fall into two related categories. The first
+is finite differences where a mesh is defined on the interval
+<math>[a,b]</math> and the derivative in \eqref{one} is replaced by a
+difference approximation at each mesh point; see Ascher et al. (1995) and Keller (1992).
+The resulting difference equations plus the boundary conditions
+give a set of algebraic equations for the solution on the mesh. These
+equations are generally nonlinear but are linear when the
+differential equations and boundary conditions are both linear. To
+achieve a user-specified error the software generally adjusts the
+mesh placement using local error estimates based on higher order
+differencing involving techniques such as deferred correction; see Ascher and Petzold (1998)
+and Shampine et al. (2003).
+
+A second global approach is to approximate the solution defined in
+terms of a basis for a linear space of functions usually defined
+piecewise on a mesh and to collocate this approximate  solution.
+(In collocation we substitute the approximate solution in the
+system of ODEs then require the ODE system to be satisfied exactly
+at each collocation point. The number of collocation points plus
+the number of boundary conditions must equal the number of unknown
+coefficients in the approximate solution; that is, they must equal
+the dimension of the linear space.) The most common choice of
+approximation is a linear space of splines. For a given linear
+space, the collocation points must be placed judiciously to
+achieve optimal accuracy. The error is again controlled by
+adjusting the mesh spacing using local error estimates involving
+approximate solutions of varying orders of accuracy; see
+Ascher et al. (1995), Ascher and Petzold (1998) and Mattheij and Molenaar (2002).
+
+Choosing a spline basis for collocation (or more or less equivalently using
+certain types of Runge-Kutta formulas on the mesh) leads to a
+nonlinear system which must be solved iteratively. At each
+iteration we must solve a structured linear system of equations.
+When the boundary conditions are separated, the system is 
+''almost block diagonal''. Similarly structured systems arise from finite
+difference approximations and also from multiple shooting
+techniques. Because of the great practical importance of this type
+of linear algebra problem, significant effort has been devoted to
+developing stable algorithms which minimize storage and maximize
+efficiency; see Amodio et al. (2000). The case of nonseparated boundary
+conditions leads to a similarly structured system whose solution
+poses potentially greater stability difficulties.
+
+==Sturm–Liouville eigenproblems==
+
+Another type of BVP that arises in the analytical solution of
+certain linear partial differential equations is the
+Sturm–Liouville eigenproblem. In its simplest form this is a
+scalar self-adjoint linear second order ODE BVP
+:<math>\label{SL}
+-(p(x)y^\prime(x))^\prime+q(x)y(x)=\lambda r(x)y(x),\quad
+x\in(a,b), \quad y(a)=y(b)=0.</math>
+ 
+Here, the parameter
+<math>\lambda\ ,</math> an eigenvalue, is to be determined such that the BVP
+\eqref{SL} has a nontrivial (not identically zero) solution. There
+are broad analogies here with the generalized algebraic
+eigenproblem <math>Ax=\lambda Bx</math> where, depending on the the
+properties of the matrices <math>A</math> and <math>B\ ,</math> various distributions of
+the finite number of eigenvalues <math>\lambda</math> are possible. In the
+case of the BVP \eqref{SL}, for simple cases there are a countable
+number of number of eigenvalues each with a corresponding solution
+<math>y(x)</math> (an eigenfunction). So, for example, as shown in Zettl (2005),
+if <math>p(x), q(x)</math> and <math>r(x)</math> are sufficiently smooth and <math>p(x),\,
+r(x)>0</math> on <math>[a,b]</math> then the eigenvalues  are real and distinct,
+and may be ordered <math>0<\lambda_0<\lambda_1<\lambda_2<\ldots</math>
+defining a discrete spectrum. The eigenfunction <math>y_n(x)</math>
+corresponding to <math>\lambda_n</math> has <math>n</math> zeros in <math>(a,b)</math> and the set
+of eigenfunctions <math>\{y_i(x)\}_{i=0}^\infty</math> is linearly
+independent. If we relax the smoothness conditions on the
+coefficients <math>p,q</math> and <math>r\ ,</math> and/or permit these functions to take
+on a wider range of values, many different phenomena are observed
+from doubling of the eigenvalues to the occurrence of continuous
+spectra; see Zettl (2005) for details.
+
+ODE eigenvalue problems can be solved using a general-purpose code
+shooting code that treats an eigenvalue as an unknown parameter.
+However, with such a code one can only hope to compute an
+eigenvalue close to a guess. Specialized codes are much more
+efficient and allow you to be sure of computing a specific
+eigenvalue; see Pryce (1993) for a survey. Numerical methods for
+Sturm–Liouville eigenproblems that have been implemented in
+software include finite difference and finite element
+discretizations which each lead to  generalized algebraic
+eigenproblems where approximations to a number of the ''lower''
+eigenvalues are available simultaneously. Other methods
+popularized by Pruess approximate the ODE eigenproblem by another
+where the coefficients <math>p, q</math> and <math>r</math> are replaced by piecewise
+constants; this  results in a set of problems which may each be
+solved analytically, again producing approximations to a number of
+the ''lower'' eigenvalues. Finally, shooting methods are usually
+implemented using a scaled Prufer transformation,
+<math>pu^\prime=\sqrt{S}r\cos(\theta), \,\,
+u=\frac{r\sin(\theta)}{\sqrt{S}}</math> 
+where <math>S</math> is a scaling function, see Pryce (1993);
+<math>S=1</math> gives the standard Prufer transformation. The
+transformation leads to a pair of nonlinear ODEs for <math>r</math> and
+<math>\theta</math> where the ODE for <math>\theta</math> does not depend on <math>r</math> so may
+be solved alone. More directly important, the boundary conditions
+in problem \eqref{SL} are replaced by <math>\theta(a,\lambda_k)=0,\,\,
+\theta(b,\lambda_k)=k\pi</math> which provide the basis for a shooting
+method where each eigenvalue may be determined by the solution of
+a single nonlinear algebraic equation.
+
+== References ==
+*  P. Amodio, J.R. Cash, G. Roussos, R.W. Wright, G. Fairweather, I. Gladwell, G.L. Kraut and M. Paprzycki, Almost block diagonal linear systems: sequential and parallel solution techniques, and applications,  ''Numer. Lin. Algebra Applics.'' '''7''' (2000) 275-317.
+
+* U.M. Ascher, R.M.M. Mattheij, R.D. Russell, ''Numerical Solution of Boundary Value Problems for Ordinary  Differential Equations'', SIAM Classics in Applied Mathematics 13, SIAM, Philadelphia, PA, 1995.
+
+* U.M. Ascher and L.R. Petzold, ''Computer Methods  for Ordinary Differential Equations and Differential Algebraic  Equations'', SIAM, Philadelphia, PA, 1998.
+
+* S.R. Bernfeld and V. Lakshmikantham, ''An Introduction to Nonlinear Boundary Value Problems'', Mathematics in Science and Engineering 109, Academic Press, New York, NY, 1974.
+
+* H.B. Keller, ''Numerical Methods for Two-Point Boundary-Value Problems'', Dover, New York, NY, 1992.
+
+* R.M.M. Mattheij and J. Molenaar, ''Ordinary  Differential Equations in Theory and Practice'', SIAM Classics in Applied Mathematics 43, SIAM, Philadelphia, PA, 2002.
+
+* J.D. Pryce, ''Numerical Solution of Sturm-Liouville Problems'', Clarendon Press, Oxford, UK, 1993.
+
+* L.F. Shampine, I. Gladwell and S. Thompson, ''Solving ODEs with MATLAB'', Cambridge University Press, Cambridge, UK, 2003.
+
+* A. Zettl, ''Sturm-Liouville Theory'', Mathematical Surveys and Monographs 121, AMS, Providence, RI, 2005.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Nestor A. Schmajuk (2008) [[Classical conditioning]]. Scholarpedia, 3(3):2316.
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+
+* Lawrence F. Shampine and Skip Thompson (2007) [[Initial value problems]]. Scholarpedia, 2(3):2861.
+
+* Kendall E. Atkinson (2007) [[Numerical analysis]]. Scholarpedia, 2(8):3163.
+
+* John Butcher (2007) [[Runge-Kutta methods]]. Scholarpedia, 2(9):3147.
+
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+
+== Recommended reading ==
+H.B. Keller, Numerical Methods for Two-Point Boundary-Value Problems, Dover, New York, NY, 1992.
+
+== External links ==
+[http://faculty.smu.edu/igladwel/ Ian Gladwell's website]
+
+== See also ==
+
+[[Category:Numerical Analysis]]
+[[Category:Dynamical Systems]]
+[[Category:Differential Equations]]

@@ -1,0 +1,171 @@
+[[Image:Xppaut.gif|thumb|400px|right|F1|XPPAUT interface with AUTO window]]
+
+'''XPPAUT''' is a general numerical tool for simulating, animating, and
+analyzing [[dynamical systems]].  These can range from 
+* discrete [[Finite State Machine|finite state models]] (e.g., [[McCulloch-Pitts neuron]]s) to 
+* [[stochastic Markov model]]s, to 
+* discretization of [[partial differential equations]] and [[integro-differential equations]].  
+The program evolved from a DOS program that was originally written so that [[User:Rinzel|John Rinzel]] and [[User:Ermentrout|Bard Ermentrout]] could easily illustrate the dynamics of a simple model for an [[Excitability|excitable membrane]]. The DOS program, PHASEPLANE, became a commercial project and was used for many years by a number of patient folks.
+
+==Current Status==
+The current version of XPPAUT runs under the X-window graphical environment and is distributed under the GNU public license. There are binary versions available for most Linux distributions as well as for Mac OS X, iOS and various flavors of Windows.
+
+==Features==
+
+XPPAUT contains many different integrators for 
+* [[stiff systems]], 
+* nonstiff systems, 
+* [[symplectic systems]], 
+* [[discrete systems]], 
+* [[Voltera systems]], 
+* [[functional differential equations]], and 
+* stochastic systems. 
+In addition, there are tools for analyzing the system such as the plotting of [[Poincare section]]s, [[Attractor Reconstruction|delayed embeddings]], [[stability]] analysis, computation of one-dimensional [[invariant manifold]]s, [[nullclines]], and [[vector field]]s. Some statistical/data analysis is also incorporated, e.g. [[spectral analysis]], auto- and cross-[[Correlation Analysis|correlation]], [[histogram]]s, mean, and variance. As XPPAUT was developed as a research tool for the author, it incorporates a number of specialized features such as the ability to compute the adjoint of a linearization about a stable [[limit cycle]], a built in implementation of the [[Gillespie algorithm]], and built-in [[averaging]].  
+
+XPPAUT also includes a frontend to [[AUTO]], a [[Numerical Continuation|continuation]] and [[bifurcation]] package written by [[User:Doedel|Eusebius Doedel]]. This self-contained version of AUTO communicates seamlessly with XPP making it easy to continue the solutions to [[boundary value problems]] as well as [[equilibria]], [[fixed point]]s and [[limit cycle]]s.
+
+==Examples==
+
+* Ordinary differential equations.
+The [[Morris-Lecar]] model has the form:
+
+<math>
+ C \frac{dV}{dt} = I-g_L(V-E_L)-g_K w (V-E_K)-g_{Ca} m_\infty(V)(V-E_{Ca}) 
+</math>
+
+<math> 
+ \frac{dw}{dt} = \phi (w_\infty(V)-w)/\tau_w(V)
+</math>
+
+
+The XPPAUT code for this set of equations is:
+
+ # Morris-Lecar model Methods Chapter
+ dv/dt = ( I - gca*minf(V)*(V-Vca)-gk*w*(V-VK)-gl*(V-Vl))/c
+ dw/dt = phi*(winf(V)-w)/tauw(V)
+ # initial data
+ v(0)=-16
+ w(0)=0.014915
+ # functions
+ minf(v)=.5*(1+tanh((v-va)/vb))
+ winf(v)=.5*(1+tanh((v-vc)/vd))
+ tauw(v)=1/cosh((v-vc)/(2*vd))
+ # parameters
+ param vk=-84,vl=-60,vca=120
+ param i=0,gk=8,gl=2,c=20
+ param va=-1.2,vb=18
+ param vc=2,vd=30,phi=.04,gca=4.4
+ # parameter sets for different variants of the model
+ set hopf {vc=2,vd=30,phi=.04,gca=4.4}
+ set snic  {vc=12,vd=17.4,phi=.06666667,gca=4}
+ set homo {vc=12,vd=17.4,phi=.23,gca=4}
+ # some numerical settings
+ @ total=150,dt=.25,xlo=-75,xhi=75,ylo=-.25,yhi=.5,xp=v,yp=w
+ done
+
+
+* Delay equations
+The [[Mackey-Glass_equation|Mackey-Glass]] equation has the form:
+
+
+<math>
+\frac{dx}{dt} = -x(t) + \frac{A}{1+x(t-\tau)^p}
+</math>
+
+and the XPPAUT code for this is:
+
+ x'=-x+a/(1+delay(x,tau)^p)
+ par a=5,p=2,tau=3
+ @ delay=10,total=200,xlo=0,xhi=200,ylo=0,yhi=5
+ done
+
+The penultimate line in the code contains <code> delay=10 </code> which tells XPPAUT how much storage to allocate for the delay. It must be larger than the largest delay in your model.
+
+* Networks 
+[[Image:Xpparray.gif|thumb|200px|right|F1|Synaptic activity in a network of 100 cells]]
+
+A network of [[quadratic integrate and fire models ]] with synaptic coupling and adaptation can be written as:
+
+<math>
+
+x_i' = x_i^2+a + \sum_{j=1}^N w(i-j) s_j(t) - g z_j  
+
+</math>
+
+<math>
+
+s_i' = -s_i/\tau_s + \sum_m \delta(t-t_i^m) 
+
+</math>
+
+<math>
+
+z_i' = -z_i/\tau_z + \sum_m \delta(t-t_i^m)
+</math>
+
+Each time <math> x_j </math> reaches the "spiking" value, it is reset and
+the synapses, <math> s_j </math> and adaptation <math> z_j </math> are incremented. The XPPAUT code for this network is
+  
+ # chain of QIF with adaptation
+ # weight matrix
+ table w % 25 -12 12 gsyn*exp(-abs(t)/sigma)/(2*sigma)
+ par sigma=4
+ # define the discrete convolution structure
+ special k=conv(even,100,12,w,s0)
+ # ODEs
+ x[0..99]'=x[j]^2+a+k([j])-g*z[j]
+ s[0..99]'=-s[j]/taus
+ z[0..99]'=-z[j]/tauz
+ # look for events
+ global 1 x[0..99]-xspike {x[j]=xreset;s[j]=1;z[j]=z[j]+1}
+ # parameters
+ par a=-.04,gsyn=1,taus=5,tauz=30,g=.1,xreset=-2,xspike=20
+ # start them at rest and set a few off
+ init x[4..99]=-.2
+ init x[0..3]=1
+ # set up plots
+ @ total=200,xhi=200,yp=x50,ylo=-5,yhi=20
+ done
+
+A sample simulation is shown at the right. Time is vertical and space is horizontal. A wave propagates producing several spikes before terminating. The synaptic variables are shown in color code. An animation is also shown in figure 3. The code for this is
+
+ fcircle [0..99]/100;(x[j]+8)/30;.015;z[j]/4
+ end
+
+
+[[Image:Xppwave.gif|frame|right|F1|Animation of the potential colored according to the degree of adaptation]]
+
+==References==
+Bard Ermentrout, Simulating, Analyzing, and Animating Dynamical Systems: A Guide to XPPAUT for Researchers and Students, SIAM 2002, Philadelphia, USA.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* John W. Milnor (2006) [[Attractor]]. Scholarpedia, 1(11):1815.
+* Timothy D. Sauer (2006) [[Attractor reconstruction]]. Scholarpedia, 1(10):1727.
+* Jan A. Sanders (2006) [[Averaging]]. Scholarpedia, 1(11):1760.
+* John Guckenheimer (2007) [[Bifurcation]]. Scholarpedia, 2(6):1517.
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+* Willy Govaerts, Yuri A. Kuznetsov, Bart Sautois (2006) [[MATCONT]]. Scholarpedia, 1(9):1375.
+* Harold Lecar (2007) [[Morris-Lecar model]]. Scholarpedia, 2(10):1333.
+* Jeff Moehlis, Kresimir Josic, Eric T. Shea-Brown (2006) [[Periodic orbit]]. Scholarpedia, 1(7):1358.
+* Carmen C. Canavier (2006) [[Phase response curve]]. Scholarpedia, 1(12):1332.
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+* Lawrence F. Shampine and Skip Thompson (2007) [[Stiff systems]]. Scholarpedia, 2(3):2855.
+
+==External Links==
+
+[http://www.pitt.edu/~phase/ Author's webpage]
+
+[http://www.math.pitt.edu/~bard/xpp/xpp.html XPPAUT page]
+
+[http://itunes.apple.com/us/app/xpp/id433859546?mt=8 XPP for Ios]
+
+==See Also==
+[[Attractor]], [[AUTO97]], [[Bifurcation]], [[Dynamical Systems]], [[MATCONT]], [[Numerical Continuation]], [[Periodic Orbit]], [[Phase Model]], [[Phase Response Curve]], [[Stability]]
+
+[http://pydstool.sourceforge.net PyDSTool - XPPAUT alternative in Python]
+
+[[Category:Dynamical Systems]]
+[[Category:Bifurcations]]
+[[Category:Simulation Environment]]

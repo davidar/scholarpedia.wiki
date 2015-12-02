@@ -1,0 +1,487 @@
+In this article, we briefly describe how transmembrane currents and other cellular ionic processes are modeled to produce action potentials. Then we discuss 45 <strong><nowiki>models of cardiac cells</nowiki></strong> and summarize their properties. For many of these models, we also include action potential plots, movie of reentrant spiral waves, and Java applets in which users can change number of stimuli and pacing rates and observe the time evolution of the voltage, currents, and variables. Although we do not present a complete list of all existing cardiac cell models, we include a broad range of models that represent different species, cell types, and model formulations from simple to biophysically detailed. Both historical and recent models are included, with many recent models incorporating more complex dynamics, such as detailed intracellular Ca<sup>2+</sup> handling and Markov models of ion channels. A number of the models described have been modified in minor ways, such as modification of parameter values, to represent particular dynamics or to represent pathological states. Such minor modifications in general are not discussed here, except when included in the original manuscript describing the model. 
+
+<strong><nowiki>Models of cardiac cells</nowiki></strong> are capable of facilitating insights into the mechanisms underlying cardiac electrical dynamics. A model begins with a mathematical description of electrical events at the cellular level that give rise to cardiac action potentials. In particular, models incorporate formulations of transmembrane ionic currents along with the voltage, ionic concentrations, and ion channel kinetics responsible for the currents. Because neural and cardiac cells have many similarities, much of the mathematics of cardiac cell modeling is drawn from the pioneering work of Hodgkin and Huxley, who formulated a mathematical description of the giant squid axon (1952). 
+
+==Modeling cardiac action potentials==
+
+Creating a model of the cardiac action potential usually begins with developing a representation of the underlying transmembrane currents. The cell membrane potential or voltage <math>V</math> then follows an ordinary differential equation <math>dV/dt = -I_{\rm ion}/C_m,</math> where <math>I_{\rm ion}</math> is the sum of all transmembrane currents and <math>C_m</math> is the membrane capacitance. The negative sign is necessary because, by convention, inward currents are negative and outward currents are positive, so that a depolarizing inward current is negative but nonetheless increases the membrane potential. 
+
+More detailed models also may incorporate descriptions of intracellular ion concentrations and processes. An overview of modeling these different components is given below, followed by a description of other approaches to modeling cardiac cells.
+
+===Modeling transmembrane currents===
+
+Action potentials are produced as a result of ionic currents that pass across the cell membrane, producing a net depolarization or repolarization of the membrane as time passes and different currents are invoked in response to the voltage changes. The currents are produced by the movement of individual ions across the membrane through ion channels, which are specialized pore-forming proteins that span the membrane and form a pathway for ions to cross the membrane, as shown in schematic form in  <figref>AP_cardiac.gif</figref>. The channels open and close stochastically in response to various stimuli that regulate the transport of ions across the membrane. Channels open for only a short time, typically several ms, before closing spontaneously to an inactive state from which they cannot open directly. Although each individual channel is not open for long, the large number of channels (thousands) ensures that ion transport occurs. Each type of channel is highly selective for a specific ion, the most important of which are Na<sup>+</sup>, K<sup>+</sup>, Ca<sup>2+</sup>, and Cl<sup>-</sup>, and different types of channels sensitive to a given ion also can exist with different kinetics governing their opening and closing.
+
+[[Image:AP_cardiac.gif|frame|right|F1| Simplified example of a cell membrane separating intracellular and extracellular ions. Interactive Java applet showing the generation of an action potential can be found [http://thevirtualheart.org/CAPindex.html <font size=2 color="Red"><B><U>here</U></B></font>].]]
+
+The most general form of a transmembrane current <math>I_{\rm Y}</math> permeable to ion Y is simply <math>I_{\rm {\rm Y}}=g_{\rm Y} (V-E_{\rm Y}),</math> where <math>g_{\rm Y}</math> is a conductance term, <math>V</math> is the membrane potential or voltage, and <math>E_{\rm Y}</math> is the Nernst potential for ion species Y. (The Nernst potential is the potential at which the electrical and chemical gradients across the membrane are balanced for that ion species and produce no movement of ions. The equation to compute the Nernst potential is <math>E_{\rm Y}=RT/(F z_{\rm Y}) ln({\rm [Y]_o/[Y]_i}),</math> where <math>R</math> is the universal gas constant, <math>T</math> is the temperature in Kelvin, <math>F</math> is the Faraday constant, <math>z_{\rm Y}</math> is the valence of ion Y, and <math>{\rm [Y]_o}</math> and <math>{\rm[Y]_i}</math> are the concentrations of ion Y outside and inside the membrane, respectively.) 
+
+In practice, many cardiac ion channels are “gated” in a voltage-sensitive manner, so that the channels open and close in response to the membrane potential. These gates represent movement of the protein forming the ion channel to allow or to block ion movement (see Fig. 1). Often these gates are represented using the Hodgkin-Huxley formalism, in which the conductance term is decomposed into the product of a maximal conductance term and one or more separate normalized variables that represent the probability of finding the channel open. These variables follow their own differential equations. The most common formulation for a gating variable <math>s_i</math> is <math>ds/dt = (s_{\infty}-s)/\tau_s,</math> where <math>s_{\infty}</math> is the voltage-dependent steady-state value of the gate and <math>\tau_s</math> is the voltage-dependent time constant of the gate. Some ion channels open and close in response to other factors as well, such as Ca<sup>2+</sup> concentration. 
+
+An alternative representation of gating can be achieved through Markov chains. In this case, each ion channel is represented by <math>n</math> discrete states representing various configurations of the channel, along with the rates at which transitions can occur from one state to another (these rates may be zero if it is not possible for the channel to switch directly between two given states). The variables for the states then represent the probability of finding the channel in that state. For instance, a simple Markov model of an ion channel may include three states to represent the channel in its open, closed, and inactivated forms, along with six transitions rates that describe the likelihood of a transition from any one state to any other. Each state <math>s_i</math> follows a differential equation of the following form: <math>ds_i/dt = \sum_{j=1,j\ne i}^n (k_{ji} s_j- k_{ij} s_i),</math> where <math>k_{ji}</math> is the rate at which a transition from state <math>s_j</math> to state <math>s_i</math> occurs (and the rates <math>k_{ij}</math> and <math>k_{ji}</math> are zero if a direct connection between states <math>s_i</math> and <math>s_j</math> is not permitted). Because the sum of all the states representing a channel must be 1, Markov models are inherently overdetermined.
+
+Along with ion channels, pumps and exchangers also transport ions across the membrane, in this case using active processes rather than simple diffusion. One of the most important of these is the Na<sup>+</sup>/Ca<sup>2+</sup> exchanger, which under normal circumstances operates primarily to extrude Ca<sup>2+</sup> ions from the cytoplasm by exchanging one Ca<sup>2+</sup> ion for three Na<sup>+</sup> ions, but which also operates in the reverse mode to extrude Na<sup>+</sup> ions regularly following the rapid influx of Na<sup>+</sup> ions through the fast Na<sup>+</sup> channels but also abnormally in various pathophysiological states. Also important is the Na<sup>+</sup>/K<sup>+</sup> pump, which extrudes Na<sup>+</sup> that enters the cell from the fast Na<sup>+</sup> channels by transporting three Na<sup>+</sup> ions outside the cell and two K<sup>+</sup> ions inside. Formulations for these currents follow similar principles but along with voltage must account for intracellular and extracellular concentrations of the relevant ions.
+
+===Modeling intracellular ion concentrations and processes===
+
+The most common intracellular ion concentrations tracked in cardiac models are calcium, sodium, potassium, and occasionally chloride. The calcium concentration, in particular, is quite important, as it is the trigger for the cell to contract, and most models developed since 1977 include at least some basic intracellular calcium dynamics. The intracellular sodium and potassium concentrations are more straightforward to represent and are updated simply in proportion to the sum of the transmembrane currents involving each ion (with appropriate weighting for the number of ions involved in pump and exchanger currents).
+
+Intracellular calcium models attempt to reproduce, at some level, the intricate dynamics of calcium within the cell. An increased level of intracellular calcium initiates the process of cell contraction, and cardiac cells whose primary function is to contract (the working ventricular myocytes) have specialized structures that facilitate this process. Calcium is stored internally in a structure called the sarcoplasmic reticulum (SR). A relatively small influx of calcium through L-type calcium channels in the membrane triggers a comparatively large release of calcium from the internal store that increases the concentration of calcium in the cytosol by approximately a factor of ten. The calcium released binds to other compounds in the cell, which initiates the process of contraction.
+
+Detailed models of calcium handling incorporate these different processes by including the channel through which calcium is released from the SR, ion diffusion within the SR, and reuptake of calcium back into the SR. More recently, some models also include a separate intracellular calcium concentration for the region near the L-type calcium channels, as these channels are predominantly located in a specific area with SR release channels located nearby, and it is hypothesized that a locally increased concentration is sensed in this region before the effects of diffusion equalize the calcium concentration throughout the cell. 
+
+Other more detailed ion handling can include buffering of different ions and ion diffusion throughout different parts of the cell.
+
+===Simplified cardiac models===
+[[Image:fhn0d.gif|frame|right|F2| Two variable FitzHugh-Nagumo model, with the fast variable shown in red and the slow variable in green. In this simplified cell model, the fast variable is associated with the membrane potential. An interactive single cell applet can be found [http://thevirtualheart.org/FHNindex.html <font size=2 color="Red"><B><U>here</U></B></font>], a 1D interactive applet [http://thevirtualheart.org/FHN1dindex.html <font size=2 color="Red"><B><U>here</U></B></font>], and a 2D interactive applet [http://thevirtualheart.org/FHN2dindex.html <font size=2 color="Red"><B><U>here</U></B></font>]. ]]
+
+Simpler families of cardiac cell models, based on models of other excitable media, also can be used. For instance, the FitzHugh-Nagumo (FHN) model (FitzHugh, 1961), shown in  <figref>Fhn0d.gif</figref>, is a generic model for excitable media and can be applied to a variety of systems. The model can be written as
+
+<math>\frac{du}{dt}=(a-u)(u-1)u-v, \frac{dv}{dt}=\epsilon(\beta u - \gamma v - \delta)\ .</math>
+
+FitzHugh referred to his simplified model as the Bon Hoeffer-van der Pol model and derived it as a simplification of the Hodgkin-Huxley equations. The model adiabatically eliminated the <math>m</math> and <math>h</math> gates and retained only a slow variable <math>v</math> similar to <math>n\ .</math> In tissue, a diffusion term is added to the <math>u</math> equation, which was first done by Nagumo. Because of its simple two-variable form and generality, it has been used widely. For application to cardiac dynamics, it can be modified to prevent the hyperpolarization phase at the end of repolarization and thus can represent a cardiac action potential by changing the <math> -v </math> term in the equation for <math>u</math> to <math>-cuv\ ,</math> where <math>c</math> is a constant. It can also be modified to represent auto-oscillatory behavior, such as occurs in sinoatrial cells, by shifting the nullclines so that they intersect at an unstable fixed point (which can be done by setting <math>\delta</math> to a non-zero value). 
+
+Despite some similarities with cardiac cells, this model has been found to lack many important properties, including separate time scales for depolarization and repolarization and rate dependence of action potential duration and conduction velocity. Modifications of the time scale ratio <math>\epsilon </math> and the cubic function into piecewise functions of the voltage in the FHN model can produce rate dependence and linear tip trajectories, respectively, that more closely mimic the observed cardiac dynamics. Nevertheless, this model does not account for a non-zero minimum diastolic interval following an action potential before a new action potential can be produced, which is a key characteristic of cardiac cells. For this reason, and because it does not account for any realistic ionic processes and concentrations, the FHN model is seldom used to represent more than the most general properties of excitation and propagation.
+
+Cellular automata also have been used to represent cardiac cells and can be made to be relatively sophisticated, with a number of states and spatial variations in properties to portray different types of cells. However, cellular automata do not actually produce action potentials, but instead only indicate what part of the action potential the cell is currently experiencing; voltage cannot be tracked explicitly. In addition, cellular automata lack the ability to produce electrotonic currents, which arise from differences in the voltages of neighboring cells and can have profound effects tissue-level behavior. Such limitations have caused cellular automata to be largely replaced by differential equation-based models.
+
+==Examples of cardiac cell models==
+
+Models of a number of different types of cardiac cells from different species have been developed to represent different regions of the heart as well as different states, including various diseases. The main regions include the atria and the ventricles, as well as specialized pacemaking cells in the sinoatrial node and specialized conducting cells in the His-Purkinje system. The continued discovery of new ion channels and ionic processes in cardiac cells, as well as improvements in voltage-clamp techniques and data acquisition, has led to an increase over time in the complexity of mathematical models used to describe cardiac cell electrical dynamics. Below we list a number of important cell models according to their region of the heart and summarize their properties. 
+
+===Purkinje cell models===
+
+====Noble model (1962) [4 variables]====
+[[Image:purkinje0d.gif|frame|left|F3| Example of action potentials using the Noble model. An interactive single cell Java applet of this model can be found [http://thevirtualheart.org/noble0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>] and a 1D Java applet [http://thevirtualheart.org/noble1dindex.html <font size=2 color="Red"><B><U>here</U></B></font>]. ]]
+[[Image:noblealternans.gif|frame|right|F4| Alternans in the Noble model. Action potential duration (APD) vs basic cycle length (BCL) or period. As the BCL is decreased, alternans arises at a BCL of around 260 ms and terminates at a BCL of about 120 ms. The gray area shows BCLs where propagation fails in 1D and 2D .]]
+
+The first model of a cardiac cell is the Noble model (1962) of a generic Purkinje cell, shown in  <figref>Purkinje0d.gif</figref>. It includes three primary currents, a sodium, a potassium, and a background current assumed to be mediated by chloride ions, and uses a total of four variables, the voltage, sodium current activation and inactivation gates, and a potassium current activation gate. The equations are as follows:
+<math> \frac{\text{d}V}{\text{d}t} = -(I_{Na}+I_{K}+I_{bk})/C_m , \quad </math>
+<math>I_K=(g_{k1}+g_{k2})(V_m+V_k) , \quad </math>
+<math> I_{Na}=(400m^3h +0.14)(V_m-40) , \quad </math> and
+<math> I_{bk} = g_{bk}(V-E_{bk}), </math> where 
+<math> g_{k1}=1.2exp[(-V_m-90)/150]+0.015 exp[(V_m+90)/60], \quad </math> <math> g_{k2}= 1.2n^4,</math>
+and <math>\frac{\text{d}y}{\text{d}t} = \alpha_y(V_m)(1-y)-\beta_y(V_m)y </math> for <math>\quad y=[m,h,n]
+\ .</math> (See the Noble model for further details on the parameter values.)
+
+This model is also notable because it predated the discovery of calcium channels in cardiac cells, so that the action potential results from a balance of inward sodium and outward potassium currents. The model is auto-oscillatory with a period of approximately 900 ms and exhibits a period-doubling bifurcation resulting in alternans in action potential duration (APD) when paced rapidly (see  <figref>Noblealternans.gif</figref>). In this model, the auto-oscillatory behavior can be eliminated through various means, such as changing the constant sodium current conductance from 0.14 to 0.132 or by slightly increasing the potassium current conductance <math>g_k\ .</math> One main difference between this and other models of cardiac action potential is the value of the membrane capacitance used, which is much larger than the value used in other models.
+
+====McAllister-Noble-Tsien model (1975) [10 variables]====
+
+An updated Purkinje cell model was published in 1975. The McAllister-Noble-Tsien (MNT) model includes the inward calcium current (which had been discovered since the 1962 Noble model) along with a sodium current, three potassium currents, one chloride current, and three background currents mediated by K<sup>+</sup>, Na<sup>+</sup>, and Cl<sup>-</sup>. A total of 10 variables are used, consisting of the voltage and nine gates.
+
+====DiFrancesco-Noble model (1985) [16 variables]====
+[[Image:DFNoble.gif|frame|left|F5| Example of action potentials using the DiFrancesco-Noble model. Interactive applet can be found [http://thevirtualheart.org/DF0dindex.html <font size=2 color=”Red”><B><U>here</U></B></font>].
+]]
+
+The most recent Purkinje cell model, shown in  <figref>DFNoble.gif</figref>, was published by DiFrancesco and Noble (1985) as an update of the MNT model. 
+[[Image:noble2.gif|frame|right|F6| Action potential duration (APD) as a function of basic cycle length (BCL) or period. As the BCL is decreased, no alternans is observed, unlike the Noble model (shown as dotted lines). 
+]]
+It incorporates a number of important advances and was the first model to include varying intracellular sodium and intracellular and extracellular potassium concentrations, more sophisticated calcium handling, and additional currents like the Na<sup>+</sup>-K<sup>+</sup> pump and Na<sup>+</sup>-Ca<sup>2+</sup> exchanger. The model uses 16 variables and represents the voltage; intracellular Ca<sup>2+</sup>, K<sup>+</sup>, and Na<sup>+</sup> concentrations; extracellular K<sup>+</sup>; uptake and release Ca<sup>2+</sup> concentrations for the sarcoplasmic reticulum (SR); and nine gating variables. Along with the Na<sup>+</sup>-K<sup>+</sup> pump and Na<sup>+</sup>-Ca<sup>2+</sup> exchanger, the model includes Na<sup>+</sup>, Ca<sup>2+</sup>, transient outward, time-dependent and time-independent K<sup>+</sup>, Na<sup>+</sup> and Ca<sup>2+</sup> background, and K<sup>+</sup>/Na<sup>+</sup>-mediated pacemaker currents, for a total of 10 currents. The model remains auto-oscillatory but does not exhibit alternans when paced at any cycle length (see  <figref>Noble2.gif</figref>), in contrast to the Noble model and experimentally observed behavior.
+
+====Karma model (1993) [2 variables]====
+[[Image:kmodel.gif|frame|left|F7| Example of action potentials using the Karma model. Fast variable corresponding to the membrane potential (red) and the slow gate variable (green) are shown.
+A single cell Java applet can be found [http://thevirtualheart.org/k0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>] and
+a 2D Java applet that can produce spiral waves and breakup can be found [http://thevirtualheart.org/k2ddindex.html <font size=2 color="Red"><B><U>here</U></B></font>]. ]]
+
+The Karma model is based on an analysis of the Noble model where the fast gate variables <math>m</math> and <math>h</math> have been eliminated adiabatically. The model consists of two variables, a fast variable related to the membrane voltage and a slow gate variable (see  <figref>Kmodel.gif</figref>). This model was first developed to show spiral wave breakup due to alternans (Karma, 1993), as shown in  <figref>2dkarma.gif</figref>. The model equations are as follows:
+
+[[Image:2dkarma.gif|frame|right|F8| Spiral breakup due to alternans]]
+<math> \frac{dV_m}{dt}=-V_m+[1+4\delta-(w/w_B)^M]h(V_m);\quad</math>
+<math> \frac{dw}{dt}=\epsilon[\theta(V_m-1)-w] \ ,</math>
+where <math>\theta(V_m-1)</math> is a Heaviside step function and <math>\epsilon</math> is the ratio of time scales between the action potential upstroke and its duration.
+The action potential generated with this model has a more realistic fast upstroke and slow recovery
+compared to that of the standard FHN model (see  <figref>Fhn0d.gif</figref>). Furthermore, it reproduces the oscillatory pulse dynamics (alternans) observed in experiments with cardiac rings. These dynamics are a known mechanism for spiral wave breakup, as alternans in this case produces changes in the wavelength that can result in propagation block, wave breaks, and multiple spiral waves (Karma 1993). The model, however, is constrained by the fact that the minimum action potential duration and the minimum conduction velocity approach zero in the limit <math>\epsilon</math> <math>\rightarrow 0\ ,</math> while experiments and simulations of more detailed ionic models show that both of these quantities are finite in this limit. Thus, this model fails to reproduce certain physiological effects, such as linear trajectories for spiral waves similar to those observed experimentally.
+
+===Ventricular models===
+
+Following the early models of the Purkinje cell, the next region of the heart to be modeled was the ventricles, with the publication in 1977 of the Beeler-Reuter model of a generic ventricular cell. The Beeler-Reuter model included the relatively recently discovered calcium current, along with an intracellular calcium concentration designed to produce a realistic calcium transient that varied over the course of the action potential. 
+
+In the decades after the Beeler-Reuter model was published, models that were more specific to particular species began to emerge. Such differences are necessary because different species express different types of ion channels with different kinetics and can produce vastly different action potentials with different properties.
+
+====Generic models====
+
+=====Beeler-Reuter model (1977) [8 variables]=====
+
+[[Image:BR0d.gif|frame|left|F0br| Example of action potentials using the Beeler-Reuter model. A single cell interactive Java applet can be found [http://thevirtualheart.org/BR0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>] and an interactive 1D cable can be found [http://thevirtualheart.org/BR1dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].]]
+
+[[Image:2DBR.gif|frame|right|FBR| Spiral breakup using the Beeler-Reuter model.]] [[Image:2DMBR.gif|frame|right|FMBR| Stable spiral wave using the modified Beeler-Reuter model.]]
+
+The first ventricular model was published by Beeler and Reuter in 1977 and is shown in  <figref>BR0d.gif</figref>. This model uses four of the eight different ionic currents known at the time in cardiac muscle. They implemented a fast inward Na<sup>+</sup> current I<sub>Na</sub>, similar to the one used by Hodgkin and Huxley, but they added a second slower inactivation gate <math>j\ ,</math> the time-dependent outward current I<sub>x1</sub>, a time-independent K<sup>+</sup> outward current I<sub>K1</sub>, and a slow inward current I<sub>s</sub> carried primarily by Ca<sup>2+</sup>. The total ionic current in the Beeler-Reuter model is given by four currents, and the model uses eight variables.
+
+The Beeler-Reuter model was the first ionic model simulated in 2D, by Courtemanche and Winfree (1991). It not only showed for the first time that ionic models could produce spiral waves, but that in fact they could break up into multiple waves (see  <figref>2DBR.gif</figref>. In this model, breakup is due to slow recovery fronts (Courtemanche, 1996). The breakup can be suppressed by making the calcium dynamics faster to reduce the large variation in wavelengths.  <figref>2DBR.gif</figref> shows a stable spiral wave with a hypermeandering trajectory using what is know as the modified Beeler-Reuter (MBR) model, which is obtained when the calcium dynamics is made faster by a factor of 2 (by dividing the activation and inactivation gates <math> d </math> and <math>f</math> by a factor of two) (Courtemanche and Winfree, 1991; Courtemanche, 1996).
+
+=====Fenton-Karma model (1998) [3 variables]=====
+
+[[Image:3v0d.gif|frame|left|3vfig| Example of action potentials in the three variable model. A single cell interactive Java applet can be found [http://thevirtualheart.org/3vindex.html <font size=2 color="Red"><B><U>here</U></B></font>] and an interactive one dimensional ring applet [http://thevirtualheart.org/LR11dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].
+]]
+The Fenton-Karma model (also known as the 3V-model) as developed in 1998 as a three-variable model of the cardiac action potential. The model uses three transmembrane currents, a fast inward, slow inward, and slow outward, which represent summary Na<sup>+</sup>, Ca<sup>2+</sup>, and K<sup>+</sup> currents, respectively. Along with the voltage, two gating variables are used to regulate inactivation of the fast inward and slow inward currents. In addition to reducing computational requirements, one of the model’s main contributions is its flexibility in reproducing data from experiments or from other cardiac action potential models. Some of the main action potential features that can be set in a straightforward manner in the model are the threshold for excitation, action potential rate of rise, minimum diastolic interval, minimum and maximum action potential durations, and action potential duration and conduction velocity restitution curves. The original article (Fenton and Karma, 1998) introduces four parameter sets, with values set to reproduce these and other properties of the Beeler-Reuter, modified Beeler-Reuter, and modified Luo-Rudy 1 models, along with guinea pig experimental data. A subsequent paper (Fenton et al., 2002) introduced additional parameter sets designed to possess particular electrophysiological properties, and then used these parameter sets to demonstrate ten different mechanisms of spiral wave breakup.
+
+The Fenton-Karma model and its four-variable counterpart (Cherry and Fenton, 2004; Cherry and Fenton, 2007; Bueno-Orovio et al., 2008) are useful alternatives to more complex models, especially in large-scale simulations. This model preserves important properties of cardiac tissue including action potential rate of rise, different time scales for depolarization and repolarization, action potential duration and conduction velocity restitution curves, nonzero minimum diastolic interval, and action potential shape (for the four-variable version). In comparison with FitzHugh-Nagumo-type models, this model does not have a Maxwell point, and thus its dynamics are comparable to complex ionic models as they have a well-defined minimum diastolic interval and minimum action potential duration.
+
+====Guinea pig models====
+
+=====Luo-Rudy 1 model (1991) [8 variables]=====
+
+[[Image:LR1_0d.gif|frame|left|FLR1| Example of action potentials using the Luo-Rudy 1 model. A single cell interactive Java applet can be found [http://thevirtualheart.org/LR10dindex.html <font size=2 color="Red"><B><U>here</U></B></font>] and an interactive 1D cable applet [http://thevirtualheart.org/LR11dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].
+]]
+[[Image:LR1.gif|frame|right|F2dLR1| Spiral wave breakup using the modified Luo-Rudy 1 model.]]
+
+In 1991 Luo and Rudy (1991) published an ionic model (LR1) for the cardiac action potential in guinea pig ventricular cells based on the Beeler-Reuter model (Luo and Rudy, 1991), but updated to include more recent experimental results. The model, shown in  <figref>LR1_0d.gif</figref>, reformulated the opening and closing rate coefficients for the sodium current from the BR-model, making it a faster process, and added three new currents, a plateau K<sup>+</sup> current, a background current with constant conductance and an additional K<sup>+</sup> current with a gate variable that can be approximated by its steady-state value due to a small time constant. They retained the BR formulation for the slow inward calcium current as well as the time-dependent potassium current. In total, the LR1 model describes six different currents and uses nine variables, one of which is approximated by its steady state and is replaced by a function, so that only eight variables are needed in the calculation.
+
+Like the BR model, the LR1 model exhibits breakup in 2D, but the breakup remains even when the calcium dynamics are made faster by a factor of two in the modified Luo-Rudy 1 model (MLR1), as shown in  <figref>LR1.gif</figref>). However, in this case the breakup is produced by a Doppler effect due to a very small minimum diastolic interval and very high excitability (Fenton et al., 2002).
+
+=====Nordin model (1993) [14 variables]=====
+
+The Nordin model was derived from the DFN model and whenever possible was fitted using data available from guinea pig ventricular myocytes. A unique feature of the model is the separation of the bulk Ca<sup>2+</sup> concentration into three regions, superficial, mid, and deep, which was done to support Ca<sup>2+</sup> intake into the cell and internal release while maintaining an appropriate whole-cell transient. The model includes a total of 11 currents: Na<sup>+</sup>; Ca<sup>2+</sup>; three K<sup>+</sup> currents; Na<sup>+</sup>-Ca<sup>2+</sup> exchanger; Na<sup>+</sup>-K<sup>+</sup> pump; nonspecific Ca<sup>2+</sup>-activated cation current; and background Na<sup>+</sup>, K<sup>+</sup>, and Ca<sup>2+</sup> currents. Overall, 14 variables were used, including the voltage, six gating variables, intracellular Na<sup>+</sup> and K<sup>+</sup> concentrations, three distinct regionally-based intracellular Ca<sup>2+</sup> concentrations, and Ca<sup>2+</sup> concentrations in the SR uptake and release compartments.
+
+=====Luo-Rudy 2 model (1994) [15 variables]=====
+
+The Luo-Rudy phase 2 (LR2) model was developed as an extension of the earlier LR1 model. It includes a more detailed description of intracellular Ca<sup>2+</sup> processes, including a two-compartment representation of the SR, pump and exchanger currents, Ca<sup>2+</sup> buffering in the cytoplasm and SR, and Ca<sup>2+</sup>-induced Ca<sup>2+</sup> release. Intracellular Na<sup>+</sup> and K<sup>+</sup> concentrations also can be tracked. Overall, the model includes 11 currents: the fast Na<sup>+</sup>, L-type Ca<sup>2+</sup>, delayed rectifier K<sup>+</sup>, inward rectifier K<sup>+</sup>, plateau K<sup>+</sup>, Na<sup>+</sup>-Ca<sup>2+</sup> exchanger, Na<sup>+</sup>-K<sup>+</sup> pump, sarcolemmal Ca<sup>2+</sup> pump, background Na<sup>+</sup> and K<sup>+</sup>, and nonspecific Ca<sup>2+</sup>-activated currents. A total of 15 variables are used: voltage; 6 gating variables; cytoplasmic Na<sup>+</sup>, K<sup>+</sup>, and Ca<sup>2+</sup> concentrations; Ca<sup>2+</sup> concentrations in the JSR and NSR; and buffer occupancies for troponin and calmodulin in the cytoplasm and for calsequestrin in the SR.
+
+=====Luo-Rudy dynamic model (1995 - ) =====
+
+[[Image:LRd_0d.gif|frame|left|Flrd| Example of action potentials using the Luo-Rudy dynamic model. A single cell interactive Java applet can be found [http://thevirtualheart.org/LRd0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>] and an interactive 1D cable can be found [http://thevirtualheart.org/LRd1dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].
+]]
+
+The Luo-Rudy dynamic (LRd) model, shown in  <figref>LRd_0d.gif</figref>, essentially consists of any and all updates to the LR2 model. As such, its formulation and components change over time. Among the changes that have been made are the separation of the delayed rectifier <math> K^+</math> current into rapid and slow components and a different method to compute <math>Ca^{2+}</math> buffering (Zeng et al., 1995); subsequent reformulation of the slow component along with modification of the Ca<sup>2+</sup>-induced Ca<sup>2+</sup> release mechanism (Viswanathan et al., 1999); and formulation of a Na<sup>+</sup>-activated K<sup>+</sup> current, updated Na<sup>+</sup>-Ca<sup>2+</sup> exchanger current, and modified SR Ca<sup>2+</sup> release (Faber and Rudy, 2000). Since 1999 the model can account for the properties of three regions (epicardial, midmyocardial, and endocardial) through variations in parameter values.
+Markov descriptions of some ion channels also have been developed and can be used to reproduce channel dysfunction associated with genetic diseases, such as the Brugada Syndrome (Clancy and Rudy, 2001).
+
+=====Matsuoka-Sarai-Kuratomi-Ono-Noma model (2003) [45 variables]=====
+
+The Matsuoka et al. (2003) model (also known as the Kyoto Model) was developed as a “compound model” capable of simulating either guinea pig ventricular or rabbit sinoatrial nodal cell by adjusting various model parameter values. The model incorporates the contraction model of Negroni and Lascano (1996) to simulate sarcomere shortening and contractile force generation. A total of 54 different variables are used, 45 of which are used in the ventricular model, including voltage; 4 states for the fast Na<sup>+</sup> channel; 4 states for the L-type Ca<sup>2+</sup> channel; 4 states for the Ca<sup>2+</sup>-dependent inactivation of the L-type Ca<sup>2+</sup> channel; 3 states for the RyR channel; 15 gating variables; Ca<sup>2+</sup> concentrations in the cytoplasm, JSR, and NSR; intracellular Na<sup>+</sup>, K<sup>+</sup>, and ATP concentrations; 2 variables to track sarcomere shortening as a result of contraction; 4 variables to track Ca<sup>2+</sup> buffering by troponin and attachment to cross-bridges; and 2 variables to track buffering of Ca<sup>2+</sup> by calmodulin in the cytoplasm and by calsequestrin in the SR. The model contains expressions for 17 different transmembrane currents, 14 of which are used for the ventricular model: the fast Na<sup>+</sup>, L-type Ca<sup>2+</sup>, T-type Ca<sup>2+</sup>, transient outward K<sup>+</sup>, rapid and slow delayed rectifier K<sup>+</sup>, inward rectifier K<sup>+</sup>, Na<sup>+</sup>-Ca<sup>2+</sup> exchanger, Na<sup>+</sup>-K<sup>+</sup> pump, and five different background currents.
+
+====Human models====
+
+=====Priebe-Beuckelmann model (1998) [17 variables]=====
+[[Image:PB0d.gif|frame|left|Fpb| Example of action potentials using the Priebe-Beuckelmann model. An interactive Java applet can be found [http://thevirtualheart.org/PB0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].
+]]
+[[Image:2dpb.gif|frame|right|F2dpb| Spiral wave dynamics of the Priebe- Beuckelmann model.]]
+The first human ventricular model was published by Priebe and Beuckelmann in 1998 and included specific variations to describe both normal and heart failure-remodeled electrophysiology (see  <figref>PB0d.gif</figref>). It was based on the LR2 model and retained much of the intracellular calcium handling description from that model. The Priebe-Beuckelmann model includes a total of 10 currents: the L-type Ca<sup>2+</sup>, transient outward K<sup>+</sup>, rapid and slow delayed rectifier K<sup>+</sup>, inward rectifier K<sup>+</sup>, fast Na<sup>+</sup>, Na<sup>+</sup>-Ca<sup>2+</sup> exchanger, Na<sup>+</sup>-K<sup>+</sup> pump, and background Na<sup>+</sup> and Ca<sup>2+</sup> currents, with human data used to derive the first five of these. A total of 17 variables are used, including the voltage, 9 gate variables, intracellular Na<sup>+</sup> and K<sup>+</sup> concentrations, total and free intracellular Ca<sup>2+</sup> concentrations, total and free junctional SR Ca<sup>2+</sup> concentrations, and the network SR Ca<sup>2+</sup> concentration. In 2D the model produces quasi-breakup (Bueno-Orovio et al., 2008) with the same mechanisms of the LR1 model, as shown in  <figref>2dpb.gif</figref>.
+
+=====Bernus-Wilders-Zemlin-Verschelde-Panfilov model (2002) [6 variables]=====
+
+[[Image:BWZVP0d.gif|frame|left|FBer| Example of action potentials using the Bernus et al. model. An interactive Java applet can be found [http://thevirtualheart.org/PBr0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].
+]]
+[[Image:2DBernusn.gif|frame|right|F2dBer| Spiral wave dynamics of the Bernus et al. model.]]
+A reduction of the Priebe-Beuckelmann model was published by Bernus et al. in 2002. The same currents were included, except that the delayed rectifier was treated as a single current rather than as rapid and delayed components. The number of variables, however, was greatly reduced, to a total of six (see  <figref>BWZVP0d.gif</figref>), including the voltage and five gating variables to govern activation of the fast Na<sup>+</sup> and delayed rectifier K<sup>+</sup> currents as well as inactivation of the fast Na<sup>+</sup>, transient outward K<sup>+</sup>, and L-type Ca<sup>2+</sup> currents. The remaining gates from the original Priebe-Beuckelmann model were either combined or adiabatically eliminated, while all ionic concentrations were removed as variables. The model also includes variations to reproduce the action potentials corresponding to epicardial, endocardial, and midmyocardial cells. In 2D, like the original Priebe-Beuckelmann model, the Bernus et al. model also produces quasi-breakup (see  <figref>2DBernusn.gif</figref>), where the spiral breaks and recombines continuously (Bueno-Orovio et al., 2008) with a dominant frequency of 286 ms.
+
+=====Ten Tusscher-Noble-Noble-Panfilov model (2004) [17 variables]=====
+[[Image:TNNP0d.gif|frame|left|Fkirsten| Example of action potentials using the Ten Tusscher et al. model. An interactive Java applet can be found [http://thevirtualheart.org/tnnp0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].]]
+[[Image:kirsten.gif|frame|right|F2dkirsten| Spiral wave dynamics of the ten Tusscher et al. model.]]
+
+The Ten Tusscher et al. (2004) model includes descriptions for human epicardial, endocardial, and midmyocardial cells (see  <figref>TNNP0d.gif</figref>). In total, it includes 12 transmembrane currents: fast Na<sup>+</sup>, L-type Ca<sup>2+</sup>, rapid and slow components of the delayed rectifier K<sup>+</sup>, inward rectifier K<sup>+</sup> , transient outward K<sup>+</sup>, plateau K<sup>+</sup>, Na<sup>+</sup>-Ca<sup>2+</sup> exchanger, Na<sup>+</sup>-K<sup>+</sup> pump, sarcolemmal Ca<sup>2+</sup> pump, and background Na<sup>+</sup> and Ca<sup>2+</sup> currents. The model uses 17 variables: voltage, 12 gating variables, intracellular Na<sup>+</sup> and K<sup>+</sup> concentrations, and Ca<sup>2+</sup> concentrations in the cytoplasm and SR. The model also has been updated to include a fuller description of calcium dynamics (ten Tusscher and Panfilov, 2006a) and has been simplified to a total of 9 variables (voltage and 8 gates) (ten Tusscher and Panfilov, 2006b). In 2D, the model produces stable spiral waves using initial conditions from pacing at a 1-second cycle length, with a frequency of 259 ms (see  <figref>Kirsten.gif</figref>. However, it can produce spiral breakup if a spiral wave is initiated after pacing at 300ms or faster (Bueno-Orovio et al., 2008). 
+
+=====Iyer-Mazhari-Winslow model (2004) [ 67 variables]=====
+[[Image:IMW0d.gif|frame|left|Fiyer| Example of action potentials using the Iyer et al. model. An interactive Java applet can be found [http://thevirtualheart.org/imw0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].
+]]
+[[Image:iyers.gif|frame|right|F2diyer| Spiral wave dynamics of the Iyer et al. model.]]
+
+The Iyer-Mazhari-Winslow model (see  <figref>IMW0d.gif</figref>) provides a description of the human epicardial ventricular myocyte and is notable for including Markov chain representations for six transmembrane currents as well as the RyR channel. The model incorporates 13 transmembrane currents, which are the same as those of the Winslow et al. (1999) canine ventricular model except that the plateau K<sup>+</sup> current has been removed and the transient outward K<sup>+</sup> current has been separated into fast and slow components. Because of the extensive use of Markov descriptions, a large number of variables is used, 67 in all: voltage; 13 states for the fast Na<sup>+</sup> channel; 10 states each for the fast and slow transient outward K<sup>+</sup> channels; 5 states for the rapid component of the delayed rectifier K<sup>+</sup> channel; 4 states for the slow component of the delayed rectifier K<sup>+</sup> channel; 11 states for the L-type Ca<sup>2+</sup> channel; 4 states for the RyR channel; 1 gating variable; Ca<sup>2+</sup> concentrations in the cytoplasm, JSR, NSR, and restricted subspace; intracellular Na<sup>+</sup> and K<sup>+</sup> concentrations; and fraction of Ca<sup>2+</sup>-bound high and low affinity troponin sites. In 2D, the model produces spiral wave breakup (see  <figref>Iyers.gif</figref>) with relatively small wave lengths and a dominant period of 98 ms.
+
+=====Bueno-Orovio-Cherry-Fenton model [4 variables]=====
+
+[[Image:4V0d.gif|frame|left|F4v| An example of action potentials using the Bueno-Orovio et al. model. An interactive Java applet can be found [http://thevirtualheart.org/4v0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].
+]]
+The Bueno-Orovio et al. (2008) model (see  <figref>4V0d.gif</figref>) provides a description of the human ventricular cells. Separate parameter sets describing epicardial, endocardial, and midmyocardial cells are provided, with endocardial action potentials shorter than epicardial and midmyocardial action potentials significantly longer than both epicardial and endocardial. Following a formulation similar to that of the Fenton-Karma model (1998), the model incorporates 3 transmembrane currents, a fast inward, slow inward, and slow outward, which represent summary Na<sup>+</sup>, Ca<sup>2+</sup>, and K<sup>+</sup> currents. Only four variables are used, including the voltage and three gating variables. In 2D, the model produces a stable spiral wave (see  <figref>4v2d.gif</figref>) with a dominant cycle length of 295 ms.
+
+When different parameter sets are used, the model also can reproduce the dynamics of the Priebe-Beuckelmann and Ten Tusscher et al. human ventricular models (Bueno-Orovio et al., 2008), including the dynamics of reentrant waves in two-dimensional tissue. In addition, parameter changes to incorporate a conduction velocity restitution curve based on data obtained in humans are provided. These modifications result in a longer wavelength and reduced minimum DI and produce quasi-stable reentrant wave dynamics, similar to the Priebe-Beuckelmann model.
+[[Image:4v2d.gif|frame|right|F4v2d| Spiral wave dynamics of the Bueno-Orovio et al. model.]]
+====Canine models====
+
+=====Winslow-Rice-Jafri-Marban-O'Rourke model (1999) [33 variables]=====
+
+The first canine ventricular model was developed by Winslow et al. model and is based on the Jafri et al. (1998) guinea pig ventricular model, with updated current descriptions to represent canine ventricular cells. The model is designed to represent a midmyocardial cell, and modifications to represent the electrophysiological remodeling induced by tachycardia pacing are presented. The 13 transmembrane currents used in the model include the fast Na<sup>+</sup>, rapid and slow components of the delayed rectifier K<sup>+</sup>, transient outward K<sup>+</sup>, inward rectifier K<sup>+</sup>, plateau K<sup>+</sup>, L-type Ca<sup>2+</sup>, K<sup>+</sup> through the L-type Ca<sup>2+</sup> channel, Na<sup>+</sup>-Ca<sup>2+</sup> exchanger, Na<sup>+</sup>-K<sup>+</sup> pump, sarcolemmal Ca<sup>2+</sup>, and background Na<sup>+</sup> and Ca<sup>2+</sup> currents. A total of 33 variables are used, including the voltage; 8 gating variables; 12 states for the L-type Ca<sup>2+</sup> channel; 4 states for the RyR channel; Ca<sup>2+</sup> concentrations in the cytoplasm, NSR, JSR, and restricted subspace; intracellular Na<sup>+</sup> and K<sup>+</sup> concentrations; and concentrations of Ca<sup>2+</sup>-bound high and low affinity troponin sites in the cytoplasm.
+
+=====Fox-McHarg-Gilmour model (2002) [13 variables]=====
+[[Image:fox0d.gif|frame|left|Ffox| Example of action potentials using the Fox et al. model. An interactive Java applet can be found [http://thevirtualheart.org/fox0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].
+]]
+[[Image:foxnobreaks.gif|frame|right|F2dfox| Spiral wave dynamics of the Fox et al. model.]]
+[[Image:foxbreaks.gif|frame|right|F2dfoxb| Spiral wave dynamics of the Fox et al. model with I<sub>Kr</sub> increased by a factor of two.]]
+
+The Fox et al. (2002) model (see  <figref>Fox0d.gif</figref>) is based on the Winslow et al. (1999) model, with modifications to ensure that alternans occurred at fast pacing rates. The model incorporates a simplified description of intracellular calcium handling based on Chudin et al. (1999). The same 13 currents as the Winslow et al. model are included, but the model uses only 13 variables, including voltage, cytoplasmic, and sarcoplasmic reticulum Ca<sup>2+</sup> concentrations, and 10 gates. In 2d, an initiated spiral wave may experience transient breakup but reaches a steady state of a stable spiral wave with a slowly precessing linear trajectory (see  <figref>Foxnobreaks.gif</figref>).
+
+Increasing the contribution of rapid delayed rectifier I<sub>Kr</sub> eliminates alternans that occurs in a single cell. However, in a one-dimensional cable, alternans still can be observed. Moreover, in two-dimensional tissue, this modification leads to sustained breakup (see  <figref>Foxbreaks.gif</figref>), in contrast to the original model. Breakup also occurs when I<sub>Kr</sub> is decreased by a factor of two.
+
+=====Cabo-Boyden model (2003) [16 variables]=====
+
+Cabo and Boyden (2003) published a model of the canine epicardial cell based closely on the Luo-Rudy 2 model, with variations for both normal and infarcted cells. A total of 13 transmembrane currents are used, with canine-specific descriptions for the fast Na<sup>+</sup>, L-type Ca<sup>2+</sup>, rapid and slow components of the delayed rectifier <sup>+</sup> (treated as separate currents, unlike in the LR2 model), and inward rectifier K<sup>+</sup> currents substituted for the corresponding descriptions in the LR2 model. A transient outward K<sup>+</sup> following the PB model was added, and the remaining 7 currents were left unchanged from the LR2 model. A total of 16 variables was used, one more than for the LR2 because of the separate treatment of the rapid and slow components of the delayed rectifier K<sup>+</sup> currents. The IZ model incorporated an additional gate for the L-type Ca<sup>2+</sup> current to model slower recovery from inactivation under these conditions.
+
+=====Hund-Rudy model (2004) [29 variables]=====
+[[Image:hund0d.gif|frame|left|Fhr| Example of action potentials using the Hund-Rudy model. An interactive Java applet can be found [http://thevirtualheart.org/hund0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].
+]]
+[[Image:hund-rudy.gif|frame|right|F2dhr| Spiral wave dynamics of the Hund-Rudy model.]]
+
+The Hund-Rudy model (Hund and Rudy, 2004) (see  <figref>Hund0d.gif</figref>) was developed to describe canine ventricular epicardial cells. It incorporates more detailed calcium handling description than many previous models, especially through the addition of autophosphorylation through the Ca<sup>2+</sup>/calmodulin-dependent protein kinase (CaMKII), and includes an intracellular Cl<sup>-</sup> ion concentration along with Cl<sup>-</sup> and late Na <sup>+</sup> currents. A total of 14 transmembrane currents, including fast Na<sup>+</sup>, rapid and slow components of the delayed rectifier K<sup>+</sup>, transient outward K<sup>+</sup>, inward rectifier K<sup>+</sup>, plateau K<sup>+</sup>, L-type Ca<sup>2+</sup>, Na<sup>+</sup>-Ca<sup>2+</sup> exchanger, Na<sup>+</sup>-K<sup>+</sup> pump, sarcolemmal Ca<sup>2+</sup>, late Na<sup>+</sup>, Ca<sup>2+</sup>-activated Cl<sup>-</sup>, and background Ca<sup>2+</sup> and Cl<sup>-</sup> currents. A total of 29 variables are used: voltage, 17 gating variables for the transmembrane currents; 2 gating variables for the Ca<sup>2+</sup> release current from the SR; a variable power to which the activation gate for the L-type Ca<sup>2+</sup> current is raised; fraction of autonomous CaMKII binding sites with trapped calmodulin; Ca<sup>2+</sup> concentrations in the cytoplasm, restricted subspace, NSR, and JSR; and intracellular Na<sup>+</sup>, K<sup>+</sup>, and Cl<sup>-</sup> concentrations. In 2d, spiral waves are hypermeandering and can remain stable or experience breakup depending on the initial conditions used. An example of a stable spiral wave is shown in  <figref>Hund-rudy.gif</figref>.
+
+=====Greenstein-Winslow model (2002)=====
+
+The Greenstein-Winslow model is an updated version of the Winslow et al. canine ventricular model that was designed to incorporate more detailed descriptions of intracellular Ca<sup>2+</sup> handling. In particular, the model implements explicit local control of Ca<sup>2+</sup> release by the inclusion of distinct calcium release subunits and through this mechanism intends to mimic the behavior of Ca<sup>2+</sup> sparks in the junction of the SR and T tubule. Each release subunit consists of four dyadic subspace volumes, and each dyadic susbspace volume, in turn, includes a single L-type Ca<sup>2+</sup> channel, five RyR channels, and a single Ca<sup>2+</sup>-activated Cl<sup>-</sup> channel. At the whole cell level, the Ca<sup>2+</sup>-activated Cl<sup>-</sup> current is included, along with Markov chain models of the fast component of the delayed rectifier K<sup>+</sup> current and the fast and slow transient outward K<sup>+</sup> currents. An exact number of variables cannot be given because the number of calcium release units is itself variable, generally only a fraction of these release units are simulated, and certain components like the Markov chain representing the RyR channel may contain different numbers of states depending on the Ca<sup>2+</sup> concentration. Nonetheless, because approximately 80 variables are needed to represent each release unit, simulation of even a moderate number of release units (on the order of 1000) is quite computationally intense.
+
+A simplified version of the model that is more computationally tractable was published by Greenstein et al. (2006). The revision includes a total of 76 variables, with 40 representing intracellular Ca<sup>2+</sup> states, and the other 36 representing the voltage, gate variables, and ion concentrations. 
+
+The simplified model was used as the basis for the Flaim et al. model (2007), which also incorporated variations to represent epicardial, endocardial, and midmyocardial cells. The primary changes to the model formulation include modifications to the transient outward K<sup>+</sup> current, inclusion of the late Na<sup>+</sup> current through a Markov representation for I<sub>Na</sub>, and transmural variations in the conductance of the slow component of the delayed rectifier I<sub>Ks</sub> and in the forward and reverse rates of the SERCA pump. This version includes 87 total variables.
+
+====Rabbit models====
+
+=====Puglisi-Bers model (2001) [20 variables]=====
+
+The first model of the rabbit ventricular myocyte was published by Puglisi and Bers (2001). It was based on the LRd model, with appropriate substitutions made for rabbit ventricular currents, and was one of the first models to include the Ca<sup>2+</sup>-activated Cl<sup>-</sup> current. The model included 14 transmembrane currents: fast Na<sup>+</sup>, L-and T-type Ca<sup>2+</sup>, rapid and slow components of the delayed rectifier K<sup>+</sup>, inward rectifier K<sup>+</sup>, plateau K<sup>+</sup>, transient outward K<sup>+</sup>, Ca<sup>2+</sup>-activated Cl<sup>-</sup>, Na<sup>+</sup>-Ca<sup>2+</sup> exchanger, Na<sup>+</sup>-K<sup>+</sup> pump, sarcolemmal Ca<sup>2+</sup> pump, and background Na<sup>+</sup> and K<sup>+</sup> currents. A total of 20 variables are used: voltage; 11 gating variables; intracellular Na<sup>+</sup> and K<sup>+</sup> concentrations; Ca<sup>2+</sup> concentrations in the cytoplasm, JSR, and NSR; and buffer occupancies for troponin and calmodulin in the cytoplasm and for calsequestrin in the SR.
+
+=====Shannon-Wang-Puglisi-Weber-Bers model (2004) [45 variables]=====
+
+[[Image:shannonaps.jpg|frame|left|F1shannon| Action potentials of the Shannon et al. model at 1s and 200ms cycle lengths.]]
+[[Image:shannon.gif|frame|right|F2shannon| Spiral wave dynamics of the Shannon et al. model.]]
+
+The Shannon et al. (2004) model (see  <figref>Shannonaps.jpg</figref>) includes several novel components, such as separate distributions of ion channels within the sarcolemma and the junctional space along with region-specific ionic concentrations, a modified formulation of the Na<sup>+</sup>-Ca<sup>2+</sup> exchange current, and updated intracellular Ca<sup>2+</sup> handling. The model incorporates 14 transmembrane currents, including fast Na<sup>+</sup>; L-type Ca<sup>2+</sup>; rapid and slow components of the delayed rectifier K<sup>+</sup>; inward rectifier K<sup>+</sup>; fast and slow transient outward K<sup>+</sup>; Ca<sup>2+</sup>-activated Cl<sup>-</sup>; Na<sup>+</sup>-Ca<sup>2+</sup> exchanger; Na<sup>+</sup>-K<sup>+</sup> pump; sarcolemmal Ca<sup>2+</sup> pump; and background Na<sup>+</sup>, K<sup>+</sup>, and Cl<sup>-</sup> currents. A total of 45 variables are used: voltage; 13 gating variables; 4 RyR states; free and bound concentrations of Na<sup>+</sup> in the sarcolemma and junction; cytosolic Na<sup>+</sup> concentration; concentrations of Ca<sup>2+</sup> in the cytosol, SR, sarcolemma, and junction; and 9, 1, 4, and 4 Ca<sup>2+</sup> buffers in the cytosol, SR, sarcolemma, and junction, respectively. Because the dyes indo-1 and fluo-3 are not present natively in rabbit ventricular myocytes, the corresponding buffers for each dye in the cytosol, sarcolemma, and junction can be removed in many cases, thereby decreasing the total number of variables to 39. In 2d, an initiated spiral wave experiences slow recovery fronts as described by Courtemanche (1996), but otherwise remains stable with a linear core, as shown in  <figref>Shannon.gif</figref>.
+
+=====Mahajan-Shiferaw et al. model (2008) [27 variables]=====
+
+[[Image:mahan.jpg|frame|left|F1maha| Action potentials of the Mahajan et al. model at 1s and 400ms cycle lengths.]]
+[[Image:Shiferaw.gif|frame|right|F2maha| Spiral wave dynamics of the Mahajan-Shiferaw et al. model.]]
+
+The Mahajan et al. model (Mahajan et al., 2008) was designed to reproduce rabbit action potentials ( <figref>Mahan.jpg</figref>) over a wider range of pacing rates, including rapid rates relevant to ventricular tachyarrhythmias. It draws largely from the Shannon et al. model, with modifications of the L-type calcium current and intracellular calcium cycling. An important dynamical feature of this model is its ability to generate alternans at fast pacing rates, similar to experimental observations of alternans. Both steep restitution and calcium dynamics can lead to alternans in this model. Nine transmembrane currents are used, including fast Na<sup>+</sup>; L-type Ca<sup>2+</sup>; rapid and slow components of the delayed rectifier K<sup>+</sup>; inward rectifier K<sup>+</sup>; fast and slow transient outward K<sup>+</sup>; Na<sup>+</sup>-Ca<sup>2+</sup> exchanger; and Na<sup>+</sup>-K<sup>+</sup> pump currents. A total of 27 variables are used: voltage; 10 gating variables; 7 Markov states for the L-type calcium current; 2 troponin buffers; average concentrations of calcium in the cytosol, submembrane space, SR, and active dyadic clefts; average free calcium available for release in the JSR; the calcium release current; and the intracellular sodium concentration. This models has alternans when paced at fast frequencies, however an initiated spiral wave in 2d is stable and follows long linear cores (larger than those to the Shannon-Wang-Puglisi-Weber-Bers model) as shown in  <figref>Shiferaw.gif</figref>.
+
+====Rat models====
+
+=====Pandit-Clark-Giles-Demir model (2001) [26 variables]=====
+
+[[Image:panditaps.jpg|frame|left|F1pandit| Action potentials of the Pandit et al. model at 1s and 300ms cycle lengths.]]
+[[Image:panditspiral.gif|frame|right|F2pandit| Spiral wave dynamics of the Pandit et al. model.]]
+
+The Pandit et al. model (see  <figref>Panditaps.jpg</figref>) is the first published rat ventricular model. A total of 12 currents are represented, including the fast Na<sup>+</sup>; L-type Ca<sup>2+</sup>; transient outward K<sup>+</sup>; steady state K<sup>+</sup>; inward rectifier K<sup>+</sup>; hyperpolarization-activated; Na<sup>+</sup>-Ca<sup>2+</sup> exchanger; Na<sup>+</sup>-K<sup>+</sup> pump; sarcolemmal Ca<sup>2+</sup> pump; and background Na<sup>+</sup>, K<sup>+</sup>, and Ca<sup>2+</sup> currents. The model uses 26 variables: voltage; 13 gating variables; intracellular Na<sup>+</sup> and K<sup>+</sup> concentrations; Ca<sup>2+</sup> concentrations in the cytoplasm, restricted subspace, JSR, and NSR; 4 RyR states; and concentrations of Ca<sup>2+</sup>-bound high and low affinity troponin sites in the cytoplasm. It includes variants for epicardial and endocardial cells in the left ventricle, with a smaller density and slower reactivation kinetics of the transient outward K<sup>+</sup> current in the endocardial cells contributing to shorter action potentials and increased rate dependence in endocardial cells. 
+
+At fast pacing rates, the model can exhibit a secondary less polarized fixed point. In two-dimensional tissue sheets, this additional fixed point may contribute to the development of spiral wave meandering and breakup, which arises after several rotations (see  <figref>Panditspiral.gif</figref>).
+
+====Mouse models====
+
+=====Bondarenko-Szigeti-Bett-Kim-Rasmusson model (2004) [44 variables]=====
+
+[[Image:bondarenkoaps.jpg|frame|left|F1bondarAP| Action potentials in the Bondarenko et al. model at 1s and 50ms cycle lengths for the apex and septum parameter sets.]]
+[[Image:bondarenkospiral.gif|frame|right|F2bondarspiral| Spiral wave dynamics of the Bondarenko et al model.]]
+
+The first model of mouse ventricular myocytes was published by Bondarenko et al. in 2004 and is shown in  <figref>Bondarenkoaps.jpg</figref>. A total of 15 transmembrane currents are incorporated, including the fast Na<sup>+</sup>; L-type Ca<sup>2+</sup>; rapid, slow, and ultrarapid delayed rectifier K<sup>+</sup>; non-inactivating steady-state K<sup>+</sup>; inward rectifier K<sup>+</sup>; fast and slow components of the transient outward K<sup>+</sup>; calcium-activated transient outward Cl<sup>-</sup>; Na<sup>+</sup>-Ca<sup>2+</sup> exchanger; Na<sup>+</sup>-K<sup>+</sup> pump; sarcolemmal Ca<sup>2+</sup> pump; and background Na<sup>+</sup> and Ca<sup>2+</sup> currents. The model includes 44 variables: voltage; bulk and dyadic cleft intracellular Ca<sup>2+</sup>, junctional and network SR Ca<sup>2+</sup>, intracellular Na<sup>+</sup> and K<sup>+</sup>, and myoplasmic troponin low- and high-affinity site Ca<sup>2+</sup> bound concentrations; 8 L-type Ca<sup>2+</sup> channel states; 9 fast Na<sup>+</sup> channel states; 5 rapid delayed rectifier channel states; 4 ryanodine receptor (RyR) channel states; a modulation factor for the RyR Ca<sup>2+</sup> release current; and 8 gating variables governing activation of the fast and slow transient outward, slow delayed rectifier, ultrarapid delayed rectifier, and steady-state K<sup>+</sup> currents and inactivation of the fast and slow transient outward and ultrarapid delayed rectifier K<sup>+</sup> currents. Variations for apical and septal cells are provided, as shown in  <figref>Bondarenkoaps.jpg</figref>. In 2D, the model exhibits stable spiral waves (see  <figref>Bondarenkospiral.gif</figref>.
+
+===Atrial cell models===
+
+====Rabbit models====
+
+=====Hilgemann-Noble model (1987)=====
+
+The Hilgemann-Noble model (1987) was one of the earliest atrial models. It represented a multicellular preparation and was later scaled down to represent a single cell by Earm and Noble (1990). It focused on investigating a number of Ca<sup>2+</sup> processes, including buffering, Ca<sup>2+</sup>-induced Ca<sup>2+</sup>release, both Ca<sup>2+</sup>- and voltage-dependent inactivation processes for the Ca<sup>2+</sup> current, and the SR Ca<sup>2+</sup> pump, while time- and Ca<sup>2+</sup>-dependence of K<sup>+</sup> conductances were not simulated. The number of variables depends on the formulation chosen, as the model presents a number of options in terms of which processes are included and which descriptions of the included processes are used.
+
+=====Lindblad-Murphy-Clark-Giles model (1996) [28 variables]=====
+
+The Lindblad et al. model (1996) contains a more extensive description of the rabbit atrial cell and includes 12 transmembrane currents: fast Na<sup>+</sup>; L- and T-type Ca<sup>2+</sup>; transient outward K<sup>+</sup>; rapid and slow components of the delayed rectifier K<sup>+</sup>; inward rectifier K<sup>+</sup>; Na<sup>+</sup>-Ca<sup>2+</sup> exchanger; Na<sup>+</sup>-K<sup>+</sup> pump; Ca<sup>2+</sup> sarcolemmal pump; and background Na<sup>+</sup>, K<sup>+</sup>, and Cl<sup>-</sup> currents. A total of 28 variables are used including the voltage; 14 gating variables; intracellular Na<sup>+</sup> and K<sup>+</sup> concentrations; Ca<sup>2+</sup> concentrations in the cytoplasm, JSR, and NSR; 3 variables used to determine Ca<sup>2+</sup> release from the SR; and five variables used to describe Ca<sup>2+</sup> buffering by troponin and calmodulin in the cytoplasm and by calsequestrin in the SR.
+
+====Bullfrog models====
+
+=====Rasmusson-Clark-Giles-Robinson-Clark-Shibata-Campbell model (1990) [16 variables]=====
+
+One of the earliest atrial models developed was that of Rasmusson et al. (1990) for bullfrog atrial cells. Some noteworthy features of this model include the formulations for buffering in the cytoplasm along with varying extracellular ionic concentrations. This model contains 8 currents: fast Na<sup>+</sup>, Ca<sup>2+</sup>, delayed and inward rectifier K<sup>+</sup>, background, Na<sup>+</sup>-K<sup>+</sup> pump, Na<sup>+</sup>-Ca<sup>2+</sup> exchanger, and sarcolemmal Ca<sup>2+</sup> pump currents. A total of 16 variables are used and represent the voltage; 5 gating variables; intracellular and extracellular Na<sup>+</sup>, K<sup>+</sup>, and Ca<sup>2+</sup> concentrations; and 4 variables related to calcium buffering by troponin and calmodulin in the cytoplasm.
+
+====Human models====
+
+=====Nygren-Fiset-Firek-Clark-Lindblad-Clark-Giles model (1998) [29 variables]=====
+[[Image:Nygren0d.gif|frame|left|Fnygren| Example of action potentials using the Nygren et al. model. An interactive Java applet can be found [http://thevirtualheart.org/nygren0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].
+]]
+[[Image:2dnygren.gif|frame|right|f2dnygren|Spiral wave dynamics of the Nygren et al. model.]]
+
+Nygren et al. (1998) published a model of the human atrial cell (see  <figref>Nygren0d.gif</figref>) based on the earlier Lindblad et al. rabbit atrial model and incorporating updated formulations of the fast Na<sup>+</sup>, L-type Ca<sup>2+</sup>, transient outward K<sup>+</sup>, sustained K<sup>+</sup>, and rapid and delayed components of the delayed rectifier currents based on human atrial cell data. Along with these six currents, the model included the inward rectifier K<sup>+</sup>, background Na<sup>+</sup> and Ca<sup>2+</sup>, Na<sup>+</sup>-Ca<sup>2+</sup> exchanger, Na<sup>+</sup>-K<sup>+</sup> pump, and sarcolemmal Ca<sup>2+</sup> pump currents, for a total of 12 transmembrane currents. Overall, 29 variables were used: voltage; 12 gating variables; intracellular Na<sup>+</sup> and K<sup>+</sup> concentrations; Ca<sup>2+</sup> concentrations in the cytoplasm, restricted subsarcolemmal space, NSR, and JSR; extracellular clef space concentrations of Na<sup>+</sup>, K<sup>+</sup>, and Ca<sup>2+</sup>; two variables used to determine Ca<sup>2+</sup> release from the SR; and five variables used to describe Ca<sup>2+</sup> buffering by troponin and calmodulin in the cytoplasm and by calsequestrin in the SR. In 2d, spiral waves are stable with circular cores (Cherry and Fenton, 2007), as shown in <figref>2dnygren.gif</figref>.
+
+=====Courtemanche-Ramirez-Nattel model (1998) [21 variables]=====
+[[Image:Court0d.gif|frame|left|Fcourt| Example of action potentials using the Courtemanche et al. model. An interactive Java applet can be found [http://thevirtualheart.org/court0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].
+]]
+[[Image:2dcourt.gif|frame|right|f2court| Spiral wave dynamics of the Courtemanche et al. model.]]
+
+Courtemanche et al. (1998) also published a model of the human atrial cell (see  <figref>Court0d.gif</figref>) in 1998, in this case based on the LR2 model. Like the Nygren et al. model, 12 currents were included, with the only difference in the nomenclature of the ultrarapid rectifier K<sup>+</sup> current, referred to as the steady-state K<sup>+</sup> current in the Nygren et al. model but based largely on the same experimental data. The model uses 21 variables: voltage; 12 gating variables for the transmembrane currents; 3 gating variables for the Ca<sup>2+</sup> release current from the SR; Ca<sup>2+</sup> concentrations in the cytoplasm, NSR, and JSR; and intracellular Na<sup>+</sup> and K<sup>+</sup> concentrations. In 2d, initiated spiral waves experience quasi-breakup, with frequent breaks that quickly heal (Cherry and Fenton, 2007), as shown in  <figref>2dcourt.gif</figref>.
+
+=====Simitev-Biktashev model (2006) [3 variables]=====
+
+Simitev and Biktashev (2006) used an asymptotic approach to develop a reduction of the Courtemanche et al. human atrial model to describe excitation fronts. The model includes only the sodium current and uses two gating variables along with the voltage to describe activation and inactivation. The reduction is able to successfully predict propagation of excitation and conduction block of the original Courtemanche et al. model and correctly reproduces the minimum diastolic interval for propagation similar to Fenton and Karma (1998).
+
+====Canine models====
+
+=====Ramirez-Nattel-Courtemanche model (2000) [26 variables]=====
+
+The first canine atrial cell model was developed by Ramirez et al. (2000) and was based on the CRN human atrial model. It includes the same currents (modified to fit canine data when possible) along with the Ca<sup>2+</sup>-activated Cl<sup>-</sup> current, for a total of 13. The model uses 26 variables: voltage; 13 gating variables for the transmembrane currents; 3 gating variables for the Ca<sup>2+</sup> release current from the SR; Ca<sup>2+</sup> concentrations in the cytoplasm, NSR, and JSR; Ca<sup>+</sup>-bound concentrations of troponin, calmodulin, and calsequestrin; and intracellular Na<sup>+</sup>, K<sup>+</sup>, and Cl<sup>-</sup> concentrations. Variations in conductances are provided to represent regional variations in atrial action potentials. 
+=====Cherry-Ehrlich-Nattel-Fenton model (2007) [4 variables]=====
+
+[[Image:LAPV.gif|frame|left|Flapv| Example of action potentials using the Cherry et al. model.].
+]]
+
+The Cherry et al. (2007) atrial model is based on the Fenton-Karma model and follows a similar formulation. It incorporates an additional variable added to accurately describe action potential shape and includes separate parameter sets to represent canine left atrial (LA) and pulmonary vein (PV) action potentials, as shown in  <figref>LAPV.gif</figref>. The model uses a total of three transmembrane currents, a fast inward, slow inward, and slow outward, which represent summary Na<sup>+</sup>, Ca<sup>2+</sup>, and K<sup>+</sup> currents, respectively. Only four variables are used: the voltage and three gating variables. 
+
+The model parameter values allow the different properties of LA and PV cells to be reproduced, including lower resting membrane potential, increased AP amplitude, less triangular morphology, and less pronounced rate dependence for LA cells compared to PV cells. When used in conjunction with reduced heterogeneous conduction within the pulmonary vein region, the model is capable of producing non-sustained or sustained reentry within the pulmonary vein that activates the left atrium. Pulmonary vein reentry is an alternate explanation for apparent focal activations from the pulmonary veins that can contribute to the development and maintenance of atrial fibrillation.
+
+===Sinoatrial node cell models===
+
+====Rabbit models====
+
+=====Yanagihara-Noma-Irisawa model (1980)=====
+
+The first sinoatrial (SA) node cell model was published in 1980 by Yanagihara, Noma and Irisawa. The model uses a Hodgkin-Huxley formulation and includes five transmembrane currents: the Na<sup>+</sup>, slow inward (Ca<sup>2+</sup>), delayed rectifier K<sup>+</sup>, hyperpolarization-activated, and time-independent leak (background) currents. In this model, the slow inward current is responsible for the rising phase of the action potential and the plateau determined by both slow inward current inactivation and activation of the dynamic K<sup>+</sup> current.
+
+=====Bristow-Clark model (1982) [7 variables]=====
+
+The Bristow and Clark (1982) model was developed as a modification of the McAllister-Noble-Tsien Purkinje cell model designed to reproduce a specific SA nodal action potential. The average cycle length is 361 ms (Wilders, 2007). It uses seven variables: voltage and six gating variables. Five transmembrane currents are represented, including the Na<sup>+</sup>, slow inward (Ca<sup>2+</sup>), plateau K<sup>+</sup>, pacemaker K<sup>+</sup>, and background K<sup>+</sup> currents. 
+
+=====Irisawa-Noma model (1982)=====
+
+The Irisawa and Noma (1982) model was formulated in 1982 as an extension of the Yanagihara et al. model (1980) and uses the same five currents as the Bristow-Clark model. However, in contrast to the Bristow-Clark model, the slow inward, plateau K<sup>+</sup>, and pacemaker K<sup>+</sup> currents are based on voltage clamp data from SA node preparations. The average cycle length of the model is 329 ms (Wilders, 2007).
+
+=====Noble-Noble model (1984)=====
+
+The Noble and Noble (1984) model was based on the DiFrancesco-Noble Purkinje model (1985) and used modifications of parameter values to reproduce available SA node data. As in the DiFrancesco-Noble model, ionic concentrations are modeled in greater detail, with separate cytosolic and SR uptake and release Ca<sup>2+</sup> concentrations, along with intracellular Na<sup>+</sup> and K<sup>+</sup> and extracellular K<sup>+</sup> concentrations. The model includes parameter variations for both central and peripheral SA nodal cells, and the cycle lengths for the two types of cells are 263 and 254 ms, respectively (Wilders, 2007). 
+
+=====Noble-DiFrancesco-Denyer model (1989)=====
+
+The 1989 Noble et al. (1989) model was developed as a true single cell based on the 1984 Noble-Noble model, which, like the other previous models of SA node cells, represented a multicellular preparation. Ionic current magnitudes were decreased to represent the contributions of individual cells, and updated descriptions of the K<sup>+</sup>/Na<sup>+</sup>-mediated pacemaker and time-dependent K<sup>+</sup> currents were included. The cycle length of the model cell is 169 ms (Wilders, 2007).
+
+=====Wilders-Jongsma-van Ginneken model (1991) [15 variables]=====
+
+The Wilders et al. (1991) model also was based on the 1984 Noble-Noble model. Its currents were scaled to represent a single cell, and L- and T-type Ca<sup>2+</sup> currents were included. The model results in a cycle length of 388 ms (Wilders, 2007). In total, 15 variables are used: voltage; cytosolic, SR uptake, and SR release calcium concentrations; intracellular Na<sup>+</sup> and K<sup>+</sup> concentrations, and 9 gating variables. The model includes 10 currents: fast Na<sup>+</sup>; L- and T-type Ca<sup>2+</sup>; delayed rectifier K<sup>+</sup>; Na<sup>+</sup>-Ca<sup>2+</sup> exchanger; Na<sup>+</sup>-K<sup>+</sup> pump; background Na<sup>+</sup>, K<sup>+</sup>, and Ca<sup>2+</sup>; and hyperpolarization-activated K<sup>+</sup>/Na<sup>+</sup> currents.
+
+=====Demir-Clark-Murphey-Giles model (1994) [27 variables]=====
+
+The Demir et al. (1994) model was developed to utilize quantitative whole cell voltage-clamp data derived from enzymatically isolated single sinoatrial node cells. It is similar in structure to the DiFrancesco-Noble model and incorporates many of the same elements. In all, 27 variables are used: voltage; intracellular Ca<sup>2+</sup>, Na<sup>+</sup>, and K<sup>+</sup> concentrations; cleft space Ca<sup>2+</sup>, Na<sup>+</sup>, and K<sup>+</sup> concentrations; uptake and release Ca<sup>2+</sup> concentrations; 3 variables used to determine Ca<sup>2+</sup> release from the SR; 5 variables used to describe Ca<sup>2+</sup> buffering by troponin and calmodulin in the cytoplasm and by calsequestrin in the SR; and 10 gating variables. Eleven currents are represented, including the fast Na<sup>+</sup>; L- and T-type Ca<sup>2+</sup>; delayed rectifier K<sup>+</sup>; Na<sup>+</sup>-Ca<sup>2+</sup> exchanger; Na<sup>+</sup>-K<sup>+</sup> pump; sarcolemmal Ca<sup>2+</sup> pump; background Na<sup>+</sup>, K<sup>+</sup>, and Ca<sup>2+</sup>; and hyperpolarization-activated K<sup>+</sup>/Na<sup>+</sup> currents. The cycle length is 263 ms (Wilders, 2007).
+
+=====Dokos-Celler-Lovell model (1996) [18 variables]=====
+
+The Dokos et al. (1996) model was developed as an extension of previous SA node models (Noble et al., 1989; Wilders, et al., 1991). In this model, which has a cycle length of 385 ms (Wilders, 2007), the dominant mechanism underlying pacemaker depolarization is not the hyperpolarization-activated current, but rather the background Na<sup>+</sup> current. A total of 18 variables are used: voltage; cytosolic Na<sup>+</sup>, K<sup>+</sup>, and Ca<sup>2+</sup> concentrations; extracellular Na<sup>+</sup>, K<sup>+</sup>, and Ca<sup>2+</sup> concentrations; SR uptake and release Ca<sup>2+</sup> concentrations; and 9 gating variables. Nine currents are represented, including the fast Na<sup>+</sup>; L- and T-type Ca<sup>2+</sup>; delayed rectifier K<sup>+</sup>; Na<sup>+</sup>-Ca<sup>2+</sup> exchanger; Na<sup>+</sup>-K<sup>+</sup> pump; background Na<sup>+</sup> and K<sup>+</sup>; and K<sup>+</sup>/Na<sup>+</sup>-mediated hyperpolarization-activated currents.
+
+=====Zhang-Holden-Kodama-Honjo-Lei-Varghese-Boyett model (2000) [12 variables]=====
+
+[[Image:zancenter.gif|frame|left|Fsac| Example of central SA node action potentials in the Zhang et al. model. An interactive Java applet can be found [http://thevirtualheart.org/SAc0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>].
+]]
+[[Image:zanperi0d.gif|frame|left|Fsap| Example of peripheral SA node action potentials in the Zhang et al. model. An interactive Java applet can be found [http://thevirtualheart.org/SAper0dindex.html <font size=2 color="Red"><B><U>here</U></B></font>]. 
+]]
+
+The Zhang et al. (2000) model of the sinoatrial node includes descriptions of both central and peripheral nodal cells, as shown in  <figref>Zancenter.gif</figref> and <figref>Zanperi0d.gif</figref>, respectively. It incorporates separate descriptions of the rapid and slow components of the delayed rectifier current. The average cycle lengths for the central and peripheral cells are 79 and 104 ms, respectively (Wilders, 2007). A total of 15 variables are used: the voltage and 14 gating variables. The central nodal cell does not include the fast Na<sup>+</sup> current and therefore uses only 12 variables. All ion concentrations are considered constant. The model includes 14 transmembrane currents: fast Na<sup>+</sup>; L- and T-type Ca<sup>2+</sup>; rapid and slow components of the delayed rectifier K<sup>+</sup>; transient outward K<sup>+</sup>; sustained K<sup>+</sup>; Na<sup>+</sup>-Ca<sup>2+</sup> exchanger; Na<sup>+</sup>-K<sup>+</sup> pump; background Na<sup>+</sup>, K<sup>+</sup>, and Ca<sup>2+</sup>; and K<sup>+</sup>/Na<sup>+</sup>-mediated hyperpolarization-activated currents.
+
+=====Kurata-Hisatome-Imanishi-Shibamoto model (2002) [30 variables]=====
+
+The Kurata et al. (2002) model extended previous models to include novel features, such as the recently identified sustained inward current, separate rapid and slow components of the delayed rectifier current, reformulation of voltage- and Ca<sup>2+</sup>-dependent inactivation of the L-type Ca<sup>2+</sup> current, and inclusion of a subsarcolemmal space Ca<sup>2+</sup> concentration. The model produces a cycle length of 307 ms (Wilders, 2007). In all, 30 variables are used: voltage; 17 gating variables; intracellular Na<sup>+</sup> and K<sup>+</sup> concentrations; cytosolic, subspace, release, and uptake Ca<sup>2+</sup> concentrations; and 6 variables used to describe Ca<sup>2+</sup> buffering by troponin in the cytoplasm, by calmodulin in the cytoplasm and subspace, and by calsequestrin in the SR. A total of 13 currents are included: fast Na<sup>+</sup>, L- and T-type Ca<sup>2+</sup>; rapid and slow components of the delayed rectifier K<sup>+</sup>; transient outward K<sup>+</sup>; sustained K<sup>+</sup>; sustained inward Na<sup>+</sup>; muscarinic K<sup>+</sup>; Na<sup>+</sup>-Ca<sup>2+</sup> exchanger; Na<sup>+</sup>-K<sup>+</sup> pump; background Na<sup>+</sup>; and hyperpolarization-activated K<sup>+</sup> and Na<sup>+</sup>.
+
+=====Sarai-Matsuoka-Kuratomi-Ono-Noma model (2003) [50 variables]=====
+
+The Sarai et al. (2003) model (also known as the Kyoto Model) was developed as a “compound model” capable of simulating either guinea pig ventricular or rabbit sinoatrial nodal cell by adjusting various model parameter values (Matsuoka et al., 2003). The model incorporates a the contraction model of Negroni and Lascano (1996) to simulate sarcomere shortening and contractile force generation. A total of 54 different variables are used, 50 of which are used in the SA model, including voltage; 4 states for the fast Na<sup>+</sup> channel; 4 states for the L-type Ca<sup>2+</sup> channel; 4 states for the Ca<sup>2+</sup>-dependent inactivation of the L-type Ca<sup>2+</sup> channel; 5 states for the hyperpolarization-activated Na<sup>+</sup>/K<sup>+</sup>-mediated channel; 3 states for the RyR channel; 15 gating variables; Ca<sup>2+</sup> concentrations in the cytoplasm, JSR, and NSR; intracellular Na<sup>+</sup>, K<sup>+</sup>, and ATP concentrations; 2 variables to track sarcomere shortening as a result of contraction; 4 variables to track Ca<sup>2+</sup> buffering by troponin and attachment to cross-bridges; and 2 variables to track buffering of Ca<sup>2+</sup> by calmodulin in the cytoplasm and by calsequestrin in the SR. The model contains expressions for 17 different transmembrane currents, 14 of which are used for the ventricular model: the fast Na<sup>+</sup>, L-type Ca<sup>2+</sup>, T-type Ca<sup>2+</sup>, hyperpolarization-activated Na<sup>+</sup>/K<sup>+</sup>-mediated; sustained inward Na<sup>+</sup>; rapid delayed rectifier K<sup>+</sup>, inward rectifier K<sup>+</sup>, muscarinic K<sup>+</sup>; Na<sup>+</sup>-Ca<sup>2+</sup> exchanger, Na<sup>+</sup>-K<sup>+</sup> pump, and five different background currents. The model cycle length is 377 ms (Wilders, 2007).
+
+====Bullfrog models====
+
+=====Rasmusson et al. model (1990) [14 variables]=====
+
+The Rasmusson et al. bullfrog pacemaker cell model is related to the Rasmusson et al. bullfrog atrial cell model. The equations are essentially the same, except that the pacemaker cell model does not include the fast sodium current I<sub>Na</sub> or the inward rectifier I<sub>K1</sub>. Conductance values for the remaining currents are modified. The number of variables used is then 14, including the voltage; 3 gating variables; intracellular and extracellular Na<sup>+</sup>, K<sup>+</sup>, and Ca<sup>2+</sup> concentrations; and 4 variables related to calcium buffering by troponin and calmodulin in the cytoplasm. A total of 6 currents are represented. The model cycle length is about 2 s.
+
+====Mouse models====
+
+=====Mangoni et al. model (2006) [22 variables]=====
+
+The Mangoni et al. model (2006) is the only mouse SA node model. It is based on the 2000 Zhang et al. model, but with modifications to represent mouse SA node electrophysiology through additional currents. The modifications require an additional 7 gating variables compared to the original Zhang et al. model, brining the total number of variables used to 22, and produce a cycle length of 216 ms. A total of 17 currents are used, including the TTX-sensitive and TTX-resistant Na<sup>+</sup>; Cav1.3- and Cav1.2-mediated L-type Ca<sup>2+</sup>; T-type Ca<sup>2+</sup>; rapid and slow components of the delayed rectifier K<sup>+</sup>; transient outward K<sup>+</sup>; sustained K<sup>+</sup>; inward rectifier K<sup>+</sup>; sustained inward Na<sup>+</sup>; Na<sup>+</sup>-Ca<sup>2+</sup> exchanger; Na<sup>+</sup>-K<sup>+</sup> pump; background Na<sup>+</sup>, K<sup>+</sup>, and Ca<sup>2+</sup>; and K<sup>+</sup>/Na<sup>+</sup>-mediated hyperpolarization-activated currents.
+
+===Atrioventricular node cell models===
+
+To date, we are not aware of any published models of the atrioventricular (AV) node. Because the AV node’s primary function is to delay ventricular contraction until the ventricles are full of blood, the AV node, when modeled at all, generally has used modifications of models of other auto-oscillatory cells, such as the SA node or Purkinje cells.
+
+==Future directions==
+
+With the abundance of models currently available, it has become more important than ever to characterize in detail their behavior. It is important to note that behavior that occurs in a single cell may undergo modifications in tissue, and that models that behave properly at long pacing cycle lengths may not behave appropriately at shorter cycle lengths. Ideally, authors of new models should investigate effects like these in their original publications.
+
+As models include more currents and variables, it becomes easier to make typographical errors when writing the equations and parameter values or to omit important details such as initial values in the articles. Such errors or omissions can render the model useless because it is impossible to code from the information provided. Thus, it would be helpful for authors to include a working code whenever they publish a new model and for the parameter settings needed to reproduce each published figure clearly identified in the code.
+
+==References==
+
+* Beeler GW, Reuter H. (1977) Reconstruction of the action potential of ventricular myocardial fibers. J Physiol 268: 177-210.
+* Bernus O, Wilders R, Zemlin CW, Verschelde H, Panfilov AV. (2002) A computationally efficient electrophysiological model of human ventricular cells. Am J Physiol 282: H2296-H2308.
+* Bondarenko VE, Szigeti GP, Bett GC, Kim SJ, Rasmusson RL. (2004) Computer model of action potential of mouse ventricular myocytes. Am J Physiol 287: H1378-H1403.
+* Bristow DG, Clark JW. (1982) A mathematical model of primary pacemaking cell in SA node of the heart. Am J Physiol 243: H207-H218. 
+* Bueno-Orovio A, Cherry EM, Fenton FH. (2008) Minimal model for human ventricular action potentials in tissue. J Theor Biol, in press.
+* Cabo C, Boyden PA. (2003) Electrical remodeling of the epicardial border zone in the canine infracted heart: a computational analysis. Am J Physiol 284: H372-H384.
+* Cherry EM, Fenton FH. (2007) A tale of two dogs: analyzing two models of canine ventricular electrophysiology. Am J Physiol 292: H43-H55.
+* Cherry EM, Ehrlich JR, Nattel S, Fenton FH. (2007) Pulmonary vein reentry--properties and size matter: insights from a computational analysis. Heart Rhythm 4: 1553-1562.
+* Chudin E, Goldhaber J, Garfinkel A, Weiss J, Kogan B. (1999) Intracellular Ca2+ dynamics and the stability of ventricular tachycardia. Biophys J 77: 2930-2941.
+* Clancy CE, Rudy Y. (1999) Linking a genetic defect to its cellular phenotype in a cardiac arrhythmia. Nature 400: 566-569.
+* Courtemanche M. (1996) Complex spiral wave dynamics in a spatially distributed ionic model of cardiac electrical activity. Chaos 6: 579-600.
+* Courtemanche M, Winfree AT. (1991) Re-entrant rotating waves in a Beeler-Reuter based model of two-dimensional cardiac electrical activity. Int J Bifurcation Chaos Appl Sci Eng 1: 431-444.
+* Courtemanche M, Ramirez RJ, Nattel S. (1998) Ionic mechanisms underlying human atrial action potential properties: insights from a mathematical model. Am J Physiol 275: H301-H321.
+* Demir SS, Clark JW, Murphey CR, Giles WR. (1994) A mathematical model of a rabbit sinoatrial node cell. Am J Physiol 266: C832-C852.
+* Di Francesco D, Noble D. (1985) A model of cardiac electrical activity incorporating ionic pumps and concentration changes. Phil Trans R Soc Lond 307: 353-398.
+* Dokos S, Celler BG, Lovell N. (1996) Ion currents underlying sinoatrial node pacemaker activity: a new single cell mathematical model. J Theor Biol 181: 245-272.
+* Earm YE, Noble D. (1990) A model of the single atrial cell: relation between calcium current and calcium release. Proc R Soc Lond B 240: 83-96.
+* Faber GM, Rudy Y. (2000) Action potential and contractility changes in [Na<sup>+</sup>)]<sub>i</sub> overloaded cardiac myocytes: a simulation study. Biophys J 78: 2392-404.
+* Fenton FH, Karma A. (1998) Vortex dynamics in three-dimensional continuous myocardium. Filament instability and fibrillation. Chaos 8: 20-47.
+* Fenton FH, Cherry EM, Hastings HM, Evans SJ. (2002) Multiple mechanisms of spiral wave breakup in a model of cardiac electrical activity. Chaos 12: 852-892.
+* Flaim SN, Giles WR, McCulloch AD. (2007) Contributions of sustained I<sub>Na</sub> and I<sub>Kv43</sub> to transmural heterogeneity of early repolarization and arrhythmogenesis in canine left ventricular myocytes. Am J Physiol Heart Circ Physiol 291:H2617-H2629.
+* Fox JJ, McHarg JL, Gilmour RF, Jr. (2002) Ionic mechanism of electrical alternans. Am J Physiol 282: H516-H530.
+* Greenstein JL, Winslow RL. (2002) An integrative model of the cardiac ventricular myocytes incorporating local control of Ca<sup>2+</sup> release. Biophys J 83 H2918-H2945.
+* Greenstein JL, Hinch R, Winslow RL. (2006) Mechanisms of excitation-contraction coupling in an integrative model of the cardiac ventricular myocyte. Biophys J 90: 77-91.
+* Hilgemann DW, Noble D. (1987) Excitation-contraction coupling and extracellular calcium transients in rabbit atrium: reconstruction of basic cellular mechanisms. Proc R soc Lond B 230: 163-205.
+* Hodgkin L, Huxley AF. (1952) A quantitative description of membrane currents and its application to conduction and excitation in nerve. J Physiol 117: 500-544.
+* Hund TJ, Rudy Y. (2004) Rate dependence and regulation of action potential and calcium transient in a canine cardiac ventricular cell model. Circulation 110: 3168-3178.
+* Irisawa H, Noma A. (1982) Pacemaker mechanisms of rabbit sinoatrial node cells. In: Bouman LN, Jongsma HJ (eds), Cardiac rate and rhythm: physiological, morphological, and developmental aspects. Martinus Nijhoff, London, p. 35-51.
+* Iyer V, Mazhari R, Winslow RL. (2004) A computational model of the human left-ventricular epicardial myocyte. Biophys J 87: 1507-1525.
+* Kurata Y, Hisatome I, Imanishi S, Shibamoto T. (2002) Dynamical description of sinoatrial node pacemaking: improved mathematical model for primary pacemaker cell.
+* Lindblad DS, Murphy CR, Clark JW, Giles WR. (1996) A model of the action potential and underlying membrane currents in a rabbit atrial cell. Am J Physiol 271: H1666-H1696.
+* Luo CH, Rudy Y. (1991) A model of the ventricular cardiac action potential, depolarization, repolarization and their interaction. Circ Res 68: 1501-1526.
+* Luo CH, Rudy Y. (1994) A dynamic model of the cardiac ventricular action potential. I. Simulations of ionic currents and concentration changes. Circ Res 74: 1071-1096.
+* Mahajan A,Shiferaw Y, Sato D, Baher A, Olcese R, Xie LH, Yan MJ, Chen PS, Restrepo JG, Karma A, Garfinkel A, Qu Z, Weiss JN. (1998) A rabbit ventricular action potential model replicating cardiac dynamics at rapid heart rates. Biophys J 94: 392-410.
+* Mangoni ME, Traboulsie A, Leoni AL, Couette B, Marger L, Le Quang K, Kupfer E, Cohen-Solal A, Vilar J, Shin HS, Escande D, Charpentier F, Nargeot J, Lory P. (2006) Bradycardia and slowing of the atrioventricular conduction in mice lacking CaV3.1/alpha1G T-type calcium channels. Circ Res 98: 1422-1430.
+* McAllister RE, Noble D, Tsien RW. (1975) Reconstruction of the electrical activity of cardiac Purkinje fibres. J Physiol 251: 1-59.
+* Negroni JA, Lascano EC. (1996) A cardiac muscle model relating sarcomere dynamics to calcium kinetics. J Mol Cell Cardiol 28: 915-929.
+* Noble D. (1962) A modification of the Hodgkin-Huxley equations applicable to Purkinje fibre action and pacemaker potential. J Physiol 160: 317-352.
+* Noble D, Noble SJ. (1984) A model of sino-atrial node electrical activity based on a modification of the DiFrancesco-Noble (1984) equations. Proc R Soc Lond B Biol Sci 222: 295-304.
+* Noble D, DiFrancesco D, Denyer JC. (1989) Ionic mechanisms in normal and abnormal cardiac pacemaker activity. In: Jacklet JW (ed), Neuronal and cellular oscillators. Marcel Dekker, New York, p. 59-85.
+* Nordin C. (1993) Computer model of membrane current and intracellular Ca2+ flux in the isolated guinea pig ventricular myocytes. Am J Physiol 265: H2117-H2136. 17.
+* Nygren A, Fiset C, Firek L, Clark JW, Lindblad DS, Clark RB, Giles WR. (1998) Mathematical model of an adult human atrial cell. The role of K currents in repolarization. Circ Res 82: 63-81.
+* Pandit SV, Clark RB, Giles WR, Demir SS. (2001) A mathematical model of action potential heterogeneity in adult rat left ventricular myocytes. Biophys J 81: 3029-3051.
+* Priebe L, Beuckelmann DJ. (1998) Simulation study of cellular electric properties in heart failure. Circ Res 82: 1206-1223. 
+* Puglisi JL, Bers DM. (2001) LabHEART: an interactive computer model of rabbit ventricular myocytes ion channels and Ca transport. Am J Physiol 281: C2049-C2060.
+* Ramirez RJ, Nattel S, Courtemanche M. (2000) Mathematical analysis of canine atrial action potentials: rate, regional factors, and electrical remodeling. Am J Physiol 279: H1767-H1785.
+* Rasmusson RL, Clark JW, Giles WR, Shibata ER, Campbell DL. (1990) A mathematical model of a bullfrog cardiac pacemaker cell. Am J Physiol 259: H352-H369.
+* Rasmusson RL, Clark JW, Giles WR, Robinson K, Clark RB, Shibata ER, Campbell DL. (1990) A mathematical model of electrophysiological activity in a bullfrog atrial cell. Am J Physiol 259: H370-H389.
+* Sakakibara Y, Furukawa T, Singer DH, Jia H, Backer CL, Arentzen CE, Wasserstrom JA. (1993) Sodium current in isolated human ventricular myocytes. Am J Physiol 265: H1301-H1309.
+* Sarai N, Matsuoka S, Kuratomi S, Ono K, Noma A. (2003) Role of individual ionic current systems in the SA node hypothesized by a model study. Jpn J Physiol 53: 125-134.
+* Shannon TR, Wang F, Puglisi J, Weber C, Bers DM. (2004) A mathematical treatment of integrated Ca dynamics within the ventricular myocytes. Biophys J 87: 3351-3371.
+* Simitev RD, Biktashev VN. (2006) Conditions for propagation and block of excitation in an asymptotic model of atrial tissue. Biophys J 90: 2258-2269.
+* Ten Tusscher KH, Noble D, Noble PJ, Panfilov AV. (2004) A model for human ventricular tissue. Am J Physiol 286: H1573-H1589.
+* Ten Tusscher KH, Panfilov AV. (2006a) Alternans and spiral breakup in a human ventricular tissue model. Am J Physiol 291: H1088-H1100.
+* Ten Tusscher KH, Panfilov AV. (2006b) Cell model for efficient simulation of wave propagation in human ventricular tissue under normal and pathological conditions. Phys Med Biol 51: 6141-6156.
+* Viswanathan PC, Shaw RM, Rudy Y. (1999) Effects of I<sub>Kr</sub> and I<sub>Ks</sub> heterogeneity on action potential duration and its rate dependence: a simulation study. Circulation 99: 2466-2474.
+* Wilders R. (2007) Computer modelling of the sinoatrial node. Med Bio Eng Comput 45: 189-207.
+* Wilders R, Jongsma HJ, van Ginneken ACG. (1991) Pacemaker activity of the rabbit sinoatrial node: a comparison of mathematical models. Biophys J 60: 1202-1216.
+* Winslow RL, Rice J, Jafri S, Marban E, O’Rourke B. (1999) Mechanisms of altered excitation-contraction coupling in canine tachycardia-induced heart failure. II. Model studies. Circ Res 84: 571-586.
+* Yanagihara K, Noma A, Irisawa H. (1980) Reconstruction of sino-atrial node pacemaker potential based on the voltage clamp experiments. Jpn J Physiol 30: 841-857.
+* Zeng J, Laurita KR, Rosenbaum DS, Rudy Y. (1995) Two components of the delayed rectifier K<sup>+</sup> current in ventricular myocytes of the guinea pig type. Theoretical formulation and their role in repolarization. Circ Res 77: 140-152.
+* Zhang H, Holden AV, Kodama I, Honjo H, Lei M, Varghese T, Boyett MR. (2000) Mathematical models of action potential in the periphery and center of the rabbit sinoatrial node. Am J Physiol 279: H397-H421.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* John Guckenheimer (2007) [[Bifurcation]]. Scholarpedia, 2(6):1517.
+
+* Flavio H Fenton, Elizabeth M. Cherry, Leon Glass (2008) [[Cardiac arrhythmia]]. Scholarpedia, 3(7):1665.
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+
+* Vladimir S. Zykov (2008) [[Excitable media]]. Scholarpedia, 3(5):1834.
+
+* Eugene M. Izhikevich and Richard FitzHugh (2006) [[FitzHugh-Nagumo model]]. Scholarpedia, 1(9):1349.
+
+* Martin Fink and Denis Noble (2008) [[Noble model]]. Scholarpedia, 3(2):1803.
+
+* John W. Moore (2007) [[Voltage clamp]]. Scholarpedia, 2(9):3060.
+
+
+==External links==
+
+* [http://thevirtualheart.org The virtual heart] Flavio Fenton and Elizabeth Cherry's web page (Contains further information about the heart and arrhythmias with many interactive java applets and movies).
+
+*[http://www.cellml.org/ CellML ] Repository of many cell models including some of the cell models presented here.
+
+*[http://cvrgrid.org/ CardioVascular Research Grid ] a site for sharing cardiovascular data and data analysis tools.
+
+*[http://senselab.med.yale.edu/modeldb/ ModelDB ] location for storing and efficiently retrieving computational neuroscience models (Also includes cardiac models).
+
+[[Category: Cardiac Dynamics]]
+__AUTOLINKER{1|time|attention|oscillations|memory|stable|unstable|complexity|cell}
+[[Category:Multiple_Curators]]

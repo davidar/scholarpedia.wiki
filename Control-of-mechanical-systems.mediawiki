@@ -1,0 +1,211 @@
+[[Image:verticallyrobo.jpg|thumb|300px|right|F1|A vertically-revolute type robot with two degrees-of-freedom.]]
+Mechanical systems as a controlled objective are mostly characteristic of multi-DOF (Degrees-Of-Freedom), existence of strong nonlinearities due to rotational joints, subjection to physical constraints, and redundancy in DOF.  
+The desirable control goals may be related to not only physical variables of position and velocity of the system but also force or torque that is exerted on environment.  
+
+In nature, motion of mechanical systems is governed by the Lagrange equation that follows from the variational principle in mechanics, as described early on by Landau and Lifschitz (1960). 
+
+Robot motion control is typical of control of mechanical systems with multi degrees-of-freedom.  
+Motion of a robotic arm with <math>n</math> joints shown in <figref>Verticallyrobo.jpg</figref> is governed by the Lagrange equation in terms of the vector of joint angle <math>q = (q_1, \cdots, q_n)^{\rm T}\ :</math>
+:<math>\label{eq-1}
+H (q) \ddot{q} + \left\{ \frac{1}{2} \dot{H} (q) + S (q, \dot{q}) \right\} \dot{q} + g (q) = u 
+</math>
+
+where <math>\dot{q}</math> denotes the vector of joint angular velocities defined as <math>\dot{q} = {\rm d}q/ {\rm d}t\ ,</math> the derivative of <math>q</math> in time parameter <math>t\ ,</math> <math>\ddot{q} = {\rm d} \dot{q}/ {\rm d} t\ ,</math> <math>H (q) = (h_{ij} (q))</math> the <math>n \times n</math> inertia matrix, <math>g (q)</math> the gravity torque vector defined as a gradient of the gravity potential <math>P (q)\ ,</math> that is, <math>g (q) = \partial P (q)/ \partial q\ ,</math> <math>u</math> the external joint torque that can be regarded as control input, and <math>S (q, \dot{q}) = (s_{ij} (q))</math> is given by (e.g. Arimoto (1996))
+:<math>\label{eq-2}
+s_{ij} (q) = \frac{1}{2} \left\{ \frac{\partial}{\partial q_j} \left( \sum_{k=1}^n \dot{q}_k h_{ik} (q) \right) - \frac{\partial}{\partial q_i} \left( \sum_{k=1}^n \dot{q}_k h_{jk} (q) \right) \right\}
+</math>
+
+From this form, <math>S (q, \dot{q})</math> is homogeneous in <math>\dot{q}</math> and skew-symmetric, that is, <math>S^{\rm T} (q, \dot{q}) = - S (q, \dot{q})\ ,</math> and hence <math>\dot{q}^{\rm T} S (q, \dot{q}) \dot{q} = 0\ .</math>  
+The inner product of eq. \eqref{eq-1} and <math>\dot{q}</math> leads to <math>\dot{q}^{\rm T} u = {\rm d} E (q, \dot{q})/ {\rm d} t\ ,</math> where <math>E (q, \dot{q}) = K (q, \dot{q}) + P (q), \ K (q, \dot{q}) = (1/2) \dot{q}^{\rm T} H (q) \dot{q}\ .</math>  
+Here, <math>K</math> stands for the kinetic energy and <math>E</math> the total energy of the system.  
+Then, the Lagrange equation of motion described by eq.\eqref{eq-1} follows from the variational principle applied to the Lagrangian: <math>L (q, \dot{q}) = K (q, \dot{q}) - P (q)\ .</math> Since the number of independent control inputs <math>n=\dim(u)</math> is equal to the number of DOF, such mechanical systems are said fully actuated. 
+
+== Passivity-based Control ==
+
+Energy is one of the fundamental concepts in control of mechanical systems with multi-degrees-of-freedom.
+The action of a controller can be understood in energy terms as a dynamical system called "actuator" that supplies energies to the controlled system, upon interconnection, to modify desirably the behavior of the closed-loop (interconnected) system.  
+This idea has its origin in Takegaki and Arimoto (1981) and is later called the "energy-shaping" approach, which is now known as a basic controller design technic common in control of mechanical systems.  
+Its systematic interpretation is called "passivity-based control".  
+
+Given a target posture <math>q_d</math> for a robot manipulator, consider the two control inputs:
+:<math>\label{eq-3}
+{\rm a)}\quad u = g (q) - C \dot{q} - A (q - q_d), \qquad {\rm b)} \quad u = g (q_d) - C \dot{q} - A (q - q_d) 
+</math>
+
+where <math>C</math> and <math>A</math> denote an <math>n \times n</math> constant gain matrix with positive definiteness.  
+This signal form is called a "PD (Position and Derivative) feedback" with gravity compensation.  
+It presumes not only real-time measurements of joint angles <math>q_i</math> and angular velocities <math>\dot{q}_i</math> but also real-time computation of the gravity function <math>g (q)</math> in the case of a).  
+Gravity compensation in the case of b) is regarded as a target torque regulation that enough withstands the external joint torques to be exerted from the gravitational force at its target position.  
+Substitution of the control signal b) of eq.\eqref{eq-3} into eq.\eqref{eq-1} yields
+:<math>\label{eq-4}
+H (q) \ddot{q} + \left\{ \frac{1}{2} \dot{H} (q) + S (q, \dot{q}) + C \right\} \dot{q} + g (q) - g (q_d) + A (q - q_d) = 0 
+</math>
+
+that is called the closed-loop dynamics.  
+The position control problem for the system with a specified target posture <math>q = q_d</math> is now interpreted in terms of the mathematical method of Lyapunov's stability, that is, to prove the theorem that any solution trajectory (that is called "orbit") to eq.\eqref{eq-4} starting from a neighborhood of the equilibrium state <math>(q_d, \dot{q} = 0)</math> remains in its vicinity and converges asymptotically to it as <math>t \to \infty\ .</math>  
+This stability proof can be established by finding Lyapunov's relation by taking the inner product of eq.\eqref{eq-4} and <math>\dot{q}\ ,</math> which results in 
+:<math>\label{eq-5}
+\frac{\rm d}{{\rm d}t} \left\{ K (q, \dot{q}) + \bar{P} (\Delta q) \right\} = - \dot{q}^{\rm T} C \dot{q}
+</math>
+
+where <math>\Delta q = q - q_d</math> and <math>\bar{P} (\Delta q) = P (q) - P (q_d) + \Delta q^{\rm T} g (q_d) + (1/2) \Delta q^{\rm T} A \Delta q\ .</math>   
+Now the new total energy of the closed-loop system is expressed as <math>\bar{E} = K + \bar{P}</math> and it is possible to check that, by choosing the gain matrix <math>A</math> adequately, <math>\bar{P}</math> becomes positive definite in <math>\Delta q\ .</math>  
+
+Then, the total energy becomes positive definite with respect to the state vector <math>(\Delta q, \dot{q})</math> and has a minimum at <math>(0, 0)</math> as the desired state.  
+By virtue of Lyapunov's relation of eq.\eqref{eq-5} and recalling LaSalle's invariance theorem, the orbits converge to the state that minimizes the total energy, and hence the equilibrium is asymptotically stable.
+However, note that this stability theorem does not provide any practical information about the speed of convergence to the desired state.  
+
+The choice of gain <math>A</math> of the artificial potential and gain <math>C</math> of damping injection is far from obvious from the practical point of view.
+
+The energy-shaping approach can be applied for the task-space position control problem.  
+Given a target endpoint position <math>\mathbf{x} = \mathbf{x}_d</math> where <math>\mathbf{x} = (x, y, z)</math> in <math>\mathbf{E}^3\ ,</math> it is possible to design a control signal as 
+:<math>\label{eq-6}
+u = g (q) - C \dot{q} - k J^{\rm T} (q) (\mathbf{x} - \mathbf{x}_d)
+</math>
+
+where <math>J (q)</math> signifies the Jacobian matrix <math>\mathbf{x}</math> in <math>q\ ,</math> that is, <math>J (q) = \partial \mathbf{x}^{\rm T}/ \partial q</math> and <math>J^{\rm T} (q)</math> the transpose of <math>J (q)\ .</math>  
+If the dimension of the task space (dim <math>\mathbf{x}</math>) is equal to the number of arm joints, then along an orbit to the closed-loop dynamics (when eq.\eqref{eq-6} is substituted into eq.\eqref{eq-1}) Lyapunov's relation follows as <math>{\rm d} \bar{E}/ {\rm d} t = - \dot{q}^{\rm T} C \dot{q}\ ,</math> where <math>\bar{E} = K + (k/2) \| \Delta \mathbf{x} \|^2\ .</math>  
+This total energy can be regarded as a positive definite Lyapunov function, as long as <math>J (q)</math> is nondegenerate.  
+Therefore, asymptotic stability must be treated in a careful manner.  
+In particular, the number of DOF of the robot exceeds the dimension of the task space, <math>J (q)</math> becomes non-square and inverses of <math>q = \mathbf{x}^{-1} (\mathbf{x}_d)</math> exist numerously as it is so-called "ill-posedness of inverse kinematics".  
+
+Without invoking knowledge of the gravity term <math>g (q)</math> or <math>g (q_d)</math> in eq.\eqref{eq-3}, a PID control signal can be devised by adding a term of integral of position error <math>\Delta q</math> in <math>t</math> to the PD feedback (e.g. Arimoto (1996)).  
+Another PID scheme using a saturated position error is proposed, which leads to global asymptotic stability (Arimoto (1995)).  
+
+== Position/Force Control under Constraints ==
+
+[[Image:revolute-type.jpg|thumb|300px|right|F2|A 3 DOF vertically revolute-type robot arm is constrained on a plane <math>\varphi (x, y, z) = 0\ .</math>]]
+
+In many practical problems of control of multi-DOF systems, some part of the body is geometrically constrained with environment.  
+For example, consider <figref>Revolute-type.jpg</figref> where the endpoint <math>\mathbf{x}</math> of the 3 DOF manipulator is in contact with a fixed surface. 
+This kind of constraints that can be expressed in finite terms, are called holonomic constraints in contrast to non-holonomic ones that are encountered in mobile robots for examples. The term non-holonomic is due to the Germain physicist Heinrich Rudolf Hertz.
+ 
+Dynamics of such a system with constraint can be modeled by the Lagrange equation 
+:<math>\label{eq-7}
+H (q) \ddot{q} + \left\{ \frac{1}{2} \dot{H} + S \right\} \dot{q} + g (q) = \lambda J^{\rm T} (q) \frac{\partial \varphi}{\partial \mathbf{x}}
+</math>
+
+where <math>J (q) = \partial \mathbf{x}/ \partial q</math> and <math>\lambda</math> denotes a Lagrange multiplier.  
+Actually, this equation follows from applying the variational principle to the Lagrangian <math>L = K (q, \dot{q}) - P (q) + \lambda \varphi (\mathbf{x} (q))\ .</math>  
+Physically, <math>\mathbf{f} = - \lambda \partial \varphi (\mathbf{x})/ \partial \mathbf{x}</math> stands for the constraint force with which the endpoint presses the constraint surface in the direction normal to it.  
+Then, a control problem of positioning of the endpoint toward <math>\mathbf{x} = \mathbf{x}_d</math> together with targetting the magnitude of pressing force <math>\lambda = \lambda_d</math> becomes sensible, which was first tackled by McClamroch and Wang (1990) and is now called "position/force hybrid control".  
+It is shown that the control signal 
+:<math>\label{eq-8}
+u = g (q) - C \dot{q} - J^{\rm T} (q) \left\{ k (\mathbf{x} - \mathbf{x}_d) + \lambda_d \frac{\partial \varphi}{\partial \mathbf{x}} \right\}
+</math>
+
+renders the closed-loop system asymptotically stable in the sense that <math>\mathbf{x} (t) \to \mathbf{x}_d</math> and <math>\lambda (t) \to \lambda_d</math> as <math>t \to \infty</math> (e.g. Wang and McClamroch (1993)).  
+
+== Control of Redundant Systems ==
+
+[[Image:multi-joint.jpg|thumb|300px|right|F3|Multi-joint reaching under redundant DOFs.]]
+
+It has been understood so far that the PD feedback with damping shaping is in effect for a multi-DOF system when the dimension of task space is equal to the total DOF of the system.  
+For a given target endpoint position <math>\mathbf{x}_d\ ,</math> to obtain a posture <math>q</math> whose endpoint coincides with <math>\mathbf{x}_d\ ,</math> <math>\mathbf{x} (q) = \mathbf{x}_d\ ,</math> is called the inverse kinematics.  
+Even in a case of planar reaching movement for a planar arm with excess joints, the inverse kinematics becomes unsolvable, because there arises an infinite number of possible postures <math>q</math> that may satisfy <math>\mathbf{x} (q) = \mathbf{x}_d</math> (see <figref>Multi-joint.jpg</figref>).  
+In this meaning, the inverse kinematics is said to be illposed.  
+It implies also an infinite number of different endpoint trajectories and different joint trajectories starting from a given initial posture and reaching at the specified endpoint position (see <figref>Multi-joint.jpg</figref>).  
+This problem is called Bernstein's DOF problem (Bernstein (1996)) in developmental psychology and neuro-physiology.  
+In order to resolve this a variety of optimization methods to uniquely determine a joint or endpoint trajectory have been proposed, such as a quadratic form of jerk, acceleration, torque, or torque change and an energy or fatigue criterion  in the area of not only robotics (e.g. Hollerbach (1987)) but also neuro-physiology (Hogan (1985)) and developmental psychology (Thelen and Smith (1996)).  
+In such an illustrative example of reaching as shown in <figref>Multi-joint.jpg</figref>, a control signal with the form 
+:<math>\label{eq-9}
+u = - C \dot{q} - J^{\rm T} (q) \left\{ \zeta \sqrt{k} \dot{\mathbf{x}} + k \Delta \mathbf{x} \right\} 
+</math>
+
+works well if the stiffness <math>k</math> and the damping matrix <math>C</math> are carefully chosen, where <math>\zeta</math> can be set around <math>\zeta \approx 1/ \sqrt{2}</math> as a non-dimensional constant.  
+Since in this case the gravity term <math>g (q)</math> is missing, along a joint trajectory of the closed-loop equation when eq.\eqref{eq-9} is substituted into eq.\eqref{eq-1} it follows that <math>{\rm d} E (\Delta \mathbf{x}, \dot{q})/ {\rm d} t = - \dot{q}^{\rm T} C \dot{q} - \zeta \sqrt{k} \| \dot{\mathbf{x}} \|^2\ ,</math> where <math>E (\Delta \mathbf{x}, \dot{q}) = (1/2) \{ \dot{q}^{\rm T} H (q) \dot{q} + k \| \Delta \mathbf{x} \|^2 \}\ .</math>  
+Note that <math>E (\Delta \mathbf{x}, \dot{q})</math> is not positive definite with respect to joint angle vector <math>q</math> and therefore it can not be regarded as a Lyapunov function.  
+Instead, it is possible to take into account a cross term in addition to the total energy in such a way that 
+:<math>\label{eq-10}
+W (\alpha, \Delta q, \dot{q}) = E (\Delta \mathbf{x}, \dot{q}) + \alpha k \Delta \mathbf{x}^{\rm T} J (q) C^{-1} H (q) \dot{q}
+</math>
+
+with a small positive parameter <math>\alpha\ .</math>  
+Then, it can be shown (Arimoto et al. (2005)) that, under suitable choices of <math>k</math> and <math>C\ ,</math> there exist positive constants <math>\alpha</math> and <math>\gamma</math> such that <math>W</math> and <math>E</math> satisfy 1) <math>(1 - \alpha) E \le W \le (1 + \alpha) E</math> and 2) <math>{\rm d} W/ {\rm d} t \le - \gamma W\ .</math>  
+Therefore, the total energy converges exponentially to zero with exponent <math>\gamma > 0\ ,</math> that means <math>\mathbf{x} (t) \to \mathbf{x}_d\ ,</math> <math>\dot{q} (t) \to 0\ ,</math> and the posture itself <math>q (t)</math> tends to some still state <math>q_{\infty}</math> satisfying <math>\mathbf{x} (q_{\infty}) = \mathbf{x}_d\ .</math>  
+Nevertheless, it is important to evaluate the exponent parameter <math>\gamma</math> that represents the speed of convergence.  
+Due to the redundancy in DOF, undesired "self-motion" may occur in the transient behavior of joint trajectories (Seraji (1989)).  
+In other words, it should be noted that the distance <math>{\rm d} (q^1, q^2) = \| q^1 - q^2 \|</math> in joint space <math>\mathbf{R}^n</math> differs from the Euclidean distance <math>{\rm d} (\mathbf{x}, \mathbf{x}_d)</math> <math>(= \| \Delta \mathbf{x} \|)</math> with physical unit [m] in task space <math>\mathbf{E}^2</math> or <math>\mathbf{E}^3\ .</math>  
+
+== Renewal of Stability Concept by Riemannian Distance ==
+
+[[Image:two_torus.jpg|thumb|300px|right|F4|A two dimensional torus is expressed by <math>T^2 = S^1 \times S^1\ .</math>]]
+
+A set of all postures of a multi-joints mechanism can be regarded as a topological manifold denoted by <math>M\ .</math>  
+For example, a posture of the two-DOF manipulator shown in <figref>Verticallyrobo.jpg</figref> can be represented by joint angles <math>( \theta_1, \theta_2)\ .</math>  
+Therefore, the set of all postures can be regarded as a direct product of unit circle <math>S^1\ ,</math> that is, <math>T^2 = S^2 \times S^1</math> that is called a torus.  
+Motion of the manipulator can be expressed as a curve <math>q (t)</math> called an orbit on the torus.  
+Then, given two points <math>p</math> and <math>p'</math> on <math>T^2\ ,</math> there are numerous smooth curves that map <math>I = [a, b] \to M</math> and connect the points.  
+Define the length of a curve <math>q (t)</math> as
+:<math>\label{eq-11}
+L (q) = \int_a^b \sqrt{\sum g_{ij} (q) \dot{q}^i (t) \dot{q}^j (t)} {\rm d} t
+</math>
+
+where <math>g_{ij} (q)</math> is set identically to <math>h_{ij} (q)</math> of the entry of inertia matrix <math>H (q)\ .</math>  
+Then, the curve <math>q (t)</math> that minimizes <math>L (q)</math> connecting the points <math>q (a) = p</math> and <math>q (b) = p'</math> among all possible curves is called "geodesic", and it is known in Riemannian geometry that such a minimizing curve should satisfy the Euler equation 
+:<math>\label{eq-12}
+\ddot{q}^k + \Gamma_{ij}^k \dot{q}^i \dot{q}^j = g^{kj} u^j, \qquad k = 1, \cdots, n 
+</math>
+
+with free input, i.e., <math>u = 0\ ,</math> where <math>\Gamma_{ij}^k</math> denotes Christoffel's symbol and <math>g^{kj}</math> denotes the inverse of <math>G (q)</math> <math>(= H (q))\ .</math>  
+Importantly, multiplication of eq.\eqref{eq-12} from the left by <math>G (q)</math> reproduces exactly eq.\eqref{eq-1} when the gravity term is excluded.  
+Moreover, geodesics are invariant under any choice of local coordinate chart (that is, configuration space).  
+For example, the set of all endpoints <math>\mathbf{x}</math> of the two-DOF robot in <figref>Verticallyrobo.jpg</figref> also constitutes physically a torus in <math>\mathbf{E}^3</math> as shown in <figref>Two_torus.jpg</figref>, that expresses another choice of local coordinates rather than a mathematical torus <math>T^2</math> <math>( = S^1 \times S^1)\ .</math>  
+Nevertheless, the Riemannian distance <math>d (p, p')</math> as well as geodesics is invariant and hence the set of all postures can be regarded as a metric space <math>\{ M, g_{ij} \}</math> called the Riemannian manifold.  
+Stability concept of position control or position/force hybrid control for redundant mechanical systems can be renovated with the aid of Riemannian distance.  
+
+== Model-based Adaptive Control of Mechanical Systems ==
+
+When the goal of control is given as a desired joint trajectory <math>q_d (t)</math> together with its velocity and acceleration, real-time estimation of nonlinear terms in the Lagrange equation of motion becomes indispensable.  
+To be fortunate, important physical parameters such as link masses and inertia moments appear linearly in the left hand side of eq.\eqref{eq-1}.  
+This leads to the idea that the Lagrange equation can be expressed as <math>Y (\ddot{q}, \dot{q}, \dot{q}, q) \Theta = u</math> where <math>\Theta</math> signifies an <math>m</math>-dim. vector of such physical parameters and <math>Y</math> denotes an <math>n \times m</math>-matrix computable based upon the knowledge of <math>\ddot{q}\ ,</math> <math>\dot{q}\ ,</math> and <math>q\ .</math>  
+Since the acceleration <math>\ddot{q}</math> can not be assumed accessible for controller design, the control signal is suggested in the following form: 
+:<math>\label{eq-13}
+u = - A_1 \Delta q - B_1 \Delta \dot{q} + Y (q_d, \dot{q}_d, \dot{q}_d, \ddot{q}_d) \hat{\Theta} 
+</math>
+
+where <math>\hat{\Theta}</math> is continuously updated by 
+:<math>\label{eq-14}
+\hat{\Theta} (t) = \hat{\Theta} (0) - \int_0^t \Gamma^{-1} Y^{\rm T} \left( q_d (\tau), \dot{q}_d (\tau), \dot{q}_d (\tau), \ddot{q}_d (\tau) \right) y (\tau) {\rm d} \tau
+</math>
+
+where <math>\Delta q = q - q_d\ ,</math> <math>\Delta \dot{q} = \dot{q} - \dot{q}_d\ ,</math> and <math>y = \Delta \dot{q} + \gamma \Delta q\ .</math>  
+This method of adaptive scheme was originally proposed by Slotine and Li (1987) and now called the model-based adaptive control.  
+
+== References ==
+
+* Landau, L.D., and Lifschitz, E.M. (1960) Mechanics: Vol.1 of Course of Theoretical Physics, The third edition in 1976, Elsevier, Amsterdam, The Netherlands.  
+* Arimoto, S. (1996) Control Theory of Nonlinear Mechanical Systems: A Passivity-based and Circuit-theoretic Approach, Oxford Univ. Press, Oxford, UK. 
+* Takegaki, M., and Arimoto, S. (1981) A new feedback method for dynamic control of manipulators, ASME J. of Dyn. Syst. Meas. and Control, 103:119.  
+* McClamroch, N.H., and Wang, D. (1990) Linear feedback control of position and contact force for a nonlinear constrained mechanism, ASME J. of Dyn. Syst. Meas. and Control, 112:640.  
+* Wang, D., and McClamroch, N.H. (1993) Position and force control for constrained manipulator motion: Lyapunov's direct method, IEEE Trans. Rob. Autom., 9:308.
+*Bernstein, N.A. (1996) (translated from the Russian by M.L. Latash) On Dexterity and its Development, Lawrence Erlbaum Associates, Inc. USA.  
+* Arimoto, S. (1995) Fundamental problems of robot control: Part I. Innovation in the realm of robot servo-loops, Robotica, 13:19.  
+* Hogan, N. (1985) The mechanics of multi-joint posture and movement control, Biol. Cybern., 52:315.  
+* Thelen, E., and Smith, L.B. (1996) A Dynamic Systems Approach to the Development of Cognition and Action, MIT Press, Cambridge, MA, USA.  
+* Hollerbach, J.M., and Suh, K.C. (1987) Redundancy resolution of manipulators through torque optimization, IEEE J. Rob. Autom., 3:308.  
+* Arimoto, S., Hashiguch, H., Sekimoto, M., and Ozawa, R. (2005) Generation of natural motions for redundant multi-joint systems: A differential-geometric approach based upon the principle of least actions, J. of Robotic Systems. 22:583.  
+* Seraji, H. (1989) Configuration control of redundant manipulators: Theory and implementation, IEEE Trans. Rob. Autom., 5:472.
+* Slotine, J.J.E., and Li, W. (1987) On the adaptive control of robot manipulators, Int. J. of Robotics Research, 6:49.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+
+* Eugene M. Izhikevich (2007) [[Equilibrium]]. Scholarpedia, 2(10):2014.
+
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+
+== Some Other Important Subjects on Control of Mechanical Systems ==
+
+* Control of Under-actuated Systems 
+* Mechanical Systems under Nonholonomic Constraints 
+* Control of Multi-fingered Hands (as a System with Multiple Contacts)
+
+==See also==
+
+[[Control theory]]
+
+[[Category:Control Theory]]

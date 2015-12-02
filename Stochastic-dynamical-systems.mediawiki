@@ -1,0 +1,317 @@
+A <strong><nowiki>stochastic dynamical system</nowiki></strong> is a dynamical system subjected to the effects of noise. Such effects of fluctuations have been of interest for over a century since the seminal work of Einstein (1905). Fluctuations are classically referred to as "noisy" or "stochastic" when their suspected origin implicates the action of a very large number of variables or "degrees of freedom". For example, the action of many water molecules on the motion of a large protein can be seen as noise. In principle the equations of motion for such high-dimensional dynamics can be written and studied analytically and numerically. However, it is possible to study a system subjected to the action of the large number of variables by coupling its deterministic equations of motion to a "noise" that simple mimics the perpetual action of many variables.  
+
+The coupling of noise to nonlinear deterministic equations of motion can lead to non-trivial effects (Schimansky-Geier 1985; Horsthemke 1985; Haenggi, Talkner and Borkovec, 1990; Haenggi and Marchesoni  2005). For example, noise can stabilize unstable equilibria and shift bifurcations, i.e. the parameter value at which the dynamics change qualitatively (Arnold 2003). Noise can lead to transitions between coexisting deterministic stable states or ''attractors''. More interestingly still, noise can induce new stable states that have no deterministic counterpart. At the very least, noise excites internal modes of oscillation in both linear and nonlinear systems. In the latter case, it can even enhance the response of a nonlinear system to external signals (Jung, 1993; Gammaitoni et al., 1998; Lindner et al. 2004). 
+
+It is often thought that the action of noise merely amounts to a blurring of trajectories of the deterministic system. That is indeed the case for  "observational" or "measurement" noise. However, in nonlinear systems where noise acts as a driving force, noise can drastically modify the deterministic dynamics. We discuss these issues using a basic level of
+description which couples a stochastic process to a deterministic equation of motion: the stochastic differential equation (SDE). 
+
+==Noise probability density, correlation time and intensity==
+
+Noise as a random variable <math>\eta(t)</math> is a
+quantity that fluctuates aperiodically in time. This variable takes on a different set of values every time we sample it. However, to be a useful
+quantity to describe the real world, this random variable should have
+well-defined statistical properties, which are hopefully experimentally accessible. Examples are a transition 
+probability density from a given state <math> \eta_o </math> at time <math> t_o </math> to a value <math> \eta </math> at time <math> t\ ,</math> i.e. <math>\rho(\eta,t; \eta_o,t_o)\ ,</math> the stationary limit of this density function <math>\rho_s(\eta)</math> in the limit <math> t-t_o \rightarrow \infty \ ,</math> and a two-point autocorrelation function <math>C(t,s)=\langle \eta(t)\eta(s) \rangle\ .</math> 
+
+Stationary processes are those for which the state variable at different times has the same statistics. In other words, all joint probability densities have time translation invariance. In this case, the two-point correlation function is a function of the interval <math> |t-s| \ ,</math> rather than of the two arguments separately. It is then related to the power spectral density of the process by Fourier transform, via the Wiener-Khintchine relations which are valid for stationary processes. Its characteristic decay time gives a measure of the noise "correlation time", i.e. of the level of correlation between successive values of the stochastic process. Here the brackets denote averaging over an infinite ensemble of possible realizations of the noise, in the theoretical case, or a finite ensemble in an experimental or numerical setting. Such ensemble averages can be replaced by time averages if the system is ergodic. The integral of the autocorrelation function over all times is the '''noise intensity'''.
+
+Note also that the density can be time-dependent, some of its moments may not be defined, and the correlation function may depend on both its arguments, or one their difference if the system is stationary. Figure 1 shows different realizations of a noise process known as the Wiener process. The density <math>\rho(\eta,t)</math> can be constructed using a large number of realizations.   
+
+[[Image:stochasticdynamics-fig1.jpg|thumb|400px|right|F1|Two realizations of the Wiener process <math>W(t)\ .</math> The density of this process is Gaussian with a variance equal to the time <math>t\ .</math> The time derivative of this non-stationary process is Gaussian white noise.]]
+
+==Coupling the noise to the dynamics==
+
+One of the difficulties with modeling noise is that we 
+may not have access to the noise variable itself, but rather, to a state variable 
+perturbed by one or more sources of noise. Thus, one may have to make assumptions about the nature of the noise and its coupling to the dynamical state variables. The accuracy of these assumptions can later be assessed by looking at the
+agreement between the predictions of the resulting model and the
+experimental data.
+
+===Observation noise===
+
+In this case, the
+dynamical system evolves deterministically, but the measurements on this system
+are contaminated by noise. For example, suppose a one-dimensional 
+dynamical system described by one state variable <math>x</math> with the following
+time evolution:
+:<math>\label{eq:ODE}
+\frac{dx}{dt} = a(x;\mu )
+
+</math>
+
+where <math>\mu</math> is a parameter. Then observational noise corresponds to
+the measurement of <math>y(t) \equiv F(x(t)) +\eta (t)</math> where <math>F</math> is a static function. Here the measurement <math>y\ ,</math> but not the evolution of the
+system <math>x\ ,</math> is affected by the presence of noise. While this is often
+an important source of noise, and the
+simplest to deal with mathematically, it is also the most boring form
+of noise: it merely blurs deterministic solutions of <math>x(t)\ .</math>
+
+===Parametric noise===
+
+Noise can also affect the parameter <math>\mu\ .</math> This "parametric"
+noise can mimic the fluctuations in the environment of the system, such
+as pressure or reagent concentration.
+Mathematically, we can model this type of noisy forcing by setting
+<math>\mu=<\mu>+\eta(t)\ ,</math> where <math><\mu></math> denotes the constant average value of the
+coupling parameter and <math>\eta(t)</math> represents the fluctuations.  
+The deterministic evolution equation Eq.\eqref{eq:ODE} 
+becomes a stochastic differential equation (SDE) in the presence of the noisy forcing, and can lead to either of the following two possibilities. 
+
+===Additive noise===
+
+A classification exists according to how the noise and 
+dynamical variable interact. If the coefficient of <math>\eta</math>
+in the evolution equation is independent of the state <math>x</math> of the
+system:
+:<math>\label{eq:SDE}
+\frac{dx}{dt} = a(x;\langle\mu \rangle ) + \eta (t),
+
+</math>
+
+the noise is said to be "additive". In other words, the noise is
+simply added to the deterministic part of the dynamics. 
+
+===Multiplicative noise===
+
+Alternatively, one
+can have multiplicative noise, for which the coefficient of the noise
+depends on the value of one or many
+state variables. In such a case, the evolution equation would take the form:
+:<math>\label{eq:XSDE}
+\frac{dx}{dt} = a(x;\langle\mu\rangle)+b(x)\eta (t).
+
+</math>
+
+Now the strength of the noise is dependent on <math>x(t) \ ,</math> so if e.g. <math>b(x)</math> is large at time <math>t\ ,</math> the effect of noise will be large at that time. Note that the functions <math>a</math> and <math>b</math> depend on time by virtue of their dependence on the state variable <math>x(t)\ .</math>  
+		
+==Commonly used noise processes==
+===Wiener process and Gaussian white noise===
+		
+A commonly used simple process
+is the Gaussian white noise, denoted as <math>\xi(t)\ ,</math> where Gaussian refers to the shape of the distribution, whereas "white" refers to the fact that the correlation time is zero for <math>t \neq s\ .</math> Alternatively, this means that the Fourier transform of the autocorrelation (the power spectrum) is flat.
+Specifically, the autocorrelation is <math><\xi(t )\xi(t')>=\delta(t-t')\ .</math> The noise <math>\xi (t)</math> is an extremely "spiky" looking function, which in fact is nowhere differentiable. It is the time derivative of the Wiener process (also known as Brownian motion), i.e.
+:<math>
+\frac{dW}{dt} = \xi(t)
+</math>
+with <math>W(0)=0</math> (by definition). Its intensity is the integral of the autocorrelation function, here equal to 1. This can be scaled by a factor <math>D</math> to achieve other intensities. This latter Markov process begins at zero, and has Gaussian transition probabilities. Gaussian white noise is a good 
+approximation to a colored noise process (see below) in the case where the characteristic time scales of the deterministic system are much larger than the noise correlation time. This is called the '''Quasi-White''' approximation.
+
+===Ornstein-Uhlenbeck process===
+	
+The Ornstein-Uhlenbeck process (OU) was proposed to model the velocity of a particle executing Brownian motion (its position is then obtained by integration). It is the only stationary Markovian process that is Gaussian and a diffusion process. Its realizations are continuous, and successive values are correlated exponentially. This latter property makes the OU process a "colored" noise. It is characterized
+by two parameters: its variance <math>\sigma</math> and its correlation time <math>\tau\ .</math> This noise is particularly useful to investigate the effects of the noise correlation time on the evolution of a nonlinear system. Different scalings of the OU process are used in the literature. A common scaling for the time evolution equation of the OU noise <math>y</math> is:
+:<math>
+\frac{dy}{dt} = -\frac{y}{\tau} + \sqrt{\frac{2\sigma^2}{\tau}}\xi(t) 
+</math>
+where <math>\xi</math> is a zero-mean Gaussian white noise with autocorrelation function 
+<math>\langle \xi(t)\xi(s)\rangle = \delta (t-s)\ .</math> The mean of <math>y</math> is zero, and its stationary density is 
+:<math>
+p(y) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp \left[ -\frac{y^2}{2\sigma^2}\right] \,,
+</math>
+which is independent of the correlation time. Its autocorrelation function is:
+:<math>
+C(t,s)=C(|t-s |)=\langle y(t)y(s)\rangle = \sigma^2 \exp\left[ -|t-s |/\tau \right]
+</math>
+
+[[Image:stochasticdynamics-fig2.jpg|thumb|400px|right|F2|Two realizations of the Ornstein-Uhlenbeck process for parameters  <math>\tau=1.0</math> and <math>\sigma=0.1</math> (black curve), and for <math>\tau=0.1</math> and <math>\sigma=0.31622</math> (red curve). In both cases the noise intensity is <math>\sigma^2\tau=0.01\ .</math> The red curve represents a noise that more closely mimics Gaussian white noise. Both realizations begin here at <math>x(0)=1.0\ ,</math> after which the mean decays exponentially to zero with time constant <math>\tau\ .</math> ]]
+
+The noise intensity is the integral of the autocorrelation over all times  - and by the Wiener-Khintchine relations, the value of the power spectral density at the origin <math>S(0)\ .</math> For the OU process in this scaling, this intensity is <math>\sigma^2\tau\ .</math> The variance of the OU process is equal to <math>C(0)\ ,</math> i.e. the integral of the power spectral density; here it is equal to <math>\sigma^2\ .</math> One can explore limits of the parameters by keeping either the intensity or the variance constant. For example, in Fig.2 are shown two realizations of the OU process for two values of the noise correlation time at constant intensity, i.e. <math>\sigma^2\tau = const.</math> Continuing this process for smaller correlation times yields the Gaussian white noise limit.
+
+===Poisson dichotomous noise===
+
+Another important type of noise is the Poisson dichotomous process, characterized by a discrete two-state space <math>\xi(t)=\pm \Delta</math> with an exponentially decaying autocorrelation function. It is also referred to as the random telegraph signal. This type of noise is thus described by its amplitude <math>\Delta</math> and its correlation time <math>\tau\ .</math> One of its advantages is to lead to an exact stationary probability density for one-variable dynamical systems (see e.g. L'Heureux and Kapral 1988).
+In this case it is possible to obtain a linear equation which describes the time-evolution of the probability density. This equation is more complicated than the Fokker-Planck equation (see below), but the stationary density can 
+still be obtained analytically, at least for the case where there is only one dynamical variable. In contrast, no exact evolution equation for the probability density of the state variable can be obtained for the case of the OU noise. Also, there exists a limit of dichotomous noise that is white shot noise - which is a sequence of delta-function spikes - from which it is possible to transform to Gaussian white noise.    	
+
+==Ito or Stratonovich calculus== 
+
+This distinction concerns stochastic differential equations that involve Gaussian white noise. A rewriting of a stochastic differential equation in integral form yields
+:<math>
+x(t) = x(0) + \int_0^t dt' a(x(t'))+\int_0^t dW(t') b(x(t')) \,.
+</math>
+where we have removed the explicit dependence on parameters for simplicity. There are in principle an infinite number of interpretations of the stochastic integral on the right hand side, depending on the selection of the position of <math>t'</math> during the limit from a finite sum to an integral of the non-differentiable Wiener process (see e.g. Gardiner 1985). Two main interpretations are used in the literature, known as the Ito and Stratonovich interpretations. It is important to establish what interpretation or "calculus" one assumes at the outset of an analysis, as this may influence the resulting form of the stochastic differential equation (SDE). It will further affect the kind of calculus to use upon making variable changes. The Stratonovich calculus obeys the usual laws of calculus (such as for changes of variables), but this is not the case for the Ito calculus. Nevertheless it is possible to convert from one form of calculus to the other, and to restate an SDE in one form into the other (as well as their corresponding Fokker-Planck equations - see below). The properties obtained with both calculi are identical when the Gaussian white noise is additive. Further, it is necessary to use a numerical integration method (Kloeden and Platen 1992) that is compatible with the chosen calculus in order to match up simulation to theory. For example, the explicit Euler method is compatible with the Ito interpretation. In the following text the Ito calculus is used.    
+
+==Analysis of a stochastic dynamical system==
+
+One may be interested in the behavior of individual trajectories, features of which can be compared to those from experimental measurements, or in the evolution of probability densities. The SDE approach is concerned with the former, and involves either exact or approximate analytical solutions, or numerical solutions;  the Fokker-Planck approach (or more generally, the Chapman-Kolmogorov approach - see below) focusses on time-dependent probability densities. The SDE approach can also be used to compute densities relevant to the latter approach. 
+
+===Numerical integration===
+
+The SDE of the type seen in Eq.\eqref{eq:XSDE} 
+defines a "Langevin equation", which is particularly interesting in the case
+where <math>a(x,\langle\mu\rangle)</math> is nonlinear in <math>x\ .</math> One can numerically integrate such a nonlinear Langevin equation with flow <math>a(x,\langle\mu\rangle )</math> using a simple Euler-Maruyama method (Sancho et al. 1982; Kloeden and Platen 1992) with a fixed time step <math>\Delta t\ :</math> 
+:<math>
+x(t+\Delta t) = x(t) + a(x,t;\langle\mu\rangle) \Delta t + b(x,t)\sqrt{\Delta t}\, \Delta W_n.
+</math>
+where we have added an explicit time dependence in the functions <math>a</math> and <math>b</math> for generality (for example they can include external sinusoidal forcing). The variables <math>{\Delta W_n}</math> are known as increments of the Wiener process; they are Gaussian numbers generated in an uncorrelated fashion, for example by using a 
+pseudo-random number generator in combination with the Box-Muller
+algorithm. Such generators are in fact high-dimensional chaotic systems. Such algorithms must be "seeded", i.e., provided with an initial condition. 
+One of the results of the theory of Gaussian white noise is that the random term in Eq.4 is multiplied by the square root of the time step rather than by the
+time step itself. Appropriate averages of the relevant properties can be computed over many realizations, each with a different seed. More precise numerical algorithms for solving SDE's are also available, and are easily generalized to multiplicative noise processes of the type shown in Eq.3 (see e.g. Sancho et al., 1982; Kloeden and Platen, 1992; Honeycutt and Fox 1992). 
+
+===Fokker-Planck equation===
+
+One can study how an ensemble of initial conditions, characterized
+by an initial density, propagates under the action of the SDE Eq.\eqref{eq:XSDE}. The evolution of this density is governed by a deterministic
+partial differential equation in the density variable <math>\rho (x,t)\ ,</math>
+known as the Fokker-Planck equation (Gardiner 1985, Risken 1989). In one-dimension, this equation reads: 
+:<math>\label{eq:FP}
+\frac{\partial \rho}{\partial t} = \frac{1}{2} \frac{\partial^2\left[
+b^2(x)\rho\right]}{\partial x^2} - \frac {\partial\left[
+a(x)\rho\right]}{\partial x}
+
+</math>
+
+Note that the probabilistic aspect of the problem has been shifted from
+individual realizations of a SDE to a probability density that evolves
+according to a deterministic linear evolution equation.
+
+Setting the left hand side of Eq.\eqref{eq:FP} to zero and solving the resulting
+ordinary differential equation yields the stationary density,
+<math>\rho_s \equiv \rho (x,\infty )\ .</math> For simple systems, it is possible to
+calculate <math>\rho_s\ ,</math> and sometimes even <math>\rho (x,t)\ .</math> However,
+for general nonlinear problems, usually one can at best approximate
+<math>\rho_s\ .</math> In either cases, a knowledge of the stationary probability
+density gives us a wealth of statistical information in the asymptotic
+regime. One can also solve the Fokker-Planck
+equation numerically, or adopt the Langevin approach, and estimate the
+density directly from realizations of the SDE.
+
+==Theoretical basis==
+
+===Chapman-Kolmogorov equation and Markov process===
+
+The foundation for the study of stochastic dynamical systems is built on the Chapman-Kolmogorov equation which, for a continuous state space for the variable <math>x</math> and the time ordering <math>t_1\ge t_2 \ge t_3\ ,</math> reads:
+:<math>
+p(x_1,t_1|x_3,t_3)=\int \,dx_2 p(x_1,t_1|x_2,t_2) p(x_2,t_2|x_3,t_3) \,.
+</math>
+It embodies the Markov assumption according to which singly (as opposed to multiply) conditioned probabilities are sufficient to compute transition probabilities in state space. This is a statement of the fact that only the present state is necessary to compute the future state; the past is irrelevant for this computation. This Markov assumption is not strictly valid in any physical setting, where the immediate history will play a role in the future evolution (see Gardiner 1985; Risken 1989). Nevertheless, the mathematical idealization that is the Markov process is useful for describing reality.      
+
+The differential form of the Chapman-Kolmogorov equation can also studied. For a one-dimensional system it reads (multivariate forms can be found in Gardiner 1985; Risken 1989):
+:<math>
+\frac{\partial p(z,t|y,s)}{\partial t}  =  - \frac{\partial}{\partial z} \left[a(z,t)p(z,t|y,s)\right]  + \frac{1}{2} \frac{\partial^2}{\partial z^2} \left[ b(z,t) p(z,t|y,s)\right]  + \int\, dx W(z|x,t) p(x,t|y,s) - \int\, dx W(x|z,t)p(z,t|y,s) \,\,,   
+</math> 
+where the conditional quantity <math>W(x|z,t)\ ,</math> a transition probability for discrete jumps in the state space, must be distinguished from the Wiener process used above. This equation assumes the following definitions, with <math>\epsilon=|x-z |\ :</math> 
+:<math>
+\lim_{\Delta t\rightarrow 0} p(x,t+\Delta t|z,t)/\Delta t  =  W(x|z,t) 
+</math>
+:<math>
+\lim_{\Delta t\rightarrow 0} \frac{1}{\Delta t} \int_{\epsilon} dx (x-z) p(x,t+\Delta t|z,t)  =  a(z,t) + O(\epsilon ) 
+</math>
+:<math>
+\lim_{\Delta t\rightarrow 0} \frac{1}{\Delta t} \int_{\epsilon} dx (x-z)^2 p(x,t+\Delta t|z,t)  = b(z,t)+O(\epsilon ) \,.
+</math>
+It can be shown that the quantities <math>A</math> and <math>B</math> are associated with continuous motion, while <math>W</math> is associated with discontinuous motion. 
+
+===Master, Liouville and Fokker-Planck equation===
+
+The differential form of the Chapman-Kolmogorov equation in which <math>a(z,t)=b(z,t)=0</math> is known as a '''Master equation'''. The system admits solutions which are constants separated by finite jumps with density <math>W(x|z,t)\ .</math> The jumps occur at discrete time points, and accordingly this process is sometimes called a '''jump process'''.   
+
+For <math>b=W=0\ ,</math> the differential form of the Chapman-Kolmogorov equation is known as the '''Liouville equation''', which describes completely deterministic motion as in classical mechanics. 
+
+If the quantity <math>W(x|z,t)</math> is zero, the differential form of the Chapman-Kolmogorov equation reduces to the Fokker-Planck equation. The process then has continuous paths. The quantities <math>a</math> and <math>b</math> are known as the drift and diffusion of the process, identified respectively with the functions <math>a</math> and <math>b^2</math> in Eq.\eqref{eq:XSDE}. 
+	
+==Noise-induced states==
+
+Noise-induced states are a nontrivial effect of noise. Their study requires the prior definition of the notion of a "state" in a stochastic
+sense, distinct from that of a "state variable". A stochastic state is the
+analogue of an attractor in a deterministic dynamical system. Specifically,
+it is the value of the dynamical variable for which the
+stationary probability distribution is a maximum. There can be more
+than one such state. These states may be the same as in the noiseless case. However, the positions and even the
+number of stochastic states may differ from the deterministic case.
+
+In the case where the number of stochastic states is larger than the number
+of stable deterministic fixed points,  one speaks of the creation of
+stochastic states by noise. Examples
+across a variety of disciplines in the natural sciences can be found in the
+book by Horsthemke and Lefever (1984), and in Schimansky-Geier et al. (1985), Hanggi et al (2005). Generally noise reveals the presence of nearby bifurcations by producing behavior that is stereotyped for a given bifurcation (Wiesenfeld 1985). It can produce stochastic versions of various deterministic phenomena such as phase locking (Longtin and Chialvo, 1998) as in neurons and other excitable systems, in which also can create very long time scales, e.g., a "noise-induced" memory, (Chialvo et al., 2000).
+
+==Noise as chaos==
+
+As mentioned in the introduction, noise can have high-dimensional deterministic origins. In fact, a pseudo-random number generator is one such system operating in discrete time, i.e. it is a high-dimensional map operating in a chaotic regime. 
+Chaotic systems share many properties with noisy systems (Lasota and Mackey, 1994), such as their ability to synchronize (Pikovsky et al., 2001). A recent review of the effect of chaotic dynamics as "deterministic Brownian motion" on other dynamical systems can be found in Mackey and Tyran-Kaminska (2006).
+
+==References==
+* A Einstein, Ann. Physik 17, 549, 1905.     
+* P H&auml;nggi, P Talkner and M Borkovec, Rev. Mod. Phys. 62, 251, 1990.      
+* I L'Heureux and R Kapral, Transition rates in a bistable system driven by  external dichotomous noise, J. Chem. Phys. 88, 7468, 1988.    
+* RL Honeycutt, Stochastic Runge-Kutta algorithms. I. White noise,  Phys. Rev. A  45, 600, 1992; II. Colored noise, Phys. Rev. A 45, 604, 1992.    
+* DR Chialvo, G Cecchi, M Magnazco, Noise-induced memory in extended excitable systems. Phys Rev. E. 61,5656, 2000.
+* P Jung, Periodically driven stochastic systems. Phys. Rep. 234, 175, 1993.     
+* B Lindner, J Garcia-Ojalvo, A Neiman and L Schimansky-Geier, Effects of noise in excitable systems. Phys. Rep. 392, 321, 2004.     
+* A Longtin and D Chialvo, Stochastic and deterministic resonances in excitable systems. Phys. Rev. Lett. 81, 4012, 1998.     
+* JM Sancho, M San Miguel, SL Katz and JD Gunton, Analytical and numerical studies of multiplicative noise, Phys. Rev. A 26, 1589, 1982. An early seminal study of stochastic numerical integration.     
+* L Schimansky-Geier, AV Tolstopjatenko and W Ebeling, Noise induced transitions due to external additive noise. Phys. Lett. A 108, 329, 1985.     
+* K Wiesenfeld, Noisy precursors of nonlinear instabilities. J. Stat. Phys. 38, 1071, 1985.
+
+* Books and reviews
+** VS Anishchenko, VV Astakhov, AB Neiman, TE Vadivasova, and L Schimansky-Geier, Nonlinear Dynamics of Chaotic and Stochastic Systems. (Springer Verlag, Berlin, 2002).     
+** L Arnold, Random Dynamical Systems. (Springer-Verlag, Berlin, 1998). Corrected 2nd printing 2003. 
+** MI Freidlin and AD Wentzell, Random perturbation of dynamical systems (Springer, New York, 1984)
+** J Garcia-Ojalvo and JM Sancho, Noise in Spatially Extended Systems. (Springer Verlag, Berlin, 1999).    
+** J Honerkamp, Stochastic Dynamical Systems (VCH, Weinheim, 1994).     
+** PE Kloeden and E Platen, Numerical Solution of Stochastic Differential Equations. (Springer Verlag, Berlin, 1992).     
+** A Lasota and MC Mackey, Chaos, Fractals and Noise. Stochastic Aspects of Dynamics. Second Ed. (Springer-Verlag, Berlin, 1994).     
+** MC Mackey and M Tyran-Kaminska, Deterministic Brownian motion: The effects of perturbing a dynamical system by a chaotic semi-dynamical system. Physics Rep. 422, 167-222, 2006.      
+** H Risken, The Fokker-Planck Equation. Methods of Solution and Applications. (Springer Verlag, Berlin, 1989).     
+** NG van Kampen. Stochastic Processes in Physics and Chemistry. (Elsevier, New York, 1990).
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* John W. Milnor (2006) [[Attractor]]. Scholarpedia, 1(11):1815.
+
+* Jan A. Sanders (2006) [[Averaging]]. Scholarpedia, 1(11):1760.
+
+* John Guckenheimer (2007) [[Bifurcation]]. Scholarpedia, 2(6):1517.
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+
+* Eugene M. Izhikevich (2007) [[Equilibrium]]. Scholarpedia, 2(10):2014.
+
+* Giovanni Gallavotti (2008) [[Fluctuations]]. Scholarpedia, 3(6):5893.
+
+* Howard Eichenbaum (2008) [[Memory]]. Scholarpedia, 3(3):1747.
+
+* Rodolfo Llinas (2008) [[Neuron]]. Scholarpedia, 3(8):1490.
+
+* Andrei D. Polyanin, William E. Schiesser, Alexei I. Zhurov (2008) [[Partial differential equation]]. Scholarpedia, 3(10):4605.
+
+* Jeff Moehlis, Kresimir Josic, Eric T. Shea-Brown (2006) [[Periodic orbit]]. Scholarpedia, 1(7):1358.
+
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+* David H. Terman and Eugene M. Izhikevich (2008) [[State space]]. Scholarpedia, 3(3):1924.
+
+* Catherine Rouvas-Nicolis and Gregoire Nicolis (2007) [[Stochastic resonance]]. Scholarpedia, 2(11):1474.
+
+* Arkady Pikovsky and Michael Rosenblum (2007) [[Synchronization]]. Scholarpedia, 2(12):1459.
+
+
+==  Recommended reading ==
+* A recent and very useful review of stochastic resonance phenomena:  
+** L Gammaitoni, P H&auml;nggi, P Jung and F Marchesoni, Stochastic   resonance, Rev. Mod. Phys. 70, 223, 1998. 
+
+* A classic book in which the mathematics of stochastic processes and the Fokker-Planck apparatus are clearly (for a physicist) developed:     
+** CW Gardiner, Handbook of Stochastic Methods for Physics, Chemistry and the Natural Sciences. Third edition (Springer-Verlag, Berlin, 2004). This edition also has a chapter on simulations of stochastic differential equations. 
+
+* A Special Issue devoted to stochastic dynamics:     
+** P H&auml;nggi and F Marchesoni, Introduction: 100 years of Brownian motion. Chaos 15, 026101, 2005. 
+
+* A classic book in the field with an emphasis on the existence of noise-induced states in many nonlinear systems:     
+** W Horsthemke and R Lefever, Noise-Induced Transitions. Theory and   Applications in Physics, Chemistry and Biology. (Springer-Verlag, Berlin, 1984). 
+
+* This book discusses many aspects of stochastic forcing of dynamical systems:
+** A Pikovsky, M Rosenblum and J Kurths, Synchronization. A Universal Concept in Nonlinear Science. (Cambridge University Press, Cambridge, 2001).
+
+== External links ==
+* [http://www.science.uottawa.ca/%7Ealongtin/default3.html Andre Longtin's website]
+
+== See also ==
+
+
+[[Category: Dynamical Systems]]
+[[Category:Noise]]
+[[Category:Statistical Mechanics]]
+[[Category: Computational Neuroscience]]

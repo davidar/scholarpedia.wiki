@@ -1,0 +1,408 @@
+The information content or complexity of an object can be measured
+by the length of its shortest description. For instance the string
+"01010101010101010101010101010101" has the short description "16
+repetitions of 01", while "11001000011000011101111011101100"
+presumably has no simpler description other than writing down the
+string itself. More formally, the
+[[Algorithmic Complexity|Algorithmic "Kolmogorov" Complexity]]
+(AC) of a string <math>x</math> is defined as the length of the
+shortest program that computes or outputs <math>x\ ,</math> where the
+program is run on some fixed reference universal computer.
+
+==Overview==
+
+Section 2 introduces the notion of the complexity of an effective
+code in general and the concept of algorithmic "Kolmogorov"
+complexity in particular. The section is deliberately vague about
+the precise underlying Turing machine model, its input and output
+tape (alphabet) and their interpretation. There are many "minor"
+variants of algorithmic complexity, based on "minor" variants of the
+Turing machine model: whether the tape heads are monotone or not,
+there are blank symbol or not, halting requirement or not, etc.
+References for some of them can be found in Section 6. The subtle
+differences are beyond the scope of this article, so only the most
+popular one, the prefix "Chaitin" complexity, is described in more detail in
+Section 3, together with its most important properties in Section 4.
+Section 5 briefly describes other complexities, related concepts,
+major variants, and points to other Scholarpedia articles for
+details.
+
+==Kolmogorov complexity==
+<span id="secKC"></span>
+
+Kolmogorov complexity formalizes the concept of simplicity and/or
+complexity. Intuitively, a string is simple if it can be described
+in a few words, like "the string of one million ones", and is
+complex if there is no such short description, like for a random
+string whose shortest description is specifying it bit by bit.
+Typically one is only interested in descriptions or ''codes'' that
+are effective in the sense that decoders are algorithms on some
+computer. According to
+[[Churchs Thesis|Church's Thesis]], the intuitive
+notion of `computability' in its widest sense is captured by the
+formal notion of "computable by a
+[[Turing machine|Turing machine]]",
+and no formal mechanism can define a stronger notion of
+`computable.' The function <math>K(\cdot)</math>
+below, though defined in terms of a
+particular machine model, is machine-independent up to an additive
+constant and acquires an asymptotically universal and absolute
+character through Church's thesis, from the ability of universal
+machines to simulate one another and execute any effective process.
+
+More formally, we say that (program) <math>p</math> is a description
+of string <math>x</math> on Turing machine <math>T</math>  if
+<math>T(p)=x\ .</math> The length of the shortest description is
+denoted by
+ <math>
+   K_T(x):=\min_p\{\ell(p): T(p)=x\}
+ </math>
+where <math>\ell(p)</math> is the length of <math>p</math> measured
+in bits. This complexity measure depends on <math>T\ ,</math> and one
+may ask whether there exists a Turing machine which leads to the
+shortest codes among ''all'' Turing machines for ''all''
+<math>x\ .</math> Remarkably, there exists a Turing machine (the
+universal one, <math>U</math>) which "nearly" has this property: If
+<math>p</math> is the shortest description of <math>x</math> on
+<math>T=T_i\ ,</math>  then <math>\langle i\rangle p</math> is a
+description of <math>x</math> under <math>U\ ,</math> where
+<math>\langle i\rangle</math> is some binary
+[[Prefix Code|(prefix) code]] of <math>i\ .</math> Hence
+  <math>
+    K_U(x)\leq K_T(x)+c_{TU}
+  </math>
+with <math>c_{TU}=\ell(\langle i\rangle)\ ,</math>  and similarly for
+other choices of universal Turing machines. The shortest description
+of <math>x</math> under <math>U</math>   is at most a constant
+number of bits longer than the shortest description under
+<math>T\ .</math> The statement and proof of this invariance theorem
+in Solomonoff (1964), Kolmogorov (1965) and Chaitin (1969) is
+often regarded as the birth of
+[[Algorithmic Information Theory|Algorithmic Information Theory]].
+Furthermore, for each pair
+of universal Turing machines <math>U'</math>  and <math>U''</math>
+satisfying the invariance theorem, the complexities coincide up to
+an additive constant:
+  <math>
+    |K_{U'}(x)-K_{U''}(x)|\leq c_{U'U''}
+  </math>
+Since <math>c_{U'U''}</math> is essentially a compiler or interpreter
+constant, it is "small" for "natural" universal Turing machines
+<math>U'</math> and <math>U''\ .</math> Therefore, it is customary to
+write <math>O(1)</math> for terms like <math>c_{U'U''}</math> that
+only depend on the choice of universal Turing machines, but which
+are independent of the strings under consideration.
+
+The two bounds above may be termed `Kolmogorov's Thesis': The
+intuitive notion of `shortest effective code' in its widest sense is
+captured by the formal notion of Kolmogorov complexity, and no
+formal mechanism can yield an essentially shorter code. Note that
+the shortest code is one for which there is a general decompressor:
+the Kolmogorov complexity establishes the ultimate limit on how
+short a file can be compressed by a general purpose compressor.
+
+==Prefix complexity==
+
+<span id="secPC"></span>
+There are many variants of algorithmic complexity,
+mainly for technical reasons: The historically first "plain"
+complexity, the now more important "prefix" complexity, and many
+others. Most of them coincide within an additive term logarithmic in
+the length of the involved strings. In this article, <math>K</math>
+is used for the prefix complexity variant based on the universal
+prefix Turing machine.
+
+===Prefix Turing machine===
+
+A prefix Turing machine is defined as a
+[[Turing machine|Turing machine]] with one unidirectional input
+tape, one unidirectional output tape, and some bidirectional work
+tapes. Input tapes are read only, output tapes are write only, and
+unidirectional tapes are those where the head can only move from
+left to right. All tapes are binary (no blank symbol), work tapes
+initially filled with zeros.
+We say <math>T</math> halts on input <math>p</math> with output
+<math>x\ ,</math> and write <math>T(p)=x</math> if <math>p</math> is
+to the left of the input head and <math>x</math> is to the left of
+the output head after <math>T</math> halts. The set of
+<math>p</math> on which <math>T</math> halts forms a
+[[Prefix Code|prefix code]]. Such codes <math>p</math> are called
+''self-delimiting'' programs.
+
+The table of rules of a Turing machine <math>T</math> can be encoded
+in a canonical way as a binary string, which we denote by
+<math>\langle T\rangle\ .</math> Hence, the set of Turing machines
+<math>\{T_1,T_2,...\}</math> can be effectively enumerated. There
+are so-called universal Turing machines that can "simulate" all
+other Turing machines. We define a particular one below, which also
+allows for side information <math>y\ .</math>
+
+===Universal prefix Turing machine===
+
+There exists a universal prefix Turing machine <math>U</math> which
+simulates prefix Turing machine <math>T_i</math> with input <math>y'
+q</math> if fed with input <math>y' i' q\ ,</math> i.e.
+  <math>
+    U(y' i' q) = T_i(y' q)\quad\forall i,q
+  </math>
+where <math>x'=\langle x\rangle</math> is a prefix code of
+<math>x</math> with <math>\ell(x')\leq
+\ell(x)+2\log\ell(x)+O(1)\ .</math>
+
+We call this particular <math>U</math> the ''reference'' universal
+Turing machine. Note that for <math>p</math> not of the form
+<math>y' i' q\ ,</math> <math>U(p)</math> does not halt. The price one
+has to pay for the existence of a universal Turing machine is the
+undecidability of the [[halting problem]] (Turing 1936).
+
+===Prefix complexity===
+
+The (conditional) prefix Kolmogorov complexity is defined as the
+shortest program <math>p\ ,</math> for which the universal prefix
+Turing machine <math>U</math> outputs
+<math>x</math> (given <math>y</math>):
+  <math>
+    K(x) \;:=\; \min_p\{\ell(p): U(p)=x\} \quad\mbox{and}\quad
+    K(x|y) \;:=\; \min_p\{\ell(p): U(y' p)=x\}
+  </math>
+For general (non-string) objects (like computable functions) one can
+specify some default coding <math>\langle\cdot\rangle</math> and
+define
+<math>K</math>(''object'')<math>:=K(\langle</math>''object''<math>\rangle</math>),
+especially for numbers and pairs, e.g. we abbreviate
+<math>K(x,y):=K(\langle x,y\rangle)=K(x' y)\ .</math>
+
+==Properties of prefix complexity==
+<span id="secPPC"></span>
+
+The most important information-theoretic properties of <math>K</math> are:
+
+ (1) Incomputability:  <math>K:\{0,1\}\to \mathbb{N}</math> is approximable from above in the limit, but not computable
+ (2) Upper bounds: <math>K(x) \leq \ell(x) + 2\log\,\ell(x)</math> and <math>K(n) \leq \log n + 2\log\log\,n</math>
+ (3) Kraft's inequality implies:  <math>\sum_x 2^{-K(x)}\leq1</math>
+ (4) Lower bounds:  <math>K(x)\geq\ell(x)</math> for `most' <math>x</math> and <math>K(n)\to\infty</math> for <math>n\to\infty</math>
+ (5) Extra information:  <math>K(x|y) \leq K(x) \leq K(x,y)</math>
+ (6) Subadditivity: <math>K(xy) \leq K(x,y) \leq K(x)+K(y|x) \leq K(x)+K(y)</math>
+ (7) Symmetry of information:  <math>K(x,y) = K(x|y,K(y))+K(y) = K(y,x)</math>
+ (8) Information non-increase:  <math>K(f(x)) \leq K(x)+K(f)</math> for computable <math>f:\{0,1\}^*\to\{0,1\}^*</math>
+ (9) MDL bound:  <math>K(x) \leq -\log P(x)+K(P)</math> if <math>P:\{0,1\}^*\to[0,1]</math> is computable and <math>\sum_x P(x)\leq 1</math>
+
+where <math>log</math> is the binary logarithm, and all (in)equalities hold
+within an additive constant.
+
+[[Image:Algorithmic_Information_Theory_Kplot.gif|thumb|300px|right|figK|Schematic
+graph of prefix Kolmogorov complexity <math>K(x)</math> with string
+<math>x</math> interpreted as integer. <math>K(x)\geq\log x</math> for
+"most" <math>x</math> and <math>K(x)\leq \log x+2\log\log x+c</math>
+for all <math>x</math> for suitable constant <math>c\ .</math>]]
+
+===Explanation===
+
+All (in)equalities remain valid if <math>K</math> is (further)
+conditioned under some <math>z\ ,</math> i.e. <math>K(...)\hookrightarrow
+K(...|z)</math> and <math>K(...|y)\hookrightarrow K(...|y,z)\ .</math> Those
+stated are all valid within an additive constant of size
+<math>O(1)\ ,</math> but there are others that are only valid to
+logarithmic accuracy. <math>K</math> has many properties in common
+with Shannon entropy, as it should since both measure the
+information content of a string. Property (2) gives an upper bound
+on <math>K\ ,</math> and property (3) is Kraft's inequality which
+implies a lower bound (4) on <math>K</math> valid for `most'
+<math>n\ ,</math> where `most' means that there are only
+<math>o(N)</math> exceptions for <math>n\in\{1,..., N\}</math> These
+bounds allow us to draw a schematic graph of <math>K</math> as
+depicted in  <figref>Algorithmic_Information_Theory_Kplot.gif</figref>. Providing side information
+<math>y</math> can never increase code length, requiring extra
+information <math>y</math> can never decrease code length (5).
+Coding <math>x</math> and <math>y</math> separately never helps (6),
+and transforming <math>x</math> does not increase its information
+content (8). Property (8) also shows that if <math>x</math> codes
+some object <math>o\ ,</math> switching from one coding scheme to
+another by means of a recursive bijection <math>f</math> leaves
+<math>K</math> unchanged within additive <math>O(1)</math> terms.
+The first nontrivial result is the symmetry of information (7),
+which is the analogue of the product rule for probabilities.
+Property (9) is at the heart of the MDL principle (Rissanen 1989),
+which approximates <math>K(x)</math> by <math>-\log
+P(x)+K(P)\ .</math>
+
+===Proof ideas===
+
+All upper bounds on <math>K(z)</math> are easily proven by devising
+''some'' (effective) code for <math>z</math> of the length of the
+right-hand side of the inequality and by noting that
+<math>K(z)</math> is the length of the shortest code among all
+possible effective codes. For instance, if <math>T_j</math> with
+<math>j=O(1)</math> is a Turing machine with <math>T_j(\varepsilon'
+x')=x\ ,</math> then <math>U(\varepsilon' j' x')=x\ ;</math> hence
+<math>K(x)\leq \ell(\varepsilon' j' x')=\ell(x')+O(1)\leq
+\ell(x)+2\log\ell(x)+O(1)\ ,</math> which proves property (2). For
+property (9) one uses the Shannon-Fano code based on probability
+distribution <math>P\ .</math> Lower bounds are usually proven by
+counting arguments (easy for property (4) and harder for property
+(7)).
+
+==Other complexities and related concepts==
+<span id="secRC"></span>
+
+A notion closely related to Kolmogorov complexity is the probability
+that a universal computer outputs some string <math>x</math> when
+fed with a program chosen at random. This
+[[Algorithmic Probability|Algorithmic "Solomonoff" Probability]]
+(AP) is key in addressing the old philosophical problem
+of [[Induction|induction]] in a formal way (Solomonoff 1964,
+Hutter 2007).
+
+The major drawback of AC and AP are their incomputability.
+Time-bounded "Levin" complexity penalizes a slow program by adding
+the logarithm of its running time to its length. This leads to
+computable variants of AC and AP, and
+[[Universal Search|Universal "Levin" Search]] (US) that
+solves all inversion problems in optimal time, apart from a huge
+multiplicative time constant (Levin 1973).
+
+AC and AP also allow a formal and rigorous definition of randomness
+of individual strings that does not depend on physical or
+philosophical intuitions about nondeterminism or likelihood.
+Roughly, a string is
+[[Algorithmic Randomness|Algorithmically "Martin-Loef" Random]]
+(AR) if it is incompressible in the sense
+that its algorithmic complexity is equal to its length
+(Martin-Loef 1966).
+
+AC, AP, US, and AR are the core subdisciplines of
+[[Algorithmic Information Theory|Algorithmic Information Theory]]
+(AIT), but AIT spans into and has
+[[Applications of Algorithmic Information Theory|applications]]
+in many other areas. It serves as the foundation of the
+[[Minimum Description Length|Minimum Description Length]]
+(MDL) principle, can simplify proofs in computational complexity
+theory, has been used to define a universal similarity metric
+between objects, solves the Maxwell demon problem, and many others.
+
+==History==
+<span id="secHist"></span>
+
+The general theory of coding and prefix codes can be found in
+Gallager (1968), and the important Kraft inequality is due to
+Kraft (1949).
+
+===Kolmogorov complexity===
+
+A coarse picture of the early history of algorithmic information
+theory could be drawn as follows: Kolmogorov (1965) and Chaitin
+(1966) suggested defining the information content of an object as
+the length of the shortest program computing a representation of it.
+Solomonoff (1964) independently invented the closely related
+universal a priori probability distribution. Levin (1970) worked out
+most of the mathematical details. These papers may be regarded as
+the invention of (what is now called) Algorithmic Information
+Theory. The invariance in Section 2 is due to
+Solomonoff (1964), Kolmogorov (1965) and Chaitin (1969);
+properties (4) and (9) are due to Levin (1974); the symmetry of
+information (7) is due to Zvonkin & Levin (1970), Gacs (1974) and
+Kolmogorov (1983); the other parts are elementary.
+
+===Other complexities and related concepts===
+
+There are many variants of "Kolmogorov" complexity.
+The prefix Kolmogorov complexity <math>K</math> defined here (Levin 1974, Gacs 1974, Chaitin 1975),
+the earliest form, "plain" Kolmogorov complexity <math>C</math> (Kolmogorov 1965),
+process complexity (Schnorr 1973),
+monotone complexity <math>K\!m</math> (Levin 1973), and
+uniform complexity (Loveland 1969),
+Chaitin's complexity <math>K\!c</math> (Chaitin 1975),
+Solomonoff's universal prior <math>M=2^{-K\!M}</math> (Solomonoff 1964,1978),
+extension semimeasure <math>M\!c</math> (Cover 1974),
+and some others. They often differ from <math>K</math> only by <math>O(\log K)\ ,</math>
+but otherwise have similar properties.
+For an introduction to Shannon's (1948) information theory and its
+relation to Kolmogorov complexity, see Kolmogorov (1965,1983),
+Zvonkin & Levin (1970) and  Cover (1991).
+
+===Resource-bounded complexity===
+
+The main drawback of all these variants of Kolmogorov
+complexity is that they are not finitely computable
+(Kolmogorov 1965, Solomonoff 1964).
+They may be approximated from above (Kolmogorov 1965, Solomonoff
+1964), but no accuracy guarantee can be given, and what is worse,
+the best upper bound for the runtime until one has reasonable
+accuracy for <math>K(n)</math> grows faster than any computable function in
+<math>n\ .</math>
+This led to the development of time-bounded complexity/probability
+that is finitely computable, or more general resource-bounded
+complexity/probability (e.g. Daley 1973,1977, Feder 1992, Ko 1986,
+Pintado 1997, Schmidhuber 2002).
+
+
+
+== References ==
+
+* G. J. Chaitin. On the length of programs for computing finite binary sequences.''Journal of the ACM'', 13(4):547--569, 1966.
+* P. Gacs. On the symmetry of algorithmic information. ''Soviet Mathematics Doklady'', 15:1477--1480, 1974.
+* R. G. Gallager.''Information Theory and Reliable Communication''. Wiley, New York, 1968.
+* M. Hutter. On Universal Prediction and Bayesian Confirmation. ''Theoretical Computer Science'', 384:1 (2007) 33-48
+* A. N. Kolmogorov. Three approaches to the quantitative definition of information. ''Problems of Information and Transmission'', 1(1):1--7, 1965.
+* A. N. Kolmogorov. Combinatorial foundations of information theory and the calculus of probabilities. ''Russian Mathematical Surveys'', 38(4):27--36, 1983.
+* L. A. Levin. Laws of information conservation (non-growth) and aspects of the foundation of probability theory. ''Problems of Information Transmission'', 10(3):206--210, 1974.
+* M. Li and P. M. B. Vitanyi. ''An Introduction to Kolmogorov Complexity and its Applications''. Springer, New York, 2nd edition, 1997.
+* R. J. Solomonoff. A formal theory of inductive inference: Parts 1 and 2. ''Information and Control'', 7:1--22 and 224--254, 1964.
+* A. K. Zvonkin and L. A. Levin. The complexity of finite objects and the development of the concepts of information and randomness by means of the theory of algorithms.''Russian Mathematical Surveys'', 25(6):83--124, 1970.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Marcus Hutter (2007) [[Algorithmic information theory]]. Scholarpedia, 2(3):2519.
+
+* Marcus Hutter, Shane Legg, Paul M.B. Vitanyi (2007) [[Algorithmic probability]]. Scholarpedia, 2(8):2572.
+
+* Rodney G. Downey and Jan Reimann (2007) [[Algorithmic randomness]]. Scholarpedia, 2(10):2574.
+
+* Paul M.B. Vitanyi (2007) [[Andrey Nikolaevich Kolmogorov]]. Scholarpedia, 2(2):2798.
+
+* Ming Li and Paul M.B. Vitanyi (2007) [[Applications of algorithmic information theory]]. Scholarpedia, 2(5):2658.
+
+* Olaf Sporns (2007) [[Complexity]]. Scholarpedia, 2(10):1623.
+
+* Tomasz Downarowicz (2007) [[Entropy]]. Scholarpedia, 2(11):3901.
+
+* Matteo Gagliolo (2007) [[Universal search]]. Scholarpedia, 2(11):2575.
+
+
+== Recommended reading ==
+For an excellent introduction to Kolmogorov complexity, a more
+accurate treatment of its history and detailed references (more than
+500), and many applications, one should consult the authoritative
+book of Li and Vitanyi (1997):
+* [http://www.springer.com/chl/home?SGWID=2-102-22-1519244-0&changeHeader=true&referer=www.springeronline.com&SHORTCUT=www.springer.com/0-387-94868-6 An Introduction to Kolmogorov Complexity and Its Applications]
+
+==External links==
+<span id="secLinks"></span>
+* Homepage of the author
+**  [http://www.hutter1.net/ Marcus Hutter]
+
+* Homepages of
+** [http://www.cs.auckland.ac.nz/CDMTCS/chaitin/ Gregory J. Chaitin]
+**  [http://www.cs.bu.edu/~lnd/ Leonid A. Levin]
+**  [http://world.std.com/~rjs/ Ray Solomonoff]
+**  [http://www.cs.auckland.ac.nz/~cristian/ Cristian Calude]
+**  [http://www.cs.uwaterloo.ca/~mli/ Ming Li]
+**  [http://www.cwi.nl/~paulv/ Paul Vitanyi]
+
+* [http://www.hutter1.net/kolmo.htm Kolmogorov complexity resource page] (introductions, bibliography, mailing list, researchers, events, ...)
+* [http://kolmogorov.com/ Andrei Nikolaevich Kolmogorov] (biography, publications, pictures, interviews, ...)
+
+==See also==
+
+[[Algorithmic Complexity|Algorithmic "Kolmogorov" Complexity]],
+[[Algorithmic Probability|Algorithmic "Solomonoff" Probability]],
+[[Universal Search|Universal "Levin" Search]],
+[[Algorithmic Randomness|Algorithmic "Martin-Loef" Randomness]],
+[[Recursion Theory]],
+[[Applications of Algorithmic Information Theory|Applications of AIT]].
+
+[[Category:Algorithmic Information Theory]]
+[[Category:Artificial Intelligence]]
+[[Category:Computational Intelligence]]
+[[Category:Computer Science]]

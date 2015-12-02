@@ -1,0 +1,318 @@
+A '''Boltzmann machine''' is a network of symmetrically connected,
+neuron-like units that make stochastic decisions about whether to be
+on or off. Boltzmann machines have a simple learning algorithm (Hinton & Sejnowski, 1983) that
+allows them to discover interesting features that represent complex regularities in the training data. 
+The learning algorithm is very slow in networks with
+many layers of feature detectors, but it is fast in "restricted Boltzmann machines" that have a single layer of  feature detectors. Many hidden layers can be learned efficiently by ''composing'' restricted Boltzmann machines, using the feature activations of 
+one as the training data for the next. 
+
+Boltzmann machines are used to solve two quite different computational
+problems.  For a ''search'' problem, the weights on the connections
+are fixed and are used to represent a cost function. The stochastic dynamics of a Boltzmann machine
+then allow it to sample binary state vectors that have low values of the cost function.
+
+For a ''learning'' problem, the Boltzmann machine is shown a set of
+binary data vectors and it must learn to generate these vectors with high probability.
+To do this, it must find weights on the connections so
+that, relative to other possible binary vectors, the data vectors have low values of the cost function.
+To solve a learning problem, Boltzmann
+machines make many small updates to their weights, and each update
+requires them to solve many different search problems.
+
+==The stochastic dynamics of a Boltzmann machine==
+
+When unit <math>i</math> is given the opportunity to update its binary state, it
+first computes its total input, <math>z_i\ ,</math> which is the sum of its own
+bias, <math>b_i\ ,</math> and the weights on connections coming from other active
+units:
+:<math>\label{totalinput}
+z_i = b_i + \sum_j s_j w_{ij}
+
+</math>
+
+where <math>w_{ij}</math> is the weight on the connection between <math>i</math> and
+<math>j\ ,</math> and <math>s_j</math> is <math>1</math> if unit <math>j</math> is on and <math>0</math> otherwise. Unit <math>i</math>
+then turns on with a probability given by the logistic function:
+:<math>\label{updaterule}
+prob(s_i=1) \ \ = \ \ \frac{1}{1+e^{-z_i}}
+
+</math>
+
+
+If the units are updated sequentially in any order that
+does not depend on their total inputs, the network will eventually
+reach a Boltzmann distribution (also called its equilibrium or
+stationary distribution) in which the probability of a 
+state vector, <math>v\ ,</math> is determined solely by the "energy"
+of that state vector relative to the energies of all possible binary
+state vectors:
+:<math>\label{boltzmanndistribution}
+P(\mathbf{v}) = e^{-E(\mathbf{v})}/\sum_\mathbf{u} e^{-E(\mathbf{u})}
+
+</math>
+
+As in Hopfield nets, the energy of state vector <math>\mathbf{v}</math> is defined as 
+:<math>\label{energyfunction}
+E(\mathbf{v}) = -\sum_i s^\mathbf{v}_i b_i -\sum_{i<j} s^\mathbf{v}_i
+s^\mathbf{v}_j w_{ij}
+
+</math>
+
+where <math>s^\mathbf{v}_i</math> is the binary state assigned to unit <math>i</math> by
+state vector <math>\mathbf{v}\ .</math>
+
+If the weights on the connections are chosen so that the energies of
+state vectors represent the cost of those state vectors, then the stochastic dynamics of
+a Boltzmann machine can be viewed as a way of escaping from poor local
+optima while searching for low-cost solutions. The total input to unit
+<math>i\ ,</math> <math>z_i\ ,</math> represents the difference in energy depending on whether
+that unit is off or on, and the fact that unit <math>i</math> occasionally turns
+on even if <math>z_i</math> is negative means that the energy can occasionally
+increase during the search, thus allowing the search to jump over
+energy barriers.
+
+The search can be improved by using simulated annealing.
+This scales down all of the weights and energies
+by a factor, <math>T\ ,</math> which is analogous to the temperature of a physical
+system. By reducing T from a large initial value to a small final
+value, it is possible to benefit from the fast equilibration at high
+temperatures and still have a final equilibrium distribution that
+makes low-cost solutions much more probable than high-cost ones. At a
+temperature of <math>0</math> the update rule becomes deterministic and a
+Boltzmann machine turns into a [[Hopfield Network]]
+
+==Learning in Boltzmann machines==
+
+===Learning without hidden units===
+
+Given a training set of state vectors (the data), learning consists
+of finding weights and biases (the parameters) that make those state
+vectors good.  More specifically, the aim is to find weights and
+biases that define a Boltzmann distribution in which the training
+vectors have high probability.  By differentiating
+Eq. \eqref{boltzmanndistribution} and using the fact that <math>\partial
+E(\mathbf{v})/\partial w_{ij} = - s_i^\mathbf{v}s_j^\mathbf{v}</math> it can be
+shown that
+:<math>\label{learningrule}
+\bigg\langle \frac{\partial \log P(\mathbf{v})}{\partial w_{ij}} \bigg\rangle_\mathrm{data} =
+\langle s_i s_j \rangle_\mathrm{data} - \langle s_i s_j \rangle_\mathrm{model}
+
+</math>
+
+where <math>\langle \cdot \rangle_\mathrm{data}</math> is an expected value in the 
+data distribution and <math>\langle \cdot \rangle_\mathrm{model}</math> is 
+an expected value when the Boltzmann machine is sampling
+state vectors from its equilibrium distribution at a temperature of
+1. To perform gradient ascent in the log probability that the
+Boltzmann machine would generate the observed data when sampling from
+its equilibrium distribution, <math>w_{ij}</math> is incremented by a small
+learning rate times the RHS of Eq. \eqref{learningrule}. The learning
+rule for the bias, <math>b_i\ ,</math> is the same as Eq. \eqref{learningrule}, but
+with <math>s_j</math> ommitted.
+
+If the observed data specifies a binary state for every unit in the
+Boltzmann machine, the learning problem is convex: There are no
+non-global optima in the parameter space.  However, sampling from 
+<math>\langle \cdot \rangle_\mathrm{model}</math> may involve overcoming energy barriers in the
+binary state space.
+
+===Learning with hidden units===
+
+Learning becomes much more
+interesting if the Boltzmann machine consists of some "visible"
+units, whose states can be observed, and some "hidden" units whose
+states are not specified by the observed data. The hidden units act as
+latent variables (features) that allow the Boltzmann machine to model
+distributions over visible state vectors that cannot be modelled by
+direct pairwise interactions between the visible units. A surprising
+property of Boltzmann machines is that, even with hidden units, the
+learning rule remains unchanged. This makes it possible to learn
+binary features that capture higher-order structure in the data. With
+hidden units, the expectation <math>\langle s_i s_j \rangle_\mathrm{data}</math> is
+the average, over all data vectors, of the expected value of <math>s_i s_j</math>
+when a data vector is clamped on the visible units and the hidden
+units are repeatedly updated until they reach equilibrium with the
+clamped data vector.
+
+It is surprising that the learning rule is so simple because <math>\partial
+\log P(\mathbf{v})/\partial w_{ij}</math> depends on all the other weights in
+the network. Fortunately, the locally available difference in the two correlations in
+Eq. \eqref{learningrule} tells <math>w_{ij}</math> everything it needs to know about
+the other weights.  This makes it unnecessary to explicitly propagate
+error derivatives, as in the backpropagation algorithm.
+
+==Different types of Boltzmann machine==
+
+===Higher-order Boltzmann machines===
+
+The stochastic dynamics and the learning rule can accommodate more
+complicated energy functions (Sejnowski, 1986). For example,
+the quadratic energy function in Eq. \eqref{energyfunction} can be
+replaced by an energy function whose typical term is <math>s_i s_j s_k
+w_{ijk}\ .</math>  The total input to unit <math>i</math> that is used in the update rule
+must then be replaced by <math>z_i = b_i + \sum_{j<k} s_j s_k w_{ijk}\ .</math>
+The only change in the learning rule is that <math>s_i s_j</math> is replaced by
+<math>s_i s_j s_k\ .</math>
+
+===Conditional Boltzmann machines===
+
+Boltzmann machines model the distribution of the data vectors, but
+there is a simple extension for modeling conditional distributions
+(Ackley et. al. ,1985).  The only difference between the visible and the
+hidden units is that, when sampling <math>\langle s_i s_j \rangle_\mathrm{data}\ ,</math> the visible units are clamped and the hidden units are not. If
+a subset of the visible units are also clamped when sampling <math> \langle
+s_i s_j \rangle_\mathrm{model} </math> this subset acts as "input" units and
+the remaining visible units act as "output" units. The same learning
+rule applies, but now it maximizes the log probabilities of the
+observed output vectors conditional on the input vectors.
+
+===Mean field Boltzmann machines===
+
+Instead of using units that have stochastic binary states, 
+it is possible to use "mean field" units that 
+have deterministic, real-valued states between 0 and 1, as in an analog Hopfield net.
+Eq. \eqref{updaterule} is used to compute an "ideal"
+value for a unit's state given the current states of the other 
+units and the actual value is moved towards the
+ideal value by some fraction of the difference. 
+If this fraction is small, all the units can be updated in parallel.
+The same learning rules can be used by simply replacing the stochastic, 
+binary values by the deterministic real-values (Petersen and Andersen, 1987), but 
+the learning algorithm is hard to justify and mean field nets have problems 
+modeling multi-modal distributions.
+
+===Non-binary units===
+
+The binary stochastic units used in Boltzmann machines can be
+generalized to "softmax" units that have more than 2 discrete
+values, Gaussian units whose output is simply their total input plus
+Gaussian noise, binomial units, Poisson units, and any other type of
+unit that falls in the exponential family (Welling et. al., 2005). This family is characterized by
+the fact that the adjustable parameters have linear effects on the log
+probabilities. The general form of the gradient required for
+learning is simply the change in the sufficient statistics caused by
+clamping data on the visible units.
+
+==The speed of learning==
+
+Learning is typically very slow in Boltzmann machines with many hidden
+layers because large networks can take a long time to approach their
+equilibrium distribution, especially when the weights are large and
+the equilibrium distribution is highly multimodal, as it usually is
+when the visible units are unclamped. Even if samples from the
+equilibrium distribution can be obtained, the learning signal is very
+noisy because it is the difference of two sampled expectations. These
+difficulties can be overcome by restricting the connectivity,
+simplifying the learning algorithm, and learning one hidden layer at a
+time.
+
+==Restricted Boltzmann machines==
+
+A restricted Boltzmann machine (Smolensky, 1986) consists of a layer of visible
+units and a layer of hidden units with no visible-visible or
+hidden-hidden connections. With these restrictions, the hidden units
+are conditionally independent given a visible vector, so unbiased
+samples from <math> \langle s_i s_j \rangle_\mathrm{data}</math> can be obtained in
+one parallel step. To sample from <math> \langle s_i s_j \rangle_\mathrm{model}</math>
+still requires multiple iterations that alternate between updating all
+the hidden units in parallel and updating all of the visible units in
+parallel.  However, learning still works well if <math>\langle s_i s_j
+\rangle_\mathrm{model}</math> is replaced by <math>\langle s_i s_j \rangle_\mathrm{reconstruction}</math> which is obtained as follows:
+  
+# Starting with a data vector on the visible units, update all of the hidden units in  parallel.  
+# Update all of the visible  units in parallel to get a  "reconstruction".  
+# Update all of the hidden units again.  
+ 
+This efficient learning procedure does approximate gradient
+descent in a quantity called "contrastive divergence" and works well
+in practice (Hinton, 2002).
+
+===Learning deep networks by composing restricted Boltzmann machines===
+
+After learning one hidden layer, the activity vectors of the hidden
+units, when they are being driven by the real data, can be treated as
+"data" for training another restricted Boltzmann machine. This can
+be repeated to learn as many hidden layers as desired. After learning
+multiple hidden layers in this way, the whole network can be viewed as
+a single, multilayer generative model and each additional hidden
+layer improves a lower bound on the probability that the
+multilayer model would generate the training data (Hinton et. al., 2006).
+
+Learning one hidden layer at a time is a very effective way to learn
+deep neural networks with many hidden layers and millions of
+weights. Even though the learning is unsupervised, the highest level
+features are typically much more useful for classification than the
+raw data vectors. These deep networks can be fine-tuned to be
+better at classification or dimensionality reduction using the
+backpropagation algorithm (Hinton & Salakhutdinov, 2006).  Alternatively, they can be fine-tuned
+to be better generative models using a version of the "wake-sleep"
+algorithm (Hinton et. al., 2006).
+
+==Relationships to other models==
+
+===Markov random fields and Ising models===
+
+Boltzmann machines are a type of Markov random field, but most Markov
+random fields have simple, local interaction weights which are designed by
+hand rather than being learned. Boltzmann machines are Ising
+models, but Ising models typically use random or hand-designed
+interaction weights.
+
+===Graphical models===
+
+The learning algorithm for Boltzmann machines was the first learning algorithm for undirected graphical models with hidden variables (Jordan 1998). When restricted Boltzmann machines are composed to learn a deep network, the top two layers of the resulting graphical model form an unrestricted Boltzmann machine, but the lower layers form a directed acyclic graph with directed connections from higher layers to lower layers (Hinton et. al. 2006).
+
+===Gibbs sampling===
+
+The search procedure for Boltzmann machines is an early example of
+Gibbs sampling, a Markov chain Monte Carlo method which was invented
+independently (Geman & Geman, 1984) and was also inspired by simulated annealing.
+
+===Conditional random fields===
+
+Conditional random fields (Lafferty et. al., 2001) can be viewed as simplified versions of
+higher-order, conditional Boltzmann machines in which the hidden
+units have been eliminated. This makes the learning problem convex,
+but removes the ability to learn new features.
+
+==References==
+
+* Ackley, D., Hinton, G., and Sejnowski, T. (1985).  A Learning Algorithm for Boltzmann Machines.  ''Cognitive Science'', 9(1):147-169.
+
+* Geman, S. and Geman, D. (1984).  Stochastic relaxation, Gibbs distributions, and the Bayesian restoration of images. ''IEEE Transactions on Pattern Analysis and Machine Intelligence'', 6(6):721-741.
+
+* Hinton, G. E. (2002).  Training products of experts by minimizing contrastive divergence. ''Neural Computation'', 14(8):1711-1800.
+
+* Hinton, G. E, Osindero, S., and Teh, Y. W. (2006).  A fast learning algorithm for deep belief nets.  ''Neural Computation'', 18:1527-1554.
+
+* Hinton, G. E. and Salakhutdinov, R. R. (2006).  Reducing the dimensionality of data with neural networks. ''Science'', 313:504-507.
+
+* Hinton, G. E. and  Sejnowski, T. J. (1983).  Optimal Perceptual Inference.  ''Proceedings of the IEEE conference on Computer Vision and Pattern Recognition'', Washington DC, pp. 448-453.
+
+* Jordan, M. I. (1998) Learning in Graphical Models, MIT press, Cambridge Mass.
+ 
+* Lafferty, J. and McCallum, A. and Pereira, F. (2001) Conditional random fields: Probabilistic models for segmenting and labeling sequence data. ''Proc. 18th International Conf. on Machine Learning'', pages 282-289 Morgan Kaufmann, San Francisco, CA
+
+* Peterson, C. and Anderson, J.R. (1987), A mean field theory learning algorithm for neural networks.  ''Complex Systems'', 1(5):995--1019.
+
+* Sejnowski, T. J. (1986).  Higher-order Boltzmann machines.  ''AIP Conference Proceedings'', 151(1):398-403.
+
+* Smolensky, P. (1986).  Information processing in dynamical systems: Foundations of harmony theory.  In Rumelhart, D. E. and McClelland, J. L., editors, ''Parallel Distributed Processing: Volume 1: Foundations'', pages 194-281. MIT Press, Cambridge, MA.
+
+* Welling, M., Rosen-Zvi, M., and Hinton, G. E. (2005). Exponential family harmoniums with an application to information retrieval.  ''Advances in Neural Information Processing Systems 17'', pages 1481-1488. MIT Press, Cambridge, MA.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+* Eugene M. Izhikevich (2007) [[Equilibrium]]. Scholarpedia, 2(10):2014.
+* John J. Hopfield (2007) [[Hopfield network]]. Scholarpedia, 2(5):1977.
+
+==See also==
+
+[[Associative Memory]], [[Boltzmann Distribution]], [[Hopfield Network]], [[Neural Networks]], [[Simulated Annealing]], [[Unsupervised Learning]]
+
+[[Category:Recurrent Neural Networks]]
+[[Category:Computational Intelligence]]
+[[Category:Computational Neuroscience]]
+[[Category:Neural Networks]]

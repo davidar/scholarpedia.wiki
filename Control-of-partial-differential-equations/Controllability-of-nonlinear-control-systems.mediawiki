@@ -1,0 +1,645 @@
+In this section, we consider the controllability of nonlinear control systems modeled by nonlinear PDE's. There are no general methods to deal with this difficult problem. It is natural to  first consider  the problem of the controllability around an equilibrium of a nonlinear partial differential equation. Then the natural next step is to see if the linearized control system around this equilibrium is controllable. This is what we call the linear test in the following. We give an example of application below and mention methods and tools to deal with the cases where there is a problem of loss of derivatives.
+
+Of course when the linearized control system is not controllable, one cannot say that the same non-controllability holds for the nonlinear system. Various methods can be used to deal with this case. Let us mention, in particular,
+* Iterated Lie brackets. This is the most popular and powerful method for finite dimensional control system (see e.g. Section 3.2 in [[Control of partial differential equations#Coron2007|(Jean-Michel Coron, 2007)]], Chapters 1 and 2 in [[Control of partial differential equations#Isidori1995|(Alberto Isidori, 1995)]], Section 3.1 in [[Control of partial differential equations#NijmeijervanderSchaft1990|(Henk Nijmeijer and Arjan van der Schaft, 1990)]], [[Control of partial differential equations#Agrachev1991|(Andrei Agrachev, 1991)]], [[Control of partial differential equations#AgrachevSachkov2001|(Andrei Agrachev and Yuri Sachkov, 2001)]] as well as the papers [[Control of partial differential equations#Bianchini1998|(Rosa Maria Bianchini, 1998)]], (Rosa Maria Bianchini and Gianna Stefani, [[Control of partial differential equations#BianchiniStefani1986|1986]]; [[Control of partial differential equations#BianchiniStefani1993|1993]]), (Henry Hermes, [[Control of partial differential equations#Hermes1977|1977]]; [[Control of partial differential equations#Hermes1982|1982]]), [[Control of partial differential equations#Kawski1990|(Matthias Kawski, 1990)]], (Héctor Sussmann, [[Control of partial differential equations#Sussmann1983|1983]]; [[Control of partial differential equations#Sussmann1987|1987]]), [[Control of partial differential equations#Tretyak1990|(Alexander Tret'yak, 1990)]]. It is also useful for control of PDE; see in particular the papers (Andrei Agrachev and Andrei Sarychev, [[Control of partial differential equations#AgrachevSarychev2005|2005]]; [[Control of partial differential equations#AgrachevSarychev2006|2006]]) and [[Control of partial differential equations#Shirikyan2006|(Armen Shirikyan, 2006)]],  all on incompressible fluids . However, for many control PDE the iterated Lie brackets are not well defined; see, e.g. Chapter 5 in [[Control of partial differential equations#Coron2007|(Jean-Michel Coron, 2007)]].
+* The return method.
+* Quasi-static deformations.
+* Power series expansion.
+
+
+==The linear test: the regular case==
+When the linearized control system around an equilibrium is controllable, one can try to use the inverse mapping theorem to get a local controllability result for the nonlinear control system. We illustrate this method on the Korteweg-de Vries nonlinear control system:
+:<math>\label{yt+yxkdvnon}
+y_t+y_x+y_{xxx}+yy_x=0, \, t\in(0,T), \, x\in (0,L),
+</math>
+
+:<math>\label{bcykdvnon}
+y(t,0)=y(t,L)=0,\, y_x(t,L)=u(t),\, t\in(0,T).
+</math>
+
+(Of course this is just an example: this method can be applied to many nonlinear PDE).
+The linearized control system around <math>(y,u)=(0,0)</math> is the control system
+:<math>\label{yt+yxkdva}
+y_t+y_x+y_{xxx}=0, \, x\in (0,L),\, t\in(0,T),
+</math>
+
+:<math>\label{bcykdva}
+y(t,0)=y(t,L)=0,\, y_x(t,L)=u(t),\, t\in(0,T),
+</math>
+
+where, at time <math>t\ ,</math> the control is <math>u(t)\in \mathbb{R}</math> and the state is <math>y(t,\cdot):(0,L)\rightarrow \mathbb{R}\ .</math> By [[../Examples_for_controllability_of_linear_control_systems#Theorem9|Theorem 9]], if
+:<math>\label{LnotN}
+L\not \in \mathcal{N}:=\left\{2\pi
+\sqrt{\frac{j^2+l^2+jl}{3}};\, j,l\in \mathbb{N}\setminus\{0\}\right\},
+</math>
+
+then, for every time <math>T>0\ ,</math> the control system (<figref></figref>)-\eqref{bcykdva} is [[Control_of_partial_differential_equations#Definition_.28exact_controllability.29|exactly controllable]] in time <math>T\ .</math> Hence one may expect that the nonlinear control system (<figref></figref>)-\eqref{bcykdvnon} is at least locally controllable if \eqref{LnotN} holds. The goal of this section is to prove that this is indeed true, a result due to Lionel Rosier (1997).
+
+===Well-posedness of the Cauchy problem===
+Let us first define the notion of solutions for the Cauchy problem associated with (<figref></figref>)-\eqref{bcykdvnon}. Multiplying (<figref></figref>) by <math>\phi:[0,\tau]\times[0,L]\rightarrow \mathbb{R}\ ,</math> using \eqref{bcykdvnon} and performing integrations by parts lead to the following definition.
+
+'''Definition.''' Let <math>T>0\ ,</math> <math>y^0\in L^2(0,L)</math> and <math>u\in L^2(0,T)</math> be given. A ''solution of the Cauchy problem''
+:<math>\label{cyt+yxkdvnonf}
+y_t+y_x+y_{xxx}+yy_x=0, \, x\in [0,L],\, t\in[0,T],
+</math>
+
+:<math>\label{cbcykdvnonf}
+y(t,0)=y(t,L)=0,\,  y_x(t,L)=u(t),\, t\in[0,T]
+</math>
+
+:<math>\label{inity0kdvnonf}
+y(0,x)=y^0(x), \, x\in [0,L],
+</math>
+
+is a function <math>y\in C^0([0,T];L^2(0,L))\cap L^2((0,T);H^1(0,L))</math> such that, for every <math>\tau\in [0,T]</math> and for every <math>\phi \in C^3([0,\tau]\times[0,L])</math> such that
+:<math>\label{phi(t,L)=0kdvnl}
+\phi(t,0)=\phi(t,L)=\phi_x(t,0)=0, \, \forall t\in[0,\tau],
+</math>
+
+one has
+:<math>\label{inttaukdvj}
+-\int_0^\tau\int_0^L (\phi_t+\phi_x+\phi_ {xxx})ydxdt - \int_0^\tau u(t)\phi_x(t,L)dt +\int_0^Ly(\tau,x)\phi(\tau,x)dx -\int_0^Ly^0(x)\phi(0,x)dx=0.
+</math>
+
+
+Then one has the following theorem which is proved in Appendix A of [[Control of partial differential equations#CoronCrepeau2004|(Coron and Crépeau, 2004)]].
+
+'''Theorem 11.''' Let <math>T>0\ .</math> Then there exists <math>\varepsilon>0</math> such that, for every <math>y^0\in L^2(0,L)</math> and <math>u\in L^2(0,T)</math> satisfying
+:<math>
+\|y^0\|_{L^2(0,L)} +\|u\|_{L^2(0,T)}\leqslant \varepsilon,
+</math>
+the Cauchy problem (<figref></figref>)-\eqref{cbcykdvnonf}-\eqref{inity0kdvnonf} has a unique solution. The proof is rather lengthy and technical. We omit it.
+
+===Local controllability===
+The goal of this section is to prove the following local controllability result [[Control of partial differential equations#Rosier1997|(Lionel Rosier,1997)]].
+
+'''Theorem 12.''' Let<math>T>0\ ,</math> and let us assume that
+:<math>\label{N1}
+L\notin \mathcal{N},
+</math>
+
+with
+:<math>\label{defN}
+\mathcal{N}:=\left\{2\pi \sqrt{\frac{j^2+l^2+jl}{3}};\,j,l\in \mathbb{N}\setminus\{0\}\right\}.
+</math>
+
+Then there exist <math>C>0</math> and <math>r_0>0</math> such that for every <math>y^0,y^1\in L^2(0,L)\ ,</math> with <math>\|y^0\|_{L^2(0,L)}<r_0</math> and <math>\|y^1\|_{L^2(0,L)}<r_0\ ,</math> there exist
+:<math>
+y\in C^0([0,T],L^2(0,L))\cap L^2((0,T);H^1(0,L))
+</math>
+and <math>u\in L^2(0,T)</math> satisfying (<figref></figref>)-\eqref{bcykdvnon} such that
+:<math>
+y(0,\cdot)=y^0,
+</math>
+:<math>
+y(T,\cdot)=y^1,
+</math>
+:<math>\label{upetitlincont}
+\|u\|_{L^2(0,T)}\leqslant C (\|y^0\|_{L^2(0,L)}+\|y^1\|_{L^2(0,L)}).
+</math>
+
+
+'''Sketch of a proof of [[#Theorem12|Theorem 12]].''' Let <math>\mathcal{F}: L^2(0,L)\times L^2(0,T)\rightarrow L^2(0,L)^2\ ,</math> <math>(y^0,u)\mapsto  (y^0,y(T,\cdot))</math> where <math>y\in C^0([0,T];L^2(0,L))</math> is the solution to the Cauchy problem (<figref></figref>)-\eqref{cbcykdvnonf}-\eqref{inity0kdvnonf}. It follows from the theorem in the previous subsection that <math>\mathcal{F}</math> is well defined on a neighborhood of<math>(0,0)\in L^2(0,L)\times L^2(0,T)\ .</math> With some lengthy but straightforward estimates (see in particular Appendix A of [[Control of partial differential equations#CoronCrepeau2004|(Coron and Crépeau, 2004)]], one can check that <math>\mathcal{F}</math> is of class <math>C^1</math> on a neighborhood of <math>(0,0)\in L^2(0,L)\times L^2(0,T)</math> and that, as expected <math>\mathcal{F}'(0,0): L^2(0,L)\times L^2(0,T)\rightarrow  L^2(0,L)^2\ ,</math> associates to <math>(y^0,u)\in L^2(0,L)\times L^2(0,T)(y^0,y(T,\cdot))\in L^2(0,L)^2</math> where <math>y\in C^0([0,T];L^2(0,L))</math> is the solution to the Cauchy problem:
+:<math>
+y_t+y_x+y_{xxx}=0,\,  t\in (0,T), \, x\in (0,L),
+</math>
+:<math>
+y(t,0)=y(t,L)=0,\, y_x(t,L)=u(t), \, t\in (0,T),
+</math>
+:<math>
+y(0,x)= y^0(x), \, x \in (0,L).
+</math>
+From [[../Examples for Controllability of linear control systems#Theorem9|Theorem 9]], one gets that <math>\mathcal{F}'(0,0)</math> is onto, which by the inverse mapping theorem implies [[#Theorem12|Theorem 12]].
+
+==The linear test: the problem of loss of derivatives==
+In fact, in many situations one cannot apply directly the usual inverse mapping theorem to deduce from the controllability of the linearized control system at an equilibrium the local controllability of the nonlinear system at this equilibrium. This is due to some problem of loss of derivatives. Let us give a simple example where this problem appear. We consider the following simple nonlinear transport equation:
+:<math>\label{eqtrnl}
+y_t+a(y)y_x=0, \, x\in[0,L],\,  t\in [0,T],
+</math>
+
+:<math>\label{eqtrnlu}
+y(t,0)=u(t), \, t\in [0,T],
+</math>
+
+where <math>a \in C^2(\mathbb{R})</math> satisfies
+:<math>\label{a(0)}
+0>
+a(0)>0.
+</math>
+
+For this control system, at time <math>t\in [0,T]\ ,</math> the state is <math>y(t,\cdot)\in C^1([0,L])</math> and the control is <math>u(t)\in \mathbb{R}\ .</math> If one wants to have a Hilbert space as a state space, one can also work with suitable Sobolev spaces (for example <math>y(t,\cdot)\in H^2(0,L)</math> is a suitable space). We are interested in the local controllability of the control system \eqref{eqtrnl}-\eqref{eqtrnlu} at the equilibrium <math>(\bar y,\bar u)= (0,0)\ .</math> Hence we first look at the linearized control system at the equilibrium <math>(\bar y ,\bar u)= (0,0)\ .</math> This linear control system is the following one:
+:<math>\label{eqltrnl}
+y_t+a(0)y_x=0, \,  t\in [0,T],\, x\in[0,L],
+</math>
+
+:<math>\label{eqltrnlu}
+y(t,0)=u(t), \, t\in [0,T].
+</math>
+
+For this linear control system, at time <math>t\in [0,T]\ ,</math> the state is <math>y(t,\cdot)\in C^1([0,L])</math> and the control is <math>u(t)\in \mathbb{R}\ .</math> Concerning the well-posedness of the Cauchy problem of this linear control system, one easily gets the following proposition.
+
+'''Proposition.''' Let <math>T>0\ .</math> Let <math>y^0\in C^1([0,L])</math> and <math>u\in C^1([0,T])</math> be such that the following compatibility conditions hold:
+:<math>\label{eqcompy0}
+u(0)=y^0(0),
+</math>
+
+:<math>\label{eqcompy1}
+\dot u (0) + a(0)y^0_x(0)=0.
+</math>
+
+Then the Cauchy problem
+:<math>\label{caeqltrnl}
+y_t+a(0)y_x=0, \,  t\in [0,T],\, x\in[0,L],\,
+</math>
+
+:<math>\label{caeqltrnlu}
+y(t,0)=u(t), \, t\in [0,T],
+</math>
+
+:<math>\label{caeqltrny0}
+y(0,x)=y^0(x), \, x \in [0,L],
+</math>
+
+has a unique solution <math>y\in C^1([0,T]\times [0,L])\ .</math>
+
+Of course \eqref{eqcompy0} is a consequence of \eqref{caeqltrnlu} and \eqref{caeqltrny0}: it is a necessary condition for
+the existence of a solution <math>y\in C^0([0,T]\times[0,L])</math> to the Cauchy problem \eqref{caeqltrnl}-\eqref{caeqltrnlu}-\eqref{caeqltrny0}. Similarly \eqref{eqcompy1} is a direct consequence of \eqref{caeqltrnl}, \eqref{caeqltrnlu} and \eqref{caeqltrny0}: it is a necessary condition for the existence of a solution <math>y\in C^1([0,T]\times[0,L])</math> to the Cauchy problem \eqref{caeqltrnl}-\eqref{caeqltrnlu}-\eqref{caeqltrny0}.
+
+One has  the following (easy) proposition.
+
+'''Proposition.''' Let <math>T>L/a(0)\ .</math> The linear control system \eqref{eqltrnl}-\eqref{eqltrnlu} is controllable in time <math>T\ .</math> In other words, for every <math>y^0\in C^1([0,L])</math> and for every <math>y^1\in C^1([0,L])\ ,</math> there exists <math>u\in C^1([0,T])</math> such that the solution <math>y</math> of the Cauchy problem \eqref{caeqltrnl}-\eqref{caeqltrnlu}-\eqref{caeqltrny0} satisfies
+:<math>\label{yfinbon}
+y(T,x)=y^1(x), \, x \in [0,L].
+</math>
+
+
+In fact one can give an explicit example of such a <math>u\ .</math> Let <math>u\in C^1([0,T])</math> be such that
+:<math>\label{cou(t)tr}
+u(t)=y^1(a(0)(T-t)), \text{ for  every } t\in [T-(L/a(0)),T],
+</math>
+
+:<math>\label{cou(0)}
+u(0)=y^0(0),
+</math>
+
+:<math>\label{dotcou(0)}
+\dot u(0)=-a(0)y^0_x(0).
+</math>
+
+Such a <math>u</math> exists since <math>T>L/a(0)\ .</math> Then the solution <math>y</math> of the Cauchy problem \eqref{caeqltrnl}-\eqref{caeqltrnlu}-\eqref{caeqltrny0} is given by
+:<math>\label{ytgr}
+y(t,x)=y^0(x-a(0)t), \, \forall (t,x)\in[0,T]\times [0,L] \text{ such that } a(0)t\leqslant x,
+</math>
+
+:<math>
+y(t,x)=u(t-(x/a(0))), \, \forall (t,x)\in[0,T]\times [0,L] \text{ such that } a(0)t> x.
+</math>
+(The fact that such a <math>y</math> is in <math>C^1([0,T]\times[0,L])</math> follows from the fact that <math>y</math> and <math>u</math> are of class <math>C^1</math> and from the compatibility conditions (<figref></figref>)-(<figref></figref>).) From \eqref{ytgr}, one has \eqref{caeqltrny0}. From <math>T>L/a(0)\ ,</math> (<figref></figref>) and \eqref{ytgr}, one gets
+\eqref{yfinbon}. With  this method, one can easily construct a continuous linear map:
+:<math>
+\Gamma:C^1([0,L])\times C^1([0,L]) \rightarrow   C^1([0,T])
+</math>
+:<math>
+(y^0,y^1)\mapsto  u
+</math>
+such that
+* The compatibility conditions <math>u(0)=y^0(0)</math> and <math>\dot u(0)+a(y^0(0))y_x^0(0)=0</math> hold.
+* The solution <math>y\in C^1([0,T]\times [0,L])</math> of the Cauchy problem
+:<math>
+y_t+a(0)y_x=0, \, (t,x)\in [0,T]\times[0,L],
+</math>
+:<math>
+y(t,0)=u(t),\, t\in [0,T],
+</math>
+:<math>
+y(0,x)=y^0(x), \, x\in [0,L],
+</math>
+satisfies
+:<math>
+y(T,x)=y^1(x),\, x \in [0,L].
+</math>
+
+In order to prove the local controllability of the control system \eqref{eqtrnl}-\eqref{eqtrnlu} at the equilibrium <math>(\bar y,\bar u) = (0,0)\ ,</math> let us try to mimic what we have done for the nonlinear Korteweg-de Vries equation (<figref></figref>)-\eqref{bcykdvnon}. Now the map <math>\mathcal{F}</math> is the following one. Let
+:<math>
+F:=\{(y^0,u)\in C^1([0,L])\times C^1([0,T]);\, u(0)=y^0(0), \,  \dot u(0)+a(y^0(0))y_x^0(0)=0\},
+</math>
+:<math>
+G:= C^1([0,L])^2.
+</math>
+:<math>
+\mathcal{F}:F\rightarrow  G
+</math>
+:<math>
+(y^0,u)\mapsto  (y^0,y(T,\cdot))
+</math>
+where <math>y\in C^1 ([0,T]\times[0,L]))</math> is the solution to the Cauchy problem:
+:<math>\label{Caeqtrnl}
+y_t+a(y)y_x=0, \, x\in[0,L],\,  t\in [0,T],
+</math>
+
+:<math>\label{Caeqbdy}
+y(t,0)=u(t), \, t\in [0,T],
+</math>
+
+:<math>\label{Caeqtrinit}
+y(0,x)=y^0(x), \forall x\in [0,L].
+</math>
+
+One can prove that this map <math>\mathcal{F}</math> is well defined and continuous in a neighborhood of <math>(0,0)</math> (see (Li and Yu, 1985) for much more general result). Note that, formally, the linearized control system at <math>(y,u):=(0,0)</math> is the control system \eqref{eqltrnl}-\eqref{eqltrnlu}, which by above proposition is controllable (at least if <math>T>L/a(0)</math>). Unfortunately the map <math>\mathcal{F}</math> is not of class <math>C^1\ .</math> One could think to avoid this problem by replacing <math>G</math> by <math>G:= C^1([0,L])\times C^0([0,T])\ .</math> Then the map <math>\mathcal{F}</math> is now of class <math>C^1\ ,</math> but <math>\mathcal{F}'(0,0):F\rightarrow G</math> is no longer onto: there are controls <math>u\in C^0([0,T])</math> allowing to go from <math>y^0\in C^1([0,L]</math> to <math>y^1\in C^0([0,L])</math> but these controls are not of class <math>C^1</math> if <math>y^0</math> is not of class <math>C^1\ .</math> We have lost one derivative.
+
+There is a general tool, namely the Nash-Moser method, which allows us to deal with this problem of loss of derivatives. There are many forms of this method. Let us mention, in particular, the ones given  in Section 2.3.2 of [[Control of partial differential equations#Gromov1986|(Mikhael Gromov,1986)]],  [[Control of partial differential equations#Hormander1985|(Lars Hörmander, 1985)]], [[Control of partial differential equations#Hamilton1982|(Richard Hamilton, 1982)]]; see also the book [[Control of partial differential equations#AlinhacGerard1991|(Serge Alinhac and Patrick Gérard, 1991)]]. This approach can also be used in the context of the control system \eqref{eqtrnl}-\eqref{eqtrnlu}. See the papers (Karine Beauchard, [[Control of partial differential equations#Beauchard2005|2005]]; [[Control of partial differential equations#Beauchard2008a|2008a]]; [[Control of partial differential equations#Beauchard2008b|2008b]]) and [[Control of partial differential equations#BeauchardCoron2006|(Karine Beauchard and Jean-Michel Coron, 2006)]], which show the power and the flexibility of the Nash-Moser method in the context of control theory. However the Nash-Moser method has two major drawbacks
+
+1. It does not give the optimal functional spaces for the state and the control.
+
+2. It is more complicated to apply than the method we want to present here.
+
+There is a more standard fixed point method which works for many control systems, in particular for the control system \eqref{eqltrnl}-\eqref{eqltrnlu} which allows to prove for this control system the following controllability result.
+
+'''Theorem 13.''' Let us assume that
+:<math>\label{Tgrandtr}
+T>\frac{L}{a(0)}.
+</math>
+
+Then there exist <math>\varepsilon>0</math> and <math>C>0</math> such that, for every <math>y^0\in C^1([0,L])</math> and for every <math>y^1\in C^1([0,L])</math> such that
+:<math>\|y^0\|_{C^1([0,L])}\leqslant \varepsilon \text{ and }\|y^1\|_{C^1([0,L])}\leqslant \varepsilon,
+</math>
+there exists <math>u\in C^1([0,T])</math> such that
+:<math>\label{thhypnlest}
+\|u\|_{C^1([0,T])}\leqslant C(\|y^0\|_{C^1([0,L])}+\|y^1\|_{C^1([0,L])})
+</math>
+
+and such that the solution of the Cauchy problem \eqref{Caeqtrnl}-\eqref{Caeqbdy}-\eqref{Caeqtrinit} exists, is of class <math>C^1</math> on <math>[0,T]\times[0,L]</math> and satisfies
+:<math>
+y(T,x)=y^1(x),\, x \in[0,L].
+</math>
+
+The fixed point method is the following one. Let <math>z\in C^1([0,L]\times [0,L]\ .</math> One consider the following linear control system
+:<math>\label{linzct}
+y_t+a(z)y_x=0,\, y(t,0)=u(t), \, t\in [0,T],\, x\in [0,L].
+</math>
+
+If the <math>C^1</math>-norm of <math>z</math> is small enough this system is controllable in time <math>T>L/a(0)</math> and there exist <math>u\in C^1([0,T])</math> such that the Cauchy problem
+:<math>
+y_t+a(z)y_x=0,\, y(t,0)=u(t),\, y(0,x)=y^0(x), \, t\in [0,T],\, x\in [0,L],
+</math>
+has a (unique) solution <math>y\in C^1([0,T]\times[0,L])</math> and this solution satisfies <math>y(T,x)=y^1(x), \, \forall x \in [0,L]\ .</math> Of course this <math>u</math> is not unique. However, if one chooses it well, one can prove, using the Brouwer fixed point theorem, that, at least if the <math>C^1</math>-norm of <math>y^0</math> and <math>y^1</math> are small enough, the map <math>z\mapsto y</math> has a fixed point, which shows that the control <math>u:=y(\cdot,0)</math> steers the control system \eqref{eqtrnl}-\eqref{eqtrnlu} from <math>y^0</math> to <math>y^1\ .</math> See Section 4.2 in [[Control of partial differential equations#Coron2007|(Jean-Michel Coron, 2007)]] for more details.
+
+'''Remark.''' One can find similar controllability results for much more general hyperbolic systems and with a different proof in  the papers [[Control of partial differential equations#Cirina1969|(Marco Cirinà, 1969)]], [[Control of partial differential equations#LiZhang1998|(Ta-tsien Li and Bing-Yu Zhang, 1998)]], and [[Control of partial differential equations#LiRao2003|(Ta-tsien Li and Bo-Peng Rao, 2003)]]. See also Section 4.2.1 in [[Control of partial differential equations#Coron2007|(Jean-Michel Coron, 2007)]] as well as the book [[Control of partial differential equations#Li2008|(Ta-tsien Li, 2008)]].
+
+'''Remark.''' As for the Nash-Moser method, the controllability of the linearized control system \eqref{caeqltrnl}-\eqref{caeqltrnlu}-\eqref{caeqltrny0} at the equilibrium <math>(y ,u):=(0,0)</math> is not sufficient for our proof of the above theorem: one needs a controllability result  for linear control systems which are close to the linear control system
+\eqref{caeqltrnl}-\eqref{caeqltrnlu}-\eqref{caeqltrny0}.
+
+'''Remark.''' Sometimes these fixed point methods used with careful estimates can lead to ''global'' controllability results if the nonlinearity is not too strong at infinity. See in particular
+* For semilinear heat equations: the paper [[Control of partial differential equations#Fabreetal1995|(Caroline Fabre, Jean-Pierre Puel and Enrique Zuazua, 1995)]], Chapter I, Section 3 in the book [[Control of partial differential equations#FursikovImanuvilov1996|(Andrei Fursikov and Oleg Imanuvilov, 1996)]], and the paper [[Control of partial differential equations#Fernandez-CaraZuazua2000|(Enrique Fernàndez-Cara and Enrique Zuazua, 2000)]].
+* For wave equations: the papers (Enrique Zuazua, [[Control of partial differential equations#Zuazua1991|1991]]; [[Control of partial differential equations#Zuazua1993|1993]]), and [[Control of partial differential equations#LasieckaTriggiani1991|(Irena Lasiecka and Roberto Triggiani, 1991)]].
+* For a truncated Navier-Stokes equation: the paper [[Control of partial differential equations#Fabre1995-96|(Caroline Fabre, 1995/96)]].
+
+==The return method==
+In order to explain this method, let us first consider the problem of local controllability of the following control system in finite dimension
+:<math>
+\dot y = f(y,u),
+</math>
+where <math>y\in\mathbb{R}^{n}</math> is the state and <math>u\in\mathbb{R}^{m}</math> is the control; we assume that <math>f</math> is of class <math>C^\infty</math> and satisfies
+:<math>
+f(0,0)=0.
+</math>
+The return method consists in reducing the local controllability of a nonlinear control system to the existence of suitable trajectories and to the controllability of ''linear'' systems. The idea is the following one: Assume that, for every positive real number <math>T</math> and every positive real number <math>\varepsilon\ ,</math> there exists a measurable bounded function <math>\bar
+u:[0,T]\rightarrow\mathbb{R}^{m}</math> with <math>\|\bar u\|_{L^\infty(0,T)}\leqslant \varepsilon</math> such that, if we denote by <math>\bar y</math> the solution of <math>\dot{\bar y} =f(\bar y,\bar u(t))\ ,</math> <math>\bar y(0)=0\ ,</math> then
+:<math>\label{93x1.3}
+\bar y(T)=0,
+</math>
+
+:<math>\label{93x1.4}
+\text{the linearized control system around}\ (\bar y,\bar u)\ \text{is controllable on}\ [0,T].
+</math>
+
+Then, from the inverse function theorem, one gets the existence of <math>\eta>0</math> such that, for every <math>y^0\in\mathbb{R}^n</math> and for every <math>y^1\in \mathbb{R}^n</math> satisfying
+:<math>
+|y^0|< \eta , \, |y^1|< \eta,
+</math>
+there exists <math>u\in L^\infty((0,T);\mathbb{R}^m)</math> such that
+:<math>
+|u(t)-\bar u(t)|\leqslant \varepsilon, \, t\in [0,T],
+</math>
+and such that, if <math>y:[0,T]\rightarrow \mathbb{R}^n</math> is the solution of the Cauchy problem
+:<math>
+\dot y =f(y,u(t)), \, y(0)=y^0,
+</math>
+then
+:<math>
+y(T)=y^1.
+</math>
+Since <math>T>0</math> and <math>\varepsilon >0</math> are arbitrary, one gets that <math>\dot y=f(y,u)</math> is small-time locally controllable at the equilibrium <math>(0,0)\in \mathbb{R}^n\times\mathbb{R}^m\ .</math>
+
+'''Example.''' Let us consider the nonholonomic integrator, i.e. the following control system
+:<math>\label{1.1}
+\dot y_1 = u_1,\, \dot y_2= u_2,\, \dot y_3= y_1 u_2 - y_2 u_1,
+</math>
+
+where the state is <math>y=(y_1,y_2,y_3)^\text{tr} \in \mathbb{R}^3</math> and the control is <math>u=(u_1,u_2)^\text{tr}\in \mathbb{R}^2.</math> Let us recall that this system is small-time locally controllable at <math>(0,0) \in \mathbb{R}^3\times \mathbb{R}^2\ .</math> The classical proof of this property relies on Lie brackets and on the Rashevski-Chow theorem [[Control of partial differential equations#Rashevski1938|(Petr K. Rashevski, 1938)]]-[[Control of partial differential equations#Chow1939|(Wei-Liang Chow, 1939)]]; see e.g. Theorem 3.19 page 135 in [[Control of partial differential equations#Coron2007|(Jean-Michel Coron, 2007)]]. Let us show how the return method also gives this controllability property. Take any <math>T>0</math> and any <math>\bar u :[0,T]\rightarrow \mathbb{R}^2</math> such that <math>\bar u(t-t)=-\bar u(t)\ .</math> Let <math>\bar y :[0,T]\rightarrow \mathbb{R}^3</math> be the solution of the Cauchy problem
+:<math>
+\dot {\bar y}=f(\bar y, \bar u(t)), \, \bar y(0)=0.
+</math>
+One easily checks that <math>\bar y(T)=0</math> and that the linearized control system around <math>(\bar y, \bar u)</math> is controllable if (and only if) <math>\bar u\not\equiv 0\ .</math> Hence we recover the small-time local controllability at <math>(0,0) \in \mathbb{R}^3\times \mathbb{R}^2\ .</math> Let us point out that this new proof does not use any Lie bracket and uses only controllability of linear control systems. This is exactly what we want in order to deal with ''nonlinear'' control systems modeled by partial differential equations: For these systems, Lie brackets often do not work and one knows a lot of tools to study the controllability of ''linear'' control systems modeled by partial differential equations (see, e.g., at this [[Control_of_partial_differential_equations#Controllability_of_linear_control_systems|link]]).
+
+With this return method,  in  (Jean-Michel Coron, [[Control of partial differential equations#Coron1993|1993]]; [[Control of partial differential equations#Coron1996|1996]]) and in (Olivier Glass, [[Control of partial differential equations#Glass1997|1997]]; [[Control of partial differential equations#Glass2000|2000]]) the following global controllability result of the Euler equations of incompressible fluids  is proved (where, for simplicity we do not specify the regularity of the functions and of the domain <math>\Omega</math>):
+
+'''Theorem 14.''' Let <math>l\in \{2,3\}\ .</math> Let <math>\Omega</math> be a nonempty bounded open subset of <math>\mathbb{R}^l\ .</math> Let <math>\Gamma_0</math> be a nonempty open subset of the boundary <math>\Gamma := \partial\Omega</math> of <math>\Omega\ .</math> We assume that <math>\Gamma_0</math> meets every connected components of <math>\Gamma\ .</math> Let <math>y^0: \overline \Omega \rightarrow \mathbb{R}^2</math> and <math>y^1: \overline \Omega \rightarrow \mathbb{R}^2</math> be such that
+:<math>
+\text{div } y^0 = \text{div } y^1 = 0, \, y^0(x)\cdot n(x) =y^1(x)\cdot n(x)=0, \forall x\in  \Gamma\backslash \Gamma_0,
+</math>
+where <math>n: \partial \Omega  \rightarrow \mathbb{R}^2</math> denotes the outward normal. Then, for every <math>T>0\ ,</math> there exist <math>(y,p): \overline \Omega \times [0,T]\rightarrow \mathbb{R}^2</math> such that
+:<math>
+y_t + (y \cdot \nabla) y + \nabla p = 0 \mbox{ in } [0, T]\times \overline{\Omega},
+</math>
+:<math>
+\text{div } y = 0 \mbox{ in } [0, T] \times\overline{\Omega} ,
+</math>
+:<math>
+y(t,\cdot)\cdot n(x) =0,\, \forall t \in [0, T],\,  \forall x\in \Gamma  \setminus \Gamma_0,
+</math>
+:<math>
+y(0,\cdot)=y^0,\, y(T,\cdot)=y^1.
+</math>
+
+'''Main ingredients for the proof of [[#Theorem14| Theorem 14]].''' Note that the linearized control system of the Euler control system is far from being controllable (for this linear system the vorticity cannot be modified). The proof relies on the return method. In order to use this method, one needs to construct a (good) trajectory <math>\bar y</math> going from <math>0</math> to <math>0\ .</math> Such a trajectory is constructed using a potential flow (i.e. a flow of the form <math>\bar y(t,x)=\nabla \varphi (t,x)</math>). If the potential flow is well chosen the linearized control system around this trajectory is controllable. Using this controllability and a suitable fixed point argument one gets the local controllability of the Euler control system. The global controllability follows from this local result by a suitable scaling argument.
+
+'''Remark.''' The return method has been introduced in [[Control of partial differential equations#Coron1992|(Jean-Michel Coron, 1992)]] for a stabilization problem. It has been used for the first time in (Jean-Michel Coron, [[Control of partial differential equations#Coron1993|1993]]; [[Control of partial differential equations#Coron1996|1996]])  for the controllability of a partial differential equation, namely the Euler equations of incompressible fluids. The return method has been used to study the  controllability
+of the following partial differential equations:
+
+1. Navier-Stokes equations of incompressible fluids: see the papers  [[Control of partial differential equations#Coron1995-96|(Jean-Michel Coron, 1995/96)]] (with the Navier boundary condition: see the Section [[../Examples_of_control_systems_modeled_by_PDE%27s|Examples of control systems modeled by PDE's]]), [[Control of partial differential equations#CoronFursikov1996|(Jean-Michel Coron and Andrei Fursikov, 1996)]] and [[Control of partial differential equations#FursikovImanuvilov1999|(Andrei Fursikov and Oleg Imanuvilov, 1999)]].
+
+2. Boussinesq equations: see the paper [[Control of partial differential equations#FursikovImanuvilov1999|(Andrei Fursikov and Oleg Imanuvilov, 1999)]].
+
+3. Burgers equation: see the papers [[Control of partial differential equations#Horsin1998|(Thierry Horsin, 1998)]] and [[Control of partial differential equations#Chapouly2006|(Marianne Chapouly, 2006)]].
+
+4. Shallow water equations: see the paper [[Control of partial differential equations#Coron2002|(Jean-Michel Coron, 2002)]], a paper motivated by the paper by [[Control of partial differential equations#Duboisetal1999|(François Dubois, Nicolas Petit and Pierre Rouchon, 1999)]]; see also the [[#Quasi-static_deformations|next section]].
+
+5. Vlasov-Poisson equations: see the paper [[Control of partial differential equations#Glass2003|(Olivier Glass, 2003)]].
+
+6. 1-D Euler isentropic equations: see the paper [[Control of partial differential equations#Glass2006|(Olivier Glass, 2006)]].
+
+7. Schrödinger equations: see the papers [[Control of partial differential equations#Beauchard2005|(Karine Beauchard, 2005)]] and [[Control of partial differential equations#BeauchardCoron2006|(Karine Beauchard and Jean-Michel Coron, 2006)]]. These two papers are motivated by the paper [[Control of partial differential equations#Rouchon2003|(Pierre Rouchon, 2003)]].
+
+'''Remark.''' In fact, as already mentioned in the previous section, for many nonlinear partial differential equations,  the fact that the linearized control system along the trajectory <math>(\bar y,\bar u)</math> is controllable is not sufficient
+to get the  local controllability along <math>(\bar y,\bar u)\ .</math> This is due to some loss of derivatives problems. To take care of this problem, one uses some suitable fixed point methods. Note that these fixed point methods rely often on the controllability
+of some (and many) linear control systems which are ''not'' the linearized control system along the trajectory <math>(\bar y, \bar u)\ .</math> (It can also rely on some specific methods which do not use the controllability of any linear control system. This last case appears in the papers [[Control of partial differential equations#Horsin1998|(Thierry Horsin, 1998)]] and [[Control of partial differential equations#Glass2006|(Olivier Glass, 2006)]].)
+
+'''Remark.''' For the Navier-Stokes control system, the linearized control system around <math>0</math> is controllable, which leads to local controllability results for the Navier-Stokes control system itself; see (Oleg Imanuvilov, [[Control of partial differential equations#Imanuvilov1998|1998]]; [[Control of partial differential equations#Imanuvilov2001|2001]]) and [[Control of partial differential equations#Fernandez-Caraetal2004|(Enrique Fernàndez-Cara, Sergio Guerrero, Oleg Imanuvilov and Jean-Pierre Puel, 2004)]]. However it is not clear how to deduce from this controllability a ''global'' controllability result for the Navier-Stokes control system. Roughly speaking, the global controllability results for the Navier-Stokes equations in [[Control of partial differential equations#Coron1995-96|(Jean-Michel Coron, 1995/96)]] and [[Control of partial differential equations#CoronFursikov1996|(Jean-Michel Coron and Andrei Fursikov, 1996)]] are deduced from the controllability of the Euler equations. This is possible because the Euler equations are quadratic and the Navier-Stokes equations are the Euler equations plus a linear "perturbation" (of course some technical problems appear due to the fact that this linear perturbation involves more derivatives than the Euler equations: One faces a problem of singular perturbations). See also the Section 3.5.2 in [[Control of partial differential equations#Coron2007|(Jean-Michel Coron, 2007)]].
+
+==Quasi-static deformations==
+Let us explain how this method can be used on a specific example. We consider the water-tank control system
+:<math>\label{sv2.1}
+H_t\left(t,x\right)+(Hv)_x\left(t,x\right)=0, \,  x\in[0,L],
+</math>
+
+:<math>\label{sv2.2}
+v_t\left(t,x\right)+\left(gH+\frac{v^2}{2}\right)_x
+\left(t,x\right)=-u\left(t\right),\,  x\in[0,L],
+</math>
+
+:<math>\label{sv2.3}
+v(t,0)=v(t,L)=0,
+</math>
+
+:<math>\label{sv2.4}
+\frac{\text{d}s}{\text{d}t}\left(t\right)=u\left(t\right),
+</math>
+
+:<math>\label{sv2.5}
+\frac{\text{d}D}{\text{d}t}\left(t\right)=s\left(t\right).
+</math>
+
+This is a control system, denoted <math>\Sigma\ ,</math> where, at time <math>t\in[0,T]\ ,</math>
+* the state is <math>Y(t)=(H(t,\cdot),v(t,\cdot),s(t),D(t))\ ,</math>
+* the control is <math>u(t)\in \mathbb{R}\ .</math>
+Of course, the total mass of the fluid is conserved so that, for every solution of \eqref{sv2.1} to \eqref{sv2.3},
+:<math>\label{sv3.1}
+\frac{\text{d}}{\text{d} t}\int_0^L H\left(t,x\right) \text{d}x=0.
+</math>
+
+(One gets \eqref{sv3.1} by integrating \eqref{sv2.1} on <math>[0,L]</math> and by using \eqref{sv2.3} together with an integration by parts.) Moreover, if <math>H</math> and <math>v</math> are of class <math>C^1\ ,</math> it follows from \eqref{sv2.2} and \eqref{sv2.3} that
+:<math>\label{svHx0u}
+H_x(t,0)=H_x(t,L),
+</math>
+
+which is also <math>-u\left(t\right)/g\ .</math> Therefore we introduce the vector space <math>E</math> of functions <math> Y=(H,v,s,D)\in C^1([0,L])\times C^1([0,L])\times\mathbb{R} \times\mathbb{R}</math> such that
+:<math>\label{svHx0}
+H_x(0)=H_x(L),
+</math>
+
+:<math>\label{svv0}
+v(0)=v(L)=0,
+</math>
+
+and we consider the affine subspace <math>\mathcal{Y}\subset E</math> consisting of elements <math>Y=(H,v,s,D)\in E</math> satisfying
+:<math>\label{svintH}
+\int_0^L H(x) \text{d}x=LH_e.
+</math>
+
+The vector space<math>E</math>is equipped with the natural norm
+:<math>
+|Y|:=\left\|H\right\|_{C^1([0,L])}+\left\|v\right\|_{C^1([0,L])}+|s|+|D|.
+</math>
+One has the following local controllability theorem [[Control of partial differential equations#Coron2002|(Jean-Michel Coron, 2002)]].
+
+'''Theorem 15.''' There exist <math>T>0\ ,</math> <math>C>0</math> and <math>\eta>0</math> such that, for  every <math>Y^0=\left(H^0,v^0,s^0,D^0\right)\in \mathcal{Y}\ ,</math> and for every <math>Y^1=\left(H^1,v^1,s^1,D^1\right)\in \mathcal{Y}</math> such that
+:<math>
+\left\|H^0-H_e\right\|_{C^1([0,L])}+\left\|v^0\right\|_{C^1([0,L])} <\eta,\, \left\|H^1-H_e\right\|_{C^1([0,L])}+\left\|v^1\right\|_{C^1([0,L])} <\eta,
+</math>
+:<math>
+\left|s^1-s^0\right|+\left|D^1-s^0T -D^0\right|<\eta,
+</math>
+there exists <math>u\in C^0([0,T])</math> satisfying the compatibility condition <math>u(0)=g H_x(0)=g H_x(L)</math> such that the solution <math>(H,v,s,D)\in C^1([0,T]\times [0,L])\times C^1([0,T]\times [0,L]) \times C^1([0,T])\times C^1([0,T])</math> to the Cauchy problem \eqref{sv2.1} to \eqref{sv2.5} with the initial condition
+:<math>
+(H(0,\cdot),v(0,\cdot),s(0),D(0))=(H^0,v^0,s^0,D^0),
+</math>
+satisfies
+:<math>
+(H(T,\cdot),v(T,\cdot),s(T),D(T))=(H^1,v^1,s^1,D^1)
+</math>
+and, for every <math>t\in [0,T]\ ,</math>
+:<math>
+\left\|H\left(t\right)-H_e\right\|_{C^1([0,L])}+\left\|v\left(t\right)\right\|_{C^1([0,L])}+ \left|u\left(t\right)\right|\leqslant
+</math>
+:<math>
+C\left(\sqrt{\left\|H^0-H_e\right\|_{C^1([0,L])}+\left\|v^0\right\|_{C^1([0,L])} +\left\|H^1-H_e\right\|_{C^1([0,L])}+\left\|v^1\right\|_{C^1([0,L])}}\right)
+</math>
+:<math>\label{svsqrt}
++C\left(\left|s^1-s^0\right|+\left|D^1-s^0T -D^0\right|\right).
+</math>
+
+
+As a corollary of this theorem, any steady state <math>Y^1=(H_e,0,0,D^1)</math> can be reached from any other
+steady state <math>Y^0=(H_e,0,0,D^0)\ .</math>
+
+'''Main ideas of the proof of [[#Theorem15|Theorem 15]].''' For simplicity, let us forget around the variables <math>s</math> and <math>D\ .</math> Without loss of generality, we may assume that <math>H_e=g=L=1\ .</math> Again the linearized control system around <math>(H,v,u):=(1,0,0)</math> is not controllable. Indeed, this linearized control system is
+:<math>
+\Sigma_{\text{lin}}\quad \quad h_t+v_x=0,\, v_t+h_x=-u\left(t\right),\, v(t,0)=v(t,1)=0,
+</math>
+and, if we let
+:<math>
+v_{\text{o}}(t,x):=\frac{1}{2}(v(t,x)-v(t,1-x)),\,h_{\text{e}}(t,x):=\frac{1}{2}(h(t,x)+h(t,1-x)),\,
+</math>
+one gets
+:<math>
+h_{\text{e}t}+v_{\text{o}x}=0,\, v_{\text{o}t}+h_{\text{e}x}=0, v_{\text{o}}(t,0)=v_{\text{o}}(t,1)=0.
+</math>
+Hence the control has no effect on <math>(h_{\text{e}},v_{\text{o}})\ ,</math> which shows that <math>\Sigma_{\text{lin}}</math> is far from being controllable (it misses an infinite dimensional space).
+
+Again, one tries to use the return method (see the [[#The_return_method|previous section]]). For this method one needs to find trajectories such that the linearized control system around this trajectory is controllable. One can check that this is the case for the trajectory given by the following equilibrium point
+:<math>
+H_\gamma (x):= 1+\gamma (1/2-x), \, v_\gamma(x):=0, \, u_\gamma :=\gamma .
+</math>
+where <math>\gamma \in \mathbb{R}</math> is small but not <math>0\ .</math> However this trajectory does not go from <math>0</math> to <math>0\ :</math> From the controllability of the linearized control system around <math>(H_\gamma,  v_\gamma,  u_\gamma)</math> one gets only the local controllability around <math>(H_\gamma,  v_\gamma)\ ,</math> i.e., there exists an open neighborhood <math>\mathcal{N}</math> of <math>(H_\gamma,  v_\gamma)</math> such that, given two states in <math>\mathcal{N}\ ,</math> there exists a trajectory of the control system <math>\Sigma</math> going from the first state to the secund one. This does not imply the local controllability around <math>(1,0)\ .</math> However, let us assume that
+
+(i) There exists a trajectory of the control system <math>\Sigma</math> going from <math>(1,0)</math> to <math>\mathcal{N}\ ,</math>
+
+(ii) There exists a trajectory of the control system <math>\Sigma</math> going from some point in <math>\mathcal{N}</math> to <math>(1,0)\ .</math>
+
+Then it is not hard to prove the desired local controllability around <math>(1,0)\ .</math> In order to get the trajectory mentioned in (i) and (ii), one uses quasi-static deformations: For example, for (i), one fixes some functions <math>g:[0,1]\rightarrow \mathbb{R}</math> such that <math>g(0)=0,\, g(1)=1</math> and consider for <math>\varepsilon\in (0,+\infty)</math> the control <math>u_\varepsilon:[0,1/\varepsilon]\rightarrow \mathbb{R}</math> defined by
+:<math>
+u_\varepsilon(t):= g(\varepsilon t).
+</math>
+Let us now start from <math>(1,0)</math> and use the control <math>u_\varepsilon\ .</math> Then one can check that, uniformly in <math>t\in [0,1/\varepsilon]\ ,</math>
+:<math>
+H(t,\cdot)-H_{g(\varepsilon t)}\rightarrow 0 \text{ and } v(t,\cdot)\rightarrow 0 \text{ as } \varepsilon \rightarrow 0.
+</math>
+In particular <math>(H(1/\varepsilon ,\cdot),v(t,\cdot)</math> in <math>\mathcal{N}</math> for <math>\varepsilon \in (0,+\infty)</math> small enough. This proves <math>(i)\ .</math> The proof of <math>(ii)</math> is similar.
+
+'''Remark.'''  There is in fact a problem of loss of derivatives and it is not easy to deduce the local controllability around <math>(H_\gamma, v_\gamma,u_\gamma)</math> from the controllability of the linearized control system around <math>(H_\gamma,  v_\gamma,u_\gamma)\ .</math> To avoid the Nash-Moser method, a suitable fixed point method is used. This method requires the controllability "many" (essentially a family of codimension 4)) linear control systems which are close to the linear control system <math>\Sigma_{\text{lin}}\ .</math>
+
+'''Remark.''' The quasi-static deformations work easily here since <math>(H_\gamma,  v_\gamma,u_\gamma)</math> are stable equilibriums. When the equilibriums are not stable, one can first stabilize them by using suitable feedback laws (see, in particular, [[Control of partial differential equations#CoronTrelat2004|(Jean-Michel Coron and Emmanuel Trélat, 2004)]] for semilinear heat equations and [[Control of partial differential equations#CoronTrelat2006|(Jean-Michel Coron and Emmanuel Trélat, 2006)]] for semilinear wave equations.
+
+'''Remark.''' Note that, due to the finite speed of propagation, it is natural that only large-time local controllability holds.
+However, for a Schrödinger analog of control system <math>\Sigma\ ,</math> it is proved in (Jean-Michel Coron, 2006) (see also Remark 9.20, pages 269-270 in [[Control of partial differential equations#Coron2007|(Jean-Michel Coron, 2007)]]) that the small-time local controllability also does not hold, even if the Schrödinger equation has an infinite speed of propagation. (The proof of the large-time local controllability for this Schrödinger control system is in [[Control of partial differential equations#Beauchard2005|(Karine Beauchard, 2005)]]; see also [[Control of partial differential equations#BeauchardCoron2006|(Karine Beauchard and Jean-Michel Coron, 2006)]] if one deals also with the variables <math>S</math> and <math>D\ .</math>)
+
+==Power series expansion==
+Again, we present this method on an example. Let<math>L>0\ .</math> Let us consider the following Korteweg-de Vries control system
+:<math>\label{yt+yxkdvnon1}
+y_t+y_x+y_{xxx}+yy_x=0, \, t\in(0,T), \, x\in (0,L),
+</math>
+
+:<math>\label{bcykdvnon1}
+y(t,0)=y(t,L)=0,\,  y_x(t,L)=u(t),\, t\in(0,T),
+</math>
+
+where, at time <math>t\in [0,T]\ ,</math> the control is <math>u(t)\in \mathbb{R}</math> and the state is <math>y(t,\cdot):(0,L)\rightarrow \mathbb{R}\ .</math>
+
+We are interested in the local controllability of the control system (<figref></figref>)-\eqref{bcykdvnon1} around the equilibrium <math>(y_e,u_e):=(0,0)\ .</math> Lionel Rosier has proved in (Rosier, 1997) that this local controllability holds if
+:<math>\label{N1Rosier}
+L\notin \mathcal{N}:=\left\{2\pi\sqrt{\frac{j^2+l^2+jl}{3}};\, j\in \mathbb{N}\setminus\{0\},\, l\in \mathbb{N}\setminus\{0\}\right\}.
+</math>
+
+Lionel Rosier has got his result by first proving that, if <math>L\not \in \mathcal{N}\ ,</math> then the linearized control system around <math>(y_e,u_e):=(0,0)</math> is controllable. Note that <math>2\pi \in \mathcal{N}</math> (take <math>j=l=1</math>) and, as shown also by Lionel Rosier, if <math>L \in \mathcal{N}\ ,</math> then the linearized control system around <math>(y_e,u_e):=(0,0)</math> is not controllable. However the nonlinear term <math>yy_x</math> helps to recover the local controllability:  One has the following theorem [[Control of partial differential equations#CoronCrepeau2004|(Jean-Michel Coron and Emmanuelle Crépeau, 2004)]].
+
+'''Theorem 16.''' Let <math>T>0</math> and let <math>L=2\pi\ .</math> (Thus, in particular, <math>L\in\mathcal{N}\ .</math>) Then there exist <math>C>0</math> and <math>r_1>0</math> such that for any <math>y^0,\, y^1\in L^2(0,L)\ ,</math> with <math>\|y^0\|_{L^2(0,L)}<r_1</math> and <math>\|y^1\|_{L^2(0,L)}<r_1\ ,</math> there exist
+:<math>
+y\in C^0([0,T];L^2(0,L))\cap L^2((0,T);H^1(0,L))
+</math>
+and <math>u\in L^2(0,T)</math> satisfying (<figref></figref>)-\eqref{bcykdvnon1}, such that
+:<math>\label{powery0}
+y(0,\cdot)=y^0,
+</math>
+
+:<math>\label{powery1}
+y(T,\cdot)=y^1,
+</math>
+
+:<math>\label{powerlocal}
+\|u\|_{L^2(0,T)}\leqslant C (\|y^0\|_{L^2(0,L)}+\|y^1\|_{L^2(0,L)})^{1/3}.
+</math>
+
+
+'''Main ideas of the proof of [[#Theorem16|Theorem 16]].''' The proof relies on some kind of power series expansion. Let us just explain the method on the control system of finite dimension
+:<math>\label{podf}
+\dot y =f(y,u),
+</math>
+
+where the state is <math>y\in \mathbb{R}^n</math> and the control is <math>u\in \mathbb{R}^m\ .</math> Here <math>f</math> is a function of class <math>C^\infty</math> on a neighborhood of <math>(0,0)\in \mathbb{R}^n\times\mathbb{R}^m</math> and we assume that
+<math>(0,0)\in \mathbb{R}^n\times\mathbb{R}^m</math> is an equilibrium of the control system \eqref{podf}, i.e <math>f(0,0)=0\ .</math> Let
+:<math>
+H:=\text{Span} \,\{A^iBu;\, u\in \mathbb{R}^m,\,i\in \{0,\ldots,n-1\}\}
+</math>
+with
+:<math>
+A:=\frac{\partial f}{\partial y}(0,0),\, B:= \frac{\partial f}{\partial u}(0,0).
+</math>
+If <math>H=\mathbb{R}^n\ ,</math> the linearized control system around <math>(0,0)</math> is controllable and therefore the nonlinear control system \eqref{podf} is small-time locally controllable at <math>(0,0)\in \mathbb{R}^n\times\mathbb{R}^m\ .</math> Let us look at the case where the dimension of <math>H</math> is <math>n-1\ .</math> Let us make a (formal) power series expansion of the
+control system \eqref{podf} in <math>(y,u)</math> around the constant trajectory <math>t\mapsto (0,0)\in \mathbb{R}^n\times\mathbb{R}^m\ .</math> We write
+:<math>
+y=y^1+y^2+\ldots,\, u=u^1+u^2+\ldots \,.
+</math>
+The order 1 is given by <math>(y^1,u^1)\ ;</math> the order 2 is given by <math>(y^2,u^2)</math> and so on. The dynamics of these different orders are given by
+:<math>\label{ordre1}
+\dot y^1=\frac{\partial f}{\partial y}(0,0)y^1+\frac{\partial f}{\partial u}(0,0)u^1,
+</math>
+
+:<math>\label{ExtraLabel.1}
+\dot y^2=\frac{\partial f}{\partial y}(0,0)y^2+\frac{\partial f}{\partial u}(0,0)u^2+\frac{1}{2}\frac{\partial^2 f}{\partial y^2}(0,0)(y^1,y^1)+\frac{\partial^2 f}{\partial y\partial u}(0,0)(y^1,u^1)+\frac{1}{2}\frac{\partial^2 f}{\partial u^2}(0,0)(u^1,u^1),
+</math>
+
+and so on. Let <math>e_1\in H^\perp\ .</math> Let <math>T>0\ .</math> Let us assume that there are controls <math>u^1_{\pm}</math> and <math>u^2_{\pm }\ ,</math> both in <math>L^\infty((0,T);\mathbb{R}^m)\ ,</math> such that, if <math>y^1_{\pm }</math> and <math>y^2_{\pm}</math> are solutions of
+:<math>
+\dot y^1_{\pm }=\frac{\partial f}{\partial y}(0,0)y^1_{\pm }+\frac{\partial f}{\partial u}(0,0)u^1_{\pm },
+</math>
+:<math>
+y^1_{\pm }(0)=0,
+</math>
+:<math>
+\dot y^2_{\pm }=\frac{\partial f}{\partial y}(0,0)y^2_{\pm }+\frac{\partial f}{\partial u}(0,0)u^2_{\pm }+ \frac{1}{2}\frac{\partial^2 f}{\partial y^2}(0,0)(y^1_{\pm },y^1_{\pm })+ \frac{\partial^2 f}{\partial y\partial u}(0,0)(y^1_{\pm },u^1_{\pm })+ \frac{1}{2}\frac{\partial^2 f}{\partial u^2}(0,0)(u^1_{\pm },u^1_{\pm }),
+</math>
+:<math>
+y^2_{\pm }(0)=0,
+</math>
+then
+:<math>
+y^1_{\pm }(T)=0,
+</math>
+:<math>
+y^2_{\pm }(T)=\pm e_1.
+</math>
+Let <math>(e_i)_{i\in \{2,\ldots n\}}</math> be a basis of <math>H\ .</math> By the definition of <math>H</math> and a classical result about the controllable part of a linear system (see e.g. Section 3.3 in (Sontag, 1998)), there are <math>(u_{i})_{i=2,\ldots,n}\ ,</math> all in <math>L^\infty(0,T)^{m}\ ,</math> such that, if <math>(y_{ i})_{i=2,\ldots,n}</math> are the solutions of
+:<math>
+\dot y_{ i}=\frac{\partial f}{\partial y}(0,0)y_{i}+\frac{\partial f}{\partial u}(0,0)u_{ i},
+</math>
+:<math>
+y_{i}(0)=0,
+</math>
+then, for every <math>i\in \{2,\ldots , n\}\ ,</math>
+:<math>
+y_{i}(T)=e_i.
+</math>
+Now let
+<math>
+b=\sum_{i=1}^n b_i e_i
+</math>
+be a point in<math>\mathbb{R}^n\ .</math> Let <math>u^1\in L^\infty((0,T);\mathbb{R}^m)</math> be defined by the following
+* If <math>b_1\geqslant 0</math> then <math>u^1:=u^1_{+}</math> and <math>u^2:=u^2_{+}\ .</math>
+* If <math>b_1< 0</math> then <math>u^1:=u^1_{-}</math> and <math>u^2:=u^2_{-}\ .</math>
+Then, let <math>u:(0,T)\rightarrow \mathbb{R}^m</math> be defined by
+:<math>
+u(t):=|b_1|^{1/2}u^1(t)+|b_1|u^2(t)+\sum_{i=2}^{n}b_iu_i(t).
+</math>
+Let <math>y:[0,T]\rightarrow \mathbb{R}^n</math> be the solution of
+:<math>
+\dot y =f(y,u(t)),\, y(0)=0.
+</math>
+Then one has, as <math>b\rightarrow 0\ ,</math>
+:<math>\label{y(T)=b+o(b)}
+y(T)=b+ o(b).
+</math>
+
+Hence, using the Brouwer fixed-point theorem and standard estimates on ordinary differential equations, one gets the local controllability of <math>\dot y =f(y,u)</math> (around <math>(0,0)\in \mathbb{R}^n\times\mathbb{R}^m</math>) in time <math>T\ ,</math>
+that is, for every <math>\varepsilon>0\ ,</math> there exists <math>\eta>0</math> such that, for every <math>(a,b)\in \mathbb{R}^n\times\mathbb{R}^n</math> with <math>|a|<\eta</math> and <math>|b|<\eta\ ,</math> there exists a trajectory <math>(y,u):[0,T]\rightarrow \mathbb{R}^n\times\mathbb{R}^m</math> of the control system \eqref{podf} such that
+:<math>
+y(0)=a, \, y(T)=b,
+</math>
+:<math>
+|u(t)|\leqslant \varepsilon , \, t\in (0,T).
+</math>
+We use this power series expansion method to prove the theorem. In fact, for this theorem, an expansion to order 2 is not sufficient: we obtain the local controllability by means of an expansion up to order 3 (which makes the computations very lengthy).
+
+'''Remark.''' The power series expansion method has been used in the context of partial differential equations for the first time in (Jean-Michel Coron and Emmanuelle Crépeau, 2003). It has then been used
+* For the above Korteweg-de Vries control system (<figref></figref>)-\eqref{bcykdvnon1} and for the other values of <math>L\in \mathcal{N}</math> in [[Control of partial differential equations#Cerpa2007|(Eduardo Cerpa, 2007)]] and in [[Control of partial differential equations#CerpaCrepeau2008|(Eduardo Cerpa and Emmanuelle Crépeau, 2008)]], the last paper showing that the conclusion of [[#Theorem16|Theorem 16]] holds for every <math>L \in \mathcal{N}</math> provided that <math>T \in \mathcal{N}</math> is large enough.
+* For a Schrödinger equation in [[Control of partial differential equations#BeauchardCoron2006|(Karine Beauchard and Jean-Michel Coron, 2006)]].

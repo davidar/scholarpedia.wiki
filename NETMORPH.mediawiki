@@ -1,0 +1,131 @@
+<!-- Dr. Arjen van Ooyen accepted the invitation on 10 November 2009 (self-imposed deadline: 10 July 2010).  -->
+
+[[Category:Computational Neuroscience]][[Category:Simulation Environment]]
+
+<strong>NETMORPH</strong> is a simulation tool for generating large-scale neuronal networks with realistic 
+neuron morphologies. __AUTOLINKER{0}
+
+== Introduction ==
+
+The functioning of neurons and neuronal networks strongly depends on the organization of synaptic connectivity. At the network level, the connectivity structure determines how information is transmitted and what spatiotemporal patterns of activity can arise (Gaiteri and Rubin, 2011; Neymotin et al., 2011). At the neuron level, the dendritic distribution of afferent connections critically influences input integration and signal processing (Magee, 2000; Tigerholm, 2012).
+
+During development, neurons establish synaptic connections when their axons and dendrites come into close proximity of each other (Peters, 1979). Many extracellular guidance cues, such as cell adhesion molecules and diffusible chemoattractants, are thought to be involved in steering axons prior to synapse formation (Tessier-Lavigne, 1994; Benson et al., 2001; Da Silva and Wang, 2011). In addition, the geometry of axonal and dendritic arborizations by itself shapes synaptic connectivity (Stepanyants and Chklovskii, 2005). Synapse formation requires close spatial apposition of axonal and dendritic branches, and the locations where this occurs depend on axonal and dendritic morphology. Whether the formation of synaptic connectivity in local brain circuits requires that outgrowing axons and dendrites are guided by extracellular cues, or whether accidental appositions between freely outgrowing axons and dendrites can already account for baseline synaptic connectivity, remains an issue of debate (Stepanyants et al., 2004; Hill et al., 2012; Van Ooyen et al., 2014). 
+
+NETMORPH is a simulation tool for generating neuronal networks with realistic neuron morphologies (Koene et al., 2009) in which the growth of axons and dendrites (collectively called neurites) is not guided by extracellular cues. Stochastic rules for neurite elongation and branching are used to grow neuron morphologies, and synapses are formed when axonal and dendritic branches come by chance within a threshold distance of each other. Below, a more detailed description of NETMORPH is given, including the models of neurite outgrowth and synapse formation implemented in NETMORPH, the use of the NETMORPH simulator and where it can be downloaded from, as well as a brief review of studies that have applied NETMORPH. For more information about NETMORPH, see Koene et al. (2009), Van Ooyen et al. (2014) and the NETMORPH manual 
+(see [[NETMORPH#Download|Download]]). For overviews of other simulation tools for modeling neurite outgrowth, see Koene et al. (2009), Aćimović et al. (2011) and Van Pelt et al. (2014b).
+
+== Overview ==
+
+NETMORPH is a modular simulation tool for building synaptically connected networks with realistic neuron morphologies (Koene et al., 2009). Axonal and dendritic morphologies are created by using stochastic rules for the behavior of individual growth cones, the structures at the tip of outgrowing neurites that mediate neurite elongation and branching. Neurons are positioned in 3D space, grow out independently of each other, and are not guided by any extracellular cues. Synapses between neurons are formed when crossing axonal and dendritic segments come sufficiently close to each other. The neurite outgrowth model implemented in NETMORPH is based on the stochastic rules for neurite branching and elongation that have been formulated by Van Pelt et al. (Van Pelt and Uylings 2003, 2005; Van Ooyen, 2011) and that have been shown to generate realistic neuronal morphologies (Van Pelt et al., 2001a, b). The neurite outgrowth model is a phenomenological model (Van Ooyen, 2011) in which each growth cone has at each time step a probability to elongate the trailing neurite, to branch and produce two daughter growth cones, and to turn and change the direction of neurite outgrowth. The parameter values of the model can be optimized so as to obtain an optimal match with the morphology of specific neuron types.
+
+== Neurite branching ==
+
+Each terminal segment <math>j</math> in an axonal or dendritic tree (see <figref>NETMORPH_terminology.jpg</figref> for terminology) branches in a discrete time step <math>(t_i - \Delta t, t_i)</math> with probability <math>p_{i,j} = n_i^{-E} B_{\infty} e^{-t_i/\tau} (e^{\Delta t/\tau} - 1) 2^{-S\gamma_j} / C_{n_i}</math> (for the derivation of this equation, see Koene et al., 2009). The term <math>n_i^{-E}</math> makes the branching probability dependent on the momentary number <math>n_i</math> of terminal segments in the tree, with parameter <math>E</math> (called competition parameter) modulating the strength of this dependency. The term <math>2^{-S\gamma_j}</math> makes the branching probability dependent on the centrifugal order <math>\gamma</math> of the terminal segment, with parameter <math>S</math> modulating the strength of this dependency. The coefficient <math>C_{n_i} = 1/n_i \sum_{j=1}^{n_i} 2^{-S\gamma_j}</math> normalizes at each time point the order dependency of all tips. The term <math>B_{\infty} e^{-t_i/\tau} (e^{\Delta t/\tau} - 1)</math> is the time-dependent baseline branching rate, representing all factors that influence branching but that are not covered by the dependence on the total number of terminal segments in the tree, where <math>\tau</math> is a time constant and <math>B_{\infty}</math> is the asymptotic expected number of branching events at a tip for <math>E=0</math>. The 3D outgrowth directions of the daughter branches after a branching event are determined as described in Koene et al. (2009). The values of the parameters <math>B_{\infty}</math>, <math>\tau</math>, <math>S</math> and <math>E</math> can be chosen so as to obtain an optimal match with the morphology of specific neuron types. The parameter optimization can be done separately for axons and dendrites, and even for different subparts of an axonal or dendritic tree (apical dendrites, basal dendrites).
+
+[[Image:NETMORPH_terminology.jpg|thumb|250px|right|Schematic axonal or dendritic tree illustrating tree terminology. The different kinds of segments and nodes, and the labeling of segments based on centrifugal order. The centrifugal order of a segment is the number of branch points along the path from the root to the terminal tip of the segment. Terminal tip is equivalent to growth cone. From Van Ooyen et al. (2014).]]
+
+== Neurite elongation ==
+
+The new daughter growth cones that are produced by a branching event are assigned individual growth rates, which they maintain until they themselves experience a branching event. The elongation rates are obtained by random sampling from a Gaussian distribution, with mean and standard deviation eri-mn and eri-sd, respectively (NETMORPH parameters; eri stands for elongation rate initialization). During elongation, neurites can also change their direction (neurite turning), as described in Koene et al. (2009). Like the branching parameters, the elongation parameters eri-mn and eri-sd can be optimized so as to obtain an optimal match with the morphology of specific neuron types.
+
+== Synapse formation ==
+
+Synapse locations are defined as those places in the 3D meshwork of axonal and dendritic arborizations at which axons and dendrites come within a threshold distance of each other. Because the model-generated neurons are represented by piecewise-linear elements (lines or cylinders, with a length of a few microns, as determined by the parameters for neurite turning; Koene et al., 2009), the proximity test needs to be performed on all pairs of axonal and dendritic line pieces. To be regarded as a synapse location, NETMORPH requires that the axonal and dendritic line pieces cross and that the orthogonal distance between them (taken from the centre lines of the axonal and dendritic cylinders) is smaller than a given threshold value (e.g., 4 μm; <figref>NETMORPH_synapse_formation.jpg</figref>). NETMORPH searches for synapse locations at the end of the growth process, when all neurons are completely formed. Alternatively, the search can be performed during outgrowth, but this yields exactly the same results because there are no interactions between cells. At each synapse location found, a single synapse between axon and dendrite is established. The algorithm for finding synapses was developed in Van Pelt et al. (2010).
+
+[[Image:NETMORPH_synapse_formation.jpg|thumb|400px|right|Synapse formation in NETMORPH. An axonal (A) and a dendritic (D) branch and their projections on a plane V. The shortest distance between the axonal and the dendritic branch is defined as the orthogonal distance between a pair of crossing axonal and dendritic line pieces. If this distance is smaller than a given threshold value, the orthogonal line (purple) marks the location of a synapse. From Van Ooyen et al. (2014).]]
+
+== Use of the simulator ==
+
+NETMORPH is written in C++ and tailored to a Unix operating environment. Windows users can provide such an environment within Windows through [http://www.cygwin.com/ Cygwin]. After compilation of NETMORPH, one can grow single-neuron morphologies (<figref>NETMORPH_cells.jpg</figref>) or networks of neurons (<figref>NETMORPH_network.jpg</figref>) with realistic morphologies. A simulation run of NETMORPH is based on a script, which is a text file containing parameter identifiers with associated values specifying such parameters as the duration of the simulation, the discrete time step, the branching and elongation rates, and the threshold distance for synapse formation. The structure of the scripts and the parameters are fully explained in the NETMORPH manual. The output of NETMORPH consists of a number of files specifying the generated neuron morphologies and synaptic connectivity. The generated neurons and network can be visualized by a basic visualization tool incorporated in NETMORPH or by a separate java program called NEURON3D.
+
+[[Image:NETMORPH_cells.jpg|thumb|500px|right|Examples of NETMORPH-generated neurons. Axons are shown in green, and dendrites are depicted in red. The neurons were grown with outgrowth parameters optimized on a dataset of experimentally reconstructed L2/3 pyramidal cells from [http://neuromorpho.org NeuroMorpho.org]. From Van Ooyen et al. (2014).]]
+
+== Download ==
+
+NETMORPH (version 2011-06-24) and its manual (updated 2014-04-03), as well as NEURON3D, can be freely downloaded from 
+[http://senselab.med.yale.edu/ModelDB/ShowModel.cshtml?model=182135 ModelDB (accession number 182135)].
+The manual describes how NETMORPH can be installed, provides a number of example scripts, and specifies all the parameters that control a NETMORPH simulation.
+
+[[Image:NETMORPH_network.jpg|thumb|600px|right|NETMORPH-generated network showing the spatial distribution of synapses. Cell bodies are shown as white spheres, and synapses as small blue spheres. Axons are depicted in green, and dendrites in red. The network is drawn in perspective, so cell bodies and synapses in the background are smaller than those in the foreground. From Van Pelt et al. (2010).]]
+
+== Applications ==
+
+The potential applications of NETMORPH include exploring to what extent typical connectivity patterns can arise from neuronal morphology alone (Van Ooyen et al., 2014); creating detailed connectivity patterns with synapses at specific axodendritic locations; examining how aberrant synaptic connectivity in brain diseases such as Alzheimer’s disease and autism (Uddin, 2015) may result from changes in neuronal morphology; investigating the complex relationship between neuronal morphology and local and global connectivity; and providing a first approximation of synaptic connectivity for cortical microcircuits in large-scale brain models (Tiesinga et al., 2015). The synaptic connectivity and neuronal morphologies produced by NETMORPH can be made available to tools such as [[Neuron_simulation_environment|NEURON]] (Hines and Carnevale, 1997) to simulate activity dynamics.
+
+== Studies that used NETMORPH ==
+
+Van Ooyen et al. (2014) showed that in a NETMORPH-generated network of L2/3 pyramidal neurons, the emerging synaptic connectivity, despite the absence of extracellular guidance cues, showed a good agreement with available experimental data on spatial locations of synapses on dendrites and axons, number of synapses by which neurons are connected, connection probability between neurons, distance between connected neurons, and pattern of synaptic connectivity. The connectivity pattern had a small-world topology but was not scale free.
+
+NETMORPH was used by Van Pelt and Van Ooyen (2013) and McAssey et al. (2014) to validate methods for estimating neuronal connectivity from axonal and dendritic density fields (the spatial distribution of a neuron’s axonal and dendritic mass, obtained by averaging over many individual axonal and dendritic arborizations) and by Van Pelt et al. (2014a) to show how axonal and dendritic density fields can be obtained from incomplete single-slice neuronal reconstructions. 
+
+Aćimović et al. (2011) simulated the development of neocortical cultures using NETMORPH and characterized the changes in network connectivity during growth. Mäki-Marttunen et al. (2011, 2013) studied the relationships between connectivity structure and activity dynamics in NETMORPH-generated networks.
+
+Laakso (2010) and Krieger and Laakso (2010) used the NETMORPH simulator to generate realistic morphologies of pyramidal neuron populations from mouse neocortex.
+
+== Acknowledgements ==
+
+The text of this article is partly based on Van Ooyen et al. (2014). NETMORPH was developed in the Neuroinformatics Group at the Department of Integrative Neurophysiology, VU University Amsterdam, The Netherlands, by Randal Koene, Jaap van Pelt and Arjen van Ooyen, with assistance from Betty Tijms, Peter van Hees, Frank Postma, Sander de Ridder, Sacha Hoedemaker, Andrew Carnell and Pieter Laurens Baljon. The work was supported by grants from the Netherlands Organization for Scientific Research (CASPAN: 635.100.005) and the European Union (NEURoVERS-it: 019247; SECO: 216593) awarded to Jaap van Pelt and Arjen van Ooyen.
+
+== References ==
+
+Aćimović, J., Mäki-Marttunen, T., Havela, R., Teppola, H., and Linne, M.-L. (2011). Modeling of neuronal growth in vitro: comparison of simulation tools NETMORPH and CX3D. EURASIP J. Bioinform. Syst. Biol. doi:10.1155/2011/616382.
+
+Benson, D. L., Colman, D. R., and Huntley, G. W. (2001). Molecules, maps and synapse specificity. Nat. Rev. Neurosci. 2: 899–909. 
+
+Da Silva, S., and Wang, F. (2011). Retrograde neural circuit specification by target derived neurotrophins and growth factors. Curr. Opin. Neurobiol. 21: 61–67.
+
+Gaiteri, C., and Rubin, J. E. (2011). The interaction of intrinsic dynamics and network topology in determining network burst synchrony. Front. Comput. Neurosci. 5: 10. doi: 10.3389/fncom.2011.00010. 
+
+Hill, S. L., Wang, Y., Riachi, I., Schürmann, F., and Markram, H. (2012). Statistical connectivity provides a sufficient foundation for specific functional connectivity in neocortical microcircuits. Proc. Natl. Acad. Sci. U.S.A. 109: E2885–E2894.
+
+Hines, M. L., and Carnevale, N. T. (1997). The NEURON simulation environment. Neural Computation 9: 1179–1209.
+
+Koene, R. A., Tijms, B., Van Hees, P., Postma, F., De Ridder, A., Ramakers, G. J. A., Van Pelt, J., and Van Ooyen, A.  (2009). NETMORPH: A framework for the stochastic generation of large scale neuronal networks with realistic neuron morphologies. Neuroinformatics 7: 195– 210.
+
+Krieger, P., and Laakso, R. (2010). Modeling realistic morphologies of genetically labelled layer 5 pyramidal neurons. Front. Neurosci. Conference Abstract: Neuroinformatics doi: 10.3389/conf.fnins.2010.13.00106.
+
+Laakso, R. (2010). Algorithmic description of pyramidal neuron populations from mouse neocortex. Thesis. Aalto University, School of Science and Technology, Finland.
+
+Magee, J. C. (2000). Dendritic integration of excitatory synaptic input. Nat. Rev. Neurosci. 1: 181–190.
+
+Mäki-Marttunen, T., Aćimović, J., Nykter, M., Kesseli, J., Ruohonen, K., Yli-Harja, O., and Linne, M.-L. (2011). Information diversity in structure and dynamics of simulated neuronal networks. Front. Comput. Neurosci. doi: 10.3389/fncom.2011.00026.
+
+Mäki-Marttunen, T., Aćimović, J., Ruohonen, K., and Linne, M.-L. (2013). Structure-dynamics relationships in bursting neuronal networks revealed using a prediction framework. PLoS ONE 8(7): e69373. doi:10.1371/journal.pone.0069373.
+
+McAssey, P. M., Bijma, F., Tarigan, B., Van Pelt, J., Van Ooyen, A., and De Gunst, M. A. (2014). A morpho-density approach to estimating neural connectivity. PloS ONE 9(1): e86526. doi:10.1371/journal.pone.0086526.
+
+Neymotin, S. A., Jacobs, K. M., Fenton, A. A., and Lytton, W. W. (2011). Synaptic information transfer in computer models of neocortical columns. J. Comput. Neurosci. 30: 69–84. 
+
+Peters, A. (1979). Thalamic input to the cerebral cortex. Trends Neurosci. 2: 1183–1185.
+
+Stepanyants, A., Tarnás, G., and Chklovskii, D. B. (2004). Class-specific features of neuronal wiring. Neuron 43: 251–259.
+
+Stepanyants, A., and Chklovskii, D. B. (2005). Neurogeometry and potential synaptic connectivity. Trends Neurosci. 28: 387–394.
+
+Tessier-Lavigne, M. (1994) Axon guidance by diffusible repellants and attractants. Curr. Opin. Genet. Dev. 4: 596–601. 
+
+Tiesinga, P., Bakker, R., Hill, S., and Bjaalie, J.G. (2015). Feeding the human brain model. Curr. Opin. Neurobiol. 32C: 107-114
+
+Tigerholm, J., Migliore, M., and Fransén, E. (2012). Integration of synchronous synaptic input in CA1 pyramidal neuron depends on spatial and temporal distributions of the input. Hippocampus 23: 87–99.
+
+Uddin L. Q. (2015). Idiosyncratic connectivity in autism: developmental and anatomical considerations. Trends Neurosci. 38: 261–263.
+
+Van Ooyen, A. (2011). Using theoretical models to analyse neural development. Nat. Rev. Neurosci. 12: 311-326. 
+
+Van Ooyen, A., Carnell, A., De Ridder, S., Tarigan, B., Mansvelder, H. D., Bijma, F., De Gunst, M., and Van Pelt, J. (2014). Independently outgrowing neurons and geometry-based synapse formation produce networks with realistic synaptic connectivity. PloS ONE 9(1): e85858. doi:10.1371/journal.pone.0085858.
+
+Van Pelt, J., Van Ooyen, A., and Uylings, H. B. M. (2001a). Modeling dendritic geometry and the development of nerve connections. In: De Schutter, R., ed. Computational Neuroscience: Realistic modeling for experimentalist. Boca Raton: CRC Press, pp. 179–208. 
+
+Van Pelt, J., Van Ooyen, A., and Uylings, H. B. M. (2001b). The need for integrating neuronal morphology databases and computational environments in exploring neuronal structure and function. Anat. Embryol. 204: 255–265.
+
+Van Pelt, J., and Uylings, H. B. M. (2003). Growth functions in dendritic outgrowth. Brain and Mind 4: 51–65. 
+
+Van Pelt, J., and Uylings. H. B. M. (2005). Natural variability in the geometry of dendritic branching patterns. In: Reeke, G. N, Poznanski, R. R., Lindsay, K. A., Rosenberg. J. R., and Sporns. O., eds. Modeling in the Neurosciences: From Biological Systems to Neuromimetic Robotics. Boca Raton: CRC Press, pp. 89–115.
+
+Van Pelt, J., Carnell, A., De Ridder, S., Mansvelder, H. D., and Van Ooyen, A. (2010). An algorithm for finding candidate synaptic sites in computer generated networks of neurons with realistic morphologies. Front. Comput. Neurosci. 4: 148. doi: 10.3389/fncom.2010.00148.
+
+Van Pelt, J., and Van Ooyen, A. (2013). Estimating neuronal connectivity from axonal and dendritic density fields. Front. Comput. Neurosci. doi: 10.3389/fncom.2013.00160.
+
+Van Pelt, J., Van Ooyen, A., and Uylings, H. B. M. (2014a). Axonal and dendritic density field estimation from incomplete single-slice neuronal reconstructions. Front. Neuroanat. doi: 10.3389/fnana.2014.00054.
+
+Van Pelt, J., Uylings, H. B. M., and Van Ooyen, A. (2014b). Neuronal arborizations, spatial innervation, and emergent network connectivity. In: Cuntz, H., Remme, M. W. H., and Torben-Nielsen, B., eds. The Computing Dendrite. New York: Springer, pp. 61-78.

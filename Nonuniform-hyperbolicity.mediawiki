@@ -1,0 +1,259 @@
+==Introduction==
+
+The study of hyperbolic dynamics began with the study of uniformly hyperbolic dynamical systems, which is detailed in the entry on [[hyperbolic dynamics]]. This study was tremendously useful in the development of technical tools and insights, and in the shaping of a body of concepts suitable for the description and study of complicated dynamics.
+
+However, it was clear early on that the assumption of uniform hyperbolicity is too stringent in several ways.
+For instance, not every manifold admits an Anosov diffeomorphism, and in applications it is not uncommon to encounter some hyperbolic behavior, but
+without uniformity of contraction and expansion. <strong><nowiki>Nonuniform hyperbolicity</nowiki></strong> allows the asymptotic expansion and contraction rates to
+depend on the point in a way that does not admit uniform bounds, which provides a generalization that is broad enough to include a wide range of applications but restrictive enough that to a remarkable degree the elements of the hyperbolic paradigm, such as positive entropy and strong ergodic
+properties, can be established here. In particular, nonuniformly hyperbolic systems can be found on any compact phase space. It is indeed the nonuniform version of hyperbolicity that allows for great applications outside of mathematics, such as to physics, biology, engineering, and so on, and that provides a mathematical basis for the theory of chaos.
+
+This entry outlines essential elements of the theory of nonuniformly hyperbolic dynamical systems, which is also known as <strong>Pesin Theory</strong>, building on the notions and paradigms from the theory of [[hyperbolic dynamics|uniformly hyperbolic dynamical systems]]. A different generalization of uniform hyperbolicity, partial hyperbolicity, is the subject of a separate entry.
+
+==Lyapunov Exponents==
+
+Instead of prescribing bounds for the expansion and contraction of vectors, the theory of nonuniformly hyperbolic dynamical systems measures the infinitesimal asymptotic exponential relative behavior of points by the [[Lyapunov exponent]]. For a map <math>f</math> the forward Lyapunov exponent of a vector <math>v</math> at a point <math>x</math> is defined by 
+:<math>\chi^+(x,v):=\varlimsup_{n\to\infty}\frac1n\log\|D_xf^n(v)\|.</math>
+
+At any <math>x</math> this takes only finitely many values <math>\chi_1^+(x)<\dots<\chi_{p^+(x)}^+(x)</math> that determine subspaces <math>V_i^+(x):=\{v\in T_xM\mid\chi^+(x,v)\leq\chi_i^+(x)\}</math> which are nested: 
+:<math>\{0\}=V_0^+(x)\subsetneq\dots\subsetneq V_{p^+(x)}^+(x)=T_xM.</math>
+
+The ''multiplicity'' of <math>\chi_i^+(x)</math> is defined as <math>k_i^+(x):=\dim V_i^+(x)-\dim V_{i-1}^+(x)\ ;</math> both of the functions <math>\chi_i^+</math> and <math>k_i^+</math> are <math>f</math>-invariant. The sum of the positive Lyapunov exponents is
+:<math>\label{sumofposexp}
+\Sigma(x):=\sum_{\chi^+_i(x)>0}k_i^+(x)\chi_i^+(x)\ .</math>
+ 
+
+Taking the corresponding limits as <math>n\to-\infty</math> yields the backwards Lyapunov exponent <math>\chi^-\ ,</math> for which the corresponding results hold.
+
+'''The Oseledec Multiplicative Ergodic Theorem.''' For a smooth diffeomorphism of a compact manifold <math>M</math> and ''any'' invariant Borel probability measure almost every point <math>x</math> is ''Lyapunov-Perron regular'', i.e.,
+*<math>p^+(x)=p^-(x)=:p(x)\ ,</math>
+*<math>T_xM=\oplus_{i=1}^{p(x)}E_i(x)\ ,</math> where <math>E_i(x):= V_i^+(x)\cap V_i^-(x)\ ,</math>
+*<math>\lim_{n\to\pm\infty}\frac1n\log\|D_xf^n(v)\|=\chi_i^+(x)=-\chi_i^-(x)=:\chi_i(x)</math> uniformly in <math>\{v\in E_i(x)\mid\|v\|=1\}\ ,</math>
+*<math>\lim_{n\to\pm\infty}\frac1n\log|\det D_xf^n|=\sum_{i=1}^{p(x)}\chi_i(x)\dim E_i(x)\ .</math>
+
+With analogous definitions one obtains the corresponding results for flows.
+
+'''Definition.''' A diffeomorphism <math>f</math> is said to have ''nonzero exponents'' on an invariant set <math>\Lambda</math> if for each <math>x\in\Lambda</math> there is an <math>s=s(x)</math> such that
+:<math>\label{nonzeroexponents}
+\chi_1(x)<\dots<\chi_s(x)<0<\chi_{s+1}(x)<\dots<\chi_{p(x)}(x).</math>
+
+
+An <math>f</math>-invariant Borel probability measure is said to be ''hyperbolic'' if equation \eqref{nonzeroexponents} holds for almost every <math>x\in M\ .</math>
+
+We say that a Borel set <math>\Lambda\subset M</math> is ''nonuniformly partially hyperbolic (in the broad sense)'' if there exist 
+
+* a <math>Df</math>-invariant decomposition <math>T_xM=E^1(x)\oplus E^2(x)</math> for <math>x\in\Lambda</math> (i.e., <math>Df E^i(x)=E^i(f(x))</math> for <math>i=s,u</math>) and 
+* <math>f</math>-invariant Borel functions <math>\lambda_1,\lambda_2\colon \Lambda\to\mathbb{R}^+</math> (i.e., <math>\lambda_i\circ f=\lambda_i</math> for <math>i=1,2</math>) such that either <math>\lambda_1<\min\{1, \lambda_2\}</math> or <math>\lambda_2>\max\{1,\lambda_1\}</math>with the following properties: 
+
+For every <math>\epsilon_0>0</math> there are an <math>f</math>-invariant Borel function <math>\epsilon\colon \Lambda\to(0,\epsilon_0)</math> and positive Borel functions <math>C,K</math> on <math>\Lambda</math> such that for every <math>x\in \Lambda</math> we have 
+:<math> \angle (E^2(x),E^1(x)) \ge K(x),</math> 
+:<math>\|Df^n_x v\|\le C(x)(\lambda_1(x))^n\|v\|\hbox{ for }v\in E^1(x)\hbox{ and } n\in\mathbb{N},</math> 
+:<math>\|Df^{-n}_xv\|\le C(x)(\lambda_2(x))^{-n}\|v\|\hbox{ for }v\in E^2(x)\hbox{ and }n\in\mathbb{N}, </math> 
+and for every <math>n\in\Z</math> and <math>x\in \Lambda</math> we have 
+:<math>C(f^n(x))\le C(x)e^{\epsilon(x)|n|}\hbox{ and }K(f^n(x))\ge K(x)e^{\epsilon(x)|n|}.</math>
+
+We say that <math>\Lambda</math> is ''nonuniformly (completely) hyperbolic'' if <math>\lambda_1<1<\lambda_2\ .</math>
+
+
+A set <math>R</math> of Lyapunov-Perron regular points is nonuniformly partially hyperbolic (in the broad sense) if some Lyapunov exponents are nonzero at every point of <math>R</math> and nonuniformly hyperbolic if all Lyapunov exponents are nonzero at every point of <math>R\ .</math> Since there is no assumption that the limits in the definition of Lyaponov exponents converge uniformly, nonuniform hyperbolicity involves slowly changing functions <math>C(x)</math> and <math>K(x)\ ,</math> where uniformly hyperbolic systems have constants. That these parameters change more slowly than the expansion and contraction along the orbit makes the definition substantial nevertheless.
+
+The set <math>\Lambda</math> on which a diffeomorphism <math>f</math> is nonuniformly hyperbolic is invariant but it is compact ''only'' if <math>f</math> is ''uniformly'' hyperbolic on <math>\Lambda\ .</math> This phenomenon is called ''Anosov rigidity''.
+
+==Stable Manifolds==
+
+Many results and techniques from the theory of uniformly hyperbolic dynamical systems extend to  nonuniformly partially hyperbolic dynamical systems (in the broad sense), such as stable or unstable manifolds, cone techniques and <math>u</math>-measures. For nonuniformly completely hyperbolic dynamical systems, one obtains both stable and unstable manifolds. These are not known to be as uniform in size and alignment as in the uniform case. The problem is that although the hyperbolicity conditions may ensure contraction of stable separations in positive time and that of unstable directions in negative time, there is no mechanism to ensure that the reversal of time brings about any expansion. Accordingly, the stable and unstable manifolds, which in the uniformly hyperbolic case can be extended indefinitely, are not known to extend indefinitely. The ''local'' leaves are usually envisioned like a "fence" consisting of moderate-size posts between which there is a finer fence of somewhat crooked and smaller posts, between which in turn there is a yet finer fence of posts that are yet smaller and rather more crooked, and so on ad infinitum. The (noninvariant) sets of points for which the stable and unstable leaves have a certain minimal size and mutual angle, are called <span id="PesinSet"></span>''Pesin sets''. Numerous arguments for the uniformly hyperbolic context that use invariant foliations can be extended to the present context, but they tend to be far more subtle and often have less uniform or global conclusions.
+
+Lyapunov introduced Lyapunov exponents, and the notion of regularity appears in his work and that of Perron in connection with the study of stability of solutions of linear ordinary differential equation with nonconstant coefficients. Oseledec published the Multiplicative Ergodic Theorem in 1968, and the relation between Lyapunov exponents and nonuniform hyperbolicity was established by Pesin in 1977.
+
+==Examples==
+
+There are nonuniformly hyperbolic systems on any manifold whose dimension is not too small:
+
+'''Theorem.''' On any compact smooth Riemannian manifold other than <math>S^1</math> there is a <math>C^\infty</math> volume-preserving Bernoulli diffeomorphism with nonzero Lyapunov exponents almost everywhere. Every compact smooth Riemannian manifold of dimension at least 3 admits a <math>C^\infty</math> volume-preserving Bernoulli flow with nonzero Lyapunov exponents almost everywhere (except for the zero Lyapunov exponent in the flow direction).
+
+In fact, it is conjectured that among <math>C^2</math> volume-preserving maps and flows those that are nonuniformly hyperbolic are in some sense generic, and there are substantial partial results in this direction.
+
+In constructing particular examples, two main techniques are used: slow-down and cone-twisting.
+
+===Slow-down===
+A basic example of a nonuniformly hyperbolic dynamical systems that is not uniformly hyperbolic is given by a suitably constructed deformation of the
+map induced by [[Arnold's cat map]] of the 2-torus, that is the map generated by the matrix <math>\begin{pmatrix}2&1\\1&1\end{pmatrix}\ .</math> The mechanism of the construction is to slow down the motion at the origin in
+order to produce zero Lyapunov exponent. Specifically, the map is carefully altered in a neighborhood of the fixed point 0 in such a way that
+afterwards 0 is an indifferent fixed point. At this point, and at all points on the stable and unstable separatrices through it, all Lyapunov exponents are therefore equal to 0, but for almost every other point one can ensure that
+the Lyapunov exponents are nonzero. Since there are orbits that spend large amounts of time near 0 they produce Lyapunov exponents close to 0.
+
+If this construction is carried out with enough symmetry then it projects to the 2-sphere via the identification <math>x\sim-x\ .</math> A variant of this
+construction (known as blow-up) produces analytic examples as well.
+
+The scheme of slowing down the motion near a particular point can also be used to produce a corresponding flow example. Here a volume-preserving
+Anosov flow on a 3-manifold is altered in a small box by a slowdown in parts of a small solid torus. Deleting the core of this torus and gluing the
+boundary to that of an identical copy produces a volume-preserving nonuniformly hyperbolic flow on a 3-manifold.
+
+Nonuniformly hyperbolic flows also arise in passing from
+negatively curved Riemannian manifolds, whose geodesic flows are Anosov flows, to nonpositively curved manifolds. The study of these was a motivating
+factor in the development of the theory of nonuniformly hyperbolic dynamical systems.
+
+===Cone-twisting===
+A different mechanism for producing nonuniformly hyperbolic systems from uniformly hyperbolic ones is the twisting of cone fields. Analogously to the
+uniformly hyperbolic situation, nonuniform hyperbolicity can be described in terms of cone families, but in this new situation there is no uniform
+control over the opening angles or the mutual angles of the cones, and these families need not be continuous. Therefore constructions that alter a
+uniformly hyperbolic diffeomorphism in such a way that in
+some places an expanding cone has large overlap with a contracting one can result in complete or partial cancellation of the expansion of vectors in the
+expanding cone by the subsequent contraction.
+
+Cone-twisting occurs in the [[Henon map|Hénon attractor]]. Near the apex of the arc of the Hénon attractor horizontal expanding cones become close to vertical, and are therefore subject to the
+extreme vertical contraction of the Hénon map. This very phenomenon makes this system difficult to study. (A related noninvertible family of examples
+is given by the map <math>x\mapsto ax(1-x)</math> for <math>a\le4</math> of the unit interval; the Jakobson Theorem gives information about its hyperbolicity for a set of <math>a</math> of positive Lebesgue measure.)
+
+===Eventually strictly invariant cones===
+Invariant cone fields provide a versatile method for establishing nonuniform hyperbolicity. To deal with the weak expansion and contraction, Wojtkowski introduced the notion of eventually strictly invariant cone fields. He showed that nonuniform hyperbolicity can be established using cone fields even if the requirement that the image of a cone be
+strictly in the next is weakened to the requirement that the image of each cone lie in the next, and that for every orbit there is ''some'' time at
+which this inclusion is strict. This is the most powerful method for establishing nonuniform hyperbolicity, and it generalizes the initial approach by Sinai and Alekseev.
+
+==Ergodic Properties==
+
+Hyperbolicity usually implies an abundance of invariant Borel probability measures. Some of these are not of great interest in themselves, such as
+point masses concentrated on fixed points or periodic orbits. On the other hand, a measure of maximal entropy is clearly of dynamical interest; in the uniformly hyperbolic context this is the [[Bowen-Margulis Measure]]. If a hyperbolic dynamical system preserves volume or another smooth measure, this is of
+evident interest, and when present, so is a Sinai-Ruelle-Bowen measure. These three constitute the principal measures of interest for nonuniformly
+hyperbolic dynamical systems.
+
+The ergodic decomposition of a smooth volume-preserving dynamical system may consist of an uncountable family of null sets. However, for nonuniformly
+hyperbolic dynamical systems there is an effective decomposition:
+
+'''Theorem.''' A smooth hyperbolic invariant measure for a <math>C^{1+\alpha}</math> diffeomorphism of a compact manifold <math>M</math> decomposes into countably many
+ergodic components of positive measure. 
+
+A central ingredient in this proof is the Hopf argument, which rests on the fact that even for nonuniformly hyperbolic systems the stable and unstable foliations have the absolute continuity property discussed above. Examples show that there may indeed be countably many ergodic components.
+
+If the unstable foliation extends to a continuous foliation of <math>M</math> with smooth leaves and if every local unstable leaf (regardless of its size) eventually expands to a certain uniform size when pushed forward then each
+ergodic component can be taken to be an open set.
+This is referred to as ''local ergodicity''.
+
+Another approach to proving local ergodicity (due to Burns-Gerber and Katok-Burns) is based on Lyapunov function techniques and is closely related to the approach of Wojtkowski on computing Lyapunov exponents via an infinitesimally eventually strict cone family. 
+One can also establish local ergodicity for partially hyperbolic systems with negative central exponents (either volume-preserving or with partially hyperbolic attractors).
+
+As in the uniformly hyperbolic case, hyperbolic invariant measures tend to have much stronger ergodic properties than ergodicity. The ergodic
+components in the preceding theorem each have a spectral decomposition into finitely many pieces that are permuted by <math>f</math> in such a way that the
+return map to each piece has the Bernoulli property. In particular, if this decomposition is trivial, that is, for a weakly mixing
+smooth invariant measure, the diffeomorphism is a Bernoulli automorphism.
+
+There are intimate connections between Lyapunov exponents and entropy. The first to among these was the Margulis-Ruelle inequality
+:<math>h_\nu(f)\leq\int_M\Sigma(x)d\nu(x),</math>
+
+for any invariant Borel probability measure. Here <math>\Sigma</math> is the sum of the positive Lyapunov exponents from equation \eqref{sumofposexp} above. The central pertinent result is the Pesin Entropy Formula, which has been developed rather extensively and is therefore the subject of a separate entry.
+The content of this formula and related ones is that the entropy of a measure is given exactly by the total expansion in the system, and these also establish close relations to fractal dimensions of measures and their stable or unstable conditionals.
+
+A hyperbolic measure <math>\nu</math> is said to be a Sinai-Ruelle-Bowen measure for a diffeomorphism <math>f</math> if it is absolutely continuous on unstable manifolds.
+This means, roughly, that restricting <math>\nu</math> to small neighborhoods of a piece of an unstable manifold and keeping this restriction normalized as the
+neighborhood shrinks down to the small piece of stable manifold one obtains in the limit the normalized Riemannian measure on the piece of unstable
+manifold. As a direct consequence of the definition one obtains
+
+'''Theorem.''' A <math>C^{1+\alpha}</math> diffeomorphism of a compact smooth manifold has at most countably many Sinai-Ruelle-Bowen measures, and the basin of
+attraction of every Sinai-Ruelle-Bowen measure has positive Lebesgue measure.
+
+This says that Sinai-Ruelle-Bowen measures are "physical measures" in that there is a positive probability that a point chosen at random (with respect
+to Lebesgue measure) will display asymptotics that reflect the Sinai-Ruelle-Bowen measure.
+
+Accordingly, establishing the existence of a Sinai-Ruelle-Bowen measure on an attractor is a major step that immediately provides a detailed
+probabilistic picture of the dynamics on the attractor.
+
+For transitive Anosov diffeomorphisms or hyperbolic attractors there is a Sinai-Ruelle-Bowen measure, and it is obtained as the limit of push-forwards
+of Lebesgue measure, that is, it is given by <math>\lim_{n\to\infty}\frac1n\sum_{k=0}^{n-1}f_*^km\ ,</math> where <math>m</math> is Lebesgue measure and
+<math>f_*^km(A):=m(f^{-1}(A))\ .</math> Even for nonuniformly hyperbolic systems obtained by "slowing down" the map <math>\begin{pmatrix}2&1\\1&1\end{pmatrix}</math> on
+<math>\mathbb{T}^2</math> the existence of a Sinai-Ruelle-Bowen measure is subtle.
+
+For the Hénon attractor the existence of a Sinai-Ruelle-Bowen measure was established for a substantial set of parameters:
+
+'''Benedicks-Young Theorem.''' There exist <math>\epsilon,\delta>0</math> such that for every <math>b\in(0,\delta)</math> there is set
+<math>\Delta_b\subset(2-\epsilon,2)</math> of positive Lebesgue measure such that for <math>a\in\Delta_b</math> the Hénon map <math>(x,y)\mapsto(1-ax^2-y,x)</math> admits a unique
+Sinai-Ruelle-Bowen measure.
+
+''Geodesic flows'' of manifolds of nonpositive curvature are amenable to the techniques of Pesin theory as well and provide important examples.
+
+'''Theorem.''' Let <math>M</math> be a compact surface of nonpositive curvature and genus <math>> 1\ .</math> Then the geodesic flow <math>g_t</math> on <math>M</math> possesses an open <math>\pmod 0</math> dense invariant set <math>\Lambda</math> such that <math>g_t\upharpoonright\Lambda</math> is nonuniformly hyperbolic, ergodic and indeed a Bernoulli flow. 
+
+This result extends to multidimensional manifolds with no focal points.
+
+A highly important recent application is to the ''Teichmüller flow'': this flow is also nonuniformly hyperbolic.
+
+==Topological Properties==
+
+The [[#AnosovClosing|Anosov Closing Lemma]] generalizes to orbit segments of nonuniformly hyperbolic diffeomorphisms that almost close up. The
+required closeness of the beginning and end points depend on the [[#PesinSet|Pesin set]] in which they lie, as does the degree of approximation by the
+resulting hyperbolic periodic orbit.
+
+As a result, hyperbolic periodic points are dense in the support of every hyperbolic measure. Moreover, if there is any hyperbolic measure then the
+measures supported on hyperbolic periodic orbits are weakly dense in the set of hyperbolic measures.
+
+Similarly, the [[#Shadowing|Shadowing Lemma]] extends to this context, and the allowed <math>\epsilon</math> depends on the desired closeness of the shadowing
+orbit as well as the Pesin set in which the pseudo-orbit lies.
+
+Moreover, the [[hyperbolic dynamics#Livshitz|Livshitz Theorem]] generalizes to this setting as well, but with lower regularity of the solution of the cohomological equation:
+
+'''Livshitz Theorem.''' If <math>\nu</math> is a hyperbolic measure for a diffeomorphism <math>f</math> and <math>\varphi</math> is a Hölder continuous function such that
+<math>\sum_{i-0}^{n-1}\varphi(f^i(x))=0</math> whenever <math>f^n(x)=x</math> then there is a Borel-measurable function <math>h</math> such that <math>\varphi(x)=h(f(x))-h(x)</math> for
+<math>\nu</math>-almost every <math>x\ .</math>
+
+There is also a ''spectral decomposition'' for ''continuous nonatomic'' hyperbolic invariant Borel probability measures: Each Pesin set is contained
+in a finite union of orbit closures.
+
+Indeed, whenever there is a continuous nonatomic hyperbolic invariant Borel probability measure then there is a horseshoe, that is, a compact locally
+maximal uniformly hyperbolic set (on which the diffeomorphism corresponds to a topological Markov chain via a Markov partition). In particular, the
+diffeomorphism has positive topological entropy.
+
+More strongly, and without the asumption of hyperbolicity, given any ergodic invariant Borel probability measure <math>\nu</math> with positive entropy
+<math>h_\nu(f)</math> and any <math>\epsilon>0</math> there is a hyperbolic horseshoe <math>\Lambda</math> in an <math>\epsilon</math>-neighborhood of the support of <math>\mu</math> such that the
+topological entropy of <math>f</math> on <math>\Lambda</math> exceeds <math>h_\nu(f)-\epsilon\ .</math> Indeed, there is a sequence <math>\nu_n</math> of <math>f</math>-invariant Borel probability measures
+supported on hyperbolic horseshoes such that <math>\nu_n\to\nu</math> weakly and <math>h_{\nu_n}(f)\to h_\nu(f)\ .</math>
+
+==References==
+
+*<span id="Barreira"></span>L. Barreira ''Pesin Theory''. Encyclopaedia of Mathematics, Supplement I, edited by M. Hazewinkel, Kluwer, 1997, pp. 406-411 
+
+*<span id="BarreiraPesin"></span>L. Barreira, Y. Pesin  ''Smooth Ergodic Theory and Nonuniformly Hyperbolic Dynamics''. Handbook of Dynamical Systems 1B, 57-263, Elsevier North Holland, 2005 
+
+*<span id="BarreiraPesinBook"></span> L. Barreira and Y. Pesin: ''Lyapunov Exponents and Smooth Ergodic Theory''. University Lecture Series '''23''', American Mathematical Society, 2001
+
+*<span id="BarreiraPesinBook"></span> L. Barreira and Y. Pesin: ''Nonuniform Hyperbolicity: Dynamics of Systems with Nonzero Lyapunov Exponents''. Cambridge University Press, 2007 
+
+*<span id="KatokHasselblatt"></span> A. Katok, B. Hasselblatt,  ''Introduction to the Modern   Theory of Dynamical Systems''. Cambridge University Press, Cambridge,   1995
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* John W. Milnor (2006) [[Attractor]]. Scholarpedia, 1(11):1815.
+* Edward Ott (2008) [[Attractor dimensions]]. Scholarpedia, 3(3):2110.
+* Edward Ott (2006) [[Basin of attraction]]. Scholarpedia, 1(8):1701.
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+* Tomasz Downarowicz (2007) [[Entropy]]. Scholarpedia, 2(11):3901.
+* Michael Jakobson (2008) [[Jakobson theorem]]. Scholarpedia, 3(4):2060.
+* Laura Gardini, Gian-Italo Bischi, Christian Mira (2007) [[Maps with vanishing denominators]]. Scholarpedia, 2(9):3277.
+* Valery Oseledets (2008) [[Oseledets theorem]]. Scholarpedia, 3(1):1846.
+* Jeff Moehlis, Kresimir Josic, Eric T. Shea-Brown (2006) [[Periodic orbit]]. Scholarpedia, 1(7):1358.
+* Boris Hasselblatt and Yakov Pesin (2008) [[Pesin entropy formula]]. Scholarpedia, 3(3):3733.
+* Ernest Barreto (2008) [[Shadowing]]. Scholarpedia, 3(1):2243.
+* Steve Smale and Michael Shub (2007) [[Smale horseshoe]]. Scholarpedia, 2(11):3012.
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+* David H. Terman and Eugene M. Izhikevich (2008) [[State space]]. Scholarpedia, 3(3):1924.
+* Roy Adler, Tomasz Downarowicz, Michał Misiurewicz (2008) [[Topological entropy]]. Scholarpedia, 3(2):2200.
+
+==See Also==
+
+[[Anosov Diffeomorphism]],
+[[Dynamical Systems]],
+[[Entropy]]
+[[Ergodic Theory]],
+[[Hyperbolic Dynamics]],
+[[Mapping]],
+[[Normal Hyperbolicity]],
+[[Oseledec Theorem]],
+[[Partial Hyperbolicity]],
+[[Pesin Entropy Formula]],
+[[Sinai-Ruelle-Bowen Measure]],
+[[Smale Horseshoe]],
+[[Topological Dynamics]]
+
+
+[[Category:Dynamical Systems]] [[Category:Mappings]][[Category:Ergodic Theory]][[Category:Hyperbolic Dynamics]][[Category:Chaos]]
+[[Category:Multiple Curators]]
+<!-- -->

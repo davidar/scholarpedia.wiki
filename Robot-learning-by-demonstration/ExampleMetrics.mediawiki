@@ -1,0 +1,35 @@
+== Example Approximations ==
+We here describe some basic, simple possibilities for <math>M\ .</math>  These can be further combined to generate more complex equations.
+
+=== End Point Location ===
+For tasks where only the final state of the robot matters (e.g. reaching a navigation goal), a possible <math>M</math> is:
+
+<math>M(\mathfrak{X},\mathfrak{Y}) = -\frac{1}{N_\mathsf{x}}\sum_{n=1}^{N_\mathsf{x}} (\phi_\mathsf{x}(\mathbf{x}^n_{T^\mathsf{x}_n}) - \frac{1}{N_\mathsf{y}}\sum_{m=1}^{N_\mathsf{y}}\phi_\mathsf{y}(\mathbf{y}^n_{T^\mathsf{y}_n}))^2</math>
+
+Where the target location is taken to be the average ending location of the demonstrations, and learning is aimed at minimizing the mean squared error of the ending location of the trials.
+
+=== Path Matching ===
+If in addition to the endpoint, the actual trajectory is important, we can have:
+
+<math>M(\mathfrak{X},\mathfrak{Y}) = -\sum_{n=1}^{N_\mathsf{x}} \sum_{t=0}^{T^\mathsf{x}_n} (\phi_\mathsf{x}(\mathbf{x}^n_t) - \phi_\mathsf{y}(\mathbf{y}^n_t))^2</math>
+
+However, in order to use this equation, we require that the human and robot generate the same number of trajectories (<math>N_\mathsf{x} = N_\mathsf{y}</math>), starting in equivalent locations (<math>\mathfrak{y}_0 \approx \mathfrak{x}_0</math>), and that the paired trajectories take the same length of time (<math>T^\mathsf{y}_n = T^\mathsf{x}_n</math>).  These first two conditions can be met with experimental design, and the last is often achieved by resampling or time warping.
+
+=== Path Similarity ===
+To relax those assumptions, we can introduce features of paths, such as smoothness or minimum jerk.  We can then compute
+
+<math>M(\mathfrak{X},\mathfrak{Y}) = -\left((\frac{1}{N_\mathsf{x}}\sum_{n=1}^{N_\mathsf{x}} f(\phi_\mathsf{x}(\mathbf{X}^n))) - (\frac{1}{N_\mathsf{y}}\sum_{n=1}^{N_\mathsf{y}} f(\phi_\mathsf{y}(\mathbf{Y}^n))\right)</math>
+
+where <math>f</math> is some feature of the trajectories defined in the task space.
+
+=== Reward ===
+A particular case of the above is consider accumulated reward along the paths.  However, in this case it is unnecessary to compare to the demonstrator.  Instead, the demonstrator is often used to bootstrap the learning process.
+
+<math>M(\mathfrak{X},\mathfrak{Y}) = \frac{1}{N_\mathsf{x}}\sum_{n=1}^{N_\mathsf{x}} R(\phi_\mathsf{x}(\mathbf{X}^n))</math>
+
+=== Probabilistic ===
+An alternate view is to treat the known trajectories as samples from some underlying probability distribution:
+
+<math>M(\mathfrak{X},\mathfrak{Y}) = -\texttt{KL}(p(\phi_\mathsf{y}(\mathbf{Y})|\phi_\mathsf{x}(\mathfrak{X})),p(\phi_\mathsf{y}(\mathbf{Y})|\phi_\mathsf{y}(\mathfrak{Y})))</math>
+
+where <math>\texttt{KL}</math> is the KL divergence and <math>p</math> is a density estimator.  This approach can be thought of as maximizing the probability that the robot will generate the same trajectories as the human (using the observed trajectories as evidence).

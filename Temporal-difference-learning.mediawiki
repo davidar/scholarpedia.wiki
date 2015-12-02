@@ -1,0 +1,191 @@
+'''Temporal difference (TD) learning''' is an approach to learning how to predict a quantity that depends on future values of a given signal.  The name TD derives from its use of changes, or differences, in predictions over successive time steps to drive the learning process. The prediction at any given time step is updated to bring it closer to the prediction of the same quantity at the next time step. It is a [[supervised learning]] process in which the training signal for a prediction is a future prediction.  TD algorithms are often used in [[reinforcement learning]] to predict a measure of the total amount of reward expected over the future, but they can be used to predict other quantities as well. Continuous-time TD algorithms have also been developed.
+
+==The Problem==
+
+Suppose a system receives as input a time sequence of vectors <math>(x_t, y_t)\ ,</math> <math>t=0, 1, 2, \dots\ ,</math> where each <math>x_t</math> is an arbitrary signal and <math>y_t</math> is a real number.  TD learning applies to the problem of producing at each discrete time step <math>t\ ,</math> an estimate, or prediction, <math>p_t\ ,</math> of the following quantity:  
+
+::<math>
+Y_t = y_{t+1} + \gamma y_{t+2} + \gamma^2 y_{t+3} + \cdots = \sum_{i=1}^\infty \gamma^{i-1} y_{t+i},
+</math>
+
+where <math>\gamma</math> is a ''discount factor'', with <math>0 \le \gamma < 1\ .</math> Each estimate is a prediction because it involves future values of <math>y\ .</math> The signal <math>x_t</math> is the information available to the system at time <math>t</math> to enable it to make the prediction <math>p_t\ .</math> In other words, <math>p_t</math> is a function of <math>x_t\ ,</math> and we can write <math>p_t = P(x_t)\ ,</math> where <math>P</math> is a ''prediction function''. The discount factor determines how strongly future values of <math>y</math> influence current predictions. When <math>\gamma=0\ ,</math> <math>p_t</math> predicts just the next value of <math>y\ ,</math> that is,  <math>y_{t+1}\ .</math>  As <math>\gamma</math> increases toward one, values of <math>y</math> in the more distant future become more significant.  The problem, then,  is to select a function <math>P</math> so that <math>p_t = P(x_t) \approx Y_t</math> as closely as possible for <math>t = 0, 1, 2, \dots\ .</math>  This is the ''infinite-horizon discounted'' prediction problem.  TD algorithms apply to other prediction problems as described below.
+
+Of course it is not always possible to find a prediction function that does a good job of solving this problem. If there are no regularities in the the relationship between signals <math>x_t</math> and future values of <math>y\ ,</math> then the best predictions will be no better than random guessing. However, if there are regularities in this relationship, then predictions may be  possible that are more accurate than chance.  The usual way to model possible regularities is to assume that the signals <math>x_t</math> are derived from the states of a Markov chain, on which the numbers <math>y</math> also functionally depend. Depending on how the <math>x_t</math> represent the Markov chain's states (e.g., do these signals unambiguously identify states, or are some states ''unobservable''), a prediction function may exist that accurately gives the expected value of the quantity <math>Y_t</math> for each <math>t\ .</math>
+
+==The Simplest TD Algorithm==
+
+A good way to explain TD learning is to start with a simple case and then extend it to the full algorithm.  Consider first the problem of making a one-step-ahead prediction, i.e., the above problem with <math>\gamma=0\ ,</math> meaning that one wants <math>p_t=y_{t+1}</math> for each <math>t\ .</math> Incremental error-correction supervised learning can be used to update the prediction function as inputs arrive.  Letting <math>P_t</math> denote the prediction function at step <math>t\ ,</math> the algorithm updates <math>P_t</math> to a new prediction function <math>P_{t+1}</math> at each step. To do this, it uses the error between the current prediction, <math>p_t\ ,</math> and the prediction target (the quantity being predicted), <math>y_{t+1}\ .</math> This error can be obtained by computing <math>p_t</math> by applying the current prediction function, <math>P_t\ ,</math> to <math>x_t\ ,</math> ''waiting one time step'' while remembering <math>p_t\ ,</math> then observing <math>y_{t+1}</math> to obtain the information required to compute the error <math>y_{t+1}-p_t=y_{t+1}-P_t(x_t)\ .</math> 
+
+The simplest example of a prediction function is one implemented as a lookup table.  Suppose <math>x_t</math> can take only a finite number of values and that there is an entry in a lookup table to store a prediction for each of these values. At step <math>t\ ,</math> the table entry for input <math>x_t</math> is <math>p_t = P_t(x_t)\ .</math>  When <math>y_{t+1}</math> is observed, the table entry for <math>x_t</math> is changed from its current value of <math>p_t</math> to <math>p_t + \alpha(y_{t+1} - p_t) =(1-\alpha)p_t+ \alpha y_{t+1}\ ,</math>  where <math>\alpha</math> is a positive fraction that controls how quickly new data is incorporated into the table and old data forgotten.  Only the table entry corresponding to <math>x_t</math> is changed from step <math>t</math> to step <math>t+1\ ,</math> to produce the a table, <math>P_{t+1}\ .</math>  The fraction <math>\alpha</math> is called the ''learning rate'' or ''step-size'' parameter.  Note that if <math>\alpha=1\ ,</math> the table entry is simply set to <math>y_{t+1}\ ,</math> which is appropriate if the predictive relationship is deterministic.  Using <math>\alpha <1\ ,</math> on the other hand, causes the table entries to approach the ''expected'' prediction targets when the predictive relationship is not deterministic.
+
+To extend this approach to the full prediction problem with <math>\gamma \ne 0\ ,</math>  the prediction target would be <math>Y_t=y_{t+1} + \gamma y_{t+2} + \gamma^2 y_{t+3} + \cdots</math> instead of just <math>y_{t+1}\ .</math>  The algorithm above would have to update the table entry for <math>x_t</math> by changing its value from <math>p_t</math> to  <math>p_t + \alpha(Y_t- p_t) = (1 - \alpha)p_t +  \alpha Y_t\ .</math>  But to do this would require ''waiting for the arrival of all the future values of'' <math>y</math> instead of waiting for just the next value. This would prevent the approach from forming a useful learning rule. TD algorithms use the following observation to get around this problem.  Notice that 
+
+::<math>
+Y_t  =   y_{t+1} + \gamma y_{t+2} + \gamma^2 y_{t+3} + \cdots\ :</math>
+
+::<math> 
+=   y_{t+1} + \gamma [y_{t+2} + \gamma y_{t+3} + \gamma^2 y_{t+4} + \cdots] \ :</math>
+
+::<math>\label{consistency}
+=  y_{t+1} + \gamma Y_{t+1},</math>
+
+
+for <math>t = 0, 1, 2, \dots\ .</math> Therefore, since <math>P_t(x_{t+1})</math> is the estimate of <math>Y_{t+1}</math> available at step <math>t</math> (i.e., using the step-<math>t</math> table), one can estimate <math>Y_t</math> by the quantity <math>y_{t+1}+\gamma P_t(x_{t+1})\ .</math> That is,  the current prediction function, <math>P_t\ ,</math>  ''applied to the next input'', <math>x_{t+1}\ ,</math> multiplied by <math>\gamma\ ,</math> gives an estimate of the part of the prediction target that would otherwise require waiting forever (in this case) to obtain.  The result in this lookup-table case is an algorithm that, upon receiving input <math>(x_{t+1}, y_{t+1})\ ,</math> updates the table entry for <math>x_t</math> by changing its value from <math>p_t</math> to <math>p_t + \alpha[y_{t+1} + \gamma P_t(x_{t+1})- p_t] = (1 - \alpha)p_t +  \alpha [y_{t+1}+\gamma P_t(x_{t+1})]\ .</math> 
+
+More concisely, define the following ''temporal difference error'' (or TD error):
+
+::<math>
+\delta_{t+1} 
+	 = y_{t+1} + \gamma P_t(x_{t+1}) - P_t (x_t).</math>
+
+Then the simplest TD algorithm updates a lookup-table as follows:  for each <math>t = 0, 1, 2, \dots\ ,</math> upon observing <math>(x_{t+1}, y_{t+1})\ :</math>
+
+::<math>\label{eq:simplestTD}
+P_{t+1}(x)= 
+\begin{cases}
+              P_t(x) + \alpha \,\delta_{t+1}  & \mbox{if} \;x=x_t\\
+              P_t(x) & \mbox{otherwise,}
+\end{cases}
+</math>
+
+
+where <math>x</math> denotes any possible input signal. [Note that some authors would label the TD error as defined here <math>\delta_t</math> instead of <math>\delta_{t+1}\ ,</math> giving the impression that TD learning is somehow not ''causal'' in that its updates depend on unavailable future values of certain variables. If it is understood that the update defined here occurs on step <math>t+1\ ,</math> it is completely causal. The time subscript for <math>\delta</math> is unimportant.]
+
+Although the detailed behavior of this algorithm is complicated, an intuitive understanding is possible. The algorithm uses a prediction of a later quantity, <math>P_t (x_{t+1})\ ,</math> to update a prediction of an earlier quantity, <math>P_t(x_t)\ ,</math> where each prediction is computed via the same prediction function, <math>P_t\ .</math>  This may seem like a futile process since neither prediction need be accurate, but in the course of the algorithm's operation, later predictions tend to become accurate sooner than earlier ones, so there tends to be an overall error reduction as learning proceeds. This depends on the learning system receiving an input sequence with sufficient regularity to make predicting possible. In formal treatments, the inputs <math>x_t</math> represent states of a Markov chain and the <math>y</math> values are given by a function of these states.  This makes it possible to form accurate predictions of the expected values of the discounted sums <math>Y_t\ .</math> 
+
+Another view of the TD algorithm is that it operates to maintain a consistency condition that must be satisfied by correct predictions.  Since  <math>Y_t=y_{t+1}+\gamma Y_{t+1}\ ,</math> for <math>t=0, 1, \dots</math> (Equation \eqref{consistency}, the following relationship should hold between successive predictions:
+
+::<math>
+P(x_t)=y_{t+1}+\gamma P(x_{t+1})
+</math>
+
+for <math>t = 0, 1, 2, \dots\ .</math> 
+One can show, in fact, that within an appropriate mathematical framework any function that satisfies this condition for all <math>t</math> must actually give the correct predictions.  TD algorithms adjust the prediction function with the goal of making its values always satisfy this condition.  The TD error indicates how far the current prediction function deviates from this condition for the current input, and the algorithm acts to reduce this error.  This view of TD learning is connected to the theory of [[Markov decision processes]], where the prediction function corresponds to a value function and the update process is closely related to [[dynamic programming]] methods. Most of the theoretical results about TD learning derive from these connections.
+
+==TD with Function Approximation==
+
+Beyond lookup tables, TD learning can update prediction functions represented in a variety of ways.  Consider, for example, the case in which each prediction is a linear function of the input signals, where each input signal <math>x_t</math> is now a vector of real numbers:  <math>x_t=(x^1_t, x^2_t, \dots, x^n_t)\ .</math>  Then the prediction function of step <math>t</math> applied to the signal at step <math>t'\ ,</math> where <math>t'</math> can be different from <math>t\ ,</math> is defined by
+
+::<math>
+P_{t}(x_{t'})=\sum_{i=1}^n v^i_{t} x^i_{t'},
+</math>
+
+where the <math>v^i_{t}\ ,</math> <math>i=1, \dots, n\ ,</math>  are the coefficients, or weights, of the linear prediction function of step <math>t\ ,</math> and the <math>x^i_{t'}</math> are components of the vector <math>x_{t'}\ .</math>  Then TD learning adjusts the weights according to the following rule:   for each <math>t = 0, 1, 2, \dots\ ,</math> upon observing <math>(x_{t+1}, y_{t+1})\ :</math>
+
+::<math>
+v^i_{t+1}  =  v^i_{t} + \alpha [y_{t+1} + \gamma P_t(x_{t+1}) - P_t (x_t)] x^i_{t}\ :</math>
+
+:::<math>\label{eq:linearTD}
+= v^i_t + \alpha \delta_{t+1} x^i_t.</math>
+
+
+for <math>i=1, \dots, n\ ,</math> where <math>\alpha > 0</math> is a step-size parameter. 
+
+This learning rule adjusts each weight in a direction that tends to reduce the TD error. It is similar to the conventional [[Least Mean Square]] (LMS) or [[delta rule]] for supervised learning with the difference being the presence of <math>\gamma P_t(x_{t+1})</math> in the error term. TD learning with linear function approximation is the best understood extension of the lookup-table version.  
+It is widely used with input vectors consisting of the outputs of a possibly large number of sophisticated feature detectors, which is equivalent to employing representations involving sophisticated basis vectors. Note that lookup-tables correspond to linear function approximation using standard unit basis vectors (in which case Equation \eqref{eq:linearTD} reduces to Equation \eqref{eq:simplestTD}.   TD learning with nonlinear function approximation is also possible. In general, any incremental function approximation, or [[regression]], method can be adapted for use with TD learning. In all of these cases, it is important to recognize that TD learning does not entail specific assumptions about how stimuli are represented over time. There is a wide latitude in the alternatives that can be employed, and each has implications for the behavior of the algorithm. 
+
+==Eligibility Traces==
+
+TD learning can often be accelerated by the addition of eligibility traces.  When the lookup-table TD algorithm described above receives input <math>(y_{t+1}, x_{t+1})\ ,</math> it updates the table entry only for the immediately preceding signal <math>x_t\ .</math> That is, it modifies only the immediately preceding prediction. But since <math>y_{t+1}</math> provides useful information for learning earlier predictions as well, one can extend TD learning so it updates a collection of many earlier predictions at each step. Eligibility traces do this by providing a short-term memory of many previous input signals so that each new observation can update the parameters related to these signals. Eligibility traces are usually implemented by an exponentially-decaying memory trace, with decay parameter <math>\lambda\ .</math> This generates a family of TD algorithms TD(<math>\lambda</math>), <math>0 \le \lambda \le 1\ ,</math> with TD(0) corresponding to updating only the immediately preceding prediction as described above, and TD(1) corresponding to equally updating all the preceding predictions. This also applies to non lookup-table versions of TD learning, where traces of the components of the input vectors are maintained. Eligibility traces do not have to be exponentially-decaying traces, but these are usually used since they are relatively easy to implement and to understand theoretically.  
+
+==Action-Conditional Prediction==
+
+Consider a setting in which the future values of inputs <math>(x_t, y_t)</math> are influenced by an agent's actions.  The prediction at step <math>t</math> is often denoted <math>Q(x_t, a_t)\ ,</math> where <math>x_t</math> is the input signal and <math>a_t</math> is the agent action at step <math>t\ .</math> The objective is to find a function that accurately predicts <math>Y_t\ ,</math> the discounted sum of future values of <math>y\ ,</math> on the basis of <math>x_t</math> and <math>a_t\ .</math> In the usual reinforcement learning setting of a [[Markov decision processes|Markov decision process]], <math>Y_t</math> also depends on all the agent's actions taken after step <math>t\ .</math> Two different cases are considered for the actions taken after step <math>t\ :</math> (1) assume that after step <math>t\ ,</math> the agent selects actions that generate the largest possible value of <math>Y_t\ ,</math> or (2) assume that the agent follows a fixed rule, or policy, for selecting actions as a function of future inputs.  In either case, the desired predictions are well-defined. 
+
+A TD learning process for case (1), known as [[Q-Learning]], works as follows for a lookup-table representation. For each <math>t = 0, 1, 2, \dots\ ,</math> upon generating action <math>a_t</math> and observing <math>(x_{t+1}, y_{t+1})\ ,</math> the prediction function <math>Q_t</math> is updated to <math>Q_{t+1}</math> defined as follows:
+
+::<math>
+Q_{t+1}(x, a )= 
+\begin{cases}
+              Q_t(x, a) + \alpha[y_{t+1} + \gamma \max_a Q_t(x_{t+1}, a) - Q_t (x_t, a_t)]  & \mbox{if} \;x=x_t \;\mbox{and} \;a=a_t\\
+              Q_t(x, a) & \mbox{otherwise,}
+       \end{cases}
+</math>
+
+where <math>x</math> denotes any possible input signal and <math>a</math> denotes any of a finite number of possible actions. For case (2), the update is the same except that <math>\max_a Q_t(x_{t+1}, a)</math> is replaced by <math>Q_t(x_{t+1}, a_{t+1})\ ,</math> producing a TD learning rule called [[Sarsa]] (for state-action-reward-state-action).  These learning rules can also be extended to allow function approximation. 
+
+Q-Learnng and Sarsa are useful in reinforcement learning where <math>y_t</math> is a reward signal.  An agent selecting actions that maximize <math>Q(x, a)</math> for each current <math>x</math> is fully exploiting the knowledge contained in <math>Q</math> in its attempt to maximize the measure of long-term reward, <math>Y_t\ .</math> Under appropriate conditions, both Q-Learning and Sarsa converge to prediction functions that allow an agent to make optimal action choices.
+
+==Other Prediction Problems and Update Rules==
+
+TD learning is not restricted to the infinite-horizon discounted problem.  If the input sequence is divided up into finite-length episodes, and the predictions are not expected to extend beyond single episodes, then the discount factor <math>\gamma</math> can be set to one, resulting in the ''undiscounted'' case.  TD algorithms also exist for problems requiring the prediction of the average value per-unit-time of the target variable. In reinforcement learning where the target variable is reward, this is called the ''average reward'' case (Mahadevan, 1996). TD learning has also been generalized to [[TD Networks]] (Sutton and Tanner, 2005). Conventional TD learning is based on a consistency condition relating the prediction of a quantity to the prediction of the same quantity at a later time. TD Networks generalize this to conditions relating predictions of one quantity to a set of predictions of other quantities at a later time.  More sophisticated update methods have been studied that use the basic TD idea but that often have better performance. Examples include  ''least squares TD'',  an adaptation of a conventional recursive least squares regression method  (Bradtke and Barto, 1996),  and ''Gaussian Process TD'' (Engle, et al., 1993), an adaptation of [[Gaussian Processes|Gaussian Process]] methods. 
+
+==Psychology and Neuroscience==
+
+Theories of animal learning as studied by psychologists were a major influence on the development of TD learning.  In particular, TD learning can be viewed as an extension of the [[Rescorla-Wagner model]] of [[Pavlovian conditioning]] in which the timing of stimuli within learning trials plays a significant role in how associative strengths change. A slightly modified version of the TD algorithm given above accounts for a range of phenomena observed in Pavlovian conditioning experiments. Of particular significance is the ability of the algorithm to produce an analog of ''secondary reinforcement'' when used as a component of a reinforcement learning system.  Predictions of future reward formed by TD learning can be treated as rewarding themselves, thereby acting as secondary reinforcers. This is most clearly demonstrated in reinforcement learning systems that use the TD error <math>\delta</math> as a reward signal. TD learning is also related to the neuroscience of reward learning through the similarity of the behavior of <math>\delta</math> in analogs of conditioning experiments and the behavior of midbrain dopamine neurons in the brain. This observation has stimulated both neuroscientific and computational research based on the computational theory of TD learning in efforts to improve understanding of the brain's dopamine system and its role in reward-related behavior and drug addiction.
+
+==History==
+
+TD learning is most closely associated with R. S. Sutton, whose 1984 Ph.D. dissertation addressed TD learning and whose 1988 paper, in which the term Temporal Difference was first used, has become the definitive reference. TD learning is the basis of the ''adaptive critic'' component of the [[actor-critic architecture]] for reinforcement learning (Barto et al., 1983), as well as the basis of models of [[Pavlovian conditioning]]  (Sutton and Barto, 1990).  This line of research  work began with the exploration of Klopf's 1972 idea of ''generalized reinforcement'' which emphasized the importance of sequentiality in a neuronal model of learning (see Klopf, 1982).  Mention should also be made of the work of S. E. Hampson, whose 1983 Ph.D. dissertation (see Hampson, 1990) presented a similar algorithm. Earlier precursors are the method used by A. L. Samuel (1959) in his learning program for the game of checkers, I. H. Witten's  (1977) algorithm presented in the context of Markov decision processes, P. J. Werbos' 1974 mention of similar ideas in the context of robust prediction and his later introduction of ''Heuristic Dynamic Programming'' (see Werbos, 1994).  The similarity between the behavior of the TD error and the activity of dopamine neurons, based on the findings of W. Schultz (reviewed in Schultz, 1998), was first noted by Houk et al. (1995) and Schultz et al. (1997).  Q-Learning was introduced in C. J. C. H. Watkins' 1989 Ph.D. dissertation, though it also has precursors in L. Tesfatsion's introduction in 1976 of ''Criterion Filtering'' (see also Tesfatsion, 1982),  and S. Bozinovski's 1982 ''Crossbar Adaptive Array'' (see Bozinovski, 1995). Sarsa, proposed by Rummery and Niranjan (1994) and named by Sutton (1996),  is similar to  J. H. Holland's ''Bucket Brigade'' algorithm (Holland, 1986).
+
+==References==
+
+*Barto, A.G., Sutton, R.S., Anderson, C.W., 1983, Neuronlike Elements That Can Solve Difficult Learning Control Problems, ''IEEE Transactions on Systems, Man and Cybernetics'', 13, pp. 835-846, Reprinted in J. A. Anderson and E. Rosenfeld, eds., 1988, ''Neurocomputing: Foundations of Research'', Cambridge, MA: MIT Press. 
+
+*Bozinovski, S., 1995, ''Consequence Driven Systems'', Bitola Macedonia: GOCMAR Publishers. 
+
+*Bradtke, S.J, Barto, A.G., 1996, Linear Least-squares Algorithms for Temporal Difference Learning", ''Machine Learning'', 22, pp. 33-57.
+
+*Engel, Y., Mannor, S., Meir, R., 2003, Bayes Meets Bellman: The Gaussian Process Approach to Temporal Difference Learning, in ''Proceedings of the International Conference on Machine Learning''.
+
+*Hampson, S.E., 1990, ''Connectionist Problem Solving'', Boston, Basal, Berlin:  Birkhauser.
+
+*Holland, J.H., 1986, Escaping Brittleness: The Possibility of General-Purpose Learning Algorithms Applied to Rule-Based Systems,  in ''Machine Learning: An Artificial Intelligence Approach, Volume II'', Michalski, R.S., Carbonell, J.G., Mitchell, T.M., eds., pp. 593-623,  San Mateo, CA: Morgan Kaufmann.
+
+*Houk, J.C., Adams, J.L., Barto, A.G., 1995, A Model of how the Basal Ganglia Generates and uses Neural Signals that Predict Reinforcement, in ''Models of Information Processing in the Basal Ganglia'', J.C. Houk,  J.L. Davis, D.G. Beiser, eds., pp. 249-270, Cambridge, MA: MIT Press. 
+
+*Klopf, A.H., 1982, ''The Hedonistic Neuron: A Theory of Memory, Learning, and Intelligence'', Washington, D.C.: Hemisphere.
+
+*Mahadevan, S., 1996,  Average Reward Reinforcement Learning: Foundations, Algorithms, and Empirical Results, ''Machine Learning'', 22, pp. 159-196.
+
+*Rummery,G.A.,  Niranjan, M., 1994, On-Line Q-Learning using Connectionist Systems,  Cambridge University Engineering Department Technical Report CUED/F-INFENG/TR 166. 
+
+*Samuel, A.L., 1959, Some Studies in Machine Learning Using the Game of Checkers, IBM Journal on Research and Development, pp. 210-229.  Reprinted in E.A. Feigenbaum and J. Feldman, eds., 1963, ''Computers and Thought'', New York: McGraw-Hill.
+
+*Schultz, W., 1998, Predictive Reward Signal of Dopamine Neurons,  ''Journal of Neurophysiology'', 80, pp. 1-27.
+
+*Schultz, W., Dayan, P., Montague, P.R., 1997, A Neural Substrate of Prediction and Reward, ''Science'', 275, pp. 1593-1598.
+
+*Sutton, R.S., 1996,  Generalization in Reinforcement Learning: Successful Examples Using Sparse Coarse Coding, in ''Advances in Neural Information Processing Systems: Proceedings of the 1995 Conference'' (NIPS 8), pp. 1038-1044, D. S. Touretzky, M. C. Mozer, M. E. Hasselmo, eds., Cambridge, MA: MIT Press.
+
+*Sutton, R.S., 1988, Learning to Predict by the Method of Temporal Differences, ''Machine Learning'', 3, pp. 9-44.
+
+*Sutton, R.S., 1984, Temporal Credit Assignment in Reinforcement Learning, Ph.D. Dissertation, University of Massachusetts, Amherst, MA.
+
+*Sutton, R.S., Barto, A.G., 1990, Time-Derivative Models of Pavlovian Reinforcement, in ''Learning and Computational Neuroscience: Foundations of Adaptive Networks'', M. Gabriel, J. Moore, eds., pp. 497 -537, Cambridge MA: The MIT Press.
+
+*Sutton, R. S., Tanner, B., 2005, Temporal-Difference Networks.  ''Advances in Neural Information Processing Systems 17'', pp. 1377-1384. 
+
+*Tesfatsion, L., 1976, Bayes' Theorem for Utility, Discussion Paper 76-65, Center for Economic Research, University of Minnesota.
+
+*Tesfatsion L., 1982, A Dual Approach to Bayesian Inference and Adaptive Control, ''Theory and Decision'', 14, pp. 177-194.
+
+*Watkins, C.J.C.H., 1989, Learning from Delayed Rewards, Ph.D. Dissertation, Cambridge University, Cambridge, England.
+
+*Werbos, P.J., 1994,  ''The Roots of Backpropagation: From Ordered Derivatives to Neural Networks and Political Forecasting'', New York: John Wiley & Sons, Inc.
+
+*Witten, I. H., 1977,  An Adaptive Optimal Controller for Discrete-time Markov Environments, ''Information and Control'',  34, pp. 286-295.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Valentino Braitenberg (2007) [[Brain]]. Scholarpedia, 2(11):2918.
+* Wolfram Schultz (2007) [[Reward]]. Scholarpedia, 2(3):1652.
+* Wolfram Schultz (2007) [[Reward signals]]. Scholarpedia, 2(6):2184.
+
+==Recommended Readings==
+
+* Sutton, R.S., Barto, A.G., 1998, ''Reinforcement Learning: An Introduction'', Cambridge, MA:  MIT Press.
+* Bertsekas, D.P., Tsitsiklis, J.N., 1996, ''Neuro-Dynamic Programming'', Belmont, MA: Athena Scientific.
+* Powell, W. B., 2007, ''Approximate Dynamic Programming: Solving the Curses of Dimensionality'', Hoboken, NJ: John Wiley & Sons, Inc.
+
+== External links ==
+* [http://www-anw.cs.umass.edu/~barto/ Author's web page]
+* [http://www.cs.ualberta.ca/~sutton/index.html R. S. Sutton's web page]
+
+==See Also==
+
+[[Adaptive Critic]], [[Conditioning]], [[Dopamine]], [[Dynamic Programming]], [[Markov Decision Processes]],  [[Neuroeconomics]], [[Optimal Control]], [[Q-Learning]], [[Reinforcement Learning]], [[Rescorla-Wagner Model]], [[Reward]], [[Reward Signals]]
+
+[[Category: Machine Learning]]
+[[Category:Reinforcement Learning]]

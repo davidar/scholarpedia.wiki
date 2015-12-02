@@ -1,0 +1,174 @@
+'''Renyi entropy-based information theoretic clustering'''  is the process of grouping, or ''clustering'', the items comprising a data set, according to a divergence measure between probability density functions based on Renyi's quadratic entropy (Renyi, 1976). Such an ''information theoretic divergence measure'' captures directly the statistical information contained in the data as expressed by the probability density function and can thus produce non-convex cluster boundaries. As is well known K-means clustering (MacQueen, 1967), or for that matter any other clustering method that utilizes second order data statistics, produce only convex clusters (Jain et al., 2000).  The information divergence measure is estimated directly from the data with pairwise sample interactions using concepts from kernel density estimation. Renyi entropy-based information theoretic clustering is related to graph-theoretic clustering and Mercer kernel based learning.
+
+== Problem specification ==
+[[Image:information_theoretic_clustering.png|thumb|400px|F1|Information theoretic clustering: A label <math>l_k\ ,</math> <math>k=1,\dots,N\ ,</math> out of <math>C</math> possibilities, is assigned to each data point <math>\mathbf{x}_k\ ,</math> <math>k=1,\dots,N\ .</math> This creates <math>C</math> clusters in the data set. The labels are assigned in such a way that a Renyi entropy-based divergence measure between the resulting clusters is maximized.]]
+
+In data clustering, a label  <math>l_k \in \{1,\dots,C \}\ ,</math> <math>k=1,\dots,N\ ,</math> is assigned to each <math>d</math>-dimensional data point <math>\mathbf{x}_k\ ,</math> <math>k=1,\dots,N\ ,</math> comprising a data set. The data points with the same label form a group in the data set. Each group should correspond to a "natural" cluster of data points, such that members of the same cluster are more ''similar'', in some sense, than members of different clusters.  In the current information theoretic clustering approach, similarity is quantified by a divergence measure, <math>D(p_1,\dots,p_C),</math> between the probability density functions (pdfs), <math>p_1(\mathbf{x}),\dots,p_C(\mathbf{x}),</math> of the clusters. The divergence measure is based on the quadratic Renyi entropy, which is an information theoretic measure of the uncertainty of a random variable.  The goal is to assign labels such that an estimate, <math>D(\hat{p_1},\dots,\hat{p}_c)\ ,</math> of the divergence is maximized, because this corresponds to clusters which are maximally distant in terms of the cluster pdfs.  This process is illustrated in  <figref>Information_theoretic_clustering.png</figref>.
+
+== Renyi entropy-based divergence measures ==
+The quadratic Renyi entropy is given by
+:<math>\label{renyientropy}
+H_2(p) = - \log \int p^2(\mathbf{x}) d\mathbf{x},
+</math>
+
+where <math>p(\mathbf{x})</math> is the pdf. It is a special case of the family of Renyi entropies, <math> H_\alpha(p) = \frac{1}{1-\alpha} \log \int p^\alpha(\mathbf{x}) d\mathbf{x}\ ,</math> where <math> \alpha </math> is the Renyi entropy parameter (Renyi, 1976). In the limit <math> \alpha \rightarrow 1 </math> the Shannon entropy is obtained. 
+
+Consider two pdfs, <math>p_1(\mathbf{x})</math> and <math>p_2(\mathbf{x})\ .</math> By the Cauchy-Schwarz (CS) inequality, the following holds
+:<math>\label{CSineq}
+\int p_1(\mathbf{x}) p_2(\mathbf{x}) d\mathbf{x} \leq \sqrt{\int p_1^2(\mathbf{x}) d\mathbf{x} \int p_2^2(\mathbf{x}) d\mathbf{x}}.
+</math>
+
+Using \eqref{CSineq}, a CS divergence measure between these two pdfs may therefore be defined as (Principe et al., 2000)
+:<math>\label{CS}
+D_{CS}(p_1,p_2) = -\log \frac{\int p_1(\mathbf{x}) p_2(\mathbf{x}) d\mathbf{x}}{\sqrt{\int p_1^2(\mathbf{x}) d\mathbf{x} \int p_2^2(\mathbf{x}) d\mathbf{x}}}.
+</math>
+
+This measure is principled in the sense that it is additive under statistical independence (joint densities are products of marginal densities), a fundamental requirement for an information measure, it is symmetric and obeys <math>D_{CS}(p_1,p_2) \in [0,\infty)\ .</math> It is zero only if <math>p_1(\mathbf{x}) = p_2(\mathbf{x})\ .</math> It does not satisfy the triangle inequality (nor does e.g. the Kullback-Leibler divergence) and is for that reason not a distance metric.
+
+The CS divergence is based on the quadratic Renyi entropy since
+<math>
+D_{CS}(p_1,p_2) = - \log \int p_1(\mathbf{x}) p_2(\mathbf{x}) d\mathbf{x} - \frac{1}{2} H_2(p_1) - \frac{1}{2} H_2(p_2),
+</math>
+where <math>- \log \int p_1(\mathbf{x}) p_2(\mathbf{x}) d\mathbf{x}</math> can be considered a "cross" Renyi entropy between <math>p_1(\mathbf{x})</math> and <math>p_2(\mathbf{x})\ .</math> As shown in the next section, the relation to the Renyi entropy provides a convenient estimator for this quantity.
+
+The CS divergence  may be extended to the <math>C</math>-cluster case as follows
+:<math>
+D_{CS}(p_1,\dots,p_C) = -\log \frac{1}{\kappa} \sum_{i=1}^{C-1} \sum_{j > i} \frac{\int p_i(\mathbf{x})p_j(\mathbf{x}) d\mathbf{x}}{\sqrt{\int p_i^2(\mathbf{x}) d\mathbf{x} \int p_j^2(\mathbf{x}) d\mathbf{x}}},
+</math>
+where <math>\kappa = \sum_{c=1}^{C-1} c\ .</math> 
+
+
+
+== Sample-based estimators via kernel density estimation ==
+In order to be able to utilize the Renyi entropy-based CS divergence as a cost function for clustering, a sample-based estimator must be derived.
+
+Notice that by \eqref{renyientropy}, <math>H_2(p) = - \log V(p)</math> where <math>V(p) = \mathcal{E}_p(p)</math> and <math>\mathcal{E}_p(\cdot)</math>
+denotes the expectation operator wrt. <math>p(\mathbf{x})\ .</math> Hence, the Renyi quadratic entropy is a function of the expectation value of the density <math>p(\mathbf{x})\ .</math> This expectation can be estimated via the kernel density estimator formalism, as follows: 
+
+Assume that a data set <math>\mathbf{x}_k\ ,</math> <math>k=1,\dots,N\ ,</math> is available, generated from <math>p(\mathbf{x})\ .</math>  A kernel density estimator of <math>p(\mathbf{x})</math> based on these samples is given by (Parzen, 1962)
+:<math>
+\hat{p}(\mathbf{x}) = \frac{1}{N} \sum_{k=1}^N W_\sigma(\mathbf{x},\mathbf{x}_k).
+</math>
+There are many valid kernel functions <math>W_\sigma(\cdot,\cdot)\ .</math> The Gaussian function is the most widely used 
+<math>
+W_\sigma(\mathbf{x},\mathbf{x}_k) = \frac{1}{2 \pi \sigma^d} \exp \left\{ - \frac{1}{2\sigma^2}  \left\| \mathbf{x} - \mathbf{x}_k \right\|^2  \right\},
+</math> 
+where <math>\sigma</math> is the scale parameter.
+
+A (biased) sample-based estimator of the quadratic Renyi entropy is obtained by approximating the expectation operator using the sample mean, i.e. <math> \mathcal{E}_p(p) \approx \frac{1}{N} \sum_{k=1}^N p(\mathbf{x}_k)</math> and by replacing <math>p(\mathbf{x})</math> by <math>\hat{p}(\mathbf{x})\ ,</math> obtaining
+:<math>
+\begin{array}{lcl}
+H_2(\hat{p}) &=& - \log \frac{1}{N} \sum_{k=1}^N \hat{p}(\mathbf{x}_k) \\
+             &=& - \log \frac{1}{N} \sum_{k=1}^N \frac{1}{N} \sum_{k^\prime = 1}^N W_{\sigma}(\mathbf{x}_k,\mathbf{x}_{k^\prime}) \\
+             &=& - \log \frac{1}{N^2} \sum_{k,k^\prime = 1}^{N,N} W_{\sigma}(\mathbf{x}_k,\mathbf{x}_{k^\prime}).
+\end{array}
+</math>
+
+Assume furthermore that samples corresponding to two clusters are available, such that <math>\mathbf{x}_i\ ,</math> <math>i=1,\dots,N_1\ ,</math> are generated from <math>p_1(\mathbf{x})</math> and <math>\mathbf{x}_j\ ,</math> <math>j=1,\dots,N_2\ ,</math> are generated from <math>p_2(\mathbf{x})\ .</math> Following a similar derivation as above, replacing <math>p_1(\mathbf{x})</math> and <math>p_2(\mathbf{x})</math> by kernel density estimators <math>\hat{p}_1(\mathbf{x})</math> and <math>\hat{p}_2(\mathbf{x})\ ,</math> a (biased) sample-based estimator for the CS divergence \eqref{CS} is obtained as follows
+:<math>\label{CS_estimator}
+D_{CS}(\hat{p}_1,\hat{p}_2) =  - \log \frac{\frac{1}{N_1N_2} \sum_{i,j=1}^{N_1,N_2} W_\sigma(\mathbf{x}_i,\mathbf{x}_j)}{\sqrt{\frac{1}{N_1^2} \sum_{i,i^\prime = 1}^{N_1,N_1} W_\sigma(\mathbf{x}_i,\mathbf{x}_{i^\prime} ) \frac{1}{N_2^2} \sum_{j,j^\prime = 1}^{N_2,N_2} W_\sigma(\mathbf{x}_j,\mathbf{x}_{j^\prime})}}.
+</math>
+
+
+This estimator is easily extended to the <math>C</math>-cluster case. The use of kernel functions other than the Gaussian is also possible (Jenssen et al., 2007). Below we will present a graph clustering interpretation of this expression. 
+
+
+
+== Gradient descent for clustering optimization ==
+To be useful as a clustering cost function, the sample-based estimator of the CS divergence must be expressed in terms of the labels of the data points. The goal of the current clustering approach is precisely to adjust the labels, such that the cost function used obtains its maximum value. This ''optimization'' procedure may be implemented in several different ways. Here, two different strategies are discussed.
+
+Gokcay and Principe (2002) first devised an exhaustive search optimization. This means that every clustering possibility had to be examined by computing the cost function in each case, for then to pick the best result in the end. Since the computation of the cost function scales as <math>O(N^2)\ ,</math> where <math>N</math> is the number of data points, this method became prohibitive for anything but very small and manageable data sets. The results obtained were however very promising, and instigated research focused on more efficient optimization rules. 
+
+Jenssen et al. (2007) instead derived a fuzzy fixed point optimization procedure based on the technique of Lagrange multipliers by treating the labels as continuous (fuzzy) variables. This resulted in an efficient gradient descent-based clustering algorithm. Being a fuzzy algorithm, each data point may thus be assigned to several clusters at the same time during the optimization process, yielding a smooth cost function. This is similar in spirit to Fuzzy C-means cluster analysis. 
+
+This information theoretic clustering algorithm has several advantages. 
+* Firstly, the computational complexity of calculating gradients may be reduced by using only a random subset of size <math>M \ll N</math> of the data points in the calculation. This creates an <math>O(MN)</math> algorithm at each iteration step. 
+* Secondly, the problem of local optima of non-convex cost functions can to a large degree be avoided by incorporating kernel ''annealing'' as an optimization strategy. Hence, the kernel (window) width may start out large during the initial iterations, for then to be annealed, or reduced, as the number of iterations increases. 
+* Thirdly, the annealing procedure may help the algorithm cope with different data scales, by discovering large scale structures in the initial phase, followed by a "fine tuning" as the kernel width is decreased.   
+
+
+== Some examples == 
+A few examples of Renyi entropy-based information theoretic clustering results are provided. See for example Jenssen et al. (2007) or Gokcay and Principe (2002) for more examples. Note that no parametric assumptions are made with respect to the shape of the cluster probability density functions. Therefore, clusters with elongated shapes can be clustered, as shown in  <figref>Toy_data1.png</figref>. In the left panel, the data set to be clustered is shown. In the right panel, the obtained clusters are shown using different symbols to indicate cluster membership. Non-convex cluster boundaries may also be discovered, as shown in  <figref>Toy_data2.png</figref>. Finally,  <figref>Image_segmentation.png</figref> shows an example of information theoretic clustering for segmentation of a textured image, where image features are created using a bank of Gabor filters.  
+
+[[Image:toy_data1.png|thumb|400px|F2|Information theoretic clustering of data set with elongated clusters. Reprinted from Pattern Recognition, 40 (3), R. Jenssen, D. Erdogmus, K. E. Hild III, J. C. Principe and T. Eltoft, Information Cut for Clustering using a Gradient Descent Approach, Pages No. 796-806, Copyright (2007), with permission from Elsevier.]]
+
+[[Image:toy_data2.png|thumb|400px|F3|Information theoretic clustering of a data set with highly non-linear clusters. Reprinted from Pattern Recognition, 40 (3), R. Jenssen, D. Erdogmus, K. E. Hild III, J. C. Principe and T. Eltoft, Information Cut for Clustering using a Gradient Descent Approach, Pages No. 796-806, Copyright (2007), with permission from Elsevier.]]
+
+[[Image:image_segmentation.png|thumb|400px|F4|Information theoretic clustering of textured image. Reprinted from Pattern Recognition, 40 (3), R. Jenssen, D. Erdogmus, K. E. Hild III, J. C. Principe and T. Eltoft, Information Cut for Clustering using a Gradient Descent Approach, Pages No. 796-806, Copyright (2007), with permission from Elsevier.]]
+
+== Connection to graph-theoretic clustering ==
+A set of points, <math>\mathbf{x}_k, k=1,\dots,N\ ,</math> in an arbitrary data space can be represented as a weighted undirected graph <math>\mathcal{G}\ .</math> Each node in the graph corresponds to a data point. The edge formed between a pair of nodes, say <math>i</math> and <math>j\ ,</math> is weighted according to the similarity between the corresponding data points. The edge-weight is denoted <math>v(\mathbf{x}_i,\mathbf{x}_j)\ ,</math> and is often computed using a radial basis function, i.e <math>v(\mathbf{x}_i,\mathbf{x}_j)=\exp \left\{ - \frac{1}{2\sigma^2}  \left\| \mathbf{x}_i - \mathbf{x}_j \right\|^2  \right\}\ .</math> The graph ''cut'' provides a measure of the cost of partitioning a graph <math>\mathcal{G}</math> into two subgraphs <math>\mathcal{G}_1</math> and <math>\mathcal{G}_2\ ,</math> and is defined as
+:<math>\label{cutt}
+Cut(\mathcal{G}_1,\mathcal{G}_2) = \sum_{i,j=1}^{N_1,N_2} v(\mathbf{x}_i,\mathbf{x}_j),
+</math>
+
+where the index <math>i=1,\dots,N_1\ ,</math> runs over the <math>N_1</math> nodes of subgraph <math>\mathcal{G}_1</math> and the index <math>j=1,\dots,N_2\ ,</math>  runs over the <math>N_2</math> nodes of subgraph <math>\mathcal{G}_2\ .</math> That is, the cut measures the weight of the edges which have to be removed in order to create the two subgraphs. Wu and Leahy (1993) first proposed to minimize the cut-cost as a means for clustering and image segmentation. Many attempts have been made at somehow normalizing the cut-cost, as it tends to produce a skewed partition. A prominent example is Shi and Malik (2000), who introduced the ''normalized cut,'' optimized using the spectral properties of an affinity, or kernel, matrix.
+
+By comparing \eqref{CS_estimator} to \eqref{cutt}, it becomes clear that the CS divergence estimator may be related to the graph cut, since the numerator of \eqref{CS_estimator} is exactly equivalent to \eqref{cutt} by considering <math>W_\sigma(\mathbf{x}_i,\mathbf{x}_j)</math> an edge weight similar to <math>v(\mathbf{x}_i,\mathbf{x}_j)\ .</math> Moreover, the volume of subgraph <math>\mathcal{G}_1</math> is given by <math> Vol(\mathcal{G}_1)= \sum_{i,i^\prime=1}^{N_1,N_1} v(\mathbf{x}_i,\mathbf{x}_{i^\prime}) </math> and the volume of subgraph <math>\mathcal{G}_2</math> is given by <math> Vol(\mathcal{G}_2)= \sum_{j,j^\prime=1}^{N_2,N_2} v(\mathbf{x}_j,\mathbf{x}_{j^\prime}) \ .</math> Hence, the CS divergence estimator may be expressed as
+:<math>
+D(\hat{p}_1,\hat{p}_2) = - \log \frac{Cut\mathcal{G}_1,\mathcal{G}_2}{\sqrt{Vol(\mathcal{G}_1) Vol(\mathcal{G}_2)}}.
+</math>
+Thus, the CS divergence estimated using kernel density estimation yields a well-defined normalization of the graph cut. This version of the graph cut has been named the ''Information cut'' (Jenssen et al., 2007). Optimization the CS divergence for clustering is therefore equivalent to the optimization of a normalized version of the graph cut. In (Jenssen et al., 2006a), a graph spectral version of information theoretic clustering was proposed.
+
+
+
+
+
+== Connection to Mercer kernel based learning ==
+Mercer kernel based learning (Shawe-Taylor and Cristianini, 2004) is based on deriving non-linear learning algorithms by computing inner-products in a potentially infinite dimensional space obtained by the non-linear mapping <math>\mathbf{x}_k \rightarrow \mathbf{\Phi}(\mathbf{x}_k), \ k=1,\dots,N.</math> Inner-products are computed by means of a Mercer ''kernel function'' <math>v(\mathbf{x}_i,\mathbf{x}_j) = \left \langle \mathbf{\Phi}(\mathbf{x}_i),\mathbf{\Phi}(\mathbf{x}_j) \right \rangle.</math> A Mercer kernel is a positive semidefinite function. The most widely used such kernel is the radial basis function.  
+
+Jenssen et al., (2005, 2006b) noticed that the Gaussian kernel <math>W_\sigma(\mathbf{x}_i,\mathbf{x}_j)</math> is a Mercer kernel. Thus, <math>W_\sigma(\mathbf{x}_i,\mathbf{x}_j) = \left \langle \mathbf{\Phi}(\mathbf{x}_i),\mathbf{\Phi}(\mathbf{x}_j) \right \rangle.</math> Hence, based on \eqref{CS_estimator}, the CS divergence estimator may be rewritten as follows 
+:<math>
+\begin{array}{ccl}
+D_{CS}(\hat{p}_1,\hat{p}_2) & = & - \log \frac{\frac{1}{N_1 N_2} \sum_{i,j=1}^{N_1,N_2} \left \langle \mathbf{\Phi}(\mathbf{x}_i),\mathbf{\Phi}(\mathbf{x}_j) \right \rangle}{\sqrt{\frac{1}{N_1^2} \sum_{i,i^\prime=1}^{N_1,N_1} \left \langle \mathbf{\Phi}(\mathbf{x}_i),\mathbf{\Phi}(\mathbf{x}_{i^\prime}) \right \rangle  \frac{1}{N_2^2} \sum_{j,j^\prime=1}^{N_2,N_2} \left \langle \mathbf{\Phi}(\mathbf{x}_j),\mathbf{\Phi}(\mathbf{x}_{j^\prime}) \right \rangle }} \\
+&=& - \log \frac{\left \langle \frac{1}{N_1} \sum_{i=1}^{N_1} \mathbf{\Phi}(\mathbf{x}_i), \frac{1}{N_2}\sum_{j=1}^{N_2} \mathbf{\Phi}(\mathbf{x}_j)\right \rangle  }{\sqrt{\left \langle \frac{1}{N_1} \sum_{i=1}^{N_1} \mathbf{\Phi}(\mathbf{x}_i), \frac{1}{N_1}\sum_{i^\prime=1}^{N_1} \mathbf{\Phi}(\mathbf{x}_{i^\prime})\right \rangle \left \langle \frac{1}{N_2} \sum_{j=1}^{N_2} \mathbf{\Phi}(\mathbf{x}_j), \frac{1}{N_2}\sum_{j^\prime=1}^{N_2} \mathbf{\Phi}(\mathbf{x}_{j^\prime})\right \rangle}} \\
+&=&  - \log \frac{ \left \langle \mathbf{m}_{1},\mathbf{m}_{2} \right \rangle }{\sqrt{ \left \langle \mathbf{m}_{1},\mathbf{m}_{1} \right \rangle \left \langle \mathbf{m}_{2},\mathbf{m}_{2} \right \rangle }} =  - \log \cos \angle (\mathbf{m}_{1},\mathbf{m}_{2}),
+\end{array}
+</math>
+where <math>\mathbf{m}_1 = \frac{1}{N_1} \sum_{i=1}^{N_1} \mathbf{\Phi}(\mathbf{x}_i)</math> and <math>\mathbf{m}_2 = \frac{1}{N_2} \sum_{j=1}^{N_2} \mathbf{\Phi}(\mathbf{x}_j)</math> can be considered mean vectors of feature space data clusters corresponding to the data points associated with <math>p_1(\mathbf{x})</math> and <math>p_2(\mathbf{x})\ ,</math> respectively. This means that maximization of the CS divergence for clustering is equivalent to minimization of the cosine of the angle between the Mercer kernel feature space cluster mean vectors.
+
+
+== References ==
+Renyi A. (1976). On measures of entropy and information. Selected Papers of Alfred Renyi, Akademiai Kiado, Budapest, 2:565-580.
+ 
+MacQueen J. (1967). Some Methods for Classification and Analysis of Multivariate Observations. Proceedings of the Berkeley Symposium on Mathematical Statistics and Probability, 281-297, University of California Press, Berkeley.
+
+Jain A. K., Duin R. P. W. and Mao J. (2000). Statistical Pattern Recognition: A Review. IEEE Transactions on Pattern Analysis and Machine Intelligence, 22(1):4-37.
+
+Principe J. C., Xu D. and Fisher J. (2000). Information Theoretic Learning. Unsupervised Adaptive Filtering, Vol. 1, Chapter 7 (Haykin S., Editor), John Wiley and Sons, New York.
+
+Parzen E. (1962). On the Estimation of a Probability Density Function and the Mode. The Annals of Mathematical Statistics, 32:1065-1076.
+
+Gokcay E. and Principe J. C. (2002). Information Theoretic Clustering. IEEE Transactions on Pattern Analysis and Machine Intelligence, 24(2):158-170.
+
+Jenssen R., Erdogmus D., Hild K. E., Principe J. C. and Eltoft T. (2007). Information Cut for Clustering using a Gradient Descent Approach. Pattern Recognition, 40:796-806.
+
+Wu Z. and Leahy R. (1993). An Optimal Graph Theoretic Approach to Data Clustering: Theory and Its Applications to Image Segmentation. IEEE Transactions on Pattern Analysis and Machine Intelligence, 15(11):1101-1113. 
+
+Shi J. and Malik J. (2000). Normalized Cuts and Image Segmentation. IEEE Transactions on Pattern Analysis and Machine Intelligence, 22(8):888-905.  
+
+Jenssen R., Erdogmus D., Principe J. C. and Eltoft T. (2006a). Information Theoretic Angle-Based Spectral Clustering: A Theoretical Analysis and an Algorithm. In Proceedings of the International Joint Conference on Neural Networks, 4904-4911. 
+
+Shawe-Taylor J. and Cristianini N. (2004). Kernel Methods for Pattern Analysis. Cambridge University Press, Cambridge UK.
+
+Jenssen R., Erdogmus D., Principe J. C. and Eltoft T. (2005). The Laplacian PDF Distance: A Cost function for Clustering in a Kernel Feature Space. In Advances in Neural Information Processing Systems 17: 625-632, Cambridge MA, USA.
+
+Jenssen R., Erdogmus D., Principe J. C. and Eltoft T. (2006b). Some Equivalences Between Kernel Methods and Information Theoretic Methods. Journal of VLSI Signal Processing,  45:49-65.
+ 
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Olaf Sporns (2007) [[Complexity]]. Scholarpedia, 2(10):1623.
+
+* Tomasz Downarowicz (2007) [[Entropy]]. Scholarpedia, 2(11):3901.
+
+* Martin Buhmann (2010) [[Radial basis function]]. Scholarpedia, 5(5):9837.
+
+
+== Further reading ==
+Erdogmus D. and Principe J. C. (2006). From Linear Adaptive Filtering to Nonlinear Information Processing. IEEE Signal Processing Magazine, 23(6):14-33.
+
+Jenssen R. (2009). Information Theoretic Learning and Kernel Methods. Information Theory and Statistical Learning, Chapter 9 (Emmert-Streib F., Dehmer M., Editors), Springer, New York.
+
+Jenssen R. (2005). An Information Theoretic Approach to Machine Learning. Dr. Scient (Ph.D) Thesis. University of Tromso, Norway.
+[[Category:Multiple_Curators]]

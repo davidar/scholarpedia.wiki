@@ -1,0 +1,455 @@
+[[Image:Equation-free modeling equation-free-main.png|thumb|450px|right|main|Equation-free modeling is a computational multiscale paradigm that consists of wrapping outer coarse-scale solvers around inner fine-scale simulators, circumventing the explicit derivation of closed coarse-scale equations. The figure outlines an equation-free scheme for bifurcation computations.  For a detailed explanation, see text.]]
+
+<strong>Equation-free modeling</strong> is a collective term referring to a paradigm for multiscale computation and computer-aided analysis. It is designed for a class of complex/multiscale problems in which one ''observes'' evolution at a macroscopic, coarse scale of interest, while accurate ''models'' are only given at a more detailed (fine-scale, microscopic, possibly atomistic) level of description. The framework enables one to perform macroscopic computational tasks (over extended spatiotemporal scales) using only appropriately initialized microscopic simulation on short time and length scales. The methodology bypasses the derivation of explicit macroscopic evolution equations ''when these equations conceptually exist but are not available in closed form'' &ndash; hence the term
+''equation-free''.
+
+==Introduction==
+
+In a wide range of chemical, physical and biological systems, macroscopic, coherent behavior emerges from interactions between microscopic entities (molecules, cells, individuals in a population) among themselves and with their environment. Sometimes, remarkably, a coarse-scale model (such as the [http://scienceworld.wolfram.com/physics/Navier-StokesEquations.html Navier-Stokes equations] for fluid flow, or a [[Reaction-diffusion_Systems|reaction-diffusion system]]) can accurately describe behavior at this level, making use of general principles of conservation (species, mass, momentum, energy) closed through phenomenological constitutive equations (reaction rates as functions of concentrations, viscous
+stresses as functionals of velocity gradients).
+However, one increasingly encounters complex systems that can only
+be modeled with sufficient accuracy at a microscopic, fine scale. In
+such cases, although one ''observes'' the emergence of
+coarse-scale, macroscopic behavior in practice, ''modeling'' it through explicit closure relations may be impossible or impractical without simplifying
+assumptions that are hard to justify. 
+Non-Newtonian fluid flow, chemotaxis, porous media transport, and neuronal systems are but a few typical examples in which there is a trend of moving away from empirical closures towards more fine-scale models.
+
+Performing coarse-scale computational tasks with fine-scale models
+is often infeasible: direct simulation over the full spatiotemporal
+domain of interest can be computationally prohibitive.
+Moreover, additional modeling tasks, such as numerical bifurcation analysis,
+are often impossible to perform on the fine-scale model directly: a
+coarse steady state may not imply a steady state for the fine-scale
+system, since (for instance) individual molecules do not stop moving
+when the gas density or pressure become stationary.
+
+The goal of equation-free modeling is to circumvent the explicit
+derivation of coarse equations by using
+short <nowiki>bursts</nowiki> of appropriately initialized fine-scale simulation.  Thus, a (deterministic or stochastic) fine-scale model <math>f</math> and an associated time-stepper <math>s</math> with time step <math>\textrm{d} t\ ,</math> 
+ 
+:<math>\label{fine}
+\partial_t u = f(u), \qquad u(t+\textrm{d} t)= s(u(t),\textrm{d} t),
+</math>
+
+
+are given in terms of fine-scale variables <math>u(t)\ ,</math> while a coarse model <math>F</math> and its associated time-stepper <math>S</math> with time-step <math>\delta t\ ,</math>
+
+:<math>\label{coarse}
+\partial_t U = F(U), \qquad U(t+\delta t)=S(U,\delta t),
+</math>
+
+
+in terms of some (known) coarse variables are assumed to exist, but are unavailable in closed form. The article mainly treats the case when this coarse-scale model is ''deterministic''. Some comments on ''stochastic'' models at the coarse scale are given towards the end.
+
+The idea was first introduced in [[#TheoQianKevr00|(Theodoropoulos et al, 2000)]] and [[#GTK02|(Gear et al., 2002)]]; see
+[[#KevrGearHymKevrRunTheo03|(Kevrekidis et al., 2003)]] for an early review.  A more recent review, on which this entry is based, is [[#KS09|(Kevrekidis and Samaey, 2009)]].  The reviews also contain ample references on how the equation-free framework relates to, and borrows ideas from, a long history of (computational) multiscale approaches. (See also "Further reading" for a limited list of references). 
+
+==The coarse time-stepper==
+
+A key tool is the '''coarse time-stepper''': a short computational experiment with the fine-scale simulator.
+Given an initial condition for the coarse variables <math>U(t^*)</math> at
+<math>t^*\ ,</math> the coarse time-stepper involves:
+* '''Lifting.''' Create fine-scale initial conditions <math>u(t^*)\ ,</math> consistent with <math>U(t^*)\ ;</math>
+* '''Simulation.''' Use the fine-scale simulator \eqref{fine} to compute the fine-scale state <math>u(t)</math> at <math>t \in [t^*,t^*+\delta t]\ ;</math>
+* '''Restriction.''' Obtain the coarse state <math>U(t^*+\delta t)</math> from the fine-scale state <math>u(t)\ .</math>
+
+This can be written as
+
+:<math>\label{coarse-ts}
+\bar{U}(t+\delta t)=\bar{S}(\bar{U}(t),\delta t)\equiv\mathcal{M}(s^k(\mu(\bar{U}(t)),\textrm{d} t)),
+</math>
+
+where the superscript on <math>s</math> denotes the <math>k</math> fine-scale time steps <math>\textrm{d} t\ ,</math> such that <math>\delta t = k \textrm{d} t\ ,</math> <math>\mu</math> is the lifting operator, <math>\mathcal{M}</math> is the restriction operator, and the overbars are introduced to emphasize that these are (time-discrete) approximations.
+If the fine-scale model is stochastic, multiple replica simulations,
+using an ensemble of fine-scale initial conditions, may be needed to
+obtain sufficiently low-variance results.
+
+Once a coarse time-stepper is available, a direct bridge can be
+built between fine-scale simulation and algorithms of traditional
+continuum numerical analysis, such as numerical bifurcation
+analysis, optimization, control, and even accelerated coarse-scale
+simulation.
+Traditionally, a coarse-level solver (here called ''outer solver'') obtains the numerical quantities it requires for computation (time derivatives, the
+action of Jacobians) using explicit formulae from the coarse model.
+In our approach, the outer solver designs, executes, and processes the results of computational experiments with an ''inner'' fine-scale simulator, in effect
+performing a ''closure on demand''.
+The analogy with matrix-free numerical linear algebra [[#Kelley|(Kelley, 1995)]] provides another reason for the name ''equation-free''; it
+emphasizes that the coarse-level equations are never constructed
+explicitly in closed form.
+
+===Restriction===
+The restriction operator can often be determined as soon as the coarse variables are chosen.
+For instance, when the fine-scale model evolves an ensemble of many
+particles, the restriction typically computes the first few moments
+of the particle distribution (density, momentum, energy), which can be represented by evaluation on a coarse grid, in a finite element or spectral basis, or even using [[Principal_component_analysis|empirical basis functions]] (EOFs, KL or POD modes). 
+
+===Lifting===
+The construction of the lifting operator is usually much more
+involved. Again considering a particle model example, we need to define a
+mapping from a few low order moments of the particle distribution to initial conditions for each particle.
+The assumption that an equation exists that closes at the level of
+these low order moments, implies that higher order moments become
+functionals of (slaved to) the low order ones on time scales that
+are fast compared to the overall system evolution. (If this were not true, 
+a description in terms of the chosen low order moments would contain memory terms, as can be seen from the Mori-Zwanzig formalism [[#Mori|(Mori, 1965)]] and [[#Zwanzig|(Zwanzig, 1973)]].)
+The same principle also underpins quasi-steady state approximations.
+Unfortunately,
+the ''slaving relations'' (closures) are unknown (otherwise the coarse evolution law would be explicitly known).
+
+Initializing the unknown degrees of freedom randomly introduces a
+''lifting error'', and one then relies on separation of time
+scales to ensure their quick relaxation to functionals of the coarse observables (''healing''). A preparatory step, possibly involving fine-scale simulations constrained to keep the coarse observables fixed, may be required, e.g. [[#SHAKE|(Ryckaert et al., 1977)]]. When the system has a unique fixed point for the unknown degrees of freedom conditioned upon the coarse observables, it is possible to construct a ''constrained runs'' algorithm to perform this preparatory step using only the fine-scale time-stepper, see e.g. [[#GearKapKevrZag05|(Gear et al.,2005)]]. 
+
+===An illustrative example===
+
+The basic concepts are most easily illustrated on a toy problem: a singularly perturbed system of ordinary differential equations. Consider for example
+
+:<math>\label{eq-example}
+\begin{cases}
+  \dfrac{du_1}{dt} = -u_1-u_2+2, \\
+  \dfrac{du_2}{dt} = \dfrac{1}{\varepsilon}(u_1^3-u_2).
+\end{cases}
+</math>
+
+as the fine-scale equation.
+As the coarse variable, we consider <math>U=\mathcal{M}(u_1,u_2)=u_1\ ,</math> implying that we assume a coarse model of the form <math>\dot{U}=G(U)</math> to exist.
+We define the lifting as <math>u=\mu(U) = (U,1)\ .</math>
+A simulation using the coarse time-stepper is shown in  <figref>Equation-free_modeling_example.png</figref>. 
+
+[[Image:Equation-free modeling example.png|thumb|600px|none|fig-cts| Coarse time-stepper applied to \eqref{eq-example} using
+<math>{\delta t}=10\varepsilon=0.1</math> and <math>U(0)=-1\ .</math> ]]
+
+The solution of equation \eqref{eq-example} rapidly moves to the
+slow manifold <math>u_2=u_1^3</math> for any initial data when <math>\varepsilon\ll 1\ .</math>
+The coarse time-stepper solution agrees better
+with the full solution (actually, its restriction)
+when <math>\varepsilon</math> is decreased (for fixed <math>\delta t</math>).
+The left figure
+shows the lifted solution (blue solid line) <math>u(n\delta t +s)\ ,</math> <math>s\in [0,\delta t]\ ,</math>
+plotted in the <math>(u_1,u_2)</math> phase space.
+At times <math>t=n{\delta t}\ ,</math>
+the solution is restricted and then lifted again, which here amounts
+to setting <math>u_2(n\delta t)=1\ .</math>
+The slow manifold is shown as a dashed red line.
+The right figure shows the time derivative of the
+restricted solution <math>\mathcal{M}(u(n\delta t+s))</math> as a function of time <math>t=n\delta t+s</math> (blue solid line),
+as well as the time derivative of <math>u_1</math> (the coarse time derivative), as observed from a full simulation of \eqref{eq-example}. (red dashed line).
+
+===On application to concrete multiscale problems===
+
+The approach has been applied to many concrete examples that illustrate how the algorithmic building blocks can be constructed and assembled. Moreover, some numerical analysis has been performed that discusses accuracy and efficiency of these methods.  Extensive additional numerical analysis results on methods of this type can be found in the literature on heterogeneous multiscale methods [[#EEng03|(E and Engquist, 2003)]].
+ 
+However, applying the equation-free paradigm to a concrete problem requires considerable care in the selection of all building blocks.  One should judiciously define lifting and restriction operators, as well as the appropriate outer solver. Several remarks are in order:
+* One has to know which coarse observables appear in the unavailable coarse equation, or, equivalently, from which coarse observables the unknown fine-scale degrees of freedom can be reliably reconstructed (lifted). If physical arguments are not sufficient to obtain these coarse observables, one might use modern data-mining/manifold learning techniques, such as [http://waldron.stanford.edu/~isomap/ Isomap] or diffusion maps [[#diffusion|(Coifman et al., 2005)]] to obtain the coarse variables themselves from fine-scale simulation.
+* For the methodology to be effective, there should be a clear separation between the time-scales at which the coarse observables  evolve and the time-scales at  which the remaining degrees of freedom equilibrate with respect to these observables. 
+* If one has knowledge on the dependence of the unknown fine-scale degrees of freedom on the coarse observables, this can and should be included when designing a lifting procedure.
+* To decide on an appropriate coarse-scale solver (see later), knowing the coarse observables might not be sufficient, and one might need more information on the ''nature'' of the coarse model, such as the order or character (parabolic, hyperbolic) of a postulated unavailable partial differential equation. A strategy to obtain such information, also using only appropriately initialized simulations with the fine-scale model, is the ''baby-bathwater scheme'' [[#baby-bathwater|(Li et al., 2003)]].
+
+==Coarse bifurcation analysis==
+
+Inspired by the recursive projection method (RPM)
+[[#SchroffKel93|(Schroff and Keller, 1993)]], a computational superstructure (wrapper) that
+enables the computation of bifurcation diagrams using a legacy
+simulation code, the coarse time-stepper was first used to perform
+equation-free bifurcation computations.
+Consider the coarse equation, and its coarse time-stepper
+:<math>\label{eq-coarse-bif}
+\partial_t U=F(U,\lambda), \qquad \bar{U}^{n+1}=\bar{S}(\bar{U}^n,\lambda;\Delta t),
+</math>
+
+which now include explicit dependence on one or more parameters <math>\lambda\ ,</math> and suppose one wants to compute asymptotic solutions (steady states,
+periodic orbits), their stability and dependence on <math>\lambda\ .</math>
+
+A coarse steady state can be computed as a fixed point of the coarse
+time-stepper,
+:<math>\label{eq-fixed}
+\bar{G}(\bar{U},\lambda;\Delta t)=\bar{U}-\bar{S}(\bar{U},\lambda;\Delta t)=0.
+</math>
+
+
+RPM combines Newton-Raphson iterations in a low-dimensional slow subspace with Picard iterations in its orthogonal complement.
+In the equation-free context, RPM is the outer solver; the coarse time-stepper enables the RPM computation to be performed using a ''fine-scale'' inner solver.
+The coarse time-stepper immediately enables continuation/bifurcation
+computations at the coarse level, even when parameters of
+the fine-scale model are varied, whose influence on the coarse level is
+difficult to assess directly. The procedure is illustrated in  
+<figref>Equation-free_modeling_equation-free-main.png</figref>.
+
+Additionally, for problems with continuous symmetries, one can use a template-based approach [[#Rowley:2000p3004|(Rowley and Marsden, 2000)]] to compute coarse
+self-similar solutions, such as traveling waves/exploding solutions,
+as fixed points of a coarse time-stepper that incorporates an
+appropriate shifting/rescaling of space, time and/or the solution. 
+Coarse traveling speeds/similarity exponents are a byproduct of the
+procedure upon convergence.
+An illustrative example of outer coarse self-similar diffusion
+dynamics based on inner molecular dynamics (MD) [[#Chen:2004p3049|(Chen et al., 2004)]], is
+depicted in  <figref>Equation-free_modeling_self-similar.png</figref>.
+[[Image:Equation-free modeling self-similar.png|thumb|600px|none|self-similar| Left: Schematic view of a dynamic renormalization procedure
+using the coarse time-stepper.
+Right: Application to the 2D MD simulation of self-diffusion.]]
+A schematic representation is given on the left. Starting with a probability density function (PDF) coarse description, through its cumulative density
+function (CDF), we lift to particle realizations. After fine-scale
+evolution using MD, the coarse description (particle density) is obtained and appropriately
+''rescaled''. Simulation results for an example of self-diffusion are given on the right. The inset (top)
+shows a snapshot around the center of the domain at <math>t=300\ ,</math> and the
+result of its restriction, rescaling and lifting (bottom).
+
+As alternative to RPM, one can also use a Newton-Krylov method.
+One can estimate matrix-vector products with the Jacobian as
+:<math>\left(I-\bar{S}_U(\bar{U},\Delta t)\right)v\approx v -
+\frac{\bar{S}(\bar{U}+\epsilon v,\Delta
+t) -\bar{S}(\bar{U},\Delta
+t)}{\epsilon},
+</math>
+at a cost much lower than the construction of the full Jacobian, and then solve the linear systems arising in each Newton iteration using a Krylov method [[#Kelley|(Kelley, 1995)]].
+Iterative linear algebra algorithms, in their matrix-free form, are
+remarkably naturally suited for the equation-free framework.  However, to limit the number of Krylov iterations, one needs to pay attention to appropriate preconditioning, for instance using an approximate coarse-scale model (the ''equation-assisted'' approach).
+
+==Coarse projective integration==
+
+The coarse time-stepper can also be used to accelerate the simulation of equation
+\eqref{coarse} over large (macroscopic) time intervals.
+Let <math>\Delta t\gg \delta t</math> be a large time step
+(commensurate with the slow coarse dynamics). Denote by <math>\bar{U}^n\approx \bar{U}(n\Delta t)</math> the numerical
+approximation of the coarse solution <math>U(t)</math> and by <math>\bar{U}^{k,n}</math> the
+iterates of the coarse time-stepper at <math>t_{k,n}=n\Delta t+k\delta t</math>
+(<math>\bar{U}^{0,n}\equiv\bar{U}^n</math>).
+(A slight abuse of notation: it is only necessary to lift the coarse solution for <math>k=0\ ,</math> since the corresponding
+fine-scale state for <math>k>0</math> is seamlessly available inside the coarse time-stepper.)
+One can then approximate <math>\bar{U}^{n+1}</math> via extrapolation, for instance,
+:<math>\label{pfe}
+\bar{U}^{n+1} = \bar{U}^{k,n} + (\Delta t-k\delta t)\bar{F}(U^{k,n}).
+</math>
+
+Here <math>\bar{F}</math> approximates <math>F\ ,</math> e.g. via finite differencing
+:<math>\label{pfe2}
+\bar{F}(\bar{U}^{k,n}) := \frac{\bar{U}^{k+1,n} -
+U^{k,n}}{\delta t} \approx \frac{d\bar{U}(t_{k,n})}{dt} =
+F\left(\bar{U}(t_{k,n})\right) \approx
+  F\left(\bar{U}^{k,n}\right).
+</math>
+
+The equation-free algorithm in \eqref{pfe} and \eqref{pfe2} is called coarse projective forward Euler, and it is the simplest instantiation of this class of coarse integration methods.
+The procedure is illustrated in<figref>Equation-free_modeling_projective.png</figref> for the example \eqref{eq-example}.
+
+[[Image:Equation-free modeling projective.png|thumb|600px|none|projective| Coarse projective integration. Left: phase plane view. Right: time evolution of the coarse solution.  ]]
+On the right the results are shown for coarse projective
+integration  with <math>\Delta t = 4 \delta t\ .</math> Intervals of full
+simulation are in blue. Magenta dotted lines represent projections
+in time, and the red dashed line is the full fine-scale simulation.
+A phase space view is seen on the left. Note that, while <math>u_1</math> is
+projected in time corresponding to the estimated time derivative,
+<math>u_2</math> is ''reset'' during the lifting, so that the new initial
+condition is off the slow manifold. 
+
+The first <math>k</math> steps with the coarse time-stepper serve two purposes.
+First, they reflect that, at the fine scale, we must allow for
+healing of the lifting errors (that perturb the fine-scale higher
+order moments) before we can start estimating coarse time
+derivatives.
+Second, in \eqref{pfe}, extrapolation is performed starting from
+<math>\bar{U}^{k,n}\ .</math>
+This is particularly useful if the coarse equation contains both
+fast and slow modes; in that case, if the number <math>k</math> of inner steps
+is chosen large enough, the size of the projective step is
+practically limited by stability restrictions on the slow modes only
+[[#GearKevr03|(Gear and Kevrekidis, 2003)]].
+
+Higher order versions of \eqref{pfe} can be constructed in several ways.
+A straightforward idea is to use polynomial extrapolation
+[[#GTK02|(Gear et al., 2002)]], resembling a Taylor method.  Implementations of coarse projective integration using [http://mathworld.wolfram.com/AdamsMethod.html Adams-Bashforth] or [http://mathworld.wolfram.com/Runge-KuttaMethod.html Runge-Kutta] as the outer solver are also possible, as are implicit
+versions, partially discussed in [[#GTK02|(Gear et al., 2002)]].
+
+Projective integration is especially suited for problems with a
+large gap in their eigenvalue spectrum.
+However, extensions to deal with parabolic problems, have been proposed with properties similar to Runge-Kutta-Chebychev methods.
+Telescopic projective integration [[#Gear:2003p2149|(Gear and Kevrekidis, 2003)]] is a
+recursive version of the method: the coarse projective integrator
+\eqref{pfe} itself is now considered as the inner integrator, around which a new projective integrator is wrapped.
+Another idea is to design a multistep state extrapolation method
+using the last points of a number of ''sequences'' of inner steps [[#Vandekerckhove:2007p2661|(Vandekerckhove et al., 2007)]].
+
+==Patch dynamics==
+
+In coarse projective integration, short time simulations by the
+fine-scale inner solver are used to explore long-time intervals
+at the coarse level.
+By analogy, ''spatially'' localized simulations performed in a number of
+small domains (''teeth'') separated by gaps, can be appropriately
+linked through spatial interpolation to enable the exploration
+of spatially extended systems at the coarse level.
+
+A discussion of the resulting ''gap-tooth'' scheme can be found in
+[[#KevrGearHymKevrRunTheo03|(Kevrekidis et al., 2003)]], [[#SamRooKevrMMS05|(Samaey et al., 2005)]],[[#Roberts04d|(Roberts and Kevrekidis, 2004)]]; the combination of gap-tooth with coarse integration is called ''patch dynamics''.
+
+For simplicity, consider the unavailable coarse model \eqref{coarse} to
+be a partial differential equation (PDE) in one space dimension
+:<math>\label{eq-coarse-pde}
+\partial_t U(x,t) = F\left(U(x,t),\partial_x U(x,t),\ldots,\partial_x^d U(x,t)\right)=F(U),
+</math>
+
+where <math>\partial_x^k</math> denotes the k-th spatial derivative and the order <math>d</math> of \eqref{eq-coarse-pde} is known.
+
+Given equation \eqref{eq-coarse-pde}, its finite difference method-of-lines
+discretization on a regular mesh can be written as
+:<math>\label{eq-comparison}
+\partial_t U_i(t) =
+F(U_i(t),D^1(U_i(t)),\ldots, D^d(U_i(t))), \qquad i = 0, \ldots, N,
+</math>
+
+where <math>U_i(t)\approx U(x_i,t)\ ,</math> <math>x_i\in\Pi(\Delta
+x):=\{0=x_0<x_1=x_0+\Delta x<\ldots<x_N=1\}\ ,</math> and <math>D^k(U_i(t))</math>
+denotes a suitable finite difference approximation for the k-th spatial
+derivative.
+
+Patch dynamics can be seen as a time discretization of the scheme \eqref{eq-comparison}, a viewpoint that facilitates the use of 
+numerical analysis results obtained in the literature of the heterogeneous multiscale methods [[#EEng03|(E and Engquist, 2003)]]. Whenever the time derivative <math>F(U)</math> is required, it is estimated by defining a small interval (box, ''tooth'') of size <math>h \ll \Delta x</math> around each (coarse) mesh point <math>x_i\ ,</math> and defining the discrete solution <math>\bar{U}^n=(\bar{U}_0(t_n),\ldots, \bar{U}_N(t_n)) \in
+\mathbb{R}^{N+1}</math> as the spatially averaged restriction of the
+fine-scale solution in each small interval.
+
+[[Image:Equation-free modeling gap-tooth.png|thumb|450px|right|gap-tooth| Schematic representation of the gap-tooth scheme with buffer boxes. See [[#JCP|(Samaey et al., 2006)]] for a detailed explanation.]]
+Given an initial condition <math>\bar{U}^n\ ,</math> <math>F(\bar{U}^n)</math> is estimated as follows:
+* '''Lifting.''' Create initial conditions <math>\bar{u}_i(t_n)</math> for the fine-scale model ''in each small box'' around the mesh point <math>x_i\ ,</math> consistent with the ''spatial profile'' of the coarse solution.
+* '''Simulation.''' Compute the fine-scale state <math>\bar{u}_i(t_n)</math> ''in each box'' for <math>t \in [t^n,t^n+\delta t]</math> ''using appropriate boundary conditions''.
+* '''Restriction.'''  Obtain the ''spatially averaged'' coarse state <math>\bar{U}_i^{n+\delta}</math> ''in each box'' from the fine-scale state <math>\bar{u}_it)\ .</math>
+* '''Estimation.''' Estimate the time derivative, e.g. as
+:<math>
+    \bar{F}(\bar{U}^n;h,\delta t)=\frac{\bar{U}_i^{n+\delta}-\bar{U}^n}{\delta t}
+</math>
+
+===Lifting===
+Initial conditions in each box result from a local Taylor expansion,
+with spatial derivatives approximated via finite differences on the coarse
+grid, using the (given) box averages <math>\bar{U}_i^n\ ,</math> <math>i=0,\ldots,N\ ,</math>
+at mesh point <math>x_i</math> and time <math>t_n\ ,</math>
+:<math>\label{eq-local-taylor}
+\tilde{U}^i(x,t_n)=
+\sum_{k}D^k_i(\bar{U}^n)\frac{(x-x_i)^k}{k!},
+</math>
+
+in which the sum includes at least terms up to the order <math>d</math> of the coarse equation.
+The coefficients <math>D^k_i(\bar{U}^n)\ ,</math> <math>k>0</math> are the same finite difference
+approximations for the k-th spatial derivative that would be used
+in the method-of-lines discretization \eqref{eq-comparison}, whereas
+<math>D_i^0(\bar{U}^n)</math> is chosen such that
+:<math>\frac{1}{h}\int_{x_i-h/2}^{x_i+h/2}
+\tilde{U}^i(\xi,t_n)d\xi=\bar{U}_i^n.
+</math>
+Clearly, one must have information about the nature of the coarse
+equation; e.g. if the behavior on the coarse scale is
+advection-dominated, one should use upwind approximations for <math>D^1\ .</math>
+
+Lifting now becomes more involved because, in addition to the
+average value of the coarse unknowns in the box, some approximation of the spatial derivatives of the
+coarse solution is also needed to correctly capture the dynamics of
+\eqref{eq-coarse-pde}.
+For noninteracting particles, one could generate initial particle
+positions via the inverse cumulative distribution function.
+
+===Boundary conditions===
+
+An additional (and crucial!) difficulty is the imposition of
+boundary conditions on each small box, since each box is supposed to
+mimic local evolution of the fine-scale problem ''as if it were embedded in a larger domain''.
+Indeed, patch dynamics can be thought of as a hybrid
+algorithm [[#hybrid|(Wijesinghe and Hadjiconstantinou, 2004)]]: each box ''thinks'' it
+evolves linked to a continuum description, yet this description is
+obtained by interpolation based on nearby boxes.
+Several strategies have been proposed.
+* One could impose boundary conditions that approximate the behavior of the macroscopic solution in the larger domain; for diffusion problems, based on physical considerations, one achieves this by constraining the macroscopic gradients at the box edges [[#KevrGearHymKevrRunTheo03|(Kevrekidis et al., 2003)]], [[#SamRooKevrMMS05|(Samaey et al., 2005)]]. Such boundary conditions, however, may not always be available/feasible for a given fine-scale simulator. A control-based strategy to impose coarse boundary conditions on a fine-scale simulator, is given in [[#Yip|(Li et al., 1998)]].
+* Another idea is to introduce buffer regions of size <math>H\ ;</math> for short enough simulation and large enough <math>H\ ,</math> the artifacts due to essentially ''arbitrary'' boundary conditions at the buffer boundaries may not affect the fine-scale simulation in the inner, <math>h</math>-sized region of interest. For diffusion problems <math>H=O(\sqrt{\delta t})\ ,</math> and for advection-dominated problems <math>H=O(\delta t)</math> needs to be chosen.
+* Based on [http://www.maths.adelaide.edu.au/anthony.roberts/holistic1.html holistic discretizations], a third approach was proposed that retains the possibility of imposing standard patch boundary conditions while avoiding buffer regions [[#Roberts04d|(Roberts and Kevrekidis, 2006)]]. This is achieved by updating the boundary conditions for each patch ''after every fine-scale time step''; the values for these boundary conditions are obtained via [[Center_Manifold|center manifold theory]].
+
+==Open problems and future directions==
+
+* The choice of outer numerical algorithms is crucially affected by a number of qualitative features of the unavailable coarse equation.  It is, for instance, important to assess
+** the appropriate level at which a coarse equation can usefully close, 
+** the type of coarse equation (a partial differential equation (of what order?), an integrodifferential equation, a stochastic PDE, ...).  
+** the presence of special structure (scale or translational symmetry, conserved quantities, Hamiltonian structure).
+:These questions can often be answered by inspection if the coarse equation is explicitly available. In the equation-free framework, tools for answering these questions (testing these hypotheses) based on fine-scale simulation results should be systematically developed.
+* For many well-studied problems, appropriate coarse variables are known by experience and long experimentation, physical intuition, or rigorous mathematical derivation. There is, however, an increasing need to automatically extract such variables from available observations/computations. Here a crucial link to modern data-mining/manifold learning techniques must be developed, and one needs to systematically study the design of computational experiments for the extraction of appropriate coarse variables (observables), as well as the implementation of accompanying lifting/restriction procedures. 
+* Noise is often inherent in the nature of the fine and/or coarse models in equation-free algorithms, whose formulation and analysis may be crucially affected by its treatment. Important issues include (but are not limited to) the robustness of traditional outer algorithms to inner simulator noise, variance reduction for the local estimation of coarse quantities, and the identification of effective stochastic models [[#givon|(Givon et al., 2005)]]. Hypothesis testing for the appropriate closure level or the nature of the unavailable equations [[#baby-bathwater|(Li et al., 2003)]] also has a strong stochastic component.
+* In effect, the equation-free framework leads to protocols for the design of computational experiments with fine scale solvers. It is interesting to consider physical systems in which enough spatiotemporally resolved sensing and actuation authority exists to enable initializing ''laboratory experiments'' at will. In such a context, one may envisage performing computer-assisted mathematical tasks directly on laboratory experiments through the same protocols used today to perform these tasks on mathematical models.
+   
+==References==
+<!-- The References section should contain a list of citable academic references, preferably to peer reviewed journals, proceedings or books. The Scholarpedia's Harvard referencing style should be used. The list should contain  only the most essential references. Usage of the bibitem templates (as below) is recommended, but not mandatory outside the physics category of Scholarpedia; see http://www.scholarpedia.org/article/Scholarpedia:Instructions_for_authors_%28Physics%29 for updated help on the bibitem template. -->
+
+* {{Bibitem article 3 |Coarse stability and bifurcation analysis using time-steppers: a reaction-diffusion example|Proc. Natl. Acad. Sci.|97|2000|9840-9845|Theodoropoulos|C.|Qian|Y.H.|Kevrekidis|I.G.|label=TheoQianKevr00|doi=10.1073/pnas.97.18.9840}}
+* {{Bibitem article 3 |Coarse integration/bifurcation analysis via microscopic simulators: micro-Galerkin methods|Computers and Chemical Engineering|26|2002|941-963|Gear|C.W.|Kevrekidis|I.G.|Theodoropoulos|C.|label=GTK02|doi=10.1016/s0098-1354(02)00020-0}}
+* {{Bibitem article etal |Equation-free, coarse-grained multiscale computation: enabling microscopic simulators to perform system-level tasks|Comm. Math. Sciences|1(4)|2003|715-762|Kevrekidis|I.G.|label=KevrGearHymKevrRunTheo03|doi=10.4310/cms.2003.v1.n4.a5}}
+* {{Bibitem article 2 |Equation-free multiscale computation: algorithms and applications|Annual Review in Physical Chemistry|60|2009|321-344|Kevrekidis|I.G.|Samaey|G.|label=KS09|doi=10.1146/annurev.physchem.59.032607.093610}}
+* {{Bibitem book 1 |Iterative Methods for linear and nonlinear equations|SIAM|Philadelphia|1995|Kelley|C.T.|label=Kelley}}
+* {{Bibitem article 1 |Transport, collective motion and Brownian motion|Prog. Theor. Physics|33|1965|423-450|Mori|H.|label=Mori|doi=10.1143/ptp.33.423}}
+* {{Bibitem article 1 |Nonlinear generalized Langevin equations|Journal of Statistical Physics|9|1973|215-220|Zwanzig|R.|label=Zwanzig|doi=10.1007/bf01008729}}
+* {{Bibitem article 3 |Numerical integration of the Cartesian equation of motion of a system with constraints: molecular dynamics of N-alkanes|J. Comp. Phys.|23|1977|237|Ryckaert|J.P.|Ciccotti|G.|Berendsen|H.|label=SHAKE|doi=10.1016/0021-9991(77)90098-5}}
+* {{Bibitem article 4 |Projecting to a Slow Manifold: Singularly Perturbed Systems and Legacy Codes|SIAM Journal on Applied Dynamical Systems|4(3)|2005|711-732|Gear|C.W.|Kaper|T.J.|Kevrekidis|I.G.|Zagaris|A.|label=GearKapKevrZag05|doi=10.1137/040608295}}
+* {{Bibitem article 2 |The heterogeneous multiscale methods|Comm. Math. Sciences|1(1)|2003|87-132|E|W.|Engquist|B.|label=EEng03|doi=10.4310/cms.2003.v1.n1.a8}}
+* {{Bibitem article etal |Geometric diffusions as a tool for harmonic analysis and structure definition of data: Diffusion maps|Proceedings of the National Academy of Sciences|102(21)|2005|7426-7431|Coifman|R.R.|label=diffusion|doi=10.1073/pnas.0500334102}}
+* {{Bibitem article 4 |Deciding the nature of the coarse equation through microscopic simulations: the baby-bathwater scheme|SIAM Multiscale Modeling and Simulation |1(3)|2003|391-407|Li|J.|Kevrekidis|P.G.|Gear|C.W.|Kevrekidis|I.G.|label=baby-bathwater|doi=10.1137/s1540345902419161}}
+* {{Bibitem article 2 |Stabilization of unstable procedures: the recursive         projection method|SIAM Journal on Numerical Analysis|30|1993|1099-1120|Schroff|G.M.|Keller|H.B.|label=SchroffKel93|doi=10.1137/0730057}}
+* {{Bibitem article 2 |Reconstruction equations and the Karhunen-Loeve expansion for systems with symmetry|Physica D: Nonlinear Phenomena|142|2000|1-19|Rowley|C.|Marsden|J.|label=Rowley:2000p3004}}
+* {{Bibitem article 4 |From molecular dynamics to coarse self-similar solutions: a simple example using equation-free computation|Journal of Non-Newtonian Fluid Mechanics|120|2004|215-223|Chen|L.|Debenedetti|P.|Gear|C.W.|Kevrekidis|I.G.|label=Chen:2004p3049}}
+* {{Bibitem article 2 |Projective methods for stiff differential equations: problems with gaps in their eigenvalue spectrum|SIAM Journal on Scientific Computing|24(4)|2003|1091-1106|Gear|C.W.|Kevrekidis|I.G.|label=GearKevr03|doi=10.1137/s1064827501388157}}
+* {{Bibitem article 2 |Telescopic projective methods for parabolic differential equations|Journal of Computational Physics|187|2003|95-109|Gear|C.W.|Kevrekidis|I.G.|label=Gear:2003p2149}}
+* {{Bibitem article 3|Numerical stability analysis of an acceleration scheme for step size constrained time integrators|J. Comput. Appl. Math.|200|2007|761-777|Vandekerckhove|C.|Roose|D.|Lust|K.|label=Vandekerckhove:2007p2661}}
+* {{Bibitem article 3|The gap-tooth scheme for homogenization problems|SIAM Multiscale Modeling and Simulation|4|2005|278-306|Samaey|G.|Roose|D.|Kevrekidis|I.G.|label=SamRooKevrMMS05|doi=10.1137/030602046}}
+* {{Bibitem article 3|Patch dynamics with buffers for homogenization problems|Journal of Computational Physics|213(1)|2006|264-287|Samaey|G.|Kevrekidis|I.G.|Roose|D.|label=JCP|doi=10.1016/j.jcp.2005.08.010}}
+* {{Bibitem article 2|General tooth boundary conditions for equation free modelling|SIAM J. Scientific Computing|29(4)|2007|1495-1510|Roberts|A.J.|Kevrekidis|I.G.|label=Roberts04d|doi=10.1137/060654554}}
+* {{Bibitem article 2|Discussion of hybrid atomistic-continuum methods for multiscale hydrodynamics|International Journal for Multiscale Computational Engineering|2|2004|189-202|Wijesinghe|H.S.|Hadjiconstantinou|N.G.|label=hybrid|doi=10.1615/intjmultcompeng.v2.i2.20}}		
+* {{Bibitem article 3|Imposing field boundary conditions in MD simulation of fluids: optimal particle controller and buffer zone feedback|Mat. Res. Soc. Symp. Proc|538|1998|473-478|Li|J.|Liao|D.|Yip|S.|label=Yip|doi=10.1557/proc-538-473}}
+* {{Bibitem article 3|Extracting macroscopic dynamics: model problems and algorithms|Nonlinearity|17|2004|R55-R127|Givon|D.|Kupferman|R.|Stuart|A.|label=givon|doi=10.1088/0951-7715/17/6/r01}}
+* {{Bibitem article 3|Analysis of numerical techniques for multiscale stochastic dynamical systems|Communications in Pure and Applied Mathematics|58|2005|1544-1585|E|W.|Liu|D.|Vanden-Eijnden|E.|label=vde2}}
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* John Guckenheimer (2007) [[Bifurcation]]. Scholarpedia, 2(6):1517.
+
+* Jack Carr (2006) [[Center manifold]]. Scholarpedia, 1(12):1826.
+
+* Gregoire Nicolis and Catherine Rouvas-Nicolis (2007) [[Complex systems]]. Scholarpedia, 2(11):1473.
+
+* James Meiss (2007) [[Dynamical systems]]. Scholarpedia, 2(2):1629.
+
+* Eugene M. Izhikevich (2007) [[Equilibrium]]. Scholarpedia, 2(10):2014.
+
+* J. Tinsley Oden (2010) [[Finite element method]]. Scholarpedia, 5(5):9836.
+
+* Rodolfo Llinas (2008) [[Neuron]]. Scholarpedia, 3(8):1490.
+
+* Kendall E. Atkinson (2007) [[Numerical analysis]]. Scholarpedia, 2(8):3163.
+
+* Andrei D. Polyanin, William E. Schiesser, Alexei I. Zhurov (2008) [[Partial differential equation]]. Scholarpedia, 3(10):4605.
+
+* Jeff Moehlis, Kresimir Josic, Eric T. Shea-Brown (2006) [[Periodic orbit]]. Scholarpedia, 1(7):1358.
+
+* Gregoire Nicolis and Anne De Wit (2007) [[Reaction-diffusion systems]]. Scholarpedia, 2(9):1475.
+
+* Thomas Witelski and Mark Bowen (2009) [[Singular perturbation theory]]. Scholarpedia, 4(4):3951.
+
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+* David H. Terman and Eugene M. Izhikevich (2008) [[State space]]. Scholarpedia, 3(3):1924.
+
+
+== Further reading== 
+<!-- Provide a list of recent books that you recommend to read to learn more about your topic. This section may contain less formatted bibliography. It is a good place to cite introductory books, tutorials, and reviews. -->
+
+* {{Bibitem article etal |Equation-free, coarse-grained multiscale computation: enabling microscopic simulators to perform system-level tasks|Comm. Math. Sciences|1(4)|2003|715-762|Kevrekidis|I.G.|doi=10.4310/cms.2003.v1.n4.a5}}
+* {{Bibitem article 2 |Equation-free multiscale computation: algorithms and applications|Annual Review in Physical Chemistry|60|2009|321-344|Kevrekidis|I.G.|Samaey|G.|doi=10.1146/annurev.physchem.59.032607.093610}}
+* {{Bibitem article 2 |The heterogeneous multiscale methods|Comm. Math. Sciences|1(1)|2003|87-132|E|W.|Engquist|B.|doi=10.4310/cms.2003.v1.n1.a8}}
+* {{Bibitem article 3|Extracting macroscopic dynamics: model problems and algorithms|Nonlinearity|17|2004|R55-R127|Givon|D.|Kupferman|R.|Stuart|A.|label=givon|doi=10.1088/0951-7715/17/6/r01}}
+* {{Bibitem book 1 |Beyond equilibrium thermodynamics|Wiley-Interscience|Hoboken, New Jersey|2005|Oettinger|H.C.}}
+* [http://www.qcmethod.com/ The quasi-continuum method.]
+* {{Bibitem article 3|Optimal prediction of underresolved dynamics|Proceedings of the National Academy of Sciences|8|1998|4094|Chorin|A.J.|Kast|A.P.|Kupferman|R.|doi=10.1073/pnas.95.8.4094}}
+* {{Bibitem book 2 | Multiscale finite element methods: theory and applications|Springer| |2009|Efendiev|Y.|Hou|T.}} 
+
+==External links==
+[http://www.princeton.edu/che/people/faculty/kevrekidis/ website of Yannis Kevrekidis]
+
+[http://www.cs.kuleuven.be/~giovanni website of Giovanni Samaey] 
+
+==See also==
+[[Category:Dynamical_Systems]]             
+__AUTOLINKER{burst,bursting,memory}
+[[Category:Multiple_Curators]]

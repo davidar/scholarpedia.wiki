@@ -1,0 +1,457 @@
+A fundamental problem in a large variety of applications is that
+of processing a stochastic process, called measurement process,
+to estimate another stochastic process, called signal process. A
+<strong><nowiki>neural filter</nowiki></strong> is a neural network that is synthesized with simulated data (if models of the signal and measurement processes are available) or experimental data (if not) to perform such recursive processing. No assumptions such as linear dynamics, Gaussian distribution, additive noise,
+and Markov property are required. A properly trained neural filter with a
+proper architecture carries the most “informative” statistics in its dynamical state and approximates the optimal filtering performance to any accuracy.
+
+==Background==
+
+Optimal filtering originated from the astronomical studies at the
+end of the eighteenth century. To determine the six parameters of the planet
+or comet motion using telescopic measurement data, the least-squares method
+was discovered by Gauss (1963) in 1795 and independently by Legendre (1806). During World War II, Kolmogorov (1963) in 1941 and Wiener (1949) in 1942 developed linear minimum-variance filters for fire control independently. The Kolmogorov-Wiener filter theory provided the foundation for the subsequent development of the celebrated Kalman filter by Kalman (1960). The Kalman filter processes the measurements streaming in continuously, and updates its estimate of the signal recursively upon the arrival of each measurement.
+
+The Kalman filter is derived under the assumption that the signal and
+measurement processes satisfy linear equations driven by white Gaussian
+noises, i.e., linear Gauss-Markov models. Since the signal and measurement
+processes in most, if not all, applications are nonlinear, they are
+linearized at the predicted value of the signal for applying the Kalman
+filter equations. This results in the extended Kalman filter (EKF). The
+importance of the Kalman filter is reflected by thousands of papers that
+have appeared since 1960 and by the applications of the EKF in system
+control, signal processing, robotics, seismology, communication, economics,
+finance, navigation, target tracking, etc.
+
+However, the EKF (and iterated EKF) is sometimes far from optimal and even
+divergent. This shortcoming of the EKF motivated an enormous amount of work
+on optimal nonlinear filtering by the analytic approach for over thirty
+years, which can be found in (Liptser and Shiryayev, 1977; Anderson and Moore, 1979; Kallianpur and Karandikar, 1988; Bucy and Joseph, 1987}, and papers and books referred to in them. Starting with a mathematical
+model, the analytic approach searches for a solution or approximate solution
+consisting of equations that describe the structures or characterize the
+variables of the filter. In the process of searching, deductive reasoning is
+used and many assumptions are made to make some special cases analytically
+tractable. It is appropriate to mention here that many approximate nonlinear
+filters have been obtained, which can be viewed as predecessors of the
+neural filters. Among them are those derived by approximating non-Gaussian
+densities by Lo (1969, 1972}, those obtained on group manifolds by Lo (1977) and Lo and Eshleman (1979a, 1979b), and those obtained by functional series
+expansion by Mitter and Ocone (1979),Lo and Ng (1983, 1986, 1987), and Lo (1986). These approximate filters are optimal for the given structure and approach the minimum-variance filter as the number of terms increases.
+
+
+==Problem formulation and the synthetic approach==
+
+In a standard formulation of the optimal filtering problem, the
+signal process <math>x_{n}</math> and measurement process <math>y_{n}</math> satisfy the equations:
+:<math>\label{signal}
+x_{n+1} = f(x_{n},n)+G(x_{n},n)d_{n}
+</math>
+
+:<math>\label{meas}
+y_{n} = h(x_{n},n)+v_{n}
+</math>
+
+where <math>x_{1}</math> is a Gaussian random vector, <math>d_{n}</math> and <math>v_{n}</math> are
+respectively white Gaussian noise processes with zero means, and <math>f(x_{n},n)\ ,</math> <math>G(x_{n},n)</math> and <math>h(x_{n},n)</math>
+are known functions. All the processes and
+functions are of compatible dimensions in the above equations. These
+equations imply such assumptions as the Markov property, Gaussian
+distribution, and additive measurement noise.
+
+In a most general formulation of the optimal filtering problem, the signal
+and measurement processes are virtually any two processes, <math>x_{n}</math> and <math>y_{n}\ .</math> In both this general and above standard formulation, the problem is to design and make a discrete-time dynamical system that inputs <math>y_{n}</math> and outputs an estimate <math>\hat{x}_{n}</math> of <math>x_{n}</math> at each time <math>n=1,2,\cdots ,N\ ,</math>
+which minimizes a given estimation error criterion. Here <math>N</math> is a positive integer or infinity. The dynamical system is called an optimal filter with respect to the given estimation error criterion. The dynamical state of the
+optimal filter at a time <math>n_{1}</math> must carry the optimal conditional
+statistics given all the measurements <math>y_{n}</math> that have been received up to and including the time <math>n_{1}</math> so that at the next time <math>n_{1}+1\ ,</math> the optimal filter will receive and process <math>y_{n_{1}+1}</math> using the optimal conditional statistics from <math>n_{1}\ ,</math> and produce the optimal estimate <math>\hat{x}_{n_{1}+1}\ .</math> The most widely used estimation error criterion is the mean squared error criterion, <math>E[\left\Vert x_{n}-\hat{x}_{n}\right\Vert ^{2}]\ ,</math>
+where <math>E</math> and <math>\left\Vert \cdot \right\Vert </math> denote the expectation and the Euclidean norm respectively. The estimate <math>\hat{x}_{n}</math> that minimizes this criterion is called the minimum-variance estimate.
+
+The optimal filtering problem for virtually any signal and measurement
+processes, <math>x_{n}</math> and <math>y_{n}\ ,</math> was solved by a synthetic approach using recurrent neural networks as virtually optimal filters by James T. Lo (1992a,1992b, 1994) and James T. Lo and Lei Yu (2004). Instead of deriving
+equations based on a mathematical model such as Eq. \eqref{signal} and Eq. \eqref{meas}, the synthetic approach synthesizes data collected by computer
+simulations (if a good mathematical model is available) or actual
+experiments (if not) into a recursive filter whose output approximates the
+optimal estimate of the signal process to any preselected degree of accuracy
+with respect to a given estimation error criterion.
+
+Other results on the synthetic approach to optimal filtering have also been
+reported: A neural filtering problem was reduced to a nonlinear programming problem by Parisini and Zoppoli (1994). A noise-free signal process was estimated using a feedforward or finit-memory neural network by Alessandri et al. (1999). Finite-memory filtering using neural networks was reported by Alessandri et al. (1997) and Parisini (1997). Stubberud et al. (1995, 1998) presented an adaptive EKF and EKF implementations using neural networks. An adaptive nonlinear filter, which mimics the Kalman filter's two-step prediction-update scheme, was proposed using neural networks with all their weights adjusted online for adaptation by Parlos et al. (2001).
+
+Radial basis functions (RBFs) were used by Elanayar and Shi (1994) and Haykin et al. (1997) for nonlinear filtering. Haykin et al. (1997) is also a good survey of optimal filtering and a comparison of their RBF filters and the recursive neural filters of Lo (1992, 1994).
+
+==Recurrent multilayer perceptrons==
+
+Many neural network paradigms have been used for filtering.
+However, not all can have the best filtering and computational performances. At
+present, recurrent multilayer perceptrons (RMLPs) are believed to be the
+best and briefly described here. Comprehensive and detailed description of RMLPs, dynamical range transformers, their differentiation methods, etc. for optimal filtering can be found in (Lo and Yu, 1997).
+
+A multilayer perceptron (MLP) is a feedforward neural network whose
+processing nodes computes the weighted average of its inputs and then
+transform the average by an activation function such as the hyperbolic
+tangent and logistic function. A recurrent multilayer perceptron (RMLP) is
+an MLP with feedbacks of processing nodes' activation levels after a
+unit-time delay to processing nodes in the same or a lower layer. An RMLP is
+a dynamical system with exogenous inputs, whose dynamical state at any given
+time consists of the activation levels feedbacked from the preceding time.
+
+Two types of RMLP have been used for optimal filtering, namely MLPs with
+interconnected nodes (MLPWINs) and MLPs with output feedbacks (MLPWOFs).
+MLPWINs have only feedbacks to the same layer. The only feedbacks in MLPWOFs
+are those from the output (i.e., last) layer to the input (i.e., first)
+layer. For optimal filtering, the activation functions must be monotone
+increasing, and those in the last layer are usually identity functions.
+
+Although MLPWINs are more popular, MLPWOFs have the following advantages:
+The estimate <math>\hat{x}_{n}</math> of the signal <math>x_{n}\ ,</math> which is output by the MLPWOF, is a useful statistic to be fed back. If an a priori estimate <math>\hat{x}_{0}</math> of the initial signal <math>x_{0}</math> is available and needs to be used to initiate the filtering process, then there must be feedback connections from the output <math>\hat{x}_{n}</math> to the input layer for the feeding back of <math>\hat{x}_{n}\ .</math> Because these feedbacks are influenced in the synthesis (or training) of the MLPWOF, they are called teacher-influenced feedbacks. For optimal filtering, there must be feedbacks other than the teacher-influenced feedbacks. The feedbacks that are not teacher-influenced and thus do not enter the training criterion directly are called free feedbacks. They are needed to carry current “statistics” that summarize information contained in all the past measurements for updating the estimate of the current signal upon the arrival of the next measurement.
+
+If no a priori estimate <math>\hat{x}_{0}</math> of the initial signal <math>x_{0}</math> is available, MLPWINs usually requires less processing nodes that MLPWOF to achieve the same filtering accuracy. This points to the possibility of including both types of feedbacks to get MLPWINOF (MLPs with interconnected nodes and output feedbacks) for optimal filtering.
+
+Note that MLPs with a tapped-delay line to hold some past measurements as inputs were also used for filtering. However, such MLPs do not have a dynamical state to carry “statistics” of all the past measurements. Therefore, they
+are not as effective or efficient as RMLPs for filtering especially if the
+signal or measurement process is not deterministic.
+
+==Fundamental neural filtering theorems==
+
+<strong>Theorem 1.</strong> Let an <math>N_{x}</math>-dimensional signal process <math>x_{n}</math> and an <math>N_{y}</math>-dimensional measurement process <math>y_{n}\ ,</math> <math>n=1,\cdots ,N\ ,</math> be defined on a probability space <math>(\Omega ,\mathcal{A},P)\ .</math> Assume that
+the range <math>\Lambda :=\{y_{n}\left( s\right) |n=1,\cdots ,N,s\in \Omega
+\}\subset R^{m}</math> is compact and the second moments <math>E[\left\Vert
+x_{n}\right\Vert ^{2}]\ ,</math> <math>n=1,\cdots ,N\ ,</math> are finite with respect to <math>(\Omega ,\mathcal{A},P)\ .</math> Consider an MLPWIN with <math>N_{x}</math> output nodes, whose activation functions are linear, and one hidden layer of <math>M</math> nodes, which are fully interconnected and whose activation functions are strictly monotone increasing. Let the <math>N_{x}</math>-dimensional output vector of the MLPWIN
+at time <math>n</math> be denoted by <math>\alpha _{n}(M)</math> after it has received <math>y_{n}\ ,</math> <math>i=1,\ldots ,n,</math> one by one in the given order at its <math>N_{y}</math> input terminals, and let the weights of the MLPWIN be denoted by <math>w\ .</math> Then 
+:<math>
+r(M):=\min_{w}\frac{1}{T}\sum_{n=1}^{T}E[\Vert \alpha_{n}(M)-E[x_{n}|y^{n}]\Vert ^{2}]
+</math>
+is monotone decreasing and converges to 0 as <math>M</math> goes to infinity, where <math>E[x_{n}|y^{n}]</math> denotes the conditional expectation of <math>x_{n}</math> given <math>y^{n}=\{y_{n}\ ,</math> <math>i=1,\ldots ,n\}\ .</math>
+
+<strong>Theorem 2.</strong> Let an <math>N_{x}</math>-dimensional signal process <math>x_{n}</math> and an <math>N_{y}</math>-dimensional measurement process <math>y_{n}\ ,</math> <math>n=1,\cdots,N \ ,</math> be defined on a probability space <math>(\Omega ,\mathcal{A},P)\ .</math> Assume that the range <math>\Lambda :=\{y_{n}\left( s\right) |n=1,\cdots ,N,s\in \Omega
+\}\subset R^{m}</math> is compact and the second moments <math>E[\left\Vert
+x_{n}\right\Vert ^{2}]\ ,</math> <math>n=1,\cdots ,N\ ,</math> are finite with respect to <math>(\Omega ,\mathcal{A},P)\ .</math>
+
+*Consider an MLPWOF with <math>M</math> nodes in a single hidden layer, <math>N_{y}(N-1)</math> free output feedbacks, no teacher-influenced output feedback, <math>N_{y}</math> external input terminals for receiving <math>y_{n}\ ,</math> and <math>N_{x}</math> teacher-influenced output terminals for outputing an estimate of <math>x_{n}</math> at time <math>n\ .</math> The activation functions of the <math>M</math> hidden nodes are strictly
+monotone increasing and those of the output nodes are linear. Let the <math>N_{x}</math>-dimensional teacher-influenced output vector at time <math>n</math> be denoted by <math>\alpha _{n}(M)</math> after having received <math>y_{n}\ ,</math> <math>i=1,\ldots ,n</math> one by one in
+the given order at the <math>N_{y}</math> external input terminals, and let the weights of the MLPWOF be denoted by <math>w\ .</math> Then the sequence
+:<math>
+r(M):=\min_{w}\frac{1}{N}\sum_{n=1}^{N}E[\left\Vert \alpha
+_{n}(M)-E[x_{n}|y^{n}]\right\Vert ^{2}]
+</math>
+is monotone decreasing to 0 as the number <math>M</math> of hidden nodes of the MLPWOF approaches infinity, where <math>E[x_{n}|y^{n}]</math> denotes the conditional expectation of <math>x_{n}</math> given <math>y^{n}=\{y_{n}\ ,</math> <math>i=1,\ldots ,n\}\ .</math>
+
+*If the estimate <math>\alpha _{n}(M)</math> from the teacher-influenced output
+terminals in the above MLPWOF are fed back to teacher-influenced feedback
+input terminals after a unit-time delay and an a priori estimate <math>\hat{x}%
+_{0} </math> of <math>x_{0}</math> is available and loaded into the teacher-influenced feedback input terminals as <math>\alpha _{0}(M)</math> for time 1, then the sequence 
+:<math>
+r(M):=\min_{w}\frac{1}{N}\sum_{n=1}^{N}E[\left\Vert \alpha _{n}(M)-E[x_{n}|%
+\hat{x}_{0},y^{n}]\right\Vert ^{2}] 
+</math>
+is also monotone decreasing to 0 as the number <math>M</math> of hidden nodes of the MLPWOF goes to infinity, where <math>E[x_{n}|\hat{x}_{0},y^{n}]</math> denotes the conditional expectation of <math>x_{n}</math> given <math>y^{n}=\{y_{n}\ ,</math> <math>i=1,\ldots ,n\}</math> and <math>x_{0}=\hat{x}_{0}\ .</math>
+
+==Dynamical range reducers and extenders==
+
+If the range of the signal and measurement expands over time, such as in
+financial time series prediction, satellite orbit determination,
+aircraft/ship navigation, and target tracking, or are large relative to the
+filtering resolution or accuracy required, the sizes of the RMLP and the
+training data set need sometimes to be unreasonably large. To alleviate this
+synthesis difficulty and enhance the generalization capability of the
+synthesized neural filter beyond the length of time for which the training
+data are available, an RMLP with dynamical range reducers or extenders is
+used as the neural filter.
+
+A dynamical range reducer of a neural filter is a preprocessor of an RMLP,
+that dynamically transforms at least one component of the measurement
+process and sends the resulting process to at least one input terminal of
+the RMLP. A basic scheme for dynamically transforming the <math>i</math>th component <math>y_{in}</math> of a measurement process <math>y_{n}</math> is to subtract some estimate <math>\hat{y}_{in}</math> of <math>y_{in}</math> from <math>y_{in}</math> at every time point <math>n\ .</math> A scheme that
+generates a causal estimate <math>\hat{y}_{in}</math> is called an auxiliary estimator of <math>y_{in}\ .</math> The resulting difference, <math>y_{in}-\hat{y}_{in}\ ,</math> is used at time <math>n</math> as the <math>i</math>th component of the input vector to the RMLP. A device
+that comprises an auxilliary estimator to generate an auxiliary estimate <math>%
+\hat{y}_{in}\ ,</math> and a subtractor to perform the subtraction, <math>y_{in}-\hat{y}_{in}\ ,</math> is called a dynamical range reducer by estimate subtraction. Three types of dynamical range reducers are range reducers by differencing, range reducers by linear prediction and range reducers by model-aided prediction.
+
+The purpose of the auxiliary estimate is only to reduce the input range of
+the RMLP. Therefore, the auxiliary estimate does not have to be very
+accurate. However, notice that the difference process, <math>y_{in}-\hat{y}_{in}\ ,</math> <math>i=1\ ,</math> <math>\ldots \ ,</math> is causally equivalent to the information process, <math>y_{in}\ ,</math> <math>i=1\ ,</math> \ldots , only if <math>y_{i1}</math> is used jointly with the
+difference process. If a dynamical range reducer by estimate subtraction is
+employed for recursive neural filtering, there are three cases to be
+considered:
+
+*Case 1. The initial signal, <math>x_{1}\ ,</math> is a fixed vector: In this case, the RMLP will learn to integrate this vector into the estimates produced by the RMLP during its training.
+
+*Case 2. The signal process is observable from the difference process <math>%
+y_{in}-\hat{y}_{in}\ ,</math> <math>i=1\ ,</math> <math>\ldots\ :</math> In this case, the estimate produced by the RMLP will still converge to that of the optimal estimate given the original information process. It only takes a little longer.
+
+*Case 3. A good estimate of the initial signal is available: In this
+case, we use an MLPWOF into which the initial signal can be loaded through
+the teacher-influenced output feedback terminals of the MLPWOF as mentioned
+earlier on. If the estimate of the initial signal is good enough to
+determine a good estimate of the first measurement <math>y_{1}\ ,</math> the difference process produced by the dynamical range extender together with the initial signal is roughly causally equivalent to the measurement process, and the filtering performance of the MLPWOF is roughly the same as that of the
+optimal filter based on the original measurement process <math>y\ .</math>
+
+A dynamical range extender of a neural filter is a postprocessor of an RMLP,
+that dynamically transforms at least one component of the output process of
+the RMLP into the estimate of the signal process (i.e., the filtering
+result). A basic scheme for dynamically transforming the output range of an
+output node, say node <math>i</math> in layer <math>L\ ,</math> of an RMLP is to add some estimate <math>\hat{\hat{x}}_{in}</math> of the desired output <math>x_{in}</math> for the same output node to the node's actual output <math>\beta _{in}^{L}</math> at every time point <math>n\ .</math> The
+resulting sum, <math>\beta _{in}^{L}+\hat{\hat{x}}_{in}\ ,</math> is used as the <math>i</math>th component <math>\hat{x}_{in}</math> of the output vector <math>\hat{x}_{n}</math> of the neural filter at time <math>n\ .</math> Thus, the “actual desired output” for the output node is <math>x_{in}-\hat{\hat{x}}_{in}</math> at time <math>n\ ,</math> whose range is expected to be smaller than the range of <math>x_{in}\ ,</math> provided that the estimate <math>\hat{\hat{x}}_{in}</math> is “good” . The estimate <math>\hat{\hat{x}}_{in}</math> will be called an auxiliary estimate of <math>x_{in}</math> and a scheme that generates this estimate <math>\hat{\hat{x}}_{in}</math> will be called an auxiliary estimator. A device that comprises such an auxiliary estimator and an adder will be called dynamical
+range extender by estimate addition, which is a dynamical transformer of the
+output process <math>\beta _{in}^{L}\ .</math>
+
+For an RMLP with a range extender by estimate addition to approximate the
+optimal filter to any accuracy, a fundamental requirement for the dynamical
+range extender is that the estimate <math>\hat{\hat{x}}_{in}</math> be a function of the measurements, <math>y_{i}\ ,</math> <math>i=1,2,\cdots ,n\ ,</math> for <math>n=1,2,\dots ,N\ .</math> Five types of such range extender by estimate addition, whose auxiliary estimators have different levels of estimation accuracy and different levels of computational cost, are range extenders by accumulation, range extenders by Kalman filtering, range extenders by feedforward Kalman filtering, range extenders by linear prediction, and range extenders by feedforward linear estimation. Neural filters with extenders by Kalman filtering and range extenders by feedforward Kalman filtering actually use the RMLP to estimate and make up for the nonlinear part of the optimal estimate of the signal that the Kalman filter fails to include. This has the advantage of keeping the size of the RMLP small and making the improvement of existing extended Kalman filters in applications easy.
+
+==Synthesizing neural filters==
+
+For synthesizing (i.e., training) an RMLP with or without dynamical range
+transformers into a neural filter, a training data set is required that
+consists of realizations of the signal and measurement processes, which we
+denote by <math>\{(x_{n}\left( s\right) \ ,</math> <math>y_{n}\left( s\right) </math>), <math>n=1,\cdots,N\ ,</math> <math>s\in S\}\ ,</math> where <math>N</math> is a time length believed long enough for the realizations to represent all possible dynamics of the signal and information processes. It is assumed that the set <math>S</math> is a random sample and adquately reflects the joint probability distributions of the signal and measurement processes <math>x_{n}</math> and <math>y_{n}\ .</math>
+
+In general, the target (i.e., desired) outputs used in constructing an error
+criterion for training a neural network are what the neural network outputs
+are intended to approximate. If an RMLP is used in a minimum-variance neural
+filter, the target output at time <math>n</math> should then be the minimum-variance estimate of the signal at the same time, which is known to be the
+conditional expectation <math>E[x_{n}|y^{n}]</math> (or <math>E[x_{n}|\hat{x}_{0},y^{n}]</math>).
+However, such minimum-variance estimates are difficult, if not impossible,
+to obtained. Fortunately, it has been shown that the signals themselves can
+be used instead of their minimum-variance estimates, yielding the following
+mean-squared error criterion:
+:<math>\label{Qerror}
+Q(w)=\frac{1}{N\left\vert S\right\vert }\sum_{s\in
+S}\sum_{n=1}^{N}\left\Vert x_{n}\left( s\right) -\alpha _{n}\left(
+s,w\right) \right\Vert ^{2}
+</math>
+
+where <math>\alpha _{n}\left( s,w\right) </math> denotes the output of the RMLP with weights <math>w</math> and with or without dynamical range transformers after it inputs the measurement realization <math>y^{n}\left( s\right) =\{y_{i}\left( s\right) |1\leq i\leq n\}</math> one at a time in the given order.
+
+The weights <math>w</math> are determined through minimizing <math>C\left( w\right) </math> by the variation of <math>w\ .</math> Since <math>C\left( w\right) </math> usually has many poor local
+minima, avoiding such local minima has been a major problem in the neural
+network approach and has caused much objection to the approach. Fortunately,
+the problem, which is referred to as the local-minimum problem, has been
+solved effectively by the convexification method by Lo (2001, 2006).
+
+The idea is to transform the mean-squared error criterion \ref{Qerror} into
+the risk-averting error criterion,
+:<math>\label{Jerror}
+J_{\lambda }(w)=\frac{1}{N\left\vert S\right\vert }\sum_{s\in
+S}\sum_{n=1}^{N}\exp \left( \lambda \left\Vert x_{n}\left( s\right) -\alpha
+_{n}\left( s,w\right) \right\Vert ^{2}\right)
+</math>
+
+It has been proven that the convexity region of <math>J_{\lambda }(w)</math> expands monotonically as <math>\lambda </math> increases, creating tunnels in the weight space for a local search optimization method (e.g., Quasi-Newton or conjugate gradient) to escape poor local minima by Lo (2001). The convexification method of training a neural network consists of two phases – the convexification phase and the deconvexification phase. In the
+convexification phase, starting with a very small number, the value of <math>
+\lambda </math> increases a certain small percentage whenever the local search
+optimization method seems to get bogged down in a local minimum and repeat
+until the further increase of <math>\lambda </math> does not reduce <math>J_{\lambda }(w)\ .</math> In the deconvexification phase, the value of <math>\lambda </math> is gradually decreased to near zero, and then starting with the resulting value of <math>w\ ,</math> <math>Q(w)</math> is used as the error criterion to get its final minimizer. A detailed description of the convexification phase can be found in Lo and Bassu (2001).
+
+==Accommodative property of neural filters==
+
+For the analytic approach to optimal filtering, the signal process must
+comprise all the uncertain processes involved except the noises and must be
+Markovian. The signal process in the standard formulation (\ref{signal}) is
+such a process. However, in the synthetic approach, the signal process
+consists of only those processes whose estimates are needed as the output of
+the filter. For example, if we are only interested in getting an estimate of
+a scalar-valued process <math>x_{1n}</math> that is the first component of a <math>2</math>-dimensional Markov process described by, for <math>n=1,2,\cdots ,N-1\ ,</math> 
+:<math>
+\left[ 
+\begin{array}{c}
+x_{1\left( n+1\right) } \\
+x_{2\left( n+1\right) }
+\end{array}
+\right] =\left[ 
+\begin{array}{cc}
+0.5 & 1 \\ 
+1 & -\theta
+\end{array}
+\right] \left[ 
+\begin{array}{c}
+x_{1n} \\ 
+x_{2n}
+\end{array}
+\right] +\left[ 
+\begin{array}{c}
+\xi _{1n} \\ 
+\xi _{2n}
+\end{array}
+\right] ,
+</math>
+where <math>\xi _{n}=[\xi _{1n},\xi _{2n}]^{T}</math> is a standard 2-dimensional white
+Gaussian sequence with mean 0 and covariance <math>E[\xi _{n_{1}}\xi
+_{n_{2}}^{T}]=\delta _{n_{1}n_{2}}I_{2}\ ,</math> <math>I_{2}</math> being the <math>2\times 2</math>
+identity matrix, <math>\delta _{n_{1}n_{2}}</math> is the Kronecker delta, <math>\theta </math> is
+an uncertain environmental parameter, and the initial state <math>x_{0}</math> is a
+Gaussian random vector with mean 0 and covariance <math>\Sigma _{0}</math> and
+statistically independent of <math>\xi _{n}</math> for all <math>n\ .</math> Assume that the
+measurement process <math>y_{n}</math> is described by <math>y_{n}=x_{2n}+\varepsilon _{n}\ ,</math>
+where <math>\varepsilon _{n}</math> is a scalar valued white Gaussian sequence with
+mean 0 and variance 1 and statistically independent of the Markov process <math>x_{n}\ .</math>
+
+In applying the analytic approach to estimating <math>x_{1n}\ ,</math> we need to include 
+<math>x_{1n}\ ,</math> <math>x_{2n}</math> and <math>\theta </math> in the signal process. In contrast, in
+applying the synthetic approach, <math>x_{1n}</math> constitutes the signal process.
+The neural filter inputs <math>y_{n}</math> and outputs only the estimate <math>\hat{x}_{1n}</math>
+of <math>x_{1n}\ .</math> Notice that <math>x_{1n}</math> by itself is not a Markov process, and <math>\theta </math> is uncertain. Yet, by Theorem 1 or Theorem 2, the estimate <math>\hat{x}_{1n}</math> approaches the minimum-variance estimate <math>E\left[ x_{1n}|y^{n}\right] 
+</math> (or <math>E[x_{n}|\hat{x}_{0},y^{n}]</math>) as time <math>n</math> increases. Here <math>\theta </math>
+does not need to be estimated. Since <math>y^{n}</math> is the only information about <math>x_{1n}</math> at time <math>n\ ,</math> <math>E\left[ x_{1n}|y^{n}\right] </math> (or <math>E[x_{n}|\hat{x}_{0},y^{n}]</math>) is the best estimate with respect to the mean-squared error
+criterion (\ref{Qerror}). This shows that the neural filter actually adapts
+to the uncertain environmental parameter <math>\theta \ .</math> Notice that the weights
+of the neural filter are held fixed and not adjusted online for adaptation.
+This is a very important advantage because the signal is usually not
+available online for training the neural filter.
+
+In engineering, the word, “adaptive,” in “adaptive processor” such as
+“adaptive controller,” “adaptive filter,” “adaptive beamformer,” etc. usually describes a processor with its parameters adjusted online to adapt to an uncertain environmental parameter.
+Therefore, the word, “accommodative” is used to describe the capability of the neural filter to adapt without
+having its weights adjusted online. This accommodative capability of the
+neural filter was first observed by Lo (1994) and Lo and Yu (1995). It was
+proven by Lo and Nave (2008) that if <math>\theta _{n}</math> is a environmental
+process observable from the measurement process <math>y_{n}\ ,</math> then the neural filter output actually approaches <math>E\left[ x_{1n}|y^{n},\theta ^{n}\right] </math>
+(or <math>E[x_{n}|\hat{x}_{0},y^{n},\theta ^{n}]</math>), which assumes that <math>\theta
+^{n}</math> is assumed precisely given.
+
+==Robust neural filters==
+
+Each squared deviation <math>\left\Vert x_{n}\left( s\right) -\alpha _{n}\left(
+s,w\right) \right\Vert ^{2}</math> is exponentiated in the risk-averting error
+criterion <math>J_{\lambda }\left( w\right) </math> in (\ref{Jerror}). Larger
+deviations are therefore much more emphasized than smaller deviations.
+Minimizing <math>J_{\lambda }\left( w\right) </math> therefore has the effect of
+avoiding larger or disastrous deviations depending on the magnitude of the
+risk-sensitivity index <math>\lambda \ .</math> In fact, it is proven that <math>
+\frac{1}{\lambda }\ln J_{\lambda}\left( w\right) </math> approaches the mean-squared error criterion as <math>\lambda </math>
+goes to zero and approaches the minmax error criterion as <math>\lambda </math> goes to
+infinity:
+:<math>
+\lim_{\lambda \rightarrow 0}\frac{1}{\lambda }\ln J_{\lambda }\left(
+w\right) = Q\left( w\right)
+</math>
+:<math>
+\lim_{\lambda \rightarrow \infty }\arg \min_{w}J_{\lambda }\left( w\right)
+= \arg \inf_{w}\max_{s,n}\left\Vert x_{n}\left( s\right) -\alpha _{n}\left(
+s,w\right) \right\Vert ^{2}
+</math>
+in (Lo 1996) and (Lo 2001) respectively. These properties show
+that there is a spectrum of error criteria that induce a spectrum of
+robustness in the neural filter. The degree of robustness increases as
+<math>\lambda </math> increases from <math>0</math> to <math>\infty \ .</math>
+
+==Neural filters versus particle filters and unscented Kalman filters==
+
+Particle filters and unscented Kalman filters in (Doucet et al., 2001) and (Julier et al., 2000, 2001) respectively are also better than the
+extended Kalman filters in performance.
+The unscented Kalman filter is simple, effective and computationally
+efficient. However, it is a suboptimal filter whose accuracy relative to
+that of the optimal filter is hard to analyze. Its adaptive version, the
+dual unscented Kalman filter by Eric Wan, shares similar advantage and
+shortcoming. The particle filter, whose performance can be made as close to
+that of the optimal filter in theory, has received the most attention.
+Nevertheless, it performs Monte Carlo online and thus involves excessive
+amount of online computation. Moreover, for adaptive filtering, the particle
+filter has to estimate all the uncertain environmental parameters online,
+which increases the dimensionality of the process to be estimated and
+requires much more “ particles” (i.e., point masses) to represent the conditional probability density, which in
+turn requires much more online computation to update these particles. Both
+the particle filters and unscented Kalman filters are applicable only if
+mathematical models of the signal and measurement processes are explicitly
+given.
+
+As neural filters are synthesized from realizations of the signal and
+measurement processes, they are applicable whether or not the mathematical
+models are available. The synthesis can be viewed as Monte Carlo offline
+prior to the deployment of the filter. Much like the Kalman filter, the
+synthesized neural filter is a dynamical system that processes the
+measurement process to update its own dynamical state and outputs a
+virtually optimal estimate of the signal process. No Monte Carlo or data
+synthesis is performed online, and no augmentation of the signal process is
+necessary. Therefore, neural filters are computationally efficient. As
+discussed earlier on, neural filters with fixed weights have adaptive
+capability. to be developed are expected to be able to adapt to
+nonobservable environmental parameters. It is also worth mentioning that
+neural filters are more suitable for VLSI implementation. More discussions
+on the advantages of adaptive neural filtering over particle filtering can
+be found in (Feldkamp and D. V. Prokhorov, 2003; Lo and Yu 2004}.
+
+In spite of the mentioned advantages of the standard neural filters over the
+particle and unscented Kalman filters, the standard neural filters have not
+received as much attention. A main reason is the difficulty in training an RMLP. P. Werbos of the National Science Foundation said (in one of his presentations available on his website pwerbos@nsf.gov):
+“At least four kinds of problems explain why some people
+give up prematurely when trying to use recurrent
+networks.” He listed “bugs, bumpy error surface, shallow plateaus and local minima.” Another reason is perhaps that the particle filters have very rich mathematical structures, while neural filtering is so simple, yet already so effective, giving the impression that there is not much left to do on it.
+
+==Adavantage of the synthetic approach==
+
+The synthetic approach to optimal filtering is simple, general, systematic
+and practical. While the conventional analytic approach to optimal filtering
+derives formulas or equations from a mathematical model of the signal and
+measurement processes, the synthetic approach synthesizes realizations of
+those processes into a virtually optimal filter. Such realizations are
+obtained by computer simulations or actual experiments. The synthetic
+approach has the following advantages:
+
+*No such assumption as the Markov property, linear dynamics, Gaussian distribution, additive noise is necessary.
+
+*It applies, even if a mathematical model of the signal or measurement process is not available.
+
+*The resulting neural filter is virtually minimum-variance for its given architecture.
+
+*Neural filters with or without dynamical range transformers are parsimonous approximators of optimal filters.
+
+*Other estimation error criteria than the minimum-variance criterion can be easily used.
+
+*The extended Kalman filter and a recursive multilayer perceptron can be easily integrated into a neural filter.
+
+*Neural filters are well suited for real-time processing due to their massively parallel nature of computing.
+
+*The simple recursive neural network architecture is suitable for chip implementation.
+
+==References==
+
+* Alessandri A., Baglietto M., Parisini T., and Zoppoli R. (1999). A neural state estimator with bounded errors for nonlinear systems. “IEEE Transactions on Automatic Control”, 44(11):2028-2042.
+*Alessandri A., Parisini T., and Zoppoli R. (1997). Neural approximators for nonlinear finite-memory state estimation. “International Journal on Control”, 67(2):275-301.
+*Anderson B. D. O. and Moore J. B. (1979). Optimal Filtering. Prentice-Hall, Inc, Englewood Cliffs, N.J.
+*Bucy R. S. and Joseph P. D. (1987). Filtering for Stochastic Processes with Applications to Guidanc, Second Edition. Chelsea, New York.
+*Doucet A., De Freitas N., and Gordon N. (2001). Sequential Monte Carlo Methods in Practice. Springer Verlag, New York.
+*Elanayar S. and Shi Y. C. (1994). Radial basis function neural networks for approximation and estimation of nonlinear stochastic dynamic systems. “IEEE Trans. Neural Networks”, 5:594-603.
+*Elliott R. J. and Kohlmann M. (1980). The variational principle and stochastic optimal control. “Stochastics”, 3:229-241.
+*Feldkamp L. A. and Prokhorov D. V.(2003). Recurrent neural networks for state estimation. In “Proceedings of the 12th Yale Workshop on Adaptive and Learning Systems”, New Haven, CT.
+*Gauss K. G. (1963). Theory of Motion of the Heavenly Bodies. Dover, New York. 
+*Haykin S., Yee P., and Derbez E. (1997). Optimum nonlinear filtering. “IEEE Transactions on Signal Processing”, 45-11:2774-2786.
+*Julier S. J. and Uhlmann J. K. (2001). Data fusion in nonlinear systems. In Hall D. and Llinas J., editors, Handbook of Data Fusion, Chapter 3. CRC Press, Boca Raton, FL.
+*Julier S. J., Uhlmann J. K., and Durrant-Whyte H. F. (2000). A new approach for the nonlinear transformation of means and covariances in filters and estimators. “IEEE Transactions of Automatic Control”, 45-3:477--482.
+*Kallianpur G. (1980). Stochastic Filtering Theory}. Springer-Verlag, New York.
+*Kalman R. E. (1960). A new approach to linear filtering and prediction problems. “J. Basic Eng., Trans. ASME”, D82-1:35-45.
+*Kolmogorov A. N. (1962). Interpolation and extrapolation of stationary random processes. Technical Report RM-3090-PR, RAND Corporation, Santa Monica, California.
+*Legendre A.-M. (1806). Nouvelles methods pour la determination des orbites des cometes. Courcier, Paris.
+*Liptser R.S. and Shiryayev A. N. (1977). Statistics of Random Processes {I}: General Theory. Springer-Verlag, New York.
+*Lo J. T.-H. (1969). Finite Dimensional Sensor Orbits and Optimal Nonlinear Filtering}. PhD Thesis, University of Southern California, Los Angeles, California.
+*Lo J. T.-H. (1972). Finite dimensional sensor orbits and optimal nonlinear filtering. “IEEE Transactions on Information Theory”, IT-18-15:583-588.
+*Lo J. T.-H. and Willsky A. S. (1975). Estimation for rotational processes with one degree of freedom I: Introduction and continuous time processes. “IEEE Transactions on Automatic Control”, AC-20-1:10-21.
+*Lo J. T.-H. (1977). Exponential fourier densities and estimation and detection on a circle. “IEEE Transactions on Information Theory”, IT-23:110-116.
+*Lo J. T.-H. and Eshleman L. R. (1977). Exponential fourier densities on <math>S^2</math> and optimal estimation and detection for directional processes. “IEEE Transactions on Information Theory”, IT-23:321--336.
+*Lo J. T.-H. and Eshleman L. R. (1979a). Exponential fourier densities and optimal estimation for axial processes. “IEEE Transaction on Information Theory”, IT-25 (4):463--470.
+*Lo J. T.-H. and Eshleman L. R. (1979b). Exponential fourier densities on  <math>S0(3)</math> and optimal estimation and detection for rotational processes. “SIAM Journal on Applied Mathematics”, 36(1).
+*Lo J. T.-H. and Ng S.-K. (1983). Optimal orthogonal expansion for estimtion {I}: Signal in white gaussian noise. In Nonlinear Stochastic Problems. ed. R. S. Bucy and J. M. F. Moura. D. Reidel, pages 291-310.
+*Lo J. T.-H. and Ng S.-K. (1986). Optimal fourier-hermite expansion for estimation. “Stochastic Processes and Their Applications”, 21:291-304.
+*Lo J. T.-H. (1986). Optimal estimation for the satellite attitude using star tracker measurements. “Automatica”, 22:477-482.
+*Lo J. T.-H. and Ng S.-K. (1987). Optimal functional expansion for estimation for counting observations. “IEEE Transactions on Information Theory”, IT-33:21-35.
+*Lo J. T.-H. (1992). Optimal filtering by recurrent neural networks. In P. V. Dooren and M. W. Spong, editors, Proceedings of the 30th Annual Allerton Conference on Communication, Control and Computing, Monticello, Illinois.
+*Lo J. T.-H. (1994a). Synthetic approach to optimal filtering. “IEEE Transactions on Neural Networks”, 5:803-811.
+*Lo J. T.-H. (1994b). Neural network approach to optimal filtering. Technical Report RL-TR-94-197, Rome Laboratory, Air Force Material Command.
+*Lo J. T.-H. (1996). Risk-Sensitive Approximation of Functions by Neural Networks, Proceedings of the 34th Allerton Conference on Communication, Control, and Computing, pp. 991-996, Monticello, Illinois.
+*Lo J. T.-H. and Yu L. (1997). Optimal Filtering by Neural Networks with Range Extenders and/or Reducers, U.S. Patent 5,649,065.
+*Lo J. T.-H. (2001). Virtually Convex Criteria for Training Neural Networks, Proceedings of the 2001 Conference on Artificial Neural Networks in Engineeering, St. Louis, Missouri.
+*Lo J. T.-H. and Yu L. (2004). Recursive neural filters and dynamical range transformers. “Proceedings of The IEEE”, 92(3):514--535.
+*Lo J. T.-H. (2006). Convexification Method of Training Neural Networks and Estimating Regression Models, U.S. Patent 708,2420.
+*Mitter S. K. (1980). Lectures on nonlinear filtering and stochastic mechanics. In M. Jazewinkel and J. C. Willems, editors, Stochastic Sytems, NATO Advanced Study Institute, Reidel, Dordrecht.
+*Mitter S. K. and Ocone D. (1979). Multiple integral expansions for nonlinear filtering. Proceedings of the 18th IEEE Conference on Decision and Control, IEEE Press, New York.
+*Parisini T., Alessandri A., Maggiore M., and Zoppoli R. (1997). On convergence of neural approximate nonlinear state estimators. Proceedings of 1997 American Conference on Control, 3:1819--1822.
+*Parisini T. and Zoppoli R. (1994). Neural networks for nonlinear state estimation. “International Journal on Robust Nonlinear Control”, 4:231--248.
+*Parlos A. G., Menon S. K., and Atiya A. F. (2001). An algorithmic approach to adaptive state filtering using recurrent neural networks. “IEEE Transactions on Neural Networks”, 12-6:1411--1432.
+*Stubberud S. C., Lobbia R. N., and Owen M. (1995). An adaptive extended kalman filter using artificial neural networks. Proceedings of the 34th IEEE Conference on Decision and Control, 1852-1856.
+*Stubberud S. C., Lobbia R. N., and Owen M. (1998). Target on-line modeling for an extended kalman filter using artificial neural networks. Proceedings of the 1998 American Control Conference.
+*Wiener N. (1949). The Extrapolation, Interpolation and Smoothing of Stationary Time Series. Wiley, New York, New York.
+
+==See also==
+
+[[Neural network]], [[Pattern recognition]]
+
+[[Category:Computational Intelligence]]
+[[Category:Machine learning]]
+[[Category:Pattern Recognition]]

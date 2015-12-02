@@ -1,0 +1,451 @@
+==Runge-Kutta methods==
+To obtain numerical approximations to the solution of the initial value 
+problem
+:<math>\label{mylabel}
+y'(x) = f(x,y(x)),\quad y(x_0) = y_0, 
+</math>
+
+at a sequence of points <math>x_1\ ,</math> <math>x_2\ ,</math> <math>\dots\ ,</math> the Euler method can be used.  This method 
+computes in turn
+<math>y_1 \approx y(x_1)\ ,</math> <math>y_2 \approx y(x_2)\ ,</math> <math>\dots</math>  using the formula
+:<math>
+y_n = y_{n-1} + (x_n-x_{n-1}) f(x_{n-1}, y_{n-1}), \quad n=1,2,\dots .
+</math>
+As we shall see, the Euler method is often inefficient because of the large number of steps required to achieve a specified accuracy.  Furthermore, round-off error accumulation, when many steps are used, can make the numerical results unusable.  The reason for poor accuracy is that the Euler method is based on the underlying quadrature approximation
+:<math>
+\int_{x_0}^{x_1} y'(x) dx \approx (x_1 - x_0) y'(x_0),
+</math>
+which is accurate only when <math>y(x)</math> is a polynomial of degree 1.  
+Replacing this by one of the formulae
+:<math>
+\int_{x_0}^{x_1} y'(x) dx \approx (x_1 - x_0) y'((x_0+x_1)/2),</math> or <math> 
+\int_{x_0}^{x_1} y'(x) dx \approx (x_1 - x_0) (y'(x_0)+y'(x_1))/2,
+</math>
+or other formulae which are exact for second degree polynomials,
+is the essence of the methods proposed by Runge.  To use 
+these approximations, a second "stage" has to be evaluated.  That is 
+<math>y'(x_0)</math> is first evaluated so that <math>y(x_0+h/2)</math> or <math>y(x_0+h)</math>   
+can then be approximated in preparation for the approximate evaluation 
+of  <math>y'(x_0+h/2)</math> or <math>y'(x_0+h)</math>  respectively.  Taking these 
+ideas further, the immediate aim of later  authors was to obtain methods 
+which approximate <math>y_1 \approx y(x_0+h)</math> so that the error in this first 
+and typical step can be bounded by a multiple of <math>h^{p+1}\ ,</math> where the 
+integer <math>p\ ,</math> known as the order, takes on increasingly high values.
+
+A method with <math>s</math> stages can be represented by a tableau, often called the "Butcher tableau",
+
+{| cellpadding=3px cellspacing=0px
+|width="20px"| || style="border-right:1px solid;" | 0 || 0 || 0 || 0 || <math> \cdots </math> || 0
+|- 
+||| style="border-right:1px solid;" | <math> c_2 </math> || <math> a_{21} </math> || 0 || 0 || <math> \cdots </math> || 0
+|- 
+||| style="border-right:1px solid;" | <math> c_3 </math> || <math> a_{31} </math> || <math> a_{32} </math> || 0 || <math> \cdots </math> || 0
+|- 
+||| style="border-right:1px solid;" | <math> \vdots </math> || <math> \vdots </math> ||<math> \vdots </math> || <math> \vdots </math> ||  || <math> \vdots </math> 
+|- 
+||| style="border-right:1px solid; border-bottom:1px solid;" | <math> c_s </math> 
+| style="border-bottom:1px solid;" | <math> a_{s1} </math> 
+| style="border-bottom:1px solid;" | <math> a_{s2} </math>
+| style="border-bottom:1px solid;" | <math> a_{s3} </math> 
+| style="border-bottom:1px solid;" | <math> \cdots </math>
+| style="border-bottom:1px solid;" | 0
+|-
+||| style="border-right:1px solid;" | || <math> b_1 </math> || <math> b_2 </math> || <math> b_3 </math> || <math> \cdots </math> || <math> b_s </math>
+|}
+
+indicating that the output approximation is equal to <math> y_1 = y_0 + 
+h\sum_{i=1}^s b_i F_i \ ,</math>  where <math>F_i</math> is equal to <math>f(x_0+hc_i, y_0 + 
+h\sum_{j=1}^s a_{ij} F_j)\ .</math>  For example, the two methods of order 2 already introduced above from the 
+work of Runge, have tableaux given respectively by
+
+{| cellpadding=3px cellspacing=0px
+|width="20px"| || style="border-right:1px solid;" | 0 
+|- 
+||| style="border-right:1px solid; border-bottom:1px solid;" | 1/2 
+| style="border-bottom:1px solid;" | 1/2 
+| style="border-bottom:1px solid;" | 
+|-
+||| style="border-right:1px solid;" | || 0 || 1  ||    ||    ,
+|} 
+
+{| cellpadding=3px cellspacing=0px
+|width="20px"| || style="border-right:1px solid;" | 0 
+|- 
+||| style="border-right:1px solid; border-bottom:1px solid;" | 1 
+| style="border-bottom:1px solid;" | 1
+| style="border-bottom:1px solid;" |
+|-
+||| style="border-right:1px solid;" | || 1/2 || 1/2  ||  ||   ,
+|} 
+
+where zero values on and above the diagonal have been omitted.
+
+The work of Runge was extended by (Heun 1900), who completed a discussion of order 3 methods and pointed the way to order 4, and by (Kutta 1901) who gave a complete classification of order 4 methods.  The most well-known method, due to Runge, has order 4 and is defined by the tableau
+
+{| cellpadding=3px cellspacing=0px
+|width="20px"| || style="border-right:1px solid;" | 0 
+|- 
+||| style="border-right:1px solid;" | 1/2 || 1/2
+|- 
+||| style="border-right:1px solid;" | 1/2 || 0 || 1/2
+|- 
+||| style="border-right:1px solid; border-bottom:1px solid;" | 1 
+| style="border-bottom:1px solid;" | 0
+| style="border-bottom:1px solid;" | 0
+| style="border-bottom:1px solid;" | 1 
+| style="border-bottom:1px solid;" |
+|-
+||| style="border-right:1px solid;" | || 1/6 || 1/3 || 1/3 || 1/6 ||   ||   ||   .
+|}
+
+==Order conditions==
+The standard differential equation \eqref{mylabel}, can be replaced by the 
+autonomous system <math>y'(x) = f(y(x))\ ,</math> as long as it is understood that 
+the problem is multi-dimensional.  This greatly simplifies the analysis 
+and also draws attention to a short-coming of analyses based on 
+\eqref{mylabel}, if is assumed that <math>y</math> is a scalar-valued variable.  This 
+short-coming is that for <math>p> 4\ ,</math> it is possible to achieve order <math>p</math> for 
+a single non-autonomous problem but some lower order for a general autonomous 
+problem.  A partial explanation of this can be seen from Table 1 
+
+<table border="2" cellpadding="4" cellspacing="0" style="margin: 1em 1em 1em 0; background: #f9f9f9; border: 1px #aaa solid; border-collapse: collapse;">
+
+<tr>
+'''Table 1. Number of conditions to achieve a specified order'''
+<th>order <math>p</math></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+
+<tr>
+<td>Conditions for high-dimensional problem</td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td>8</td>
+<td>17</td>
+<td>37</td>
+</tr>
+
+<tr>
+<td>Conditions for one-dimensional problem</td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td>8</td>
+<td>16</td>
+<td>31</td>
+</tr>
+
+</table>
+
+which compares the number of order conditions for each problem.  The number of conditions for the high-dimensional general problem to have order <math>p</math> is equal to the number of rooted-trees with less than or equal to <math>p</math> vertices.  The  systematic structure of order conditions was presented in (Butcher 1963); the connection with rooted trees was known to (Gill 1951) 
+and (Merson 1957).  An example of a method which has order 5 for a scalar problem, but only order 4 for a system, is presented in (Butcher 1995).
+
+==Explicit Runge-Kutta methods==
+Although it is not known, for arbitrary orders, how many stages are required to achieve this order, the result is known up to order 8 and is given in Table 2.  Also shown for comparison is the number of free parameters in an <math>s</math> stage method.
+
+<table border="2" cellpadding="4" cellspacing="0" style="margin: 1em 1em 1em 0; background: #f9f9f9; border: 1px #aaa solid; border-collapse: collapse;">
+
+<tr>
+'''Table 2. Number of stages to achieve a specified order'''
+<th>order <math>p</math></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th> </th>
+<th>5</th>
+<th>6</th>
+<th> </th>
+<th>7</th>
+<th> </th>
+<th>8</th>
+</tr>
+
+<tr>
+<td>Conditions</td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td>8</td>
+<td> </td>
+<td>17</td>
+<td>37</td>
+<td> </td>
+<td>85</td>
+<td> </td>
+<td>200</td>
+</tr>
+
+<tr>
+<td>Stages</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>9</td>
+<td>10</td>
+<td>11</td>
+</tr>
+
+<tr>
+<td>Parameters</td>
+<td>1</td>
+<td>3</td>
+<td>6</td>
+<td>10</td>
+<td>15</td>
+<td>21</td>
+<td>28</td>
+<td>36</td>
+<td>45</td>
+<td>55</td>
+<td>66</td>
+</tr>
+
+</table>
+
+The 8 conditions for order 4 in the case of a 4 stage method are given in \eqref{lab2} - \eqref{lab9}, for lower orders, where fewer stages are required, the conditions are identical in form but some terms are omitted from the left-hand sides.  For example for a 3 stage method, terms with a factor <math>b_4</math> are omitted.  We see immediately that \eqref{lab9} then becomes contradictory, thus confirming that 4 stages are required for order 4.
+
+:<math>\label{lab2}
+b_1 + b_2 + b_3 + b_4 = 1,
+</math>
+
+
+:<math>\label{lab3}
+b_2 c_2 + b_3 c_3 + b_4 c_4 = 1/2,
+</math>
+
+
+:<math>\label{lab4}
+b_2 c_2^2 + b_3 c_3^2 + b_4 c_4^2 = 1/3,
+</math>
+
+
+:<math>\label{lab5}
+b_3 a_{32} c_2 + b_4 a_{42} c_2 + b_4 a_{43} c_3 = 1/6,
+</math>
+
+
+:<math>\label{lab6}
+b_2 c_2^3 + b_3 c_3^3 + b_4 c_4^3 = 1/4,
+</math>
+
+
+:<math>\label{lab7}
+b_3 c_3 a_{32} c_2 + b_4 c_4 a_{42} c_2 + b_4 c_4 a_{43} c_3 = 1/8,
+</math>
+
+
+:<math>\label{lab8}
+b_3 a_{32} c_2^2 + b_4 a_{42} c_2^2 + b_4 a_{43} c_3^2 = 1/12,
+</math>
+
+
+:<math>\label{lab9}
+b_4 a_{43} a_{32} c_2 = 1/24.
+</math>
+
+
+The actual task of solving the order conditions to derive specific 
+methods becomes increasingly more complicated as the order increases.  However, 
+for low orders, a simple procedure exists and consists of three steps (i) 
+choose appropriate values of <math>c_2\ ,</math> <math>\dots\ ,</math> <math>c_s\ ,</math> (ii) choose <math>b_1\ ,</math> 
+<math>\dots\ ,</math> <math>b_s</math> as solutions to the equations, where applicable, amongst 
+\eqref{lab2}, \eqref{lab3}, \eqref{lab4}, \eqref{lab6},
+(iii) solve for the <math>a_{ij}</math> from the remaining equations which involve 
+these quantities linearly.  For orders less than 4 these steps are all 
+that is required.  However, for order 4, the remaining equation 
+\eqref{lab9} still needs to be satisfied and this imposes a condition 
+on the <math>c</math> values selected in step (i).  This condition is that <math>c_4=1\ .</math>
+
+==Runge-Kutta pairs==
+In modern software for the solution of initial value problems, the 
+stepsize is allowed to vary, taking account of estimates of the error 
+produced in each step.  To achieve this, it is standard practice to build 
+method pairs, based on the same stages which produce an output answer of 
+order <math>p</math> and a second approximation of order <math>q\ .</math>  Assuming that <math>q>p\ ,</math> the 
+difference of these two approximations will give an asymptotically correct 
+estimate of the error in the output value.  Because, for small <math>h\ ,</math> the 
+actual local error is approximately proportional to <math>h^{p+1}\ ,</math> the stepsize 
+in the following step can be chosen to give a value close to that 
+specified as a user tolerance.  As order increases, it becomes 
+increasingly costly, in terms of required stages, to build pairs with <math>q>p</math> 
+and the value <math>q=p-1</math> is often chosen.  Even though the actual error is not 
+estimated, the difference in the two approximations, which now behaves 
+asymptotically like <math>h^{q+1}</math> can still be used to give satisfactory 
+control.  For examples of method pairs see Fehlberg , Verner and Dormand 
+and Prince.
+
+==Implicit Runge-Kutta methods==
+In principle, it is possible to include non-zero coefficients on and 
+above the diagonal in a tableau.  For example, the following method has 
+order 4:
+
+{| cellpadding=3px cellspacing=0px
+|width="20px"| || style="border-right:1px solid;" | <math>1/2-\sqrt{3}/6</math> || <math>1/4</math> || <math>1/4-\sqrt{3}/6</math> 
+|- 
+||| style="border-right:1px solid; border-bottom:1px solid;" | <math>1/2+\sqrt{3}/6</math> 
+| style="border-bottom:1px solid;" | <math>1/4+\sqrt{3}/6</math> 
+| style="border-bottom:1px solid;" | <math>1/4</math>
+|-
+||| style="border-right:1px solid;" | || <math>1/2</math> || <math>1/2</math>
+|}
+
+We need to ask what it means to carry out a computational step using 
+this type of "implicit" method.  Extending the formulae from explicit 
+methods, it seems that we need to satisfy a sequence of (non-linear) 
+equations for <math>Y_i</math> and <math>F_i\ ,</math> <math>i=1,2,\dots,s\ .</math>  Once these have been 
+solved, the values of the <math>F_i</math> are substituted into the equation <math>y_n = 
+y_{n-1} + h\sum_{i=1}^s b_i F_i</math> to evaluate <math>y_n</math> from an input 
+approximation <math>y_{n-1}\ .</math>  We note that <math>c_i=1/2 \mp \sqrt3/6</math> 
+are the zeros of the second degree Legendre polynomial on the interval 
+<math>[0,1]\ .</math>  This method is actually a generalization, to differential 
+equations, of the 2-point Gauss-Legendre quadrature formula.  It is 
+remarkable that a similar implicit Runge-Kutta formula exists with order <math>2s</math> for every 
+positive integer <math>s\ .</math>
+
+Other families of implicit Runge-Kutta methods exist and many of these 
+have been the subject of systematic study.  In particular, the Radau and 
+Lobatto families of methods sacrifice one or two, in terms of order, but 
+have other advantages.  For the so-called DIRK methods, also known as 
+SDIRK or semi-explicit or semi-implicit methods, <math>A</math> has a lower 
+triangular structure with <math>a_{ii}=\gamma\ ,</math> <math>i=1,2,\dots,s</math> where the 
+constant <math>\gamma</math> is chosen for stability reasons.  In cases in which 
+the output value <math>y_{n-1} + h\sum_{j=1}^s b_j F_j</math> is identical with the 
+final stage <math>y_{n-1} + h\sum_{j=1}^s a_{ij} F_j\ ,</math> it is possible that 
+<math>a_{11}</math> is equal to <math>0</math> rather than to <math>\gamma\ ,</math> without taking away 
+from the essential nature of a DIRK method.   An example of such a 
+method is given by the tableau
+
+{| cellpadding=3px cellspacing=0px
+|+ '''Tableau 1.'''
+|width="20px"| || style="border-right:1px solid;" | <math>0</math> || <math>0</math> || <math>0</math> || <math>0</math> || <math>0</math>
+|- 
+||| style="border-right:1px solid;" | <math>2\gamma</math> || <math>\gamma</math> || <math>\gamma</math> || <math>0</math> || <math>0</math>
+|- 
+||| style="border-right:1px solid;" | <math>1-2\gamma</math> || <math>\frac{-20\gamma^2 + 
+10\gamma-1}{4\gamma}</math> || <math>\frac{(2\gamma-1)(4\gamma-1)}{4\gamma}</math> || <math>\gamma</math> || <math>0</math> 
+|- 
+||| style="border-right:1px solid; border-bottom:1px solid;" | <math>1</math> 
+| style="border-bottom:1px solid;" | <math>\frac{24\gamma^3-36\gamma^2+12\gamma-1}{12\gamma(1-2\gamma)}</math>
+| style="border-bottom:1px solid;" | <math>\frac{12\gamma^2-6\gamma+1}{12\gamma(1-4\gamma)}</math>
+| style="border-bottom:1px solid;" | <math>\frac{6\gamma^2-6\gamma+1}{3(4\gamma-1)(2\gamma-1)}</math> 
+| style="border-bottom:1px solid;" | <math>\gamma</math> 
+|-
+||| style="border-right:1px solid;" | || <math>\frac{24\gamma^3-36\gamma^2+12\gamma-1}{12\gamma(1-2\gamma)}</math> || <math>\frac{12\gamma^2-6\gamma+1}{12\gamma(1-4\gamma)}</math> || <math>\frac{6\gamma^2-6\gamma+1}{3(4\gamma-1)(2\gamma-1)}</math>  || <math>\gamma</math>
+|}
+
+where for reasons we will discuss later, <math>\lambda\approx 0.4358665215</math> 
+is a zero of the polynomial <math>6\gamma^3-18\gamma^2+9\gamma-1\ .</math>
+
+A final remark about this DIRK method.  Even though formally there are 4 stages, the first of these is identical to the last stage in the ''previous'' step.  Hence, in a large number of steps there are effectively only 3 stages per step.
+
+==Stability==
+[[Image:RK-stab.gif|thumb|200px|Stability regions for some explicit RK methods]]
+For many problems, the quality of local approximations can be nullified in the long term because of 
+unstable behaviour.  This is especially true of stiff problems, which are characterised by a rapid change in one or more components of the solution, at least over part of the solution interval.  One way of exploring what is required for a method 
+to solve these problems reliably is to see what happens when the simple 
+linear equation <math>y' = qy</math> is solved over a single time step.  The 
+constant <math>q</math> can be a complex number but we focus our attention more on 
+this quantity scaled in terms of  the stepsize; that is the complex 
+number <math>z=hq\ .</math>
+For a given Runge-Kutta method, define the stability function as the 
+rational function (a polynomial in the case of an explicit method). 
+given by <math>R(z) = 1 +zb^T (I-zA)^{-1} e\ ,</math> where <math>e\in \mathbb{R}^s</math> has every 
+component equal to 1.  The stability region is the set in the complex 
+plane such that <math>|R(z)|\le 1\ .</math>  To solve the problem <math>y'=qy\ ,</math> it is 
+necessary to choose <math>h</math> small enough to ensure that <math>z=hq</math> is in the 
+stability region, otherwise the sequence of approximations produced in 
+many steps will be unbounded.  We interpret this as unstable 
+behaviour.  For explicit method with <math>s = p\leq4\ ,</math> the stability regions are shown in Figure 1.  
+
+In the case of a stiff problem, even though it may not have 
+a linear form, there will be growth factors corresponding to values of 
+<math>z</math> which may lie anywhere in the left half-plane.  Accordingly we are 
+especially interested in "A-stable" methods for which all complex 
+numbers with negative real part lie in the stability region.
+
+The importance of stiff methods lies in the observation that explicit 
+methods are not A-stable but many implicit methods are.  For example, 
+all the Gauss methods have this property, as does the method given by 
+Tableau 1, if <math>\lambda</math> is chosen suitably, such as the recommended 
+value given approximately by 0.4358665215.
+
+==Implementation costs==
+As a general rule, it is best to solve nonstiff problems using explicit 
+methods.  This should be expected to achieve acceptable accuracy with 
+minimal costs.  However, as problems become increasingly stiff, stability 
+rather than accuracy becomes the dominant consideration, and implicit 
+methods become the more appropriate choice.
+
+The implementation of explicit methods is based on the computation of 
+<math> s </math> evaluations of the function <math> f </math> per time 
+step.  In comparison, linear multistep methods, in a predictor-corrector 
+formulation, require only one or two <math> f </math> evaluations per time step and 
+this might make them seem to be more efficient than Runge-Kutta methods of 
+the same order.  However, this comparison is misleading because, in many 
+cases, Runge-Kutta can obtain the same accuracy as predictor-corrector 
+pairs but with greater stepsizes.  Furthermore, in the case of Runge-Kutta 
+methods, stepsize can be adjusted from step to step in a simple manner, 
+something that is not possible for linear multistep methods.  Good error 
+estimators are known for many Runge-Kutta methods, just as for 
+predictor-corrector pairs.  Personal preferences are catered for in 
+practice, because computer codes based on explicit Runge-Kutta pairs, and 
+on linear multistep methods in predictor-corrector mode, are available as 
+public domain software.
+
+When stiff problems come into consideration, and implicit Runge-Kutta 
+become appropriate, implementation costs are dominated by the iteration 
+scheme required to solve the implicit stage equations.  The iteration 
+scheme is usually performed by a simplified Newton method.  That is, an approximation to the Jacobian matrix for the problem is computed at the start of the numerical 
+solution and updated whenever necessary.  Denote this Jacobian approximation by <math>J</math> so that <math>J=(\partial f/\partial y)\ ,</math> 
+evaluated at suitable values of <math>y\ .</math>  From this, the matrix <math>M=I-hA\otimes J</math> is computed and LU factors are formed.  Let 
+<math>Y</math> be an approximation to the stage values for the method and let <math>F</math> be the corresponding vector of approximations to the 
+stage derivatives so that <math>Y</math> is made up from <math>s</math> sub-vectors, <math>Y_i\ ,</math> <math>i=1,2,\dots,s</math> and <math>F</math> is made up from the 
+corresponding values of <math>f(Y_i)\ .</math>  To carry out a single simplified Newton iteration, in which <math>Y</math> is replaced by <math>Y-\delta\ ,</math> the vector of corrections is defined from <math>M\delta = \epsilon\ ,</math> where <math>\epsilon</math> is made up of the subvectors <math>\epsilon_i</math> where <math>\epsilon_i = Y_i - h\sum_{j=1}^s a_{ij} F_j\ .</math>  This is usually a very expensive process and typically solving for the stage values in this way dominates the computational costs.  If <math>N</math> is the dimension of the problem being solved, so that <math>J</math> is an <math>N\times N</math> matrix, the cost of the LU factorizations, in terms of floating-point operations, is a moderately sized number multiplied by <math>s^3 N^3</math> and a single iteration costs a moderately sized number multiplied by <math>s^2 N^2\ .</math>
+
+These costs can be significantly reduced in the case of DIRK methods and even in cases where all the eigenvalues of <math>A</math> are real and equal.
+
+Detailed studies of Runge-Kutta methods are included in (Butcher 1987) and (Butcher 2003), and in (Hairer et al. 1993) and (Hairer & Wanner 1991).
+
+==References==
+* Alexander, R., Diagonally implicit Runge-Kutta methods for stiff ODEs, SIAM J. Numer. Anal.  14 (1977) 1006-1021.
+* Butcher, J. C., Coefficients for the study of Runge-Kutta integration processes,  J. Austral. Math. Soc.  3 (1963) 185-201.
+* Butcher, J. C., The numerical analysis of ordinary differential equations,  Runge-Kutta and general linear methods, Wiley, Chichester and New York  (1987).
+* Butcher, J. C., On ﬁfth order Runge-Kutta methods, BIT 35 (1995), 202-209.
+* Butcher, J. C., Numerical methods for ordinary differential equations, Wiley, Chichester and New York  (2003).
+* Dormand, J. R. and Prince, P. J., A family of embedded Runge-Kutta formulae, J. Comput. Appl. Math. 6 (1980), no. 1, 19-26.
+* Dormand, J. R. and Prince, P. J., High order embedded Runge-Kutta formulae, J. Comput. Appl. Math. 7 (1981), no.1, 67-75.
+* Fehlberg, E., Klassische Runge-Kutta-Formeln fünfter and siebenter Ordnung mit Schrittweiten-Kontrolle, Computing (Arch. Elektron. Rechnen) 4 1969 93-106.
+* Gill, S., A process for the step-by-step integration of differential equations in an automatic computing machine, Proc. Cambridge Philos. Soc. 47 (1951), 96-108.
+* Hairer, E., Nørsett, S. P. and Wanner G., Solving Ordinary Differential Equations I: Nonstiff Problems, Springer-Verlag, Berlin (1993).
+* Hairer, E. and Wanner, G., Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems,  Springer-Verlag, Berlin (1991).
+* Heun, K., Neue Methoden zur approximativen Integration der Differentialgleichungen einer unabhängigen Veränderlichen, Z. Math. Phys., 45 (1900), 23-38.
+* Kutta, W., Beitrag zur näherungsweisen Integration totaler Differentialgleichungen, Z. Math. Phys. 46 (1901). 435-453.
+* Merson, R. H., An operational method for the study of integration processes, Proc. Symposium Data Processing, Weapons Research Establishment, Salisbury, S. Australia,  (1957).
+* Runge, C., Über die numerische Auflösung von Differentialgleichungen, Math. Ann. 46 (1895) 167-178.
+* Verner, J. H., High-order explicit Runge-Kutta pairs with low stage order. Special issue celebrating the centenary of Runge-Kutta methods, Appl. Numer. Math. 22 (1996), no. 1-3, 345-357.
+
+<!-- Authors, please check this list and remove any references that are irrelevant. This list is generated automatically to reflect the links from your article to other accepted articles in Scholarpedia. -->
+<b>Internal references</b>
+
+* Eugene M. Izhikevich (2007) [[Equilibrium]]. Scholarpedia, 2(10):2014.
+* Lawrence F. Shampine and Skip Thompson (2007) [[Initial value problems]]. Scholarpedia, 2(3):2861.
+* Kendall E. Atkinson (2007) [[Numerical analysis]]. Scholarpedia, 2(8):3163.
+* Philip Holmes and Eric T. Shea-Brown (2006) [[Stability]]. Scholarpedia, 1(10):1838.
+
+==See also==
+
+[[Numerical analysis]]
+
+[[Category:Numerical Analysis]]
